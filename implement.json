@@ -1,0 +1,184 @@
+{
+  "version": "4.0.0",
+  "trd_file": "docs/TRD/fix-merge-up-sync-head.md",
+  "trd_hash": "2304ba36a46cfff3318a0d830f210bfd5ebc828428239df9da6c7e233149c85e",
+  "branch": "feature/11-fix-merge-up-sync-head",
+  "strategy": "bug-fix",
+  "phase_cursor": 1,
+  "tasks": {
+    "FIX-001": {
+      "description": "Export one process wrapper from record-files.js and use it in merge-up.js",
+      "phase": 1,
+      "status": "success",
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [
+        "packages/core/lib/record-files.js",
+        "packages/core/lib/merge-up.js",
+        ".claude/lib/record-files.js",
+        ".claude/lib/merge-up.js"
+      ],
+      "commit": null,
+      "started_at": "2026-11-28T19:47:50.241Z",
+      "completed_at": "2026-11-28T20:57:46.423Z",
+      "last_advanced": "2026-11-28T19:56:26.242Z"
+    },
+    "FIX-002": {
+      "description": "Move the base-excuse rule into one exported custody.js helper with a class filter; use it from compare and sync-head",
+      "phase": 1,
+      "status": "success",
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [
+        "packages/core/lib/custody.js",
+        "packages/core/lib/merge-up.js",
+        "packages/core/lib/custody.test.js",
+        ".claude/lib/custody.js",
+        ".claude/lib/merge-up.js"
+      ],
+      "commit": null,
+      "started_at": "2026-11-28T19:47:50.241Z",
+      "completed_at": "2026-11-28T20:57:46.423Z",
+      "last_advanced": "2026-11-28T19:56:26.242Z"
+    },
+    "FIX-003": {
+      "description": "sync-head: one gh pr view --json state,headRefName, branch read from it, --branch an optional cross-check, --trd removed",
+      "phase": 1,
+      "status": "success",
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [
+        "packages/core/lib/merge-up.js",
+        "packages/core/lib/merge-up.test.js",
+        ".claude/lib/merge-up.js"
+      ],
+      "commit": null,
+      "started_at": "2026-11-28T19:47:50.241Z",
+      "completed_at": "2026-11-28T20:57:46.423Z",
+      "last_advanced": "2026-11-28T19:56:26.242Z"
+    },
+    "FIX-004": {
+      "description": "sync-head returns unjudged and onGreen, taking --rounds-left",
+      "phase": 1,
+      "status": "success",
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [
+        "packages/core/lib/merge-up.js",
+        "packages/core/lib/merge-up.test.js",
+        ".claude/lib/merge-up.js"
+      ],
+      "commit": null,
+      "started_at": "2026-11-28T19:47:50.241Z",
+      "completed_at": "2026-11-28T20:57:46.423Z",
+      "last_advanced": "2026-11-28T19:56:26.242Z"
+    },
+    "FIX-005": {
+      "description": "sync-head drops the run's own unpushed merge-in on divergence and reports redo-merge-in",
+      "phase": 1,
+      "status": "success",
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [
+        "packages/core/lib/merge-up.js",
+        "packages/core/lib/merge-up.test.js",
+        ".claude/lib/merge-up.js"
+      ],
+      "commit": null,
+      "started_at": "2026-11-28T19:47:50.241Z",
+      "completed_at": "2026-11-28T20:57:46.423Z",
+      "last_advanced": "2026-11-28T19:56:26.242Z"
+    },
+    "FIX-006": {
+      "description": "Merge contract reads sync-head's fields; update contract tests, seam test and the ship-build guide",
+      "phase": 1,
+      "status": "success",
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [
+        "packages/core/contracts/ship-primitive-merge.md",
+        ".claude/contracts/ship-primitive-merge.md",
+        "packages/core/contracts/ship-primitives.test.js",
+        "packages/core/lib/ship-build.seam.test.js",
+        "docs/guides/ship-build.md"
+      ],
+      "commit": null,
+      "started_at": "2026-11-28T19:47:50.241Z",
+      "completed_at": "2026-11-28T20:57:46.423Z",
+      "last_advanced": "2026-11-28T19:56:26.242Z"
+    },
+    "FIX-007": {
+      "description": "ship-sequencer.js writes every loop-on word into the saved snapshot",
+      "phase": 1,
+      "status": "success",
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [
+        "packages/core/lib/ship-sequencer.js",
+        ".claude/lib/ship-sequencer.js",
+        "packages/core/lib/ship-sequencer.test.js",
+        "packages/core/lib/ship-build.seam.test.js"
+      ],
+      "commit": null,
+      "started_at": "2026-11-28T19:47:50.241Z",
+      "completed_at": "2026-11-28T20:57:46.423Z",
+      "last_advanced": "2026-11-28T19:56:26.242Z"
+    }
+  },
+  "checkpoints": [
+    {
+      "phase": 1,
+      "commit": "cae9d3e9e655c75fcb332df54a76e297e48a2668",
+      "review": {
+        "findings": 0
+      },
+      "timestamp": "2026-11-28T20:58:55.516Z"
+    }
+  ],
+  "recovery": {
+    "interrupted": false,
+    "last_healthy_checkpoint": "cae9d3e9e655c75fcb332df54a76e297e48a2668",
+    "last_checkpoint_timestamp": "2026-11-28T20:58:55.516Z",
+    "interrupt_reason": null
+  },
+  "run_started_at": "2026-11-28T19:47:36.713Z",
+  "functional_verification": {
+    "prd_resolved": true,
+    "source_kind": "reproduction",
+    "prd_path": "docs/TRD/fix-merge-up-sync-head.md § Reproduction",
+    "derive_dispatched": true,
+    "environments": {
+      "local": {
+        "status": "usable",
+        "reason": "the working tree; jest, bats, pytest and node are present"
+      },
+      "fixtures": {
+        "status": "usable",
+        "reason": "claude CLI and scaffold script present"
+      },
+      "claude-artifacts": {
+        "status": "usable",
+        "reason": "Artifact tool available"
+      },
+      "github-live-test": {
+        "status": "usable",
+        "reason": "gh login present for the live-test repo"
+      },
+      "production": {
+        "status": "unusable",
+        "reason": "declared must not be touched"
+      }
+    },
+    "target": {
+      "environment": "local",
+      "source": "trd"
+    }
+  }
+}
