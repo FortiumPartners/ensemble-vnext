@@ -124,6 +124,21 @@
         "reason": "must not be touched"
       }
     },
-    "runs": []
+    "runs": [
+      {
+        "n": 1,
+        "command": "/implement-trd",
+        "started_at": "2026-11-28T19:49:40.175Z",
+        "scope": "full",
+        "outcome": "satisfied",
+        "finished_at": "2026-11-28T19:58:19.099Z",
+        "open": []
+      }
+    ]
+  },
+  "audit": {
+    "return": "passed, close deferred",
+    "runId": "wf_90a4968c-330",
+    "calls": 1
   }
 }

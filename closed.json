@@ -1,0 +1,13 @@
+{
+  "feature": "fix-dependabot-criticals",
+  "trd": "docs/TRD/fix-dependabot-criticals.md",
+  "closedAt": "2026-11-28T19:58:39Z",
+  "closedBy": "audit",
+  "note": null,
+  "audit": {
+    "verdict": "VERDICT: proceed with these caveats: no source supplied — fidelity and omission unchecked; no test asserts the new example pins or the archive removal; the Fly.io examples do ship with the plugin, so the TRD's \"nothing that ships changed\" premise needs your confirmation; one scaffold test failed intermittently under load and the cause is not yet known.",
+    "report": ".trd-state/fix-dependabot-criticals/audit-build-report.md",
+    "auditedCommit": "db32abba668930955e2884cf86cc8381a837b0b7",
+    "anchorCommit": "7e501042de5cfb44e103ee5e918765dcd04d510d"
+  }
+}

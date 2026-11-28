@@ -1,0 +1,125 @@
+{
+  "iteration": 1,
+  "criteria": [
+    {
+      "id": "FS-1",
+      "status": "met",
+      "tier1": "pass",
+      "artifact": ".trd-state/fix-dependabot-criticals/evidence/FS-1.txt",
+      "reason": "At HEAD d1e62c19, git ls-files counts 0 tracked files under test/evals/analysis-archive/ (481 at merge base d40e2245) and the folder no longer exists, so none of its lockfiles remain.",
+      "cause": null,
+      "provenAt": 1,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null,
+      "kind": null,
+      "settled": null,
+      "verificationDigest": null,
+      "causeKey": null,
+      "awaiting": null
+    },
+    {
+      "id": "FS-2",
+      "status": "met",
+      "tier1": "pass",
+      "artifact": ".trd-state/fix-dependabot-criticals/evidence/FS-2.txt",
+      "reason": "The Next.js example package.json pins next and eslint-config-next at 15.5.29, no lockfile is tracked beside it, and the GitHub Advisory Database returns 0 critical advisories for next@15.5.29 (control: 4 for the old 14.0.4).",
+      "cause": null,
+      "provenAt": 1,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null,
+      "kind": null,
+      "settled": null,
+      "verificationDigest": null,
+      "causeKey": null,
+      "awaiting": null
+    },
+    {
+      "id": "FS-3",
+      "status": "met",
+      "tier1": "pass",
+      "artifact": ".trd-state/fix-dependabot-criticals/evidence/FS-3.txt",
+      "reason": "The Django example requirements.txt pins Django==5.1.14 and the GitHub Advisory Database returns 0 critical advisories for Django@5.1.14 (control: 1 for the old 5.0.1).",
+      "cause": null,
+      "provenAt": 1,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null,
+      "kind": null,
+      "settled": null,
+      "verificationDigest": null,
+      "causeKey": null,
+      "awaiting": null
+    },
+    {
+      "id": "FS-4",
+      "status": "met",
+      "tier1": "pass",
+      "artifact": ".trd-state/fix-dependabot-criticals/evidence/FS-4.txt",
+      "reason": "Path-scoped diff under packages/full/ is 0 files for main...HEAD (merge base ceefddf6) and from d40e2245, with no uncommitted changes there. The artifact notes that the symlinks packages/full/skills-lib and packages/full/templates reach the changed flyio examples and shipped-hashes.json; those are the TRD-planned edits to reference examples and the hash list, not a change to the packages/full/ tree the criterion names.",
+      "cause": null,
+      "provenAt": 1,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null,
+      "kind": null,
+      "settled": null,
+      "verificationDigest": null,
+      "causeKey": null,
+      "awaiting": null
+    },
+    {
+      "id": "FS-5",
+      "status": "met",
+      "tier1": "pass",
+      "artifact": ".trd-state/fix-dependabot-criticals/evidence/FS-5.txt",
+      "reason": "bats test/integration/tests/plan-command.test.sh ran 6 of 6 ok, exit code 0.",
+      "cause": null,
+      "provenAt": 1,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null,
+      "kind": null,
+      "settled": null,
+      "verificationDigest": null,
+      "causeKey": null,
+      "awaiting": null
+    },
+    {
+      "id": "FS-6",
+      "status": "met",
+      "tier1": "pass",
+      "artifact": ".trd-state/fix-dependabot-criticals/evidence/FS-6.txt",
+      "reason": "check-test-suites.sh gathered 19 suites, 659 assertions passing, 0 failing, \"all suites gather and pass\", exit code 0.",
+      "cause": null,
+      "provenAt": 1,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null,
+      "kind": null,
+      "settled": null,
+      "verificationDigest": null,
+      "causeKey": null,
+      "awaiting": null
+    }
+  ],
+  "gapsClosed": [
+    0
+  ],
+  "outcome": "satisfied",
+  "causes": [],
+  "exercised": [
+    {
+      "iteration": 1,
+      "ids": [
+        "FS-1",
+        "FS-2",
+        "FS-3",
+        "FS-4",
+        "FS-5",
+        "FS-6"
+      ]
+    }
+  ]
+}
