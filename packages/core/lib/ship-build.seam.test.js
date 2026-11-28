@@ -1018,7 +1018,7 @@ describe('merge step: bringing the base in, then the gate, pr-head check and gh 
         expect(step.step.input.context.judgedHead).toBeUndefined();
         const roundsBefore = step.step.input.loop && step.step.input.loop.roundsLeft;
         const played = playMerge(s, { ...OPEN, step });
-        expect(played.sync).toMatchObject({ head: B, judged: 'none', moved: true, unjudged: true, onGreen: 'go-on' });
+        expect(played.sync).toMatchObject({ head: B, judged: 'none', moved: null, unjudged: true, onGreen: 'go-on' });
         expect(played.ciHeads).toEqual([B]); // unknown means wait, once
         // No judgedHead recorded: `moved` only means "not yet judged", so nothing is handed to the loop
         // and no issues line is added.
@@ -1048,7 +1048,7 @@ describe('merge step: bringing the base in, then the gate, pr-head check and gh 
         expect(step.step.input.context.judgedHead).toBe(gone);
         expect(step.step.input.loop.roundsLeft).toBeGreaterThan(0);
         const played = playMerge(s, { ...OPEN, step });
-        expect(played.sync).toMatchObject({ head: B, judged: gone, moved: true, unjudged: true, onGreen: 'go-on' });
+        expect(played.sync).toMatchObject({ head: B, judged: gone, moved: null, unjudged: true, onGreen: 'go-on' });
         expect(played.ciHeads).toEqual([B]);
         expect(played.moved).toBeUndefined();
         // The one sentence says the recorded head could not be resolved; it names no other writer.

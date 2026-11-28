@@ -43,13 +43,15 @@
  * REDO-MERGE-IN: on divergence, when every commit in HEAD that is on neither the tip nor the base
  * is a merge of the base into the tip's history (the run's own merge-in whose push never landed),
  * the branch is moved to the tip with `git reset --keep` (an uncommitted edit in the way refuses, as
- * does a file staged and then edited again, whose staged version the move would discard),
+ * does a file staged and then edited again, whose staged version the move would discard; what was
+ * staged is staged again after the move, since `--keep` rewrites the index),
  * and the merge step redoes the merge-in if GitHub still asks for one. Each dropped commit is first
  * kept at the local ref `refs/ensemble/dropped/<id>`: an unpushed hand merge has the same shape.
  * Returns {ok, branch, head, judged, moved, unjudged, sync, baseOnly, changed, onGreen, dropped,
- * issues}; `moved` is `head !== judged`.
+ * issues}; `moved` is `head !== judged`, and `null` when unjudged.
  *   unjudged  `judged` is `none` or does not resolve, even after a fetch: nobody's commits can be
- *             named, but `moved` stays true so CI is still waited on.
+ *             named, so `moved` is `null` (unknown, not "another writer pushed") and `changed`
+ *             is []; CI is still waited on, because the tip is not a judged head.
  *   onGreen   what to do once a wait on `head` is green: `go-on` (not moved, unjudged or base-only);
  *             else `moved` while `--rounds-left` (the fix loop's remaining rounds; absent is none) is
  *             above 0, else `merge-with-issue`.
@@ -135,9 +137,29 @@ function mergeInsToRedo(tip, baseRef, cwd) {
 }
 
 /**
+ * `git update-index -z --index-info` input that re-stages what `git diff --cached --raw -z` lists:
+ * each entry's staged mode and blob, or mode 0 (removal) for a staged deletion.
+ * @example stagedIndexInfo(':100644 100644 aaa bbb M\0src/a.js\0') // {entries: 1, input: '100644 bbb\tsrc/a.js\0', paths: ['src/a.js']}
+ * @returns {{entries: number, input: string, paths: string[]}}
+ */
+function stagedIndexInfo(rawZ) {
+  const parts = rawZ.split('\0');
+  let input = '';
+  const paths = [];
+  for (let i = 0; i + 1 < parts.length; i += 2) {
+    const meta = parts[i].replace(/^:/, '').split(' ');
+    const p = parts[i + 1];
+    if (meta.length < 5 || !p) continue;
+    input += `${meta[1]} ${meta[3]}\t${p}\0`;
+    paths.push(p);
+  }
+  return { entries: paths.length, input, paths };
+}
+
+/**
  * @param {{pr: number|string, base: string, judged: string, roundsLeft?: number|string, branch?: string, cwd?: string}} args
  * @example syncHead({ pr: 7, base: 'main', judged: 'none', roundsLeft: 1 })
- * @returns {{ok: boolean, reason?: string, branch?: string|null, head?: string|null, judged?: string, moved?: boolean, unjudged?: boolean,
+ * @returns {{ok: boolean, reason?: string, branch?: string|null, head?: string|null, judged?: string, moved?: boolean|null, unjudged?: boolean,
  *   sync?: string, baseOnly?: boolean, changed?: string[], onGreen?: 'go-on'|'moved'|'merge-with-issue', dropped?: string[], issues?: string[]}}
  */
 function syncHead(args) {
@@ -204,6 +226,18 @@ function syncHead(args) {
       const edited = new Set(names(unstaged.out));
       const both = names(staged.out).filter((p) => edited.has(p));
       if (both.length > 0) return fail(`could not move ${branch} to ${tip} to redo the merge-in: staged and then edited again, so the staged version would be lost: ${both.join(', ')}. Commit them or unstage them yourself`);
+      // What is staged, as index entries, so it is staged again after the move: `reset --keep` keeps
+      // these paths' content in the working tree (it refuses when the move touches one of them) but
+      // leaves them unstaged. Each line carries the staged mode and blob, or mode 0 for a deletion.
+      const raw = gitRun(['diff', '--cached', '--raw', '-z', '--no-renames', '--no-abbrev'], cwd);
+      if (!raw.ok) return fail(`could not move ${branch} to ${tip} to redo the merge-in: ${raw.err}`);
+      const indexInfo = stagedIndexInfo(raw.out);
+      // Intent-to-add entries (`git add -N`) are not in `diff --cached`; they show only as additions
+      // in the unstaged diff. `reset --keep` drops them (the file survives, untracked), so they are
+      // marked again after the move.
+      const itaR = gitRun(['diff', '--name-only', '-z', '--no-renames', '--diff-filter=A'], cwd);
+      if (!itaR.ok) return fail(`could not move ${branch} to ${tip} to redo the merge-in: ${itaR.err}`);
+      const intentToAdd = itaR.out.split('\0').filter(Boolean);
       // Kept before the move, so a dropped commit is never reachable only through the reflog.
       for (const id of dropped) {
         const k = gitRun(['update-ref', `refs/ensemble/dropped/${id}`, id], cwd);
@@ -212,6 +246,14 @@ function syncHead(args) {
       // --keep, never --hard: git refuses rather than overwrite an uncommitted edit.
       const reset = gitRun(['reset', '--keep', tip], cwd);
       if (!reset.ok) return fail(`could not move ${branch} to ${tip} to redo the merge-in: ${reset.err}`);
+      if (indexInfo.entries > 0) {
+        const re = run('git', ['update-index', '-z', '--index-info'], cwd, indexInfo.input);
+        if (!re.ok) return fail(`moved ${branch} to ${tip} to redo the merge-in, but could not stage again what was staged before (${indexInfo.paths.join(', ')}); the changes are in the working tree, unstaged: ${re.err}`);
+      }
+      if (intentToAdd.length > 0) {
+        const n = gitRun(['add', '--intent-to-add', '--', ...intentToAdd], cwd);
+        if (!n.ok) return fail(`moved ${branch} to ${tip} to redo the merge-in, but could not mark again as intent-to-add (${intentToAdd.join(', ')}); the files are in the working tree, untracked: ${n.err}`);
+      }
       sync = 'redo-merge-in';
       const refs = dropped.map((id) => `refs/ensemble/dropped/${id}`).join(', ');
       issues.push(`dropped this checkout's unpushed merge of ${a.base} (${dropped.join(', ')}) to take origin/${branch}; it is kept locally at ${refs}. If it was a hand merge or hand repair of ${a.base}, recover it from there`);
@@ -238,7 +280,10 @@ function syncHead(args) {
   // compared. Unresolvable (or `none`) is unknown, and unknown means wait.
   const judgedFull = a.judged === 'none' ? null : resolveCommit(a.judged, cwd).sha || null;
   const unjudged = !judgedFull;
-  const moved = tip !== judgedFull;
+  // Unjudged is not "another writer pushed": with nothing to compare the tip with, `moved` is null
+  // (unknown), never true. The caller still waits for CI on the tip, as it does on any head that is
+  // not the judged one.
+  const moved = unjudged ? null : tip !== judgedFull;
   let baseOnly = false;
   let changed = [];
   if (moved && judgedFull) {

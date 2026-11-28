@@ -299,8 +299,8 @@ describe('sync-head', () => {
     expect(sync(A).ok).toBe(false);
   });
 
-  test('(i) --judged none is moved', () => {
-    expect(sync('none')).toMatchObject({ ok: true, moved: true, judged: 'none', baseOnly: false });
+  test('(i) --judged none is not reported as moved: moved is null, unjudged', () => {
+    expect(sync('none')).toMatchObject({ ok: true, moved: null, unjudged: true, judged: 'none', baseOnly: false, changed: [] });
   });
 
   test('an abbreviated or upper-case --judged naming the tip is not moved', () => {
@@ -308,8 +308,8 @@ describe('sync-head', () => {
     expect(sync(A.toUpperCase())).toMatchObject({ ok: true, moved: false });
   });
 
-  test('an unresolvable --judged is moved, with no base excuse', () => {
-    expect(sync('deadbeefdeadbeef')).toMatchObject({ ok: true, moved: true, baseOnly: false });
+  test('an unresolvable --judged is not "another writer pushed": moved null, no base excuse', () => {
+    expect(sync('deadbeefdeadbeef')).toMatchObject({ ok: true, moved: null, unjudged: true, baseOnly: false, changed: [] });
   });
 
   const pushOther = (file) => {
@@ -320,12 +320,12 @@ describe('sync-head', () => {
 
   test.each(['deadbeefdeadbeef', 'dead'.repeat(10)])('an unresolvable recorded judged id %s is unjudged: go-on, and one sentence naming it', (id) => {
     const r = sync(id, { roundsLeft: '0' });
-    expect(r).toMatchObject({ ok: true, branch: 'feat', moved: true, unjudged: true, onGreen: 'go-on', dropped: [] });
+    expect(r).toMatchObject({ ok: true, branch: 'feat', moved: null, unjudged: true, onGreen: 'go-on', dropped: [] });
     expect(r.issues).toEqual([`the recorded judged head ${id} could not be resolved, so on green CI the merge goes ahead with no findings round for what changed since it`]);
   });
 
   test('--judged none is unjudged: go-on, with nothing to say', () => {
-    expect(sync('none', { roundsLeft: '1' })).toMatchObject({ ok: true, moved: true, unjudged: true, onGreen: 'go-on', issues: [] });
+    expect(sync('none', { roundsLeft: '1' })).toMatchObject({ ok: true, moved: null, unjudged: true, onGreen: 'go-on', issues: [] });
   });
 
   test('another writer\'s change with a round left is moved', () => {
@@ -499,6 +499,39 @@ describe('sync-head', () => {
       expect(g(local, 'show', ':src/a.js')).toBe('staged');
       expect(fs.readFileSync(path.join(local, 'src/a.js'), 'utf8')).toBe('edited again');
       expect(g(local, 'for-each-ref', 'refs/ensemble/dropped')).toBe('');
+    });
+
+    test('staged changes the move does not touch stay staged: a modification, a deletion and an addition', () => {
+      pushTo('main', 'src/base.js');
+      mergeLocally('main');
+      const B = peerPush();
+      write(local, 'src/a.js', 'staged modification');
+      write(local, 'src/new.js', 'staged new');
+      g(local, 'add', 'src/a.js', 'src/new.js');
+      g(local, 'rm', '-q', 'README.md');
+      const before = g(local, 'diff', '--cached', '--name-status');
+      const r = sync(A);
+      expect(r).toMatchObject({ ok: true, sync: 'redo-merge-in', head: B });
+      expect(g(local, 'rev-parse', 'HEAD')).toBe(B);
+      expect(g(local, 'diff', '--cached', '--name-status')).toBe(before);
+      expect(g(local, 'show', ':src/a.js')).toBe('staged modification');
+      expect(g(local, 'show', ':src/new.js')).toBe('staged new');
+      expect(fs.existsSync(path.join(local, 'README.md'))).toBe(false);
+    });
+
+    test('a file marked intent-to-add (git add -N) stays marked, with its content', () => {
+      pushTo('main', 'src/base.js');
+      mergeLocally('main');
+      const B = peerPush();
+      write(local, 'src/ita.js', 'intent');
+      g(local, 'add', '-N', 'src/ita.js');
+      const before = g(local, 'status', '--porcelain');
+      const r = sync(A);
+      expect(r).toMatchObject({ ok: true, sync: 'redo-merge-in', head: B });
+      expect(g(local, 'rev-parse', 'HEAD')).toBe(B);
+      expect(g(local, 'status', '--porcelain')).toBe(before);
+      expect(g(local, 'ls-files', 'src/ita.js')).toBe('src/ita.js');
+      expect(fs.readFileSync(path.join(local, 'src/ita.js'), 'utf8')).toBe('intent');
     });
 
     test('an uncommitted edit the move would overwrite is refused and survives', () => {

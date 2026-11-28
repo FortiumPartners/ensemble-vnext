@@ -100,7 +100,7 @@ stops the run.
 
 | `onGreen` | When | What `merge` does |
 |---|---|---|
-| `go-on` | The head did not move, only the base was merged in, or there is no judged head to compare with (none recorded, or one git cannot resolve, which gets a line in ISSUES) | Goes on to the custody gate; no loop round is spent |
+| `go-on` | The head did not move, only the base was merged in, or there is no judged head to compare with (none recorded, or one git cannot resolve, which gets a line in ISSUES; `sync-head` then reports `unjudged: true` and `moved: null`, never `moved: true`, because nothing says another writer pushed, and CI is still waited on) | Goes on to the custody gate; no loop round is spent |
 | `moved` | Another writer's commits, and a loop round is left | Returns `moved`: the loop collects findings on the new commits, fixes any, and hands `merge` out again, spending a round from the same `rounds` bound as `red` |
 | `merge-with-issue` | The same with no round left | The custody gate re-proves what the new commits affect and the merge goes ahead pinned to the new head, with one line in ISSUES saying so |
 

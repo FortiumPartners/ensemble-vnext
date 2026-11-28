@@ -68,7 +68,7 @@ names only the other two, and the fix works without it.
 - **sync-head output.** `{ ok, branch, head, judged, moved, unjudged, sync, baseOnly, changed,
   onGreen, dropped, issues }`. `--judged` is resolved with `custody.resolveCommit`, which fetches a
   full id this checkout lacks, so a judged head that was force-pushed over is compared rather than
-  called unknown. `unjudged` is true when `--judged` is `none` or still does not resolve; `moved` stays true then, so CI is still waited on. `onGreen` is what to do after a green
+  called unknown. `unjudged` is true when `--judged` is `none` or still does not resolve; `moved` is then `null` (unknown, which is not "another writer pushed"), and CI is still waited on, because the contract waits on every head that is not the judged one and polls the PR head when `moved` is true or `unjudged` is. `onGreen` is what to do after a green
   wait: `go-on` when not moved, unjudged, or base-only; otherwise `moved` when `--rounds-left` is a
   number above 0, else `merge-with-issue`. `--rounds-left <n|none>` is the loop's remaining rounds;
   absent means none. `issues` is a list of plain

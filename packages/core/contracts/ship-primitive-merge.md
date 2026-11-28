@@ -43,7 +43,9 @@ for `red`.
    `stop` with its `reason`, which names the remedy; nothing is repaired. A `MERGED` PR comes back
    `moved: false`, `onGreen: "go-on"` and touches nothing. Otherwise it has brought local to the
    branch's pushed tip and returns `head` (that tip), `sync`, `moved` (`head` is not
-   `context.judgedHead`), `unjudged` (no judged head is recorded, or it does not resolve),
+   `context.judgedHead`; `null` when `unjudged`, because there is nothing to compare the tip
+   with, which is not the same as another writer pushing), `unjudged` (no judged head is recorded,
+   or it does not resolve),
    `baseOnly`, `changed`, `onGreen`, `dropped` and `issues`. `sync` is `none`, `fast-forward`,
    `merged` or `redo-merge-in`: this checkout's merge of the base had never been pushed and the
    branch moved on without it, so it was dropped to take the tip (`dropped` holds the ids, each
@@ -51,7 +53,8 @@ for `red`.
    merges the base in again if GitHub still asks for it.
    Every sentence in `issues` goes into `data.issues` of this step's result, as it is, whichever
    result that is (`merged`, `red`, `moved` or any `stop`).
-   Keep `head`, `moved`, `onGreen` and `issues` for step 1. When `moved`, poll
+   Keep `head`, `moved`, `unjudged`, `onGreen` and `issues` for step 1. When `moved` is `true`,
+   or `unjudged` is `true` (`moved` is then `null`), poll
    `gh pr view <pr> --json headRefOid` up to 40 times, 15s apart (10 minutes), until it equals
    `head` (still different: `stop`): GitHub's head trails a push by about 80s, and `gh pr checks`
    reads checks on `headRefOid`, so a wait started earlier would judge the old head's checks and
@@ -135,7 +138,8 @@ for `red`.
      (`merged`, `red`, `moved`, and any `stop`) carries it as `data.resolution`, so `shipped.json`
      records the files, their class, the checks run, the re-proof scope and the failed-attempt count.
    Then, after whichever action ran, **wait for CI on every PR head that is not
-   `context.judgedHead`**: a head another session pushed (`moved` from step 0), a merge-in commit
+   `context.judgedHead`**: a head another session pushed (`moved` from step 0), any head when
+   step 0 said `unjudged` (there is no judged head, so the tip is not one), a merge-in commit
    this step pushed just now, or one pushed by an earlier attempt that stopped (a `--resume`
    included). A head equal to `context.judgedHead` is judged: do not wait on it, or a check the
    owner's bar accepted would turn into `red`; the same holds for a head `wait-ci` or
