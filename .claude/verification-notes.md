@@ -1789,3 +1789,9 @@ Reuse them; do not delete and recreate them. To pick up framework changes, re-ru
 - [ran] A `check` that fails twice then stops needs a third call: `fix`, `fix`, then `stop` (`failedAttempts` 2). After a `stop` the state is `stopped`, so `commit` answers "no resolution in progress", not "checks have not passed"; the latter wording appears after a `fix`.
 - [ran] FS-8 grep for `exec(` matches the regex `.exec(entry)` at merge-resolve.js:86; it is not a process call. Only two `spawnSync` calls exist, both with argument arrays.
 - [ran] `npx jest --no-watchman` on merge-resolve, ship-primitives and ship-build.seam tests: 220 passed, ~88s.
+
+## Exercising fix-dependabot-criticals (2026-11-28)
+
+- [ran] Advisory checks need no scanner: `gh api '/advisories?ecosystem=npm|pip&affects=<name>@<version>&severity=critical'` returns a JSON array (empty = none); query the pre-fix version too as a control (next@14.0.4 gave 4, Django@5.0.1 gave 1).
+- [ran] `packages/full/` holds symlinks (`skills-lib` -> packages/skills, `templates` -> packages/core/templates), so `git diff -- packages/full/` can print nothing while the content reachable through it changed; resolve the symlinks when a criterion asks whether shipped content moved.
+- [ran] `bash packages/core/scripts/check-test-suites.sh` took about 7 minutes here (19 suites, 659 assertions passing).
