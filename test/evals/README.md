@@ -1,7 +1,7 @@
 # Eval harness — DORMANT, not abandoned
 
-**Status: deliberately deferred. Do not delete. Do not treat any result in `results/` or
-`analysis-archive/` as current.**
+**Status: deliberately deferred. Do not delete. Do not treat any result in `results/` as
+current.**
 
 This framework answers *"is A better than B?"* — A/B comparison across variants with an Opus judge
 and Welch's t-test. It last ran on **2026-01-16**. Everything under `framework/`, `specs/`, and
@@ -28,6 +28,12 @@ the dynamic-workflow path against the prose path. Five hand-scored scenarios bea
 framework nobody trusts *for that one decision*, but the direction of travel is back toward this
 harness once the loop it measures has stopped moving.
 
+## The removed analysis archive
+
+`analysis-archive/`, the saved output of the January 2026 runs, was removed on 2026-11-28 to clear
+the Dependabot alerts raised against the lockfiles in its workspace snapshots. It is still in git
+history.
+
 ## Before reviving it
 
 The runner has drifted from the platform in at least these ways — check each before trusting a run:
@@ -42,9 +48,9 @@ The runner has drifted from the platform in at least these ways — check each b
 
 ## Not in CI
 
-Deliberately excluded, so a dormant harness cannot fail noisily. `.github/workflows/ci.yml`'s jest
-job ignores `test/evals/analysis-archive/` and `test/evals/results/`, and two framework suites
-(`judge.test.js`, `run-eval.test.js`) are in the known-failing list there.
+Deliberately excluded, so a dormant harness cannot fail noisily. The jest config in `package.json`
+ignores all of `test/evals/`, which `.github/workflows/ci.yml`'s jest job inherits, and
+`packages/core/scripts/check-test-suites.sh` skips the shell suites there.
 
 Revisit deliberately — most likely after item 8's keep-or-revert call, when there is a stable loop
 worth measuring.

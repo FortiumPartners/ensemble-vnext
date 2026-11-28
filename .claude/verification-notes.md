@@ -1790,6 +1790,11 @@ Reuse them; do not delete and recreate them. To pick up framework changes, re-ru
 - [ran] FS-8 grep for `exec(` matches the regex `.exec(entry)` at merge-resolve.js:86; it is not a process call. Only two `spawnSync` calls exist, both with argument arrays.
 - [ran] `npx jest --no-watchman` on merge-resolve, ship-primitives and ship-build.seam tests: 220 passed, ~88s.
 
+## Exercising fix-dependabot-criticals (2026-11-28)
+
+- [ran] Advisory checks need no scanner: `gh api '/advisories?ecosystem=npm|pip&affects=<name>@<version>&severity=critical'` returns a JSON array (empty = none); query the pre-fix version too as a control (next@14.0.4 gave 4, Django@5.0.1 gave 1).
+- [ran] `packages/full/` holds symlinks (`skills-lib` -> packages/skills, `templates` -> packages/core/templates), so `git diff -- packages/full/` can print nothing while the content reachable through it changed; resolve the symlinks when a criterion asks whether shipped content moved.
+- [ran] `bash packages/core/scripts/check-test-suites.sh` took about 7 minutes here (19 suites, 659 assertions passing).
 ## Exercising the Playwright-less Jest battery (fix-jest-battery-red-on-clean-main, 2026-11-28)
 
 - [ran] On Node 26.12.0, `env -u CI PLAYWRIGHT_BROWSERS_PATH=$(mktemp -d) npx jest <status + three design files>` runs in about 3s: 4 suites pass, 123 passed / 32 skipped, one "Skipping the browser tests" warning per design file. With `CI=1` the three design files give 32 failed / 56 passed; two of the 32 (the CLI render and `--floor-contrast` tests) show only "Expected: 0, Received: 2" (the CLI's missing-tool exit) rather than the ToolError text.

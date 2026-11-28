@@ -4,7 +4,7 @@ Production-ready Django template with Gunicorn, PostgreSQL, and Celery support.
 
 ## Features
 
-- ✅ Django 5.0 with production settings
+- ✅ Django 5.1 with production settings
 - ✅ Gunicorn WSGI server with optimal workers
 - ✅ PostgreSQL database integration
 - ✅ Celery for background tasks
@@ -96,12 +96,15 @@ flyctl secrets set SENTRY_DSN=https://...
 
 ```python
 import os
+from pathlib import Path
 from decouple import config
 import dj_database_url
 
+BASE_DIR = Path(__file__).resolve().parent.parent.parent
+
 SECRET_KEY = config('SECRET_KEY')
 DEBUG = False
-ALLOWED_HOSTS = ['*.fly.dev', 'yourdomain.com']
+ALLOWED_HOSTS = ['.fly.dev', 'yourdomain.com']
 
 # Database
 DATABASES = {
@@ -114,7 +117,10 @@ DATABASES = {
 # Static files
 STATIC_URL = '/static/'
 STATIC_ROOT = BASE_DIR / 'staticfiles'
-STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
+STORAGES = {
+    'default': {'BACKEND': 'django.core.files.storage.FileSystemStorage'},
+    'staticfiles': {'BACKEND': 'whitenoise.storage.CompressedManifestStaticFilesStorage'},
+}
 
 # Security
 SECURE_SSL_REDIRECT = True
@@ -269,7 +275,7 @@ flyctl ssh console -C "python -c 'import redis; r=redis.from_url(\"$REDIS_URL\")
 
 ## Resources
 
-- [Django Deployment Checklist](https://docs.djangoproject.com/en/5.0/howto/deployment/checklist/)
+- [Django Deployment Checklist](https://docs.djangoproject.com/en/5.1/howto/deployment/checklist/)
 - [Fly.io Django Guide](https://fly.io/docs/languages-and-frameworks/django/)
 - [Gunicorn Documentation](https://docs.gunicorn.org/)
 - [Celery Best Practices](https://docs.celeryq.dev/en/stable/userguide/tasks.html)
