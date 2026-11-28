@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "baseline": null,
+  "runs": {
+    "unit": {
+      "tree": "ceefddf6c8eee4354ed8a207065d5567938558a4+e7a0fdace96a",
+      "status": "fail",
+      "command": "npx jest",
+      "durationSeconds": 205,
+      "failures": [
+        "packages/core/hooks/status.test.js > Test suite failed to run",
+        "packages/core/lib/design-criteria.test.js > CLI › exits 1 with the message on stderr for an over-cap map",
+        "packages/core/lib/design-criteria.test.js > comparisonRows on the 12-board fixture › keeps the row for a deleted PNG and lists it in missing",
+        "packages/core/lib/design-criteria.test.js > comparisonRows on the 12-board fixture › throws on an over-cap map",
+        "packages/skills/design-setup/__tests__/skill-md.test.js > packages/skills/design-setup/SKILL.md › template.md (D5) › cp -RL (the scaffolding mechanism) dereferences it into a real file, never a link",
+        "packages/skills/ship-setup/__tests__/skill-md.test.js > template.md and the workflow link › cp -RL dereferences both into real files",
+        "packages/skills/verification-setup/__tests__/skill-md.test.js > packages/skills/verification-setup/SKILL.md › template.md (D5) › cp -RL (the scaffolding mechanism) dereferences it into a real file, never a link"
+      ],
+      "at": "2026-11-28T18:33:09.863Z"
+    },
+    "integration": {
+      "tree": "ceefddf6c8eee4354ed8a207065d5567938558a4+e7a0fdace96a",
+      "status": "pass",
+      "command": "bats test/integration/tests/plan-command.test.sh",
+      "durationSeconds": 2,
+      "failures": [],
+      "at": "2026-11-28T18:33:10.057Z"
+    }
+  }
+}

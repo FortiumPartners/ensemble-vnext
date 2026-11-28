@@ -1,0 +1,97 @@
+{
+  "version": "4.0.0",
+  "trd_file": "docs/TRD/fix-dependabot-criticals.md",
+  "trd_hash": "415c4849abfb8eacb9bfb2b7dabcc1a29d633f2af0ec72ae1f23c5bb32648190",
+  "branch": "feature/9-fix-dependabot-criticals",
+  "strategy": "bug-fix",
+  "phase_cursor": 1,
+  "tasks": {
+    "FIX-001": {
+      "description": "Delete eval archive, update README",
+      "phase": 1,
+      "status": "success",
+      "cycle_position": "complete",
+      "retry_count": 0,
+      "files_changed": [
+        "test/evals/README.md"
+      ],
+      "commit": "b498e1d358f8560b3c4c28f77a8d7683e514503a",
+      "completed_at": "2026-11-28T18:44:45.166Z",
+      "files_deleted": [
+        "test/evals/analysis-archive/"
+      ]
+    },
+    "FIX-002": {
+      "description": "Bump next, eslint-config-next, Django",
+      "phase": 1,
+      "status": "success",
+      "cycle_position": "complete",
+      "retry_count": 0,
+      "files_changed": [
+        "packages/skills/flyio/examples/nodejs-nextjs-web/package.json",
+        "packages/skills/flyio/examples/python-django-web/requirements.txt",
+        "packages/skills/flyio/examples/python-django-web/README.md",
+        "packages/skills/flyio/examples/README.md"
+      ],
+      "commit": "b498e1d358f8560b3c4c28f77a8d7683e514503a",
+      "completed_at": "2026-11-28T18:44:45.166Z"
+    },
+    "FIX-003": {
+      "description": "Append v4.17.12 shipped hashes",
+      "phase": 1,
+      "retry_count": 0,
+      "status": "success",
+      "cycle_position": "complete",
+      "files_changed": [
+        "packages/core/templates/shipped-hashes.json"
+      ],
+      "commit": "b498e1d358f8560b3c4c28f77a8d7683e514503a",
+      "completed_at": "2026-11-28T18:44:45.166Z"
+    }
+  },
+  "checkpoints": [
+    {
+      "phase": 1,
+      "commit": "b498e1d358f8560b3c4c28f77a8d7683e514503a",
+      "review": {
+        "findings": 0
+      },
+      "timestamp": "2026-11-28T18:44:45.166Z"
+    }
+  ],
+  "recovery": {},
+  "run_started_at": "2026-11-28T18:28:32.786Z",
+  "functional_verification": {
+    "prd_resolved": true,
+    "source_kind": "reproduction",
+    "prd_path": "docs/TRD/fix-dependabot-criticals.md ## Reproduction",
+    "derive_dispatched": true,
+    "target": {
+      "environment": "local",
+      "source": "trd"
+    },
+    "environments": {
+      "local": {
+        "status": "usable",
+        "reason": "working tree; jest, bats installed"
+      },
+      "fixtures": {
+        "status": "usable",
+        "reason": "claude and gh logins present"
+      },
+      "claude-artifacts": {
+        "status": "usable",
+        "reason": "Artifact tool available"
+      },
+      "github-live-test": {
+        "status": "usable",
+        "reason": "gh login present"
+      },
+      "production": {
+        "status": "unusable",
+        "reason": "must not be touched"
+      }
+    },
+    "runs": []
+  }
+}
