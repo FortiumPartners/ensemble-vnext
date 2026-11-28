@@ -30,7 +30,15 @@
  * The judgment half of `/plan` — investigating, root-causing, grounding, deciding
  * whether a criterion is checkable — stays prose, because it is judgment. This is
  * only the mechanical half.
+ *
+ * ONE DISK READ (issue #198). Before an implementing hand-off, plan() checks that the records
+ * covering the work exist under `root`: a docs-only run once left no TRD, so nothing could
+ * close it. It looks itself rather than taking a "TRD exists" flag, because a flag the model
+ * reports is not a deterministic guard. sweepChainNext() still reads nothing.
  */
+
+const fs = require('fs');
+const path = require('path');
 
 /** Which TRD section carries the success definition, per kind of work. */
 const VERIFICATION_SECTION = {
@@ -51,6 +59,12 @@ const VERIFICATION_SECTION = {
  *   otherwise identical other inputs (AC-F5.1/AC-F5.2).
  * @param {'defect'|'change'|'refactor'} [input.kind]
  * @param {string} [input.slug]                       for the chain argument
+ * @param {string} [input.root]  project root the record paths are checked against (default: the
+ *   current directory). Read only with `implement` and route 'plan': a missing
+ *   `docs/TRD/<slug>.md` (or, with `sweepList`, a missing sweep file, plus the TRD when
+ *   `coreTrd`) returns a STUCK ending with `notifyStatus: 'stuck'`, ahead of every other
+ *   ending. Example: `plan({ weight: 'trivial', route: 'plan', implement: true, slug: 'x' })`
+ *   with no `docs/TRD/x.md` does not chain.
  * @param {string|null} [input.neverUnattendedStatus] check-never-unattended's `status`;
  *   'invalid' (the §5b list could not be read) suppresses the chain even with empty hits.
  * @param {boolean} [input.sweepList]   a sweep list (`docs/plan/<slug>.sweep.md`) was written
@@ -78,6 +92,7 @@ function plan(input) {
     neverUnattendedStatus = null,
     sweepList = false,
     coreTrd = true,
+    root = process.cwd(),
   } = input || {};
 
   if (!['trivial', 'small', 'medium'].includes(weight)) {
@@ -106,6 +121,18 @@ function plan(input) {
       notify: true,
       verificationSection: VERIFICATION_SECTION[kind] || VERIFICATION_SECTION.defect,
     };
+  }
+
+  // Comes before both implementing roads and before the never-unattended endings: with no TRD
+  // there are no touched files to match, so neither a hit nor an unreadable list means anything.
+  if (implement === true) {
+    const records = [];
+    if (sweepList === true) records.push(`docs/plan/${slug}.sweep.md`);
+    if (sweepList !== true || coreTrd !== false) records.push(`docs/TRD/${slug}.md`);
+    const missing = records.filter((record) => !fs.existsSync(path.resolve(root, record)));
+    if (missing.length > 0) {
+      return refuseMissingRecord({ missing, writeTrd: sweepList !== true || coreTrd !== false, kind, slug });
+    }
   }
 
   // The sweep path owns its own ending. Going through finish() would say "re-run with
@@ -197,6 +224,17 @@ function finish({ writeTrd, reason, kind, slug }) {
     // completion signal depends on which way the command happened to finish.
     notify: true,
     verificationSection: VERIFICATION_SECTION[kind] || VERIFICATION_SECTION.defect,
+  };
+}
+
+/** The STUCK ending for an implementing hand-off whose record is not on disk. */
+function refuseMissingRecord({ missing, writeTrd, kind, slug }) {
+  const names = missing.join(' and ');
+  return {
+    ...finish({ writeTrd, reason: '', kind, slug }),
+    banner: '═══ COMMAND STUCK: /plan ═══',
+    bannerBody: `Reason: ${names} ${missing.length === 1 ? 'is' : 'are'} not on disk, so nothing is built.\nNext: re-run /plan with --implement, which writes ${names} before building.`,
+    notifyStatus: 'stuck',
   };
 }
 

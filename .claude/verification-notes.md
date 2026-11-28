@@ -1790,6 +1790,11 @@ Reuse them; do not delete and recreate them. To pick up framework changes, re-ru
 - [ran] FS-8 grep for `exec(` matches the regex `.exec(entry)` at merge-resolve.js:86; it is not a process call. Only two `spawnSync` calls exist, both with argument arrays.
 - [ran] `npx jest --no-watchman` on merge-resolve, ship-primitives and ship-build.seam tests: 220 passed, ~88s.
 
+## Exercising fix-dependabot-criticals (2026-11-28)
+
+- [ran] Advisory checks need no scanner: `gh api '/advisories?ecosystem=npm|pip&affects=<name>@<version>&severity=critical'` returns a JSON array (empty = none); query the pre-fix version too as a control (next@14.0.4 gave 4, Django@5.0.1 gave 1).
+- [ran] `packages/full/` holds symlinks (`skills-lib` -> packages/skills, `templates` -> packages/core/templates), so `git diff -- packages/full/` can print nothing while the content reachable through it changed; resolve the symlinks when a criterion asks whether shipped content moved.
+- [ran] `bash packages/core/scripts/check-test-suites.sh` took about 7 minutes here (19 suites, 659 assertions passing).
 ## Exercising the Playwright-less Jest battery (fix-jest-battery-red-on-clean-main, 2026-11-28)
 
 - [ran] On Node 26.12.0, `env -u CI PLAYWRIGHT_BROWSERS_PATH=$(mktemp -d) npx jest <status + three design files>` runs in about 3s: 4 suites pass, 123 passed / 32 skipped, one "Skipping the browser tests" warning per design file. With `CI=1` the three design files give 32 failed / 56 passed; two of the 32 (the CLI render and `--floor-contrast` tests) show only "Expected: 0, Received: 2" (the CLI's missing-tool exit) rather than the ToolError text.
@@ -1801,3 +1806,11 @@ Reuse them; do not delete and recreate them. To pick up framework changes, re-ru
 - [ran] Running a base commit's test files against branch libs: extract with `git archive HEAD packages/core packages/full/lib | tar -x -C <scratch>` (`cp -R` fails on chmod here), then `npx jest --no-watchman --config '{}' --rootDir <scratch>`.
 - [ran] fix-merge-up-sync-head regression pass (2026-11-28): to run the branch-base `merge-up.test.js` against current libraries, copy `packages/core/lib/*.js` flat (`cat`, not `cp -R`: chmod is refused in the scratchpad) beside a `{}` package.json, add `headRefName:'feat'` to its `gh` stub answer (without it 14 tests fail on the stub alone), then `npx jest --no-watchman --rootDir .`. Remaining failures: the two unjudged-is-`moved` tests (changed on purpose) and the `packages/full` symlink test (layout only).
 - [ran] fix-merge-up-sync-head (2026-11-28, at b762d49b): base-commit merge-up and record-files tests run in a full `git archive HEAD packages/core packages/full/lib` layout have no ENOENT layout failures; with only the gh stub answering `headRefName` they pass 60/62, the 2 failures being the unjudged-head `moved: true` expectations changed on purpose.
+## Exercising the /plan missing-TRD refusal (fix-plan-docs-only-closable, 2026-11-28)
+
+- [ran] No service needed: call plan() from .claude/lib/fix-plan.js with node -e from the repo root, and replay Step 7 in a scratch project root (copy .claude/lib and .claude/rules/verification.md, leave docs/TRD empty): check-never-unattended returns status invalid with raw "cannot read TRD ...", and plan() then returns the COMMAND STUCK banner naming docs/TRD/<slug>.md. check-never-unattended exits non-zero in that case.
+
+## Exercising `/plan --implement` on a docs-only change (fix-plan-docs-only-closable, 2026-11-28)
+
+- [ran] One slot, run in order: `/plan --implement <README edit>` (about 7.5 min; chains build, audit, a test-adding reconcile, verification, close), then `/audit-build` (about 6 min, re-opens and re-closes), then `/close-feature` (11s, "already closed"). Scaffold with an absolute `--plugin-dir`, then `git init` the slot (the scaffold does not). The pipeline's close nulls `.trd-state/current.json`, so evidence that /plan wrote the pointer must come from the transcript (the write call and a subagent's mid-run `cat`), not from the end state.
+- [ran] A fixture slot nested inside this checkout lets fixture audit verifiers read the ENCLOSING repo (a re-audit rejected a finding about objective "O3" sourced from it). Read-only here (no Edit/Write outside the slot), but expect such rejected findings.
