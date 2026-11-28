@@ -46,6 +46,14 @@ describe('plan.md always leaves a TRD', () => {
     expect(step7).toContain('Never get past the refusal by making the edits yourself');
   });
 
+  test('a spec-path retry re-locks the objectives', () => {
+    expect(step7).toContain('on the spec path, then Step 6a\'s `render-objectives` and `check`');
+  });
+
+  test('without --implement a missing TRD is written before plan() is called', () => {
+    expect(step7).toContain('on a run without `--implement` whose `raw` starts `cannot read TRD`');
+  });
+
   test('the notify row passes notifyStatus rather than a fixed "complete"', () => {
     expect(step7).toContain('notify-complete.sh "plan" "<status>"');
     expect(step7).toContain('`notifyStatus` when `plan()` returns one');

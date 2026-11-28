@@ -333,6 +333,7 @@ describe('fix-plan: an implementing hand-off needs its record on disk', () => {
       expectRefused(r);
       expect(r.writeTrd).toBe(true);
       expect(r.bannerBody).toContain(TRD);
+      expect(r.bannerBody).toMatch(/^Reason: .*\nNext: /);
       expect(r.verificationSection).toBe(VERIFICATION_SECTION.defect);
     }
   });

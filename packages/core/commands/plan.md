@@ -495,7 +495,7 @@ JSON
 any valid value (`"trivial"` is fine; no weight is ever decided at `route:'prd'`). **Read
 `chainSkill` from the result and dispatch on it; do not decide independently that the next
 call is `create-prd`.** This is the same decide/execute split that already governs the
-implement chain (`fix-plan.js:93-111` decides, this command performs) — one path, two halves.
+implement chain (`plan()` in `fix-plan.js` decides, this command performs) — one path, two halves.
 
 For `route:'prd'`, `plan()` returns `chainSkill: 'create-prd'` with `chainArgs` set to the
 investigation record's own path. `create-prd.md` carries `disable-model-invocation: true` —
@@ -1168,8 +1168,10 @@ node .claude/lib/functional-verification.js check-never-unattended docs/TRD/<slu
 This prints `{ hits, status, raw, touches }`. `status: 'invalid'` means the check could not be
 made: §5b could not be read, or the TRD itself could not (`cannot read TRD ...` in `raw`). Name
 `raw` in the readout and **still make the `plan()` call below**, passing that status: only
-`plan()` looks for a missing TRD and returns the right ending. On `invalid`, whatever `plan()`
-returns, **stop here; do not chain into `/implement-trd`**; the one way on is the missing-record
+`plan()` looks for a missing TRD and returns the right ending. It looks only with
+`"implement": true`, so on a run without `--implement` whose `raw` starts `cannot read TRD`,
+first write the TRD as the missing-record retry below describes and re-run this check. On
+`invalid`, whatever `plan()` returns, **stop here; do not chain into `/implement-trd`**; the one way on is the missing-record
 retry below, which re-runs this check. `status: 'absent'` means the project has no §5b at all — proceed, but add one readout
 line: "no never-unattended list declared — run `/verification-setup`." `status: 'none'` and
 `status: 'declared'` with an empty `hits` both mean no brake; say nothing extra.
@@ -1215,7 +1217,8 @@ missing-record refusal, below the table):
 **The missing-record refusal** (`notifyStatus: "stuck"`, a `COMMAND STUCK` banner naming a file
 that is not on disk) is recoverable once. Do not emit that banner or run `notify` yet. Write the
 missing record the way this command writes it (the TRD per Step 5, with the checks this weight
-earns; the sweep file with `render-sweep`, §2g), re-run the never-unattended check above, and call
+earns; the sweep file with `render-sweep`, §2g; on the spec path, then Step 6a's
+`render-objectives` and `check`), re-run the never-unattended check above, and call
 `plan()` once more with the new result. Do what the second call returns; if it refuses again, end
 with its `COMMAND STUCK` banner and `stuck` signal. Never get past the refusal by making the edits
 yourself.

@@ -233,7 +233,7 @@ function refuseMissingRecord({ missing, writeTrd, kind, slug }) {
   return {
     ...finish({ writeTrd, reason: '', kind, slug }),
     banner: '═══ COMMAND STUCK: /plan ═══',
-    bannerBody: `Reason: ${names} ${missing.length === 1 ? 'is' : 'are'} not on disk, so nothing is built. Next: write ${names}, then run the hand-off again.`,
+    bannerBody: `Reason: ${names} ${missing.length === 1 ? 'is' : 'are'} not on disk, so nothing is built.\nNext: write ${names}, then run the hand-off again.`,
     notifyStatus: 'stuck',
   };
 }
