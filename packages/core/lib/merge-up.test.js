@@ -321,7 +321,7 @@ describe('sync-head', () => {
   test.each(['deadbeefdeadbeef', 'dead'.repeat(10)])('an unresolvable recorded judged id %s is unjudged: go-on, and one sentence naming it', (id) => {
     const r = sync(id, { roundsLeft: '0' });
     expect(r).toMatchObject({ ok: true, branch: 'feat', moved: true, unjudged: true, onGreen: 'go-on', dropped: [] });
-    expect(r.issues).toEqual([`the recorded judged head ${id} could not be resolved, so no findings were collected on what changed since it`]);
+    expect(r.issues).toEqual([`the recorded judged head ${id} could not be resolved, so on green CI the merge goes ahead with no findings round for what changed since it`]);
   });
 
   test('--judged none is unjudged: go-on, with nothing to say', () => {
@@ -482,6 +482,22 @@ describe('sync-head', () => {
       expect(r.ok).toBe(false);
       expect(r.reason).toMatch(/could not keep/);
       expect(g(local, 'rev-parse', 'HEAD')).toBe(M);
+      expect(g(local, 'for-each-ref', 'refs/ensemble/dropped')).toBe('');
+    });
+
+    test('a file staged and then edited again is refused, and both versions survive', () => {
+      pushTo('main', 'src/base.js');
+      const L = mergeLocally('main');
+      peerPush();
+      write(local, 'src/a.js', 'staged'); // the move itself does not touch src/a.js
+      g(local, 'add', 'src/a.js');
+      write(local, 'src/a.js', 'edited again');
+      const r = sync(A);
+      expect(r.ok).toBe(false);
+      expect(r.reason).toMatch(/could not move[^]*src\/a\.js/);
+      expect(g(local, 'rev-parse', 'HEAD')).toBe(L);
+      expect(g(local, 'show', ':src/a.js')).toBe('staged');
+      expect(fs.readFileSync(path.join(local, 'src/a.js'), 'utf8')).toBe('edited again');
       expect(g(local, 'for-each-ref', 'refs/ensemble/dropped')).toBe('');
     });
 

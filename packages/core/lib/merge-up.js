@@ -42,7 +42,8 @@
  * `redo-merge-in`, back to the tip. Other local-only commits are a conflict.
  * REDO-MERGE-IN: on divergence, when every commit in HEAD that is on neither the tip nor the base
  * is a merge of the base into the tip's history (the run's own merge-in whose push never landed),
- * the branch is moved to the tip with `git reset --keep` (an uncommitted edit in the way refuses),
+ * the branch is moved to the tip with `git reset --keep` (an uncommitted edit in the way refuses, as
+ * does a file staged and then edited again, whose staged version the move would discard),
  * and the merge step redoes the merge-in if GitHub still asks for one. Each dropped commit is first
  * kept at the local ref `refs/ensemble/dropped/<id>`: an unpushed hand merge has the same shape.
  * Returns {ok, branch, head, judged, moved, unjudged, sync, baseOnly, changed, onGreen, dropped,
@@ -195,6 +196,14 @@ function syncHead(args) {
       if (!ff.ok) return fail(`could not fast-forward to ${tip}: ${ff.err}`);
       sync = 'fast-forward';
     } else if ((dropped = mergeInsToRedo(tip, `refs/remotes/origin/${a.base}`, cwd)).length > 0) {
+      // `reset --keep` keeps the working tree but rewrites the whole index, so a path staged and then
+      // edited again would lose its staged version even when the move does not touch it.
+      const staged = gitRun(['diff', '--cached', '--name-only', '--no-renames'], cwd);
+      const unstaged = gitRun(['diff', '--name-only', '--no-renames'], cwd);
+      if (!staged.ok || !unstaged.ok) return fail(`could not move ${branch} to ${tip} to redo the merge-in: ${staged.err || unstaged.err}`);
+      const edited = new Set(names(unstaged.out));
+      const both = names(staged.out).filter((p) => edited.has(p));
+      if (both.length > 0) return fail(`could not move ${branch} to ${tip} to redo the merge-in: staged and then edited again, so the staged version would be lost: ${both.join(', ')}. Commit them or unstage them yourself`);
       // Kept before the move, so a dropped commit is never reachable only through the reflog.
       for (const id of dropped) {
         const k = gitRun(['update-ref', `refs/ensemble/dropped/${id}`, id], cwd);
@@ -246,10 +255,10 @@ function syncHead(args) {
   // Conditional wording: the caller records it before the wait, which may still come back red.
   if (onGreen === 'merge-with-issue') {
     // `tip` is not named as the merged head: the merge step may push a merge-in on top of it.
-    issues.push(`no fix-loop round is left, so on green CI the merge goes ahead with another writer's commits (since ${judgedFull}, branch tip ${tip}) and no findings collected on them`);
+    issues.push(`no fix-loop round is available, so on green CI the merge goes ahead with another writer's commits (since ${judgedFull}, branch tip ${tip}) and no findings collected on them`);
   }
   if (unjudged && a.judged !== 'none') {
-    issues.push(`the recorded judged head ${a.judged} could not be resolved, so no findings were collected on what changed since it`);
+    issues.push(`the recorded judged head ${a.judged} could not be resolved, so on green CI the merge goes ahead with no findings round for what changed since it`);
   }
   return { ok: true, branch, head: tip, judged: a.judged, moved, unjudged, sync, baseOnly, changed, onGreen, dropped, issues };
 }
