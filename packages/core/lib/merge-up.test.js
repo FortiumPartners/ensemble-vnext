@@ -519,19 +519,68 @@ describe('sync-head', () => {
       expect(fs.existsSync(path.join(local, 'README.md'))).toBe(false);
     });
 
-    test('a file marked intent-to-add (git add -N) stays marked, with its content', () => {
+    // Intent-to-add entries cannot survive the move, so any of them stops it before anything changes.
+    test.each([
+      ['from the top of the checkout', '.', 'src/ita.js', false],
+      ['from a subdirectory', 'src', 'src/ita.js', false],
+      ['outside the subdirectory, with diff.relative set', 'src', 'docs/ita.md', true],
+      ['whose name is also a glob over an untracked file', '.', 'src/[ab].js', false],
+      ['whose working copy was then deleted', '.', 'src/gone.js', false, () => fs.unlinkSync(path.join(local, 'src/gone.js'))],
+      ['also marked skip-worktree', '.', 'src/ita.js', false, () => g(local, 'update-index', '--skip-worktree', 'src/ita.js')],
+      ['also marked assume-unchanged', '.', 'src/ita.js', false, () => g(local, 'update-index', '--assume-unchanged', 'src/ita.js')],
+    ])('an intent-to-add (git add -N) file %s is refused by name, and nothing changes', (_, dir, ita, relative, then = () => {}) => {
+      pushTo('main', 'src/base.js');
+      const L = mergeLocally('main');
+      peerPush();
+      write(local, ita, 'intent');
+      g(local, '--literal-pathspecs', 'add', '-N', ita);
+      then();
+      write(local, 'src/b.js', 'untracked');
+      if (relative) g(local, 'config', 'diff.relative', 'true');
+      const state = () => ['status --porcelain', 'diff --no-relative', 'diff --cached --no-relative', 'ls-files --stage -v'].map((c) => g(local, ...c.split(' ')));
+      const before = state();
+      const r = sync(A, { cwd: path.join(local, dir) });
+      expect(r.ok).toBe(false);
+      expect(r.reason).toMatch(/could not move[^]*intent-to-add[^]*Add or unstage/);
+      expect(r.reason).toContain(ita);
+      expect(r.reason).not.toContain('src/b.js');
+      expect(g(local, 'rev-parse', 'HEAD')).toBe(L);
+      expect(state()).toEqual(before);
+      expect(g(local, 'for-each-ref', 'refs/ensemble/dropped')).toBe('');
+    });
+
+    // A path HEAD already has lists as a staged change, not an addition, once it is intent-to-add.
+    test.each([
+      ['with content in HEAD', 'src/a.js'],
+      ['that is empty in HEAD', 'src/empty.js'],
+    ])('an intent-to-add entry over a tracked file %s is refused as intent-to-add', (_, ita) => {
+      commit(local, 'src/empty.js', '');
+      g(local, 'push', '-q', 'origin', 'feat');
+      g(other, 'pull', '-q', '--ff-only', 'origin', 'feat');
+      pushTo('main', 'src/base.js');
+      const L = mergeLocally('main');
+      peerPush();
+      g(local, 'rm', '-q', '--cached', ita);
+      g(local, 'add', '-N', ita);
+      const before = g(local, 'status', '--porcelain');
+      const r = sync(A);
+      expect(r.ok).toBe(false);
+      expect(r.reason).toMatch(/could not move[^]*intent-to-add[^]*Add or unstage/);
+      expect(r.reason).toContain(ita);
+      expect(g(local, 'rev-parse', 'HEAD')).toBe(L);
+      expect(g(local, 'status', '--porcelain')).toBe(before);
+      expect(g(local, 'for-each-ref', 'refs/ensemble/dropped')).toBe('');
+    });
+
+    test('from a subdirectory with diff.relative set, staged changes outside it stay staged', () => {
       pushTo('main', 'src/base.js');
       mergeLocally('main');
       const B = peerPush();
-      write(local, 'src/ita.js', 'intent');
-      g(local, 'add', '-N', 'src/ita.js');
-      const before = g(local, 'status', '--porcelain');
-      const r = sync(A);
-      expect(r).toMatchObject({ ok: true, sync: 'redo-merge-in', head: B });
-      expect(g(local, 'rev-parse', 'HEAD')).toBe(B);
-      expect(g(local, 'status', '--porcelain')).toBe(before);
-      expect(g(local, 'ls-files', 'src/ita.js')).toBe('src/ita.js');
-      expect(fs.readFileSync(path.join(local, 'src/ita.js'), 'utf8')).toBe('intent');
+      write(local, 'README.md', 'staged');
+      g(local, 'add', 'README.md');
+      g(local, 'config', 'diff.relative', 'true');
+      expect(sync(A, { cwd: path.join(local, 'src') })).toMatchObject({ ok: true, sync: 'redo-merge-in', head: B });
+      expect(g(local, 'show', ':README.md')).toBe('staged');
     });
 
     test('an uncommitted edit the move would overwrite is refused and survives', () => {

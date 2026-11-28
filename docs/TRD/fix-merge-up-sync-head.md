@@ -135,6 +135,7 @@ none
 | FIX-006 | Merge contract reads sync-head's fields; update contract tests, seam test and the ship-build guide | O1, O2, O3 | FIX-005 | Step 0 passes no `--branch`/`--trd`, passes `--rounds-left`, and asks `gh` for no branch name of its own; the green-wait paragraph acts on `onGreen` and no longer conditions on whether `context.judgedHead` is recorded; step 0 names `redo-merge-in`; every sentence in `issues` goes into `data.issues` of the step's result; seam test plays `onGreen` and adds an unresolvable-judgedHead case (no `moved`, no round, no issues line) and a failed-push-then-peer-push resume that ends merged; guide's "A moved head" paragraph no longer says nothing is reset; `.claude/contracts` copy identical; `npx jest packages/core/contracts/ship-primitives.test.js packages/core/lib/ship-build.seam.test.js` passes |
 | FIX-007 | ship-sequencer.js writes every loop-on word into the saved snapshot | O3 | None | New test in ship-sequencer.test.js, failing before: after `start` with a `red, moved` contract, `shipped.json` has `loop.on` equal to `["red","moved"]`; a record hand-edited to the old string `"red"` still loops on `moved`; `.claude/lib` copy identical |
 | AMEND-001 | [test-gap] No test pins the two parent-ancestry conditions of the redo-merge-in rule (first parent in the tip's history, second in the base's), and no test covers stacked unpushed merge-ins, which must still stop the run — promoted from a gap discovery found by audit-build — find and fix every instance of this weakness across the feature's touched files, and list each one fixed (observed: packages/core/lib/merge-up.js mergeInsToRedo lines 127-134 (isAncestor(first, tip) && isAncestor(second, baseRef)); packages/core/lib/merge-up.test.js describe 'an unpushed merge-in on a diverged branch' (lines 376-452) has no stacked case, and its 'not the base' case also leaves a single-parent side commit in range. Mutation re-run on a scratch worktree with both clauses deleted: 5 passed, 0 fail) | amendment — no objective recorded | None | [test-gap] No test pins the two parent-ancestry conditions of the redo-merge-in rule (first parent in the tip's history, second in the base's), and no test covers stacked unpushed merge-ins, which must still stop the run no longer holds |
+| AMEND-002 | sync-head redo-merge-in: stop restoring intent-to-add (git add -N) entries; when any exist return ok:false naming them before any ref or index change; detect repo-wide from any cwd (--no-relative); failing-first tests (subdirectory; src/[ab].js beside untracked src/b.js) (`packages/core/lib/merge-up.js`, `packages/core/lib/merge-up.test.js`, `.claude/lib/merge-up.js`) — promoted from a gap discovery found by verify-build --fix [plan:B1 @ 2026-11-28T22:08:57Z] (observed: verification-plan.md blocker B1; FS-6 iteration 3) | plan blocker B1 | None | sync-head redo-merge-in: stop restoring intent-to-add (git add -N) entries; when any exist return ok:false naming them before any ref or index change; detect repo-wide from any cwd (--no-relative); failing-first tests (subdirectory; src/[ab].js beside untracked src/b.js) no longer holds |
 
 ## Task Grounding
 
@@ -192,6 +193,10 @@ none
 - **Touches:** `packages/core/lib/merge-up.test.js`
 - **Reuse:** the describe block "an unpushed merge-in on a diverged branch" and its two-clone helpers. [read]
 - **Careful:** each new test must fail when the ancestry clause it pins is deleted from `mergeInsToRedo`, and pass with it. Tests only; no behaviour change.
+
+### AMEND-002
+
+- **Touches:** `packages/core/lib/merge-up.js`, `packages/core/lib/merge-up.test.js`, `.claude/lib/merge-up.js`
 
 ## Could Not Verify
 

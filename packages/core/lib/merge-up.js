@@ -43,8 +43,9 @@
  * REDO-MERGE-IN: on divergence, when every commit in HEAD that is on neither the tip nor the base
  * is a merge of the base into the tip's history (the run's own merge-in whose push never landed),
  * the branch is moved to the tip with `git reset --keep` (an uncommitted edit in the way refuses, as
- * does a file staged and then edited again, whose staged version the move would discard; what was
- * staged is staged again after the move, since `--keep` rewrites the index),
+ * does a file staged and then edited again, whose staged version the move would discard, and any
+ * intent-to-add (`git add -N`) entry, which the move would unmark; what was staged is staged again
+ * after the move, since `--keep` rewrites the index),
  * and the merge step redoes the merge-in if GitHub still asks for one. Each dropped commit is first
  * kept at the local ref `refs/ensemble/dropped/<id>`: an unpushed hand merge has the same shape.
  * Returns {ok, branch, head, judged, moved, unjudged, sync, baseOnly, changed, onGreen, dropped,
@@ -137,6 +138,24 @@ function mergeInsToRedo(tip, baseRef, cwd) {
 }
 
 /**
+ * The paths whose record differs between two `git diff --name-status -z --no-renames` listings,
+ * including a path only one of them has.
+ * @example pathsThatDiffer('A\0new\0D\0gone\0', 'D\0gone\0') // ['new']
+ * @returns {string[]} sorted paths
+ */
+function pathsThatDiffer(oneZ, otherZ) {
+  const records = (z) => {
+    const parts = z.split('\0');
+    const byPath = new Map();
+    for (let i = 0; i + 1 < parts.length; i += 2) byPath.set(parts[i + 1], parts[i]);
+    return byPath;
+  };
+  const one = records(oneZ);
+  const other = records(otherZ);
+  return [...new Set([...one.keys(), ...other.keys()])].filter((p) => one.get(p) !== other.get(p)).sort();
+}
+
+/**
  * `git update-index -z --index-info` input that re-stages what `git diff --cached --raw -z` lists:
  * each entry's staged mode and blob, or mode 0 (removal) for a staged deletion.
  * @example stagedIndexInfo(':100644 100644 aaa bbb M\0src/a.js\0') // {entries: 1, input: '100644 bbb\tsrc/a.js\0', paths: ['src/a.js']}
@@ -218,10 +237,21 @@ function syncHead(args) {
       if (!ff.ok) return fail(`could not fast-forward to ${tip}: ${ff.err}`);
       sync = 'fast-forward';
     } else if ((dropped = mergeInsToRedo(tip, `refs/remotes/origin/${a.base}`, cwd)).length > 0) {
+      // Intent-to-add entries (`git add -N`): `reset --keep` would unmark them, so any of them refuses
+      // before a ref or the index changes. Read from the index (the working copy may be deleted, or
+      // hidden by skip-worktree or assume-unchanged): they are the paths whose staged record differs
+      // between git's two views of such entries, new or already in HEAD.
+      const list = (view) => gitRun(['diff', '--cached', '--name-status', '-z', '--no-renames', '--no-relative', view], cwd);
+      const shown = list('--ita-visible-in-index');
+      const hidden = list('--ita-invisible-in-index');
+      if (!shown.ok || !hidden.ok) return fail(`could not move ${branch} to ${tip} to redo the merge-in: ${shown.err || hidden.err}`);
+      const intentToAdd = pathsThatDiffer(shown.out, hidden.out);
+      if (intentToAdd.length > 0) return fail(`could not move ${branch} to ${tip} to redo the merge-in: marked intent-to-add (git add -N), and the move would unmark them: ${intentToAdd.join(', ')}. Add or unstage them yourself`);
       // `reset --keep` keeps the working tree but rewrites the whole index, so a path staged and then
       // edited again would lose its staged version even when the move does not touch it.
-      const staged = gitRun(['diff', '--cached', '--name-only', '--no-renames'], cwd);
-      const unstaged = gitRun(['diff', '--name-only', '--no-renames'], cwd);
+      // --no-relative on every listing: diff.relative would narrow it to the caller's subdirectory.
+      const staged = gitRun(['diff', '--cached', '--name-only', '--no-renames', '--no-relative'], cwd);
+      const unstaged = gitRun(['diff', '--name-only', '--no-renames', '--no-relative'], cwd);
       if (!staged.ok || !unstaged.ok) return fail(`could not move ${branch} to ${tip} to redo the merge-in: ${staged.err || unstaged.err}`);
       const edited = new Set(names(unstaged.out));
       const both = names(staged.out).filter((p) => edited.has(p));
@@ -229,15 +259,9 @@ function syncHead(args) {
       // What is staged, as index entries, so it is staged again after the move: `reset --keep` keeps
       // these paths' content in the working tree (it refuses when the move touches one of them) but
       // leaves them unstaged. Each line carries the staged mode and blob, or mode 0 for a deletion.
-      const raw = gitRun(['diff', '--cached', '--raw', '-z', '--no-renames', '--no-abbrev'], cwd);
+      const raw = gitRun(['diff', '--cached', '--raw', '-z', '--no-renames', '--no-abbrev', '--no-relative'], cwd);
       if (!raw.ok) return fail(`could not move ${branch} to ${tip} to redo the merge-in: ${raw.err}`);
       const indexInfo = stagedIndexInfo(raw.out);
-      // Intent-to-add entries (`git add -N`) are not in `diff --cached`; they show only as additions
-      // in the unstaged diff. `reset --keep` drops them (the file survives, untracked), so they are
-      // marked again after the move.
-      const itaR = gitRun(['diff', '--name-only', '-z', '--no-renames', '--diff-filter=A'], cwd);
-      if (!itaR.ok) return fail(`could not move ${branch} to ${tip} to redo the merge-in: ${itaR.err}`);
-      const intentToAdd = itaR.out.split('\0').filter(Boolean);
       // Kept before the move, so a dropped commit is never reachable only through the reflog.
       for (const id of dropped) {
         const k = gitRun(['update-ref', `refs/ensemble/dropped/${id}`, id], cwd);
@@ -249,10 +273,6 @@ function syncHead(args) {
       if (indexInfo.entries > 0) {
         const re = run('git', ['update-index', '-z', '--index-info'], cwd, indexInfo.input);
         if (!re.ok) return fail(`moved ${branch} to ${tip} to redo the merge-in, but could not stage again what was staged before (${indexInfo.paths.join(', ')}); the changes are in the working tree, unstaged: ${re.err}`);
-      }
-      if (intentToAdd.length > 0) {
-        const n = gitRun(['add', '--intent-to-add', '--', ...intentToAdd], cwd);
-        if (!n.ok) return fail(`moved ${branch} to ${tip} to redo the merge-in, but could not mark again as intent-to-add (${intentToAdd.join(', ')}); the files are in the working tree, untracked: ${n.err}`);
       }
       sync = 'redo-merge-in';
       const refs = dropped.map((id) => `refs/ensemble/dropped/${id}`).join(', ');
