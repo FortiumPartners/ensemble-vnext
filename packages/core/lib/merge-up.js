@@ -118,6 +118,8 @@ function decide(args) {
 }
 
 const gitRun = (args, cwd) => run('git', args, cwd);
+// A submodule's `ignore = all` hides its pointer from `git diff`, staged or committed; this shows it.
+const SEE_SUBMODULES = '--ignore-submodules=dirty';
 const names = (out) => out.split('\n').filter(Boolean);
 const isAncestor = (a, b, cwd) => gitRun(['merge-base', '--is-ancestor', a, b], cwd).ok;
 
@@ -241,7 +243,7 @@ function syncHead(args) {
       // before a ref or the index changes. Read from the index (the working copy may be deleted, or
       // hidden by skip-worktree or assume-unchanged): they are the paths whose staged record differs
       // between git's two views of such entries, new or already in HEAD.
-      const list = (view) => gitRun(['diff', '--cached', '--name-status', '-z', '--no-renames', '--no-relative', view], cwd);
+      const list = (view) => gitRun(['diff', '--cached', '--name-status', '-z', '--no-renames', '--no-relative', SEE_SUBMODULES, view], cwd);
       const shown = list('--ita-visible-in-index');
       const hidden = list('--ita-invisible-in-index');
       if (!shown.ok || !hidden.ok) return fail(`could not move ${branch} to ${tip} to redo the merge-in: ${shown.err || hidden.err}`);
@@ -250,8 +252,8 @@ function syncHead(args) {
       // `reset --keep` keeps the working tree but rewrites the whole index, so a path staged and then
       // edited again would lose its staged version even when the move does not touch it.
       // --no-relative on every listing: diff.relative would narrow it to the caller's subdirectory.
-      const staged = gitRun(['diff', '--cached', '--name-only', '--no-renames', '--no-relative'], cwd);
-      const unstaged = gitRun(['diff', '--name-only', '--no-renames', '--no-relative'], cwd);
+      const staged = gitRun(['diff', '--cached', '--name-only', '--no-renames', '--no-relative', SEE_SUBMODULES], cwd);
+      const unstaged = gitRun(['diff', '--name-only', '--no-renames', '--no-relative', SEE_SUBMODULES], cwd);
       if (!staged.ok || !unstaged.ok) return fail(`could not move ${branch} to ${tip} to redo the merge-in: ${staged.err || unstaged.err}`);
       const edited = new Set(names(unstaged.out));
       const both = names(staged.out).filter((p) => edited.has(p));
@@ -259,7 +261,7 @@ function syncHead(args) {
       // What is staged, as index entries, so it is staged again after the move: `reset --keep` keeps
       // these paths' content in the working tree (it refuses when the move touches one of them) but
       // leaves them unstaged. Each line carries the staged mode and blob, or mode 0 for a deletion.
-      const raw = gitRun(['diff', '--cached', '--raw', '-z', '--no-renames', '--no-abbrev', '--no-relative'], cwd);
+      const raw = gitRun(['diff', '--cached', '--raw', '-z', '--no-renames', '--no-abbrev', '--no-relative', SEE_SUBMODULES], cwd);
       if (!raw.ok) return fail(`could not move ${branch} to ${tip} to redo the merge-in: ${raw.err}`);
       const indexInfo = stagedIndexInfo(raw.out);
       // Kept before the move, so a dropped commit is never reachable only through the reflog.
@@ -281,7 +283,7 @@ function syncHead(args) {
     } else {
       // Three-dot: what local changed since it left the tip's history. diff.relative off, or a
       // run from a subdirectory would not see a commit outside it.
-      const own = gitRun(['-c', 'diff.relative=false', 'diff', '--name-only', '--no-renames', `${tip}...HEAD`], cwd);
+      const own = gitRun(['-c', 'diff.relative=false', 'diff', '--name-only', '--no-renames', SEE_SUBMODULES, `${tip}...HEAD`], cwd);
       const ownPaths = own.ok ? names(own.out) : null;
       const bad = ownPaths ? ownPaths.filter((p) => !isRecordFile(p)) : null;
       if (!ownPaths || bad.length > 0) {

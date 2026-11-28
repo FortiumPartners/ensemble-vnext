@@ -106,7 +106,8 @@ stops the run.
 | `merge-with-issue` | The same with no round left | The custody gate re-proves what the new commits affect and the merge goes ahead pinned to the new head, with one line in ISSUES saying so |
 
 How this differs from `repeat`: a `repeat` re-runs its whole body, and `rounds` is the number of
-extra passes (rounds + 1 passes in all). The merge loop runs its body only after a `red`, and
+extra passes (rounds + 1 passes in all). The merge loop runs its body only after a `red` or a
+`moved`, and
 `rounds=N` is N body rounds and at most N + 1 attempts of `merge`. Spent without a merge, the run
 stops with `step <id> (merge) loop ended after <N> rounds`.
 

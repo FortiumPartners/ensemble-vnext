@@ -611,6 +611,55 @@ describe('sync-head', () => {
     });
   });
 
+  // `ignore = all` hides a submodule pointer from every `git diff` unless the caller overrides it.
+  describe('a submodule marked ignore = all', () => {
+    const bump = (cwd, sha) => g(cwd, 'update-index', '--add', '--cacheinfo', `160000,${sha},sub`);
+    const staged = () => g(local, 'ls-files', '--stage', 'sub').split(' ')[1];
+    let withSub;
+
+    beforeEach(() => {
+      write(other, '.gitmodules', '[submodule "sub"]\n\tpath = sub\n\turl = ../sub\n\tignore = all\n');
+      g(other, 'add', '.gitmodules');
+      bump(other, A);
+      g(other, 'commit', '-q', '-m', 'add sub');
+      fs.mkdirSync(path.join(other, 'sub'), { recursive: true });
+      g(other, 'push', '-q', 'origin', 'feat');
+      g(local, 'pull', '-q', '--ff-only', 'origin', 'feat');
+      withSub = g(local, 'rev-parse', 'HEAD');
+    });
+
+    test('a peer bump of it is a change', () => {
+      bump(other, withSub);
+      g(other, 'commit', '-q', '-m', 'bump');
+      g(other, 'push', '-q', 'origin', 'feat');
+      expect(sync(withSub)).toMatchObject({ ok: true, baseOnly: false, changed: ['sub'] });
+    });
+
+    test('a local commit bumping it is a second writer', () => {
+      bump(local, withSub);
+      g(local, 'commit', '-q', '-m', 'bump');
+      commit(other, 'src/more.js', 'm');
+      g(other, 'push', '-q', 'origin', 'feat');
+      const r = sync(withSub);
+      expect(r.ok).toBe(false);
+      expect(r.reason).toMatch(/\(sub\)[^]*Two writers/);
+    });
+
+    test('a staged bump stays staged through redo-merge-in', () => {
+      g(other, 'checkout', '-q', 'main');
+      commit(other, 'src/base.js', 'b');
+      g(other, 'push', '-q', 'origin', 'main');
+      g(other, 'checkout', '-q', 'feat');
+      g(local, 'fetch', '-q', 'origin');
+      g(local, 'merge', '-q', '--no-ff', '--no-edit', 'origin/main');
+      commit(other, 'src/more.js', 'peer');
+      g(other, 'push', '-q', 'origin', 'feat');
+      bump(local, withSub);
+      expect(sync(withSub)).toMatchObject({ ok: true, sync: 'redo-merge-in' });
+      expect(staged()).toBe(withSub);
+    });
+  });
+
   test('local strictly ahead of the tip (an unpushed own commit) is not a divergence', () => {
     const L = commit(local, 'src/mine.js', 'x');
     expect(sync(A)).toMatchObject({ ok: true, head: A, moved: false, sync: 'none' });

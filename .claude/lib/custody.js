@@ -211,8 +211,9 @@ function headSha(cwd) {
 
 /** The paths `git diff --no-renames` reports between two commits, or null on failure. */
 function diffNames(a, b, cwd) {
-  // diff.relative would narrow the list to the caller's subdirectory and hide changes.
-  const r = run('git', ['-c', 'diff.relative=false', 'diff', '--no-renames', '--name-only', '-z', a, b], cwd);
+  // diff.relative would narrow the list to the caller's subdirectory, and a submodule's
+  // `ignore = all` would drop its pointer; both hide changes.
+  const r = run('git', ['-c', 'diff.relative=false', 'diff', '--no-renames', '--name-only', '--ignore-submodules=dirty', '-z', a, b], cwd);
   return r.ok ? { names: r.raw.split('\0').filter(Boolean) } : { error: `git diff failed: ${r.err}` };
 }
 
