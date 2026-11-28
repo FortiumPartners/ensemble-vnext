@@ -202,6 +202,24 @@
     "target": {
       "environment": "local",
       "source": "trd"
-    }
+    },
+    "runs": [
+      {
+        "n": 1,
+        "command": "/implement-trd",
+        "started_at": "2026-11-28T21:42:44.389Z",
+        "scope": "full",
+        "outcome": "stuck",
+        "finished_at": "2026-11-28T22:07:22.720Z",
+        "open": [
+          "FS-6"
+        ]
+      }
+    ]
+  },
+  "audit": {
+    "return": "passed, close deferred",
+    "runId": "wf_680a0cca-762",
+    "calls": 1
   }
 }

@@ -1,0 +1,256 @@
+{
+  "iteration": 3,
+  "criteria": [
+    {
+      "id": "FS-1",
+      "status": "met",
+      "tier1": "pass",
+      "artifact": ".trd-state/fix-merge-up-sync-head/evidence/FS-1-iter2.txt",
+      "reason": "With an unresolvable judged head (a full or an abbreviated id), sync-head returns unjudged:true in a field of its own and moved:null, not moved:true. When another clone really pushed and the judged head resolves, it returns moved:true, unjudged:false and changed [src/other.js], so the two readings are distinct.",
+      "cause": null,
+      "provenAt": 2,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null
+    },
+    {
+      "id": "FS-2",
+      "status": "met",
+      "tier1": "pass",
+      "artifact": ".trd-state/fix-merge-up-sync-head/evidence/FS-2-unjudged-and-contract.txt",
+      "reason": "An unresolvable judged head gives onGreen go-on and changed:[], even after another clone pushed. The contract waits for CI on any head that is not context.judgedHead, and go-on spends no loop round.",
+      "cause": null,
+      "provenAt": 1,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null
+    },
+    {
+      "id": "FS-3",
+      "status": "met",
+      "tier1": "pass",
+      "artifact": ".trd-state/fix-merge-up-sync-head/evidence/FS-3-redo-merge-in.txt",
+      "reason": "Returns sync:redo-merge-in, and the local merge commit is gone from git log (kept at refs/ensemble/dropped).",
+      "cause": null,
+      "provenAt": 1,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null
+    },
+    {
+      "id": "FS-4",
+      "status": "met",
+      "tier1": "pass",
+      "artifact": ".trd-state/fix-merge-up-sync-head/evidence/FS-4-redo-then-merge-in.txt",
+      "reason": "The merge step's step-1 commands produce a fresh merge of origin/main whose first parent is the other writer's commit. They were run by hand with gh stubbed.",
+      "cause": null,
+      "provenAt": 1,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null
+    },
+    {
+      "id": "FS-5",
+      "status": "met",
+      "tier1": "pass",
+      "artifact": ".trd-state/fix-merge-up-sync-head/evidence/FS-5-other-commits-stop.txt",
+      "reason": "Three kinds of divergence (an ordinary commit, a merge-in followed by a commit, a commit followed by a merge-in) each return ok:false with the two-writers reason, and HEAD is unchanged.",
+      "cause": null,
+      "provenAt": 1,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null
+    },
+    {
+      "id": "FS-6",
+      "status": "not_met",
+      "tier1": "pass",
+      "artifact": ".trd-state/fix-merge-up-sync-head/evidence/FS-6-iter3.txt",
+      "reason": "The plain cases now hold: a single uncommitted edit, a mix of staged and unstaged changes, git rm --cached, intent-to-add files (including an executable and an empty one) all look the same before and after redo-merge-in, and the risky cases stop with ok:false and touch nothing. Two cases still change the index. (1) Run from a subdirectory (cwd local/src), sync-head moves HEAD to the other writer's commit, fails to re-mark src/ita.js as intent-to-add (pathspec 'src/ita.js' resolved as src/src/ita.js), and returns ok:false: ' A src/ita.js' becomes '?? src/ita.js'. (2) An intent-to-add file literally named src/[ab].js: re-marking reads the name as a glob, so the untracked src/b.js also becomes intent-to-add ('?? src/b.js' becomes ' A src/b.js'). The intent-to-add restore uses pathspecs that depend on the cwd and are read as globs, not literal paths from the repo root.",
+      "cause": "judged-failed",
+      "provenAt": null,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null,
+      "kind": "build-defect",
+      "settled": null,
+      "verificationDigest": null,
+      "causeKey": "ita-restore-pathspec-cwd-and-glob",
+      "awaiting": null
+    },
+    {
+      "id": "FS-7",
+      "status": "met",
+      "tier1": "pass",
+      "artifact": ".trd-state/fix-merge-up-sync-head/evidence/FS-7-ongreen-output.txt",
+      "reason": "The onGreen field is in the output, with values moved, merge-with-issue and go-on.",
+      "cause": null,
+      "provenAt": 1,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null
+    },
+    {
+      "id": "FS-8",
+      "status": "met",
+      "tier1": "pass",
+      "artifact": ".trd-state/fix-merge-up-sync-head/evidence/FS-8-trd-flag.txt",
+      "reason": "Identical stdout and exit 0 with and without --trd. The usage text has no --trd.",
+      "cause": null,
+      "provenAt": 1,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null
+    },
+    {
+      "id": "FS-9",
+      "status": "met",
+      "tier1": "pass",
+      "artifact": ".trd-state/fix-merge-up-sync-head/evidence/FS-9-gh-calls.txt",
+      "reason": "The gh stub log shows exactly one pr view call.",
+      "cause": null,
+      "provenAt": 1,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null
+    },
+    {
+      "id": "FS-10",
+      "status": "met",
+      "tier1": "pass",
+      "artifact": ".trd-state/fix-merge-up-sync-head/evidence/FS-10-base-rule.txt",
+      "reason": "The rule is defined once, in custody.diffAgainstBase, and both compare and sync-head call it. A search finds no second copy.",
+      "cause": null,
+      "provenAt": 1,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null
+    },
+    {
+      "id": "FS-11",
+      "status": "met",
+      "tier1": "pass",
+      "artifact": ".trd-state/fix-merge-up-sync-head/evidence/FS-11-shipped-snapshot.txt",
+      "reason": "shipped.json has loop.on [red, moved], matching the merge contract's loop-on words.",
+      "cause": null,
+      "provenAt": 1,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null
+    },
+    {
+      "id": "FS-12",
+      "status": "met",
+      "tier1": "pass",
+      "artifact": ".trd-state/fix-merge-up-sync-head/evidence/FS-12-shared-wrapper.txt",
+      "reason": "merge-up.js imports run from record-files.js. Only record-files.js spawns processes.",
+      "cause": null,
+      "provenAt": 1,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null
+    },
+    {
+      "id": "FS-13",
+      "status": "met",
+      "tier1": "pass",
+      "artifact": ".trd-state/fix-merge-up-sync-head/evidence/FS-13-jest.txt",
+      "reason": "91 of 91 tests pass, and record-files.test.js is unchanged. The base-commit merge-up tests fail only because of the deliberate single gh call (FIX-003) and because packages/full was missing from the scratch copy. With the stub adjusted they pass 62 of 62, so sharing the wrapper changed no behaviour.",
+      "cause": null,
+      "provenAt": 1,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null
+    },
+    {
+      "id": "FS-14",
+      "status": "met",
+      "tier1": "pass",
+      "artifact": ".trd-state/fix-merge-up-sync-head/evidence/FS-14-mirror-cmp.txt",
+      "reason": "All four changed libraries are byte-identical between .claude/lib and packages/core/lib.",
+      "cause": null,
+      "provenAt": 1,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null
+    }
+  ],
+  "gapsClosed": [
+    13,
+    1,
+    0
+  ],
+  "outcome": null,
+  "causes": [
+    {
+      "key": "unjudged-head-reports-moved",
+      "representative": "FS-1",
+      "members": [
+        "FS-1"
+      ],
+      "status": "closed",
+      "closedAt": 2
+    },
+    {
+      "key": "redo-merge-in-unstages-index",
+      "representative": "FS-6",
+      "members": [
+        "FS-6"
+      ],
+      "status": "closed",
+      "closedAt": 2
+    },
+    {
+      "key": "redo-merge-in-drops-intent-to-add",
+      "representative": "FS-6",
+      "members": [
+        "FS-6"
+      ],
+      "status": "closed",
+      "closedAt": 3
+    },
+    {
+      "key": "ita-restore-pathspec-cwd-and-glob",
+      "representative": "FS-6",
+      "members": [
+        "FS-6"
+      ],
+      "status": "open",
+      "closedAt": null
+    }
+  ],
+  "exercised": [
+    {
+      "iteration": 1,
+      "ids": [
+        "FS-1",
+        "FS-2",
+        "FS-3",
+        "FS-4",
+        "FS-5",
+        "FS-6",
+        "FS-7",
+        "FS-8",
+        "FS-9",
+        "FS-10",
+        "FS-11",
+        "FS-12",
+        "FS-13",
+        "FS-14"
+      ]
+    },
+    {
+      "iteration": 2,
+      "ids": [
+        "FS-1",
+        "FS-6"
+      ]
+    },
+    {
+      "iteration": 3,
+      "ids": [
+        "FS-6"
+      ]
+    }
+  ]
+}

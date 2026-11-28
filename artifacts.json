@@ -11,5 +11,17 @@
     "url": "",
     "updated_at": "2026-11-28T21:42:23.203Z",
     "command": "/audit-build"
+  },
+  "success-definition": {
+    "path": ".trd-state/fix-merge-up-sync-head/success-definition.md",
+    "url": "",
+    "updated_at": "2026-11-28T21:42:44.048Z",
+    "command": "/implement-trd"
+  },
+  "verification-report": {
+    "path": ".trd-state/fix-merge-up-sync-head/verification-report.md",
+    "url": "",
+    "updated_at": "2026-11-28T22:07:30.364Z",
+    "command": "/implement-trd"
   }
 }
