@@ -21,8 +21,8 @@
   "verification-report": {
     "path": ".trd-state/fix-merge-up-sync-head/verification-report.md",
     "url": "",
-    "updated_at": "2026-11-28T22:07:30.364Z",
-    "command": "/implement-trd"
+    "updated_at": "2026-11-28T22:38:33.885Z",
+    "command": "/verify-build"
   },
   "verification-plan": {
     "path": ".trd-state/fix-merge-up-sync-head/verification-plan.md",

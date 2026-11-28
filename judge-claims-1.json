@@ -1,1 +1,96 @@
-[{"criterion":"FS-1","artifact":".trd-state/fix-merge-up-sync-head/evidence/FS-1-unjudged-vs-pushed.txt","locator":"\"moved\":true,\"unjudged\":true,\"sync\":\"none\",\"baseOnly\":false,\"changed\":[],\"onGreen\":\"go-on\"","reason":"Observed: the unresolvable-head output carries unjudged:true and onGreen go-on, but also still carries moved:true with changed:[] (the TRD states moved stays true so CI is still waited on). The real-push run shows unjudged:false, changed:[src/other.js], onGreen moved.","screenshot":null,"judgeOnly":false},{"criterion":"FS-2","artifact":".trd-state/fix-merge-up-sync-head/evidence/FS-2-unjudged-and-contract.txt","locator":"`go-on` (the head did not move, nothing is known about what it moved from","reason":"sync-head transcript plus the merge contract's wait and green-wait text. No live /ship-build merge step was run.","screenshot":null,"judgeOnly":false},{"criterion":"FS-3","artifact":".trd-state/fix-merge-up-sync-head/evidence/FS-3-redo-merge-in.txt","locator":"\"sync\":\"redo-merge-in\"","screenshot":null,"judgeOnly":false},{"criterion":"FS-4","artifact":".trd-state/fix-merge-up-sync-head/evidence/FS-4-redo-then-merge-in.txt","locator":"a8f2cd5 6342f32 daa3c72 | Merge remote-tracking branch 'origin/main' into feat","reason":"The exerciser ran the merge step's commands by hand with gh stubbed to report BEHIND; no live merge step ran. The contract re-merges only if GitHub still asks for it.","screenshot":null,"judgeOnly":false},{"criterion":"FS-5","artifact":".trd-state/fix-merge-up-sync-head/evidence/FS-5-other-commits-stop.txt","locator":"Two writers on one branch is a conflict, not a moved head","screenshot":null,"judgeOnly":false},{"criterion":"FS-6","artifact":null,"locator":null,"reason":"Index changes are not preserved across redo-merge-in. With a staged modification (src/a.js), a staged deletion (src/b.js) and a staged new file (src/new.js) before sync-head, `git status --porcelain` read 'M  src/a.js / D  src/b.js / A  src/new.js'; after sync-head returned sync:redo-merge-in it read ' M src/a.js /  D src/b.js / ?? src/new.js' and `git diff --cached` was empty. Seen twice. File contents stay in the working tree, and unstaged edits survive; the edit-in-the-way and staged-then-edited cases refuse and change nothing. The cause appears to be `git reset --keep` in packages/core/lib/merge-up.js, which rewrites the index; only the staged-then-edited case is guarded. Transcripts: .trd-state/fix-merge-up-sync-head/evidence/FS-6-staged-only-repeat.txt and FS-6-uncommitted-preserved.txt.","screenshot":null,"judgeOnly":false},{"criterion":"FS-7","artifact":".trd-state/fix-merge-up-sync-head/evidence/FS-7-ongreen-output.txt","locator":"\"onGreen\":\"merge-with-issue\"","screenshot":null,"judgeOnly":false},{"criterion":"FS-8","artifact":".trd-state/fix-merge-up-sync-head/evidence/FS-8-trd-flag.txt","locator":"IDENTICAL stdout with and without --trd","screenshot":null,"judgeOnly":false},{"criterion":"FS-9","artifact":".trd-state/fix-merge-up-sync-head/evidence/FS-9-gh-calls.txt","locator":"pr view lines: 1  total gh invocations: 1","screenshot":null,"judgeOnly":false},{"criterion":"FS-10","artifact":".trd-state/fix-merge-up-sync-head/evidence/FS-10-base-rule.txt","locator":"const d = diffAgainstBase(judgedFull, tip, mb.ok ? mb.out : null","reason":"No function named featureChanges remains; sync-head calls diffAgainstBase, the same helper custody.compare calls. compare additionally excuses cleanly merged files (mergedCleanly), which sync-head does not apply.","screenshot":null,"judgeOnly":false},{"criterion":"FS-11","artifact":".trd-state/fix-merge-up-sync-head/evidence/FS-11-shipped-snapshot.txt","locator":"6 merge step.loop.on = [\"red\",\"moved\"]","reason":"The loop-on words come from the merge contract's frontmatter (shown in the artifact), not from ship.md, which only lists the merge step.","screenshot":null,"judgeOnly":false},{"criterion":"FS-12","artifact":".trd-state/fix-merge-up-sync-head/evidence/FS-12-shared-wrapper.txt","locator":"const { isRecordFile, run } = require('./record-files');","reason":"The shared wrapper is run(), defined and exported by record-files.js and imported by merge-up.js; each file keeps a thin git helper built on it.","screenshot":null,"judgeOnly":false},{"criterion":"FS-13","artifact":".trd-state/fix-merge-up-sync-head/evidence/FS-13-jest.txt","locator":"Tests: 91 passed, 0 failed, 91 total","reason":"merge-up.test.js was changed on the branch (244 lines added, 5 removed); record-files.test.js was not. The artifact also shows the base-commit test files against branch libraries: unadjusted, 13 of 62 fail (the old gh stub gives no headRefName, and the scratch copy lacked packages/full); with headRefName added to the stub in scratch and packages/full/lib present, 62 of 62 pass.","screenshot":null,"judgeOnly":false},{"criterion":"FS-14","artifact":".trd-state/fix-merge-up-sync-head/evidence/FS-14-mirror-cmp.txt","locator":"IDENTICAL merge-up.js","screenshot":null,"judgeOnly":false}]
+[
+  {
+    "criterion": "FS-1",
+    "artifact": ".trd-state/fix-merge-up-sync-head/evidence/x1-b762d49b/FS-1.txt",
+    "locator": "\"moved\":null,\"unjudged\":true,\"sync\":\"fast-forward\"",
+    "screenshot": null,
+    "judgeOnly": false
+  },
+  {
+    "criterion": "FS-2",
+    "artifact": ".trd-state/fix-merge-up-sync-head/evidence/x1-b762d49b/FS-2.txt",
+    "locator": "\"changed\":[],\"onGreen\":\"go-on\"",
+    "screenshot": null,
+    "judgeOnly": false
+  },
+  {
+    "criterion": "FS-3",
+    "artifact": ".trd-state/fix-merge-up-sync-head/evidence/x1-b762d49b/FS-3.txt",
+    "locator": "\"sync\":\"redo-merge-in\"",
+    "screenshot": null,
+    "judgeOnly": false
+  },
+  {
+    "criterion": "FS-4",
+    "artifact": ".trd-state/fix-merge-up-sync-head/evidence/x1-b762d49b/FS-4.txt",
+    "locator": "FRESH-MERGE-FIRST-PARENT-IS-OTHER-WRITER-COMMIT yes",
+    "screenshot": null,
+    "judgeOnly": false
+  },
+  {
+    "criterion": "FS-5",
+    "artifact": ".trd-state/fix-merge-up-sync-head/evidence/x1-b762d49b/FS-5.txt",
+    "locator": "LOCAL-COMMIT-STILL-AT-HEAD",
+    "screenshot": null,
+    "judgeOnly": false
+  },
+  {
+    "criterion": "FS-6",
+    "artifact": ".trd-state/fix-merge-up-sync-head/evidence/x1-b762d49b/FS-6.txt",
+    "locator": "STATUS-AND-DIFFS-IDENTICAL-BEFORE-AND-AFTER",
+    "screenshot": null,
+    "judgeOnly": false
+  },
+  {
+    "criterion": "FS-7",
+    "artifact": ".trd-state/fix-merge-up-sync-head/evidence/x1-b762d49b/FS-7.txt",
+    "locator": "\"onGreen\":\"merge-with-issue\"",
+    "screenshot": null,
+    "judgeOnly": false
+  },
+  {
+    "criterion": "FS-8",
+    "artifact": ".trd-state/fix-merge-up-sync-head/evidence/x1-b762d49b/FS-8.txt",
+    "locator": "WITH-AND-WITHOUT-TRD-OUTPUT-IDENTICAL",
+    "screenshot": null,
+    "judgeOnly": false
+  },
+  {
+    "criterion": "FS-9",
+    "artifact": ".trd-state/fix-merge-up-sync-head/evidence/x1-b762d49b/FS-9.txt",
+    "locator": "GH-PR-VIEW-LINES=1 TOTAL-GH-CALLS=1",
+    "screenshot": null,
+    "judgeOnly": false
+  },
+  {
+    "criterion": "FS-13",
+    "artifact": ".trd-state/fix-merge-up-sync-head/evidence/x1-b762d49b/FS-13.txt",
+    "locator": "JEST-SUMMARY suites 2/2 tests passed 103/103 failed 0 pending 0",
+    "screenshot": null,
+    "judgeOnly": false
+  },
+  {
+    "criterion": "FS-10",
+    "artifact": ".trd-state/fix-merge-up-sync-head/evidence/FS-10-iter3-base-rule.txt",
+    "locator": "const d = diffAgainstBase(judgedFull, tip, mb.ok ? mb.out : null",
+    "reason": "Source capture at HEAD b762d49b. The base rule is defined once, in diffAgainstBase in custody.js. custody.compare calls it, and so does merge-up.js sync-head. The function the criterion names, featureChanges, no longer exists: it and diffNames have no matches in merge-up.js, and the branch-base listing shows both were there before. The sync-head caller now calls diffAgainstBase directly rather than going through compare, with its own file-class filter.",
+    "screenshot": null,
+    "judgeOnly": false
+  },
+  {
+    "criterion": "FS-12",
+    "artifact": ".trd-state/fix-merge-up-sync-head/evidence/FS-12-iter3-shared-wrapper.txt",
+    "locator": "const { isRecordFile, run } = require('./record-files');",
+    "reason": "Source capture. The only spawnSync call across merge-up.js and record-files.js is in run() in record-files.js, which merge-up.js imports. Two thin helpers remain and both only call run(): gitRun in merge-up.js (one line) and git() in record-files.js (adds stdout to the error text). Neither starts a process itself. custody.js still has its own run(), but it is outside the two files this criterion names.",
+    "screenshot": null,
+    "judgeOnly": false
+  },
+  {
+    "criterion": "FS-14",
+    "artifact": ".trd-state/fix-merge-up-sync-head/evidence/FS-14-iter3-mirror-cmp.txt",
+    "locator": "IDENTICAL merge-up.js (cmp exit 0)",
+    "reason": "Per-file cmp and sha256 pairs for the four libraries changed on the branch (custody.js, merge-up.js, record-files.js, ship-sequencer.js). Each .claude/lib copy matches its packages/core/lib source, and the packages/full/lib symlinks resolve to the same content.",
+    "screenshot": null,
+    "judgeOnly": false
+  }
+]
