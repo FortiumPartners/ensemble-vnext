@@ -16,6 +16,7 @@
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
+const { spawnSync } = require('child_process');
 
 // Import module under test
 const status = require('./status');
@@ -620,7 +621,8 @@ describe('error handling - permission denied', () => {
 
   (IS_ROOT ? it.skip : it)('should handle unreadable directory in findImplementFiles', () => {
     const stateDir = at('project', '.trd-state');
-    writeTree(stateDir, {});
+    // Something to find: a readable directory returns this file, so [] proves the error.
+    writeTree(stateDir, { 'feature': { 'implement.json': '{}' } });
     fs.chmodSync(stateDir, 0o000);  // No permissions
 
     try {
@@ -998,22 +1000,19 @@ describe('edge cases', () => {
     exitSpy.mockRestore();
   });
 
-  it('should output error status on exception', async () => {
-    const consoleSpy = jest.spyOn(console, 'log').mockImplementation();
-    const exitSpy = jest.spyOn(process, 'exit').mockImplementation(() => {});
+  it('should output error status on exception', () => {
+    // The catch lives in the stdin handler, not in main(), and only runs as a hook:
+    // run the script itself and give it input that cannot be parsed.
+    const result = spawnSync(process.execPath, [require.resolve('./status')], {
+      input: '{not json',
+      cwd: root,
+      env: { ...process.env },
+      encoding: 'utf-8'
+    });
 
-    // Force an error by passing invalid hookData that would cause issues
-    // (the project directory is never created)
-
-    // The main function should catch errors and output error status
-    // We need to test the stdin handler error path indirectly
-    // For now, test that main handles edge cases gracefully
-    await main({ cwd: project });
-
-    expect(consoleSpy).toHaveBeenCalled();
-
-    consoleSpy.mockRestore();
-    exitSpy.mockRestore();
+    expect(result.status).toBe(0);  // non-blocking even on error
+    const output = JSON.parse(result.stdout);
+    expect(output.hookSpecificOutput.status).toBe('error');
   });
 });
 
