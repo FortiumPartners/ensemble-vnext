@@ -5,5 +5,11 @@
     "url": "https://claude.ai/artifact/JM5QDrnKK8Pc5LFDzBd6zT",
     "updated_at": "2026-11-28T21:53:21.548Z",
     "command": "/plan"
+  },
+  "success-definition": {
+    "path": ".trd-state/fix-plan-docs-only-closable/success-definition.md",
+    "url": "",
+    "updated_at": "2026-11-28T22:07:45.834Z",
+    "command": "/implement-trd"
   }
 }

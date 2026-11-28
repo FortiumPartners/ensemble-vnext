@@ -42,6 +42,33 @@
       "started_at": "2026-11-28T21:53:59Z",
       "completed_at": "2026-11-28T22:07:43.035Z",
       "last_advanced": "2026-11-28T22:00:45.853Z"
+    },
+    "AMEND-001": {
+      "description": "[test-gap] live docs-only run (O3)",
+      "phase": 1,
+      "status": "deferred",
+      "cycle_position": "implement",
+      "current_problem": "only a live headless run can prove it; that is the functional-verification step of this same run, which the fix run may not start",
+      "retry_count": 0,
+      "files_changed": [],
+      "commit": null,
+      "started_at": null,
+      "completed_at": null
+    },
+    "AMEND-002": {
+      "description": "[test-gap] vendored fix-plan.js parity test",
+      "phase": 1,
+      "status": "success",
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [
+        "packages/core/lib/fix-plan.test.js"
+      ],
+      "commit": null,
+      "started_at": "2026-11-28T22:20:15.286Z",
+      "completed_at": "2026-11-28T22:21:05.690Z",
+      "last_advanced": "2026-11-28T22:20:54.494Z"
     }
   },
   "checkpoints": [
@@ -52,11 +79,19 @@
         "findings": 0
       },
       "timestamp": "2026-11-28T22:07:43.300Z"
+    },
+    {
+      "phase": 1,
+      "commit": "29c997f7aec34d007133cfe02469d8a712bdf916",
+      "review": {
+        "findings": 0
+      },
+      "timestamp": "2026-11-28T22:21:06.786Z"
     }
   ],
   "recovery": {
-    "last_healthy_checkpoint": "e52fa036506ae69051f5225df0916d84ce3bf9ca",
-    "last_checkpoint_timestamp": "2026-11-28T22:07:43.300Z",
+    "last_healthy_checkpoint": "29c997f7aec34d007133cfe02469d8a712bdf916",
+    "last_checkpoint_timestamp": "2026-11-28T22:21:06.786Z",
     "interrupted": false,
     "interrupt_reason": null
   },

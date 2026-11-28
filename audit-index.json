@@ -1,0 +1,125 @@
+{
+  "requirements": [
+    {
+      "id": "O1",
+      "statement": "An implementing hand-off from plan() is refused, with a STUCK reason naming the missing file, when no record covering the work is on disk: docs/TRD/<slug>.md for a core TRD, docs/plan/<slug>.sweep.md for a sweep list. Holds in the real Step 7 flow, where a missing TRD also makes the never-unattended check report invalid.",
+      "source": "TRD Objectives O1 (docs/TRD/fix-plan-docs-only-closable.md, line 9)",
+      "served_by": [
+        "FIX-001"
+      ]
+    },
+    {
+      "id": "O2",
+      "statement": "plan.md has no path that implements without a TRD: every weight writes it before Step 7, documentation-only included, and /plan never does the implementation edits itself.",
+      "source": "TRD Objectives O2 (line 10)",
+      "served_by": [
+        "FIX-002"
+      ]
+    },
+    {
+      "id": "O3",
+      "statement": "/plan --implement on a README-only change leaves docs/TRD/<slug>.md, points .trd-state/current.json at it, and /close-feature on it writes closed.json.",
+      "source": "TRD Objectives O3 (line 11)",
+      "served_by": [
+        "FIX-002"
+      ]
+    },
+    {
+      "id": "AC-FIX-001-a",
+      "statement": "With implement true and no docs/TRD/<slug>.md under root: chain false, chainSkill null, writePointer false, banner '═══ COMMAND STUCK: /plan ═══', bannerBody names docs/TRD/<slug>.md, notifyStatus 'stuck'. Refusal wins over a never-unattended hit and over neverUnattendedStatus 'invalid'.",
+      "source": "TRD Master Task List, FIX-001 acceptance criteria (line 65)",
+      "served_by": [
+        "FIX-001"
+      ]
+    },
+    {
+      "id": "AC-FIX-001-b",
+      "statement": "With sweepList true the missing sweep file is named; with coreTrd true a missing TRD is named too. With files present, or implement false, returns are unchanged.",
+      "source": "TRD Master Task List, FIX-001 (line 65)",
+      "served_by": [
+        "FIX-001"
+      ]
+    },
+    {
+      "id": "AC-FIX-001-c",
+      "statement": "npx jest packages/core/lib/fix-plan.test.js packages/core/lib/plan-weight.test.js packages/core/commands/verify-command-surface.test.js passes; .claude/lib/fix-plan.js equals the core file.",
+      "source": "TRD Master Task List, FIX-001 (line 65)",
+      "served_by": [
+        "FIX-001"
+      ]
+    },
+    {
+      "id": "AC-FIX-002-a",
+      "statement": "A new packages/core/commands/plan-always-trd-prose.test.js fails against plan.md as on main and passes after; it also checks .claude/commands/plan.md is identical.",
+      "source": "TRD Master Task List, FIX-002 (line 66)",
+      "served_by": [
+        "FIX-002"
+      ]
+    },
+    {
+      "id": "AC-FIX-002-b",
+      "statement": "npx jest packages/core/commands packages/core/lib/fix-template.test.js passes.",
+      "source": "TRD Master Task List, FIX-002 (line 66)",
+      "served_by": [
+        "FIX-002"
+      ]
+    },
+    {
+      "id": "AC-FIX-002-c",
+      "statement": "CHANGELOG.md [Unreleased] names issue #198.",
+      "source": "TRD Master Task List, FIX-002 (line 66)",
+      "served_by": [
+        "FIX-002"
+      ]
+    },
+    {
+      "id": "D-refusal-status",
+      "statement": "The refusal is a STUCK ending (notifyStatus 'stuck'); plan.md lets the run write the missing TRD, re-run the never-unattended check and call plan() once more; a second refusal ends STUCK.",
+      "source": "TRD Decision (line 38)",
+      "served_by": [
+        "FIX-001",
+        "FIX-002"
+      ]
+    },
+    {
+      "id": "D-disk-check",
+      "statement": "plan() checks the disk itself relative to root (default cwd), not a model-reported boolean; check applies only when implement true and route is plan, and comes first before never-unattended and invalid branches.",
+      "source": "TRD Decision (lines 35-36)",
+      "served_by": [
+        "FIX-001"
+      ]
+    },
+    {
+      "id": "NG",
+      "statement": "Non-goals: no change to close-feature.md, audit-build or implement-trd; no new hook; no change to sweepChainNext; no release, no closing of issue #198.",
+      "source": "TRD Non-Goals (lines 47-50)",
+      "served_by": []
+    }
+  ],
+  "tasks": [
+    {
+      "id": "FIX-001",
+      "description": "Make plan() refuse an implementing hand-off whose record is missing from disk, with unit tests; update the vendored copy. Serves O1.",
+      "touches": [
+        "packages/core/lib/fix-plan.js",
+        "packages/core/lib/fix-plan.test.js",
+        "packages/core/commands/verify-command-surface.test.js",
+        ".claude/lib/fix-plan.js"
+      ]
+    },
+    {
+      "id": "FIX-002",
+      "description": "State in plan.md that every weight writes the TRD before Step 7 (docs-only included), that /plan never does the edits itself, and how to act on the refusal; reword the trivial row's 'straight to implement'; make Step 7 call plan() even when never-unattended says invalid; add prose test; update vendored copy and CHANGELOG. Serves O2, O3. Depends on FIX-001.",
+      "touches": [
+        "packages/core/commands/plan.md",
+        ".claude/commands/plan.md",
+        "packages/core/commands/plan-always-trd-prose.test.js",
+        "CHANGELOG.md"
+      ]
+    }
+  ],
+  "open_questions": [
+    "The TRD has no heading matching Open Questions; only Could Not Verify exists (line 84).",
+    "Could Not Verify rows, verbatim: (1) 'A prose rule cannot force a model to call plan(). If a run skips Step 7 altogether, as the 2026-11-21 run did, the new check never runs; only the wording and the live run speak to that.' (2) 'One live run shows the docs-only path works once, not that it works every time.'"
+  ]
+}
