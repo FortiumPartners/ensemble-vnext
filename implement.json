@@ -1,7 +1,7 @@
 {
   "version": "4.0.0",
   "trd_file": "docs/TRD/fix-dependabot-criticals.md",
-  "trd_hash": "415c4849abfb8eacb9bfb2b7dabcc1a29d633f2af0ec72ae1f23c5bb32648190",
+  "trd_hash": "5b07ae79850923e3a8b42275c0553443a8b15ed9e4bc9e6affae67bc3d793af0",
   "branch": "feature/9-fix-dependabot-criticals",
   "strategy": "bug-fix",
   "phase_cursor": 1,
@@ -47,6 +47,30 @@
       ],
       "commit": "b498e1d358f8560b3c4c28f77a8d7683e514503a",
       "completed_at": "2026-11-28T18:44:45.166Z"
+    },
+    "AMEND-001": {
+      "description": "Create test/integration/tests/dependabot-criticals.test.sh (BATS, #!/usr/bin/env bats, bash 3.2 safe, follow test/integration/tests/plan-command.test.sh style) asserting about the Fly.io examples: next in nodejs-nextjs-web/package.json is at least 15.5.29 (a floor, not an exact pin, so a later bump passes); eslint-config-next equals next; Django in python-django-web/requirements.txt is at least 5.1.14; no README under packages/skills/flyio/examples/ says Next.js 14 or Django 5.0. Do not try to assert \"no other dependency line changed\" (a one-off diff fact).",
+      "phase": 1,
+      "retry_count": 0,
+      "status": "success",
+      "cycle_position": "complete",
+      "files_changed": [
+        "test/integration/tests/dependabot-criticals.test.sh"
+      ],
+      "commit": "1874d16be5906858cf4c9974a0b6ce7edb8a8010",
+      "completed_at": "2026-11-28T19:40:33.598Z"
+    },
+    "AMEND-002": {
+      "description": "Add to the existing test/integration/tests/dependabot-criticals.test.sh (written by the previous task) assertions that test/evals/analysis-archive does not exist as a tracked path and that test/evals/README.md records the removal, the date 2026-11-28 and git history.",
+      "phase": 1,
+      "retry_count": 0,
+      "status": "success",
+      "cycle_position": "complete",
+      "files_changed": [
+        "test/integration/tests/dependabot-criticals.test.sh"
+      ],
+      "commit": "1874d16be5906858cf4c9974a0b6ce7edb8a8010",
+      "completed_at": "2026-11-28T19:40:33.598Z"
     }
   },
   "checkpoints": [
@@ -57,6 +81,14 @@
         "findings": 0
       },
       "timestamp": "2026-11-28T18:44:45.166Z"
+    },
+    {
+      "phase": 1,
+      "commit": "1874d16be5906858cf4c9974a0b6ce7edb8a8010",
+      "review": {
+        "findings": 0
+      },
+      "timestamp": "2026-11-28T19:40:33.598Z"
     }
   ],
   "recovery": {},

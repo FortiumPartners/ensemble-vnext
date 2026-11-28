@@ -1,0 +1,159 @@
+{
+  "requirements": [
+    {
+      "id": "O1",
+      "statement": "The branch holds no manifest that carries an open critical Dependabot alert: test/evals/analysis-archive/ is gone, next is 15.5.29 and Django is 5.1.14 in the Fly.io examples.",
+      "served_by": [
+        "FIX-001",
+        "FIX-002"
+      ],
+      "source": "TRD, Objectives table, O1 (Must pass: yes)"
+    },
+    {
+      "id": "O2",
+      "statement": "Nothing that ships changes in behaviour, and the checks that name the archive still pass.",
+      "served_by": [
+        "FIX-001",
+        "FIX-002",
+        "FIX-003"
+      ],
+      "source": "TRD, Objectives table, O2 (Must pass: yes)"
+    },
+    {
+      "id": "EXP-1",
+      "statement": "Expected: zero open critical alerts, with nothing that ships changed (the shipped plugin under packages/full/ is untouched).",
+      "served_by": [
+        "FIX-001",
+        "FIX-002"
+      ],
+      "source": "TRD, Reproduction > Expected"
+    },
+    {
+      "id": "EXP-2",
+      "statement": "Before the merge, the branch is checked by its contents: the three paths (test/evals/analysis-archive/, the Next.js example's package.json, the Django example's requirements.txt) no longer hold the vulnerable versions, and bats test/integration/tests/plan-command.test.sh and bash packages/core/scripts/check-test-suites.sh pass.",
+      "served_by": [
+        "FIX-001",
+        "FIX-002",
+        "FIX-003"
+      ],
+      "source": "TRD, Reproduction > Expected (pre-merge check)"
+    },
+    {
+      "id": "EXP-3",
+      "statement": "After the merge (a shipping step, not a check of this branch): GitHub rescans main and the dependabot alerts command prints nothing.",
+      "served_by": [],
+      "source": "TRD, Reproduction > Expected (post-merge)"
+    },
+    {
+      "id": "FIX-001-AC1",
+      "statement": "git ls-files test/evals/analysis-archive prints nothing.",
+      "served_by": [
+        "FIX-001"
+      ],
+      "source": "TRD, Master Task List, FIX-001 acceptance criterion (1)"
+    },
+    {
+      "id": "FIX-001-AC2",
+      "statement": "test/evals/README.md states the removal, its date and reason, and that git history holds it; no sentence still describes the folder as present.",
+      "served_by": [
+        "FIX-001"
+      ],
+      "source": "TRD, Master Task List, FIX-001 acceptance criterion (2)"
+    },
+    {
+      "id": "FIX-001-AC3",
+      "statement": "bats test/integration/tests/plan-command.test.sh and bash packages/core/scripts/check-test-suites.sh pass.",
+      "served_by": [
+        "FIX-001"
+      ],
+      "source": "TRD, Master Task List, FIX-001 acceptance criterion (3)"
+    },
+    {
+      "id": "FIX-002-AC1",
+      "statement": "packages/skills/flyio/examples/nodejs-nextjs-web/package.json parses as JSON and pins next and eslint-config-next both at 15.5.29.",
+      "served_by": [
+        "FIX-002"
+      ],
+      "source": "TRD, Master Task List, FIX-002 acceptance criterion (1)"
+    },
+    {
+      "id": "FIX-002-AC2",
+      "statement": "packages/skills/flyio/examples/python-django-web/requirements.txt has Django==5.1.14 and no 5.0.1 Django pin.",
+      "served_by": [
+        "FIX-002"
+      ],
+      "source": "TRD, Master Task List, FIX-002 acceptance criterion (2)"
+    },
+    {
+      "id": "FIX-002-AC3",
+      "statement": "No README under packages/skills/flyio/examples/ still says Next.js 14 or Django 5.0.",
+      "served_by": [
+        "FIX-002"
+      ],
+      "source": "TRD, Master Task List, FIX-002 acceptance criterion (3)"
+    },
+    {
+      "id": "FIX-002-AC4",
+      "statement": "No other dependency line changed.",
+      "served_by": [
+        "FIX-002"
+      ],
+      "source": "TRD, Master Task List, FIX-002 acceptance criterion (4)"
+    },
+    {
+      "id": "FIX-003-AC1",
+      "statement": "bash packages/core/scripts/generate-shipped-hashes.sh --check exits 0.",
+      "served_by": [
+        "FIX-003"
+      ],
+      "source": "TRD, Master Task List, FIX-003 acceptance criterion (1)"
+    },
+    {
+      "id": "FIX-003-AC2",
+      "statement": "The diff to shipped-hashes.json only adds the tag and hashes.",
+      "served_by": [
+        "FIX-003"
+      ],
+      "source": "TRD, Master Task List, FIX-003 acceptance criterion (2)"
+    },
+    {
+      "id": "FIX-003-AC3",
+      "statement": "bash packages/core/scripts/check-test-suites.sh passes.",
+      "served_by": [
+        "FIX-003"
+      ],
+      "source": "TRD, Master Task List, FIX-003 acceptance criterion (3)"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "FIX-001",
+      "description": "git rm -r test/evals/analysis-archive/ (481 tracked archive files) and update test/evals/README.md to record the 2026-11-28 removal, its reason and that git history holds it; correct the jest ignore sentence (the real ignore is <rootDir>/test/evals/ in package.json).",
+      "touches": [
+        "test/evals/analysis-archive/",
+        "test/evals/README.md"
+      ]
+    },
+    {
+      "id": "FIX-002",
+      "description": "Pin next and eslint-config-next to 15.5.29 and Django to 5.1.14 in the Fly.io examples; update the Next.js 14 and Django 5.0 version labels in the two example READMEs.",
+      "touches": [
+        "packages/skills/flyio/examples/nodejs-nextjs-web/package.json",
+        "packages/skills/flyio/examples/python-django-web/requirements.txt",
+        "packages/skills/flyio/examples/python-django-web/README.md",
+        "packages/skills/flyio/examples/README.md"
+      ]
+    },
+    {
+      "id": "FIX-003",
+      "description": "Append release v4.17.12 to the shipped-hashes list with generate-shipped-hashes.sh --append v4.17.12, so check-test-suites.sh can pass.",
+      "touches": [
+        "packages/core/templates/shipped-hashes.json"
+      ]
+    }
+  ],
+  "open_questions": [
+    "OQ-1: Raise Django to 5.2.17 and gunicorn to 22.0.0 to clear the remaining high alerts in these examples? Assumed No: the brief fixes Django at 5.1.14 and forbids major-version bumps. Owner-only.",
+    "Decision section (not a table row): absorbed item, shipped-hashes list lacks release v4.17.12 (FIX-003), so the required check-test-suites.sh run cannot pass without it [BLOCKS]. This is absorbed into FIX-003."
+  ]
+}
