@@ -47,6 +47,36 @@
       "started_at": "2026-11-28T18:38:12.666Z",
       "completed_at": "2026-11-28T18:52:26.444Z",
       "last_advanced": "2026-11-28T18:43:04.263Z"
+    },
+    "AMEND-001": {
+      "description": "Test the never-skip-on-CI rule of the Chromium helper",
+      "phase": 1,
+      "status": "success",
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [
+        "packages/core/lib/chromium-guard.test.js"
+      ],
+      "commit": null,
+      "started_at": "2026-11-28T19:06:34.881Z",
+      "completed_at": "2026-11-28T19:11:19.648Z",
+      "last_advanced": "2026-11-28T19:11:14.671Z"
+    },
+    "AMEND-002": {
+      "description": "Make the unreadable-directory status test able to fail",
+      "phase": 1,
+      "status": "success",
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [
+        "packages/core/hooks/status.test.js"
+      ],
+      "commit": null,
+      "started_at": "2026-11-28T19:06:34.881Z",
+      "completed_at": "2026-11-28T19:11:19.650Z",
+      "last_advanced": "2026-11-28T19:11:14.672Z"
     }
   },
   "checkpoints": [
@@ -57,11 +87,19 @@
         "findings": 0
       },
       "timestamp": "2026-11-28T18:52:27.650Z"
+    },
+    {
+      "phase": 1,
+      "commit": "1d3fb92b514fac3dc84e2982422c06c0315eb7fe",
+      "review": {
+        "findings": 0
+      },
+      "timestamp": "2026-11-28T19:11:20.264Z"
     }
   ],
   "recovery": {
-    "last_healthy_checkpoint": "db88a67a3cb8290236348ae4bbe15912e126ecdd",
-    "last_checkpoint_timestamp": "2026-11-28T18:52:27.650Z",
+    "last_healthy_checkpoint": "1d3fb92b514fac3dc84e2982422c06c0315eb7fe",
+    "last_checkpoint_timestamp": "2026-11-28T19:11:20.264Z",
     "interrupted": false,
     "interrupt_reason": null
   },

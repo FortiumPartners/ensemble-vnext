@@ -1,0 +1,97 @@
+{
+  "requirements": [
+    {
+      "id": "O1",
+      "statement": "On a machine without Playwright's Chromium, on Node 26, each of the four files either passes or skips with a stated reason naming the install command, so a red battery means a regression",
+      "source": "TRD Objectives (O1, must pass: yes)",
+      "served_by": [
+        "FIX-001",
+        "FIX-002"
+      ]
+    },
+    {
+      "id": "O2",
+      "statement": "The skip never applies when CI is set: a missing Chromium there still fails the design tests",
+      "source": "TRD Objectives (O2, must pass: yes)",
+      "served_by": [
+        "FIX-002"
+      ]
+    },
+    {
+      "id": "O3",
+      "statement": "status.test.js runs and passes without mock-fs, and mock-fs is no longer a dependency",
+      "source": "TRD Objectives (O3, must pass: no)",
+      "served_by": [
+        "FIX-001"
+      ]
+    },
+    {
+      "id": "FIX-001-AC",
+      "statement": "npx jest packages/core/hooks/status.test.js on Node 26 passes at least 67 tests with 0 skipped; with CLAUDE_PROJECT_DIR set to a decoy folder holding .trd-state/x/implement.json (with a session_id) it passes and leaves the decoy byte-identical; git status shows no file written by the tests; grep -rn \"require('mock-fs')\" packages test prints nothing; no package.json or package-lock.json names mock-fs; npm ci succeeds",
+      "source": "TRD Master Task List, FIX-001 acceptance criteria",
+      "served_by": [
+        "FIX-001"
+      ]
+    },
+    {
+      "id": "FIX-002-AC-a",
+      "statement": "CI unset with PLAYWRIGHT_BROWSERS_PATH an empty folder: the three design files report 0 failed, a non-zero skipped count, output containing npx playwright install chromium; the exit-2 D13 test is among those that PASSED",
+      "source": "TRD Master Task List, FIX-002 acceptance criteria (a)",
+      "served_by": [
+        "FIX-002"
+      ]
+    },
+    {
+      "id": "FIX-002-AC-b",
+      "statement": "Same with CI=1: the design files fail with \"Playwright's Chromium is not installed\" and 0 tests are skipped for the browser",
+      "source": "TRD Master Task List, FIX-002 acceptance criteria (b)",
+      "served_by": [
+        "FIX-002"
+      ]
+    },
+    {
+      "id": "FIX-002-AC-c",
+      "statement": "Chromium present: all design tests pass with 0 skipped",
+      "source": "TRD Master Task List, FIX-002 acceptance criteria (c)",
+      "served_by": [
+        "FIX-002"
+      ]
+    },
+    {
+      "id": "FIX-002-AC-d",
+      "statement": "The pure tests (runtime hash, normalizeColor, slug rules, CLI argument errors) pass in case (a), not skipped",
+      "source": "TRD Master Task List, FIX-002 acceptance criteria (d)",
+      "served_by": [
+        "FIX-002"
+      ]
+    }
+  ],
+  "tasks": [
+    {
+      "id": "FIX-001",
+      "description": "Rewrite status.test.js on real temporary directories and remove mock-fs from both package manifests and lockfiles; correct the comments that cite mock-fs as present",
+      "touches": [
+        "packages/core/hooks/status.test.js",
+        "package.json",
+        "package-lock.json",
+        "packages/core/hooks/package.json",
+        "packages/core/hooks/package-lock.json",
+        "packages/core/hooks/precompact.test.js",
+        "packages/core/hooks/status-ref.test.js",
+        "packages/core/lib/implement-state.test.js"
+      ]
+    },
+    {
+      "id": "FIX-002",
+      "description": "Skip the browser-needing design tests when Chromium is missing and CI is unset, through one shared helper",
+      "touches": [
+        "packages/core/lib/design-render.test.js",
+        "packages/core/lib/design-render-walk.test.js",
+        "packages/core/lib/design-bundle.test.js",
+        "packages/core/lib/__fixtures__/chromium.js",
+        ".github/workflows/ci.yml",
+        "docs/TRD/design-stage.md"
+      ]
+    }
+  ]
+}
