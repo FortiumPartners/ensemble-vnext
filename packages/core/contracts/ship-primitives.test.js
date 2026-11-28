@@ -352,9 +352,31 @@ describe('merge', () => {
     const iDecide = t.indexOf('merge-up.js decide');
     expect(iSync).toBeGreaterThan(-1);
     expect(iSync).toBeLessThan(iDecide);
-    expect(t).toMatch(/sync-head --pr <pr> --branch <branch> --base <base> \\ --judged <context\.judgedHead\|none>/);
+    expect(t).toMatch(/sync-head --pr <pr> --base <base> \\ --judged <context\.judgedHead\|none> --rounds-left <input\.loop\.roundsLeft\|none>/);
     expect(t).toMatch(/up to 8\s+times, 15s apart, like `decide`/);
     expect(t).toMatch(/One rule for every stop[^]*`sync-head` failure/);
+  });
+  test('step 0 passes no --branch or --trd to sync-head and asks gh for no branch name of its own', () => {
+    const step0 = t.slice(t.indexOf('0. **Catch up with the branch first.**'), t.indexOf('1. **Bring the base in'));
+    expect(step0).toMatch(/merge-up\.js sync-head/);
+    expect(step0).not.toMatch(/--branch|--trd|headRefName/);
+  });
+  test('step 0 names redo-merge-in and where a dropped commit is kept', () => {
+    const step0 = t.slice(t.indexOf('0. **Catch up with the branch first.**'), t.indexOf('1. **Bring the base in'));
+    expect(step0).toMatch(/`redo-merge-in`/);
+    expect(step0).toMatch(/`refs\/ensemble\/dropped\/<id>`/);
+  });
+  test('every sentence in sync-head\'s issues goes into data.issues of whatever the step returns', () => {
+    expect(t).toMatch(/Every sentence in `issues` goes into `data\.issues` of this step's result, as it is/);
+    expect(text('merge')).toMatch(/^`issues` \(any result\)/m);
+  });
+  test('the green wait acts on onGreen, for the head finally waited on, and decides nothing from context.judgedHead', () => {
+    const para = t.slice(t.indexOf('**A green wait.**'), t.indexOf('2. **Run the custody gate**'));
+    expect(para).toMatch(/`onGreen` from step 0/);
+    expect(para).toMatch(/head finally waited on, including a merge-in commit this step pushed/);
+    for (const word of ['go-on', 'moved', 'merge-with-issue']) expect(para).toContain(`- \`${word}\``);
+    expect(para).not.toMatch(/judgedHead` is recorded|With none recorded|baseOnly|roundsLeft/);
+    expect(t).not.toMatch(/This applies only when `context\.judgedHead` is recorded/);
   });
   test('declares moved: results, stops-on, loop-on, and the data it carries', () => {
     const raw = text('merge');
@@ -363,17 +385,11 @@ describe('merge', () => {
     expect(raw).toMatch(/^loop-on: red, moved$/m);
     expect(t).toMatch(/return `moved` with `data: \{ failed: \[\], flaky, head, judgedHead \}`/);
     expect(raw).toMatch(/^`moved`, with `data`: `\{ failed: \[\], flaky, head, judgedHead \}`/m);
-    expect(t).toMatch(/`input\.loop` is not `null` and its `roundsLeft` is above 0/);
   });
-  test('red records judgedHead, and moved with no round left merges with an issues line', () => {
+  test('red records judgedHead, and merge-with-issue goes through the custody gate to the merge', () => {
     expect(t).toMatch(/`data: \{ failed, flaky, head, judgedHead \}`/);
     expect(text('merge')).toMatch(/^`red`, with `data`: `\{ failed, flaky, head, judgedHead \}`/m);
-    expect(t).toMatch(/With no loop round left, go on to the custody gate[^]*one `data\.issues` line/);
-  });
-  test('with no judgedHead recorded, a moved head is only waited on: no moved result, no round, no issues line', () => {
-    expect(t).toMatch(/This applies only when `context\.judgedHead` is recorded/);
-    expect(t).toMatch(/With\s+none recorded[^]*`moved` means only "not yet judged"[^]*no `moved` result and no\s+issues line/);
-    expect(t).toMatch(/and `context\.judgedHead` is recorded, the new commits came from another writer/);
+    expect(t).toMatch(/- `merge-with-issue`[^]*go on to the custody gate[^]*pinned to the new head/);
   });
   test('red carries wait-ci\'s failures for the loop, and a hand merge during the wait is proven, not stopped', () => {
     expect(t).toMatch(/return `red`, before the custody gate[^]*`head` names that red head, so `context\.head` points at the commit the loop is fixing/);

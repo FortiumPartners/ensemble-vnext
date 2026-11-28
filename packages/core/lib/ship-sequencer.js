@@ -271,8 +271,8 @@ function loadPrimitives(dir = DEFAULT_CONTRACTS_DIR) {
       repeatUntil: fm['repeat-until'] && fm['repeat-until'] !== 'none' ? fm['repeat-until'] : null,
       // Step-level recovery loop (see the header): the result that starts it, the primitives it
       // runs, and the parameter that bounds it. Checked below, once every contract is loaded.
-      // `loop-on` may list several result words; `loopOn` stays the first (readers and the
-      // saved snapshot keep a string) and `loopOnAll` is the whole list.
+      // `loop-on` may list several result words; `loopOn` is the first and `loopOnAll` the whole
+      // list, which is what the saved snapshot records.
       loopOn: listOf(fm['loop-on'])[0] || null,
       loopOnAll: listOf(fm['loop-on']),
       loopVia: listOf(fm['loop-via']),
@@ -443,7 +443,7 @@ function attachLoop(step, contracts, listed, errors) {
   const rounds = Number(raw);
   if (rounds === 0 || !c.loopVia.every((name) => listed.has(name))) return;
   step.loop = {
-    on: c.loopOn,
+    on: c.loopOnAll,
     rounds,
     body: c.loopVia.map((name, i) => ({
       id: `${step.id}.${i + 1}`,

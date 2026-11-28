@@ -82,16 +82,27 @@ runs those four steps, with the params of the same primitives you listed earlier
 (a `repeat` body counts) and `rounds` is above 0; the sequencer never adds a step you did not
 list. With no loop, `red` stops the run as before.
 
-**A moved head.** Before anything else `merge` runs `merge-up.js sync-head`, which fetches the PR
-branch and brings local up to its pushed tip: a fast-forward, or a local merge when the only
-local-only commits are run-record files. Commits by another writer on non-record files that are
-not on the branch are a conflict and stop the run; nothing is rebased or reset. `merge` waits for
-CI on every head that is not the one a step last judged (`wait-ci` and `collect-findings` record
-`judgedHead`; so does `merge` when it returns `red`). A red wait is `red`. A green wait on a head
-that moved by more than the base merged in returns `moved`: the loop collects findings on the new
-commits, fixes any, and hands `merge` out again, spending a round from the same `rounds` bound as
-`red`. With no round left, the custody gate re-proves what the new commits affect and the merge
-goes ahead pinned to the new head, with one line in ISSUES saying so.
+**A moved head.** Before anything else `merge` runs `merge-up.js sync-head`, which reads the PR's
+state and branch, fetches that branch and brings local to its pushed tip: a fast-forward, or a local
+merge when the only local-only commits are run-record files. One case drops a local commit. When
+every local-only commit is an unpushed merge of the base (a merge-in whose push failed) and the
+branch has moved on without it, `sync-head` keeps each at `refs/ensemble/dropped/<id>` (a local
+ref), moves the branch to the tip with `git reset --keep` (refused if it would overwrite an
+uncommitted edit) and reports `redo-merge-in`; the step then merges the base in again if GitHub
+still asks for it, and ISSUES names the dropped commit. A hand merge or hand repair of the base that
+you had not pushed has the same shape and is dropped too: recover it from that ref. Any other local
+commit that changes non-record files and is not on the branch is two writers on one branch, and
+stops the run.
+
+`merge` waits for CI on every head that is not the one a step last judged (`wait-ci` and
+`collect-findings` record `judgedHead`; so does `merge` when it returns `red`). A red wait is
+`red`. What a green wait leads to is `sync-head`'s `onGreen` field:
+
+| `onGreen` | When | What `merge` does |
+|---|---|---|
+| `go-on` | The head did not move, only the base was merged in, or there is no judged head to compare with (none recorded, or one git cannot resolve, which gets a line in ISSUES) | Goes on to the custody gate; no loop round is spent |
+| `moved` | Another writer's commits, and a loop round is left | Returns `moved`: the loop collects findings on the new commits, fixes any, and hands `merge` out again, spending a round from the same `rounds` bound as `red` |
+| `merge-with-issue` | The same with no round left | The custody gate re-proves what the new commits affect and the merge goes ahead pinned to the new head, with one line in ISSUES saying so |
 
 How this differs from `repeat`: a `repeat` re-runs its whole body, and `rounds` is the number of
 extra passes (rounds + 1 passes in all). The merge loop runs its body only after a `red`, and

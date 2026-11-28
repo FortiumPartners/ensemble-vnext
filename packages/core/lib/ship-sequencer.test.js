@@ -971,7 +971,7 @@ describe('step-level recovery loop (loop-on / loop-via / loop-rounds)', () => {
   test('loop body params equal the earlier listed step\'s', () => {
     const { steps } = seq.parse(policy(LISTED), contracts);
     const owner = steps[4];
-    expect(owner.loop).toMatchObject({ on: 'red', rounds: 2 });
+    expect(owner.loop).toMatchObject({ on: ['red'], rounds: 2 });
     expect(owner.loop.body.map((b) => [b.id, b.primitive])).toEqual([['5.1', 'delta'], ['5.2', 'echo'], ['5.3', 'alpha'], ['5.4', 'wait-ci']]);
     expect(owner.loop.body[1].params).toEqual({ format: 'md' });
     expect(owner.loop.body[1].params).not.toBe(steps[2].params);
@@ -1074,11 +1074,14 @@ describe('step-level recovery loop (loop-on / loop-via / loop-rounds)', () => {
       expect(r.last).toMatchObject({ status: 'stuck', reason: 'step 5 (kilo) loop ended after 2 rounds: step 5 (kilo) recorded moved' });
     });
 
-    test('the live contract decides: a snapshot saved with loop.on "red" still loops on moved', () => {
-      seq.start(startOpts(policy(LISTED)));
-      const state = JSON.parse(fs.readFileSync(path.join(stateDir(), 'shipped.json'), 'utf8'));
-      expect(state.steps[4].loop.on).toBe('red');
+    test('the snapshot saves the whole list; one hand-edited to the old string "red" still loops on moved', () => {
       writeContract(contractsDir, KILO2);
+      seq.start(startOpts(policy(LISTED)));
+      const file = path.join(stateDir(), 'shipped.json');
+      const state = JSON.parse(fs.readFileSync(file, 'utf8'));
+      expect(state.steps[4].loop.on).toEqual(['red', 'moved']);
+      state.steps[4].loop.on = 'red'; // the shape saved before the whole list was written
+      fs.writeFileSync(file, JSON.stringify(state));
       const r = drive(noAuth(), { ...base, 5: ['moved', 'ok'], ...body, 6: 'gone' });
       expect(idsOf(r)).toEqual(['1', '2', '3', '4', '5', '5.1', '5.2', '5.3', '5.4', '5', '6']);
     });

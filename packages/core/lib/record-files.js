@@ -18,7 +18,7 @@
  * CLI (run from the project root; prints ONE JSON line and exits 0, even on refusal):
  *   node record-files.js merge-base-in --base <ref> --branch <name> --pr-head <sha>
  *
- * Every git call is `spawnSync` with an argument array (no shell).
+ * Every process call goes through `run`: `spawnSync` with an argument array (no shell).
  */
 
 const fs = require('fs');
@@ -41,15 +41,30 @@ function classifyClash(paths) {
   return { recordOnly: notRecord.length === 0, notRecord };
 }
 
-function git(args, cwd, input) {
-  const r = spawnSync('git', args, { cwd, env: process.env, encoding: 'utf8', input, maxBuffer: 64 * 1024 * 1024 });
+/**
+ * Runs one process without a shell (merge-up.js uses it too). Never throws.
+ * Lives here, not in a new module: ci-baseline.js is copied elsewhere with only this file beside it.
+ * @example run('gh', ['pr', 'view', '7', '--json', 'state'], cwd)
+ * @returns {{ok: boolean, status: number|null, out: string, raw: string, stderr: string, err: string}}
+ *   `out` is trimmed stdout, `raw` and `stderr` are untrimmed; `err` is trimmed stderr, or the
+ *   spawn error when there is no stderr (a missing binary).
+ */
+function run(cmd, args, cwd, input) {
+  const r = spawnSync(cmd, args, { cwd, env: process.env, encoding: 'utf8', input, maxBuffer: 64 * 1024 * 1024 });
   return {
     ok: !r.error && r.status === 0,
     status: r.status,
     out: (r.stdout || '').trim(),
     raw: r.stdout || '',
-    err: ((r.stderr || '') + (r.stdout && r.status ? r.stdout : '') || (r.error && r.error.message) || '').trim(),
+    stderr: r.stderr || '',
+    err: (r.stderr || (r.error && r.error.message) || '').trim(),
   };
+}
+
+function git(args, cwd, input) {
+  const r = run('git', args, cwd, input);
+  // git puts some failure text on stdout (merge conflicts), so a non-zero exit reports both.
+  return r.status && r.raw ? { ...r, err: (r.stderr + r.raw).trim() } : r;
 }
 
 const refuse = (reason, extra) => ({ ok: false, outcome: 'refused', reason, ...extra });
@@ -182,4 +197,4 @@ function main(argv) {
 
 if (require.main === module) process.exit(main(process.argv.slice(2)));
 
-module.exports = { isRecordFile, classifyClash, mergeBase, main };
+module.exports = { isRecordFile, classifyClash, mergeBase, run, main };

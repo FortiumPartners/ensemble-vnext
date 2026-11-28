@@ -479,7 +479,7 @@ describe('merge step: bringing the base in, then the gate, pr-head check and gh 
    * `sync: false` plays the contract as it read before step 0 (no catch-up), for the contrast case.
    * Counts how many times origin's branch ref moved during the step with an `update` hook.
    */
-  function playMerge(s, { mergeable, status, redNew = false, mergedDuringWait = false, step = null, sync = true, resolve = null }) {
+  function playMerge(s, { mergeable, status, redNew = false, mergedDuringWait = false, step = null, sync = true, resolve = null, failPush = false }) {
     const bare = path.join(s.root, 'origin.git');
     const refLog = path.join(s.root, 'ref-moves.log');
     const mergeLog = path.join(s.root, 'merge-calls.log');
@@ -508,10 +508,13 @@ describe('merge step: bringing the base in, then the gate, pr-head check and gh 
       return out;
     };
     if (sync) {
-      out.sync = json(MERGE_UP, ['sync-head', '--pr', '7', '--branch', 'feature/f', '--base', 'main',
-        '--judged', ctx.judgedHead || 'none', '--trd', TRD]);
+      out.sync = json(MERGE_UP, ['sync-head', '--pr', '7', '--base', 'main', '--judged', ctx.judgedHead || 'none',
+        '--rounds-left', loop ? String(loop.roundsLeft) : 'none']);
       expect(out.sync.ok).toBe(true);
+      out.issues.push(...out.sync.issues);
     }
+    // Every sentence sync-head returned rides on the step's result as data.issues.
+    const withIssues = (data) => (out.issues.length ? { ...data, issues: out.issues } : data);
     out.decide = json(MERGE_UP, ['decide', '--pr', '7']);
     if (out.decide.action === 'merge-in') {
       s.g(s.repo, 'fetch', 'origin', 'main');
@@ -527,6 +530,15 @@ describe('merge step: bringing the base in, then the gate, pr-head check and gh 
         }
       } else {
         expect(out.mergedIn.ok).toBe(true);
+        if (failPush) {
+          // The merge-in is committed locally and origin refuses it: the step returns `stop`.
+          const reject = path.join(bare, 'hooks', 'pre-receive');
+          fs.writeFileSync(reject, '#!/bin/sh\nexit 1\n', { mode: 0o755 });
+          expect(spawnSync('git', ['push', 'origin', 'feature/f'], { cwd: s.repo, env: cleanEnv() }).status).not.toBe(0);
+          fs.rmSync(reject);
+          out.stop = 'push failed';
+          return finish();
+        }
         s.g(s.repo, 'push', 'origin', 'feature/f');
       }
     }
@@ -544,20 +556,16 @@ describe('merge step: bringing the base in, then the gate, pr-head check and gh 
         if (out.stateAfterRed !== 'MERGED') {
           out.red = true;
           out.mergeCalls = [];
-          out.redData = { failed: [{ name: 'build', runId: 1 }], flaky: [], head: waited, judgedHead: waited };
+          out.redData = withIssues({ failed: [{ name: 'build', runId: 1 }], flaky: [], head: waited, judgedHead: waited });
           return finish(); // `head` is the red head that was waited on
         }
-      } else if (ctx.judgedHead && out.sync && out.sync.moved && !out.sync.baseOnly && prState() !== 'MERGED') {
-        // Green on a head another writer pushed. Only when a judgedHead is recorded: with none, `moved`
-        // means "not yet judged", the one CI wait above is all it asks for, and the step goes on to the
-        // custody gate with no `moved` result and no issues line (ship-primitive-merge.md, "A green wait
-        // on a moved head"). With one and a round left, hand it to the loop as `moved`.
-        if (loop && loop.roundsLeft > 0 && loop.on.includes('moved')) {
-          out.moved = true;
-          out.movedData = { failed: [], flaky: [], head: waited, judgedHead: waited };
-          return finish();
-        }
-        out.issues.push('merged with another session\'s commits and no findings collected on them');
+      } else if (out.sync && out.sync.onGreen === 'moved' && prState() !== 'MERGED') {
+        // Green, and sync-head said what that means (ship-primitive-merge.md, "A green wait"): hand the
+        // head just waited on, merge-in commit included, to the loop. `go-on` and `merge-with-issue` go
+        // on to the custody gate; the latter's sentence is already in out.issues.
+        out.moved = true;
+        out.movedData = withIssues({ failed: [], flaky: [], head: waited, judgedHead: waited });
+        return finish();
       }
     }
     out.gate = s.playGate({ reverifiedStatus: 'met' });
@@ -988,7 +996,8 @@ describe('merge step: bringing the base in, then the gate, pr-head check and gh 
         expect(played.sync).toMatchObject({ head: B, moved: true, sync: 'fast-forward' });
         expect(played.ciHeads).toEqual([B]);
         // No loop round to collect findings: it merges B and says so.
-        expect(played.issues).toHaveLength(1);
+        expect(played.sync).toMatchObject({ unjudged: false, onGreen: 'merge-with-issue' });
+        expect(played.issues).toEqual([expect.stringMatching(/another writer's commits[^]*no findings collected/)]);
         expect(played.mergeCalls).toEqual([MERGE_ARGS(B)]);
       });
 
@@ -1000,7 +1009,8 @@ describe('merge step: bringing the base in, then the gate, pr-head check and gh 
         const saved = JSON.parse(fs.readFileSync(file, 'utf8'));
         for (const r of saved.results) delete r.data.judgedHead;
         const owner = saved.steps.find((x) => x.primitive === 'merge');
-        expect(owner.loop.on).toBe('red');
+        expect(owner.loop.on).toEqual(['red', 'moved']);
+        owner.loop.on = 'red'; // the string a run saved back then
         fs.writeFileSync(file, JSON.stringify(saved));
         const B = peerPushes(s, { 'src/peer.js': 'p1' });
 
@@ -1008,7 +1018,7 @@ describe('merge step: bringing the base in, then the gate, pr-head check and gh 
         expect(step.step.input.context.judgedHead).toBeUndefined();
         const roundsBefore = step.step.input.loop && step.step.input.loop.roundsLeft;
         const played = playMerge(s, { ...OPEN, step });
-        expect(played.sync).toMatchObject({ head: B, judged: 'none', moved: true });
+        expect(played.sync).toMatchObject({ head: B, judged: 'none', moved: true, unjudged: true, onGreen: 'go-on' });
         expect(played.ciHeads).toEqual([B]); // unknown means wait, once
         // No judgedHead recorded: `moved` only means "not yet judged", so nothing is handed to the loop
         // and no issues line is added.
@@ -1023,10 +1033,82 @@ describe('merge step: bringing the base in, then the gate, pr-head check and gh 
         expect(roundsBefore).toBeGreaterThan(0);
         expect(s.next()).toMatchObject({ action: 'done', shipped: true });
       });
+
+      test('(g) a recorded judgedHead git cannot resolve (issue #142): CI waited on B, no moved, no loop round, no other session reported', () => {
+        const s = twoCriteria(LOOP_POLICY);
+        const mergeStep = toMerge(s);
+        const gone = 'deadbeef'.repeat(5);
+        const file = s.abs(`${s.stateDir}/shipped.json`);
+        const saved = JSON.parse(fs.readFileSync(file, 'utf8'));
+        for (const r of saved.results) if (r.data.judgedHead) r.data.judgedHead = gone;
+        fs.writeFileSync(file, JSON.stringify(saved));
+        const B = peerPushes(s, { 'src/peer.js': 'p1' });
+
+        const step = s.next();
+        expect(step.step.input.context.judgedHead).toBe(gone);
+        expect(step.step.input.loop.roundsLeft).toBeGreaterThan(0);
+        const played = playMerge(s, { ...OPEN, step });
+        expect(played.sync).toMatchObject({ head: B, judged: gone, moved: true, unjudged: true, onGreen: 'go-on' });
+        expect(played.ciHeads).toEqual([B]);
+        expect(played.moved).toBeUndefined();
+        // The one sentence says the recorded head could not be resolved; it names no other writer.
+        expect(played.issues).toEqual([expect.stringContaining(`judged head ${gone} could not be resolved`)]);
+        expect(played.issues[0]).not.toMatch(/writer|session/);
+        expect(played.mergeCalls).toEqual([MERGE_ARGS(B)]);
+        expect(s.record(mergeStep.step.id, 'merged', { merged: true, mergedHead: B, base: 'main', method: 'merge', issues: played.issues })).toMatchObject({ ok: true });
+        expect(s.next()).toMatchObject({ action: 'done', shipped: true });
+      });
+
+      test('(h) the merge-in push fails, a peer pushes, the resume redoes the merge-in and ends merged (issue #143)', () => {
+        const s = twoCriteria(LOOP_POLICY);
+        const mergeStep = toMerge(s);
+        landOnBase(s, { 'src/c.js': 'c1' });
+        const first = playMerge(s, { mergeable: 'CONFLICTING', status: 'DIRTY', step: mergeStep, failPush: true });
+        expect(first.stop).toBe('push failed');
+        const unpushed = s.g(s.repo, 'rev-parse', 'HEAD');
+        expect(s.record(mergeStep.step.id, 'stop', null)).toMatchObject({ ok: true, status: 'stuck' });
+        const B = peerPushes(s, { 'src/peer.js': 'p1' });
+
+        const resumed = s.next();
+        expect(resumed.step).toMatchObject({ id: mergeStep.step.id, primitive: 'merge' });
+        const second = playMerge(s, { mergeable: 'CONFLICTING', status: 'DIRTY', step: resumed });
+        expect(second.sync).toMatchObject({ ok: true, head: B, sync: 'redo-merge-in', dropped: [unpushed], onGreen: 'moved' });
+        expect(second.decide.action).toBe('merge-in');
+        // onGreen applies to the head finally waited on: the new merge-in commit on top of the peer's.
+        expect(second.head).toBe(second.mergedIn.head);
+        expect(second.head).not.toBe(B);
+        expect(second.ciHeads).toEqual([second.head]);
+        expect(second.movedData).toMatchObject({ head: second.head, judgedHead: second.head });
+        expect(second.movedData.issues).toEqual([expect.stringContaining(`refs/ensemble/dropped/${unpushed}`)]);
+        expect(s.record(mergeStep.step.id, 'moved', second.movedData)).toMatchObject({ ok: true, status: 'running' });
+
+        const collect = s.next();
+        expect(collect.step.primitive).toBe('collect-findings');
+        expect(s.record(collect.step.id, 'clean', { findings: [], judgedHead: second.head })).toMatchObject({ ok: true });
+
+        const again = s.next();
+        const third = playMerge(s, { ...OPEN, step: again });
+        expect(third.ciHeads).toEqual([]);
+        expect(third.mergeCalls).toEqual([MERGE_ARGS(second.head)]);
+        expect(s.record(again.step.id, 'merged', { merged: true, mergedHead: second.head, base: 'main', method: 'merge' })).toMatchObject({ ok: true });
+        expect(s.next()).toMatchObject({ action: 'done', shipped: true });
+      });
     });
   });
 });
 
+
+describe('docs/guides/ship-build.md describes a moved head', () => {
+  const guide = fs.readFileSync(path.join(__dirname, '..', '..', '..', 'docs', 'guides', 'ship-build.md'), 'utf8');
+  const para = guide.slice(guide.indexOf('**A moved head.**'), guide.indexOf('How this differs from `repeat`')).replace(/\s+/g, ' ');
+
+  test('names the redone merge-in and onGreen, and no longer says nothing is reset', () => {
+    expect(para).not.toMatch(/nothing is rebased or reset/);
+    expect(para).toMatch(/`redo-merge-in`/);
+    expect(para).toMatch(/refs\/ensemble\/dropped\//);
+    expect(para).toMatch(/`onGreen`/);
+  });
+});
 
 describe('docs/guides/ship-build.md describes the graded merge', () => {
   const guide = fs.readFileSync(path.join(__dirname, '..', '..', '..', 'docs', 'guides', 'ship-build.md'), 'utf8');

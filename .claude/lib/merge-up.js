@@ -21,7 +21,7 @@
  * CLI (each prints ONE JSON line and exits 0, even on a refusal or gh failure):
  *   node merge-up.js decide --pr N
  *   node merge-up.js pre-ci --pr N
- *   node merge-up.js sync-head --pr N --branch B --base <base> --judged <sha|none> --trd <path|none>
+ *   node merge-up.js sync-head --pr N --base <base> --judged <sha|none> [--rounds-left <n|none>] [--branch B]
  *
  * PRE-CI (feature check-mergeability-before-wait-ci): the question `wait-ci` asks before it waits.
  * A PR that conflicts with its base gets no `pull_request` CI from GitHub, so a wait on it never
@@ -34,27 +34,32 @@
  *
  * SYNC-HEAD (TRD resume-re-proves-a-moved-pr-head): brings local HEAD up to the PR branch's pushed
  * tip and says whether that tip is a head CI has not judged. Stateless: the caller passes the head
- * its steps last judged (`none` when it has none). The head is the fetched `origin/<branch>` tip,
- * not GitHub's `headRefOid`, which trails a push by about 80s. Local HEAD moves only by
- * `--ff-only`, or by a local `--no-ff` merge whose own side touched only record files (a fallback
- * run-record commit); a conflicting merge is aborted. Other local-only commits are a conflict.
- * Returns {ok, head, judged, moved, sync, baseOnly, changed}; `moved` is `head !== judged`.
- * `--trd` is accepted for the contract's argument list and not read.
+ * its steps last judged (`none` when it has none). The branch is the PR's `headRefName`, read with
+ * the state in one gh call; `--branch` is only a cross-check, refused when it differs. The head is
+ * the fetched `origin/<branch>` tip, not GitHub's `headRefOid`, which trails a push by about 80s.
+ * Local HEAD moves only by `--ff-only`, by a local `--no-ff` merge whose own side touched only
+ * record files (a fallback run-record commit; a conflicting merge is aborted), or, for
+ * `redo-merge-in`, back to the tip. Other local-only commits are a conflict.
+ * REDO-MERGE-IN: on divergence, when every commit in HEAD that is on neither the tip nor the base
+ * is a merge of the base into the tip's history (the run's own merge-in whose push never landed),
+ * the branch is moved to the tip with `git reset --keep` (an uncommitted edit in the way refuses),
+ * and the merge step redoes the merge-in if GitHub still asks for one. Each dropped commit is first
+ * kept at the local ref `refs/ensemble/dropped/<id>`: an unpushed hand merge has the same shape.
+ * Returns {ok, branch, head, judged, moved, unjudged, sync, baseOnly, changed, onGreen, dropped,
+ * issues}; `moved` is `head !== judged`.
+ *   unjudged  `judged` is `none` or does not resolve, even after a fetch: nobody's commits can be
+ *             named, but `moved` stays true so CI is still waited on.
+ *   onGreen   what to do once a wait on `head` is green: `go-on` (not moved, unjudged or base-only);
+ *             else `moved` while `--rounds-left` (the fix loop's remaining rounds; absent is none) is
+ *             above 0, else `merge-with-issue`.
+ *   issues    plain sentences the caller records as they are.
+ *   dropped   full ids of local commits this call removed from the branch.
  */
 
-const { spawnSync } = require('child_process');
-const { isRecordFile } = require('./record-files');
+const { diffAgainstBase, resolveCommit } = require('./custody');
+const { isRecordFile, run } = require('./record-files');
 
-const USAGE = 'usage: merge-up.js decide --pr <integer> | pre-ci --pr <integer> | sync-head --pr <integer> --branch <name> --base <name> --judged <sha|none> --trd <path|none>';
-
-function run(cmd, args, cwd) {
-  const r = spawnSync(cmd, args, { cwd, env: process.env, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
-  return {
-    ok: !r.error && r.status === 0,
-    out: (r.stdout || '').trim(),
-    err: (r.stderr || (r.error && r.error.message) || '').trim(),
-  };
-}
+const USAGE = 'usage: merge-up.js decide --pr <integer> | pre-ci --pr <integer> | sync-head --pr <integer> --base <name> --judged <sha|none> [--rounds-left <n|none>] [--branch <name>]';
 
 /** Reads the PR's state and mergeability. @returns {{refused: object}|{prNum: string, pr: object}} */
 function readPr(args) {
@@ -110,82 +115,97 @@ function decide(args) {
 
 const gitRun = (args, cwd) => run('git', args, cwd);
 const names = (out) => out.split('\n').filter(Boolean);
-
-/** Paths that differ between two commits, or null when git could not say. */
-function diffNames(a, b, cwd) {
-  const r = gitRun(['diff', '--name-only', '--no-renames', a, b], cwd);
-  return r.ok ? names(r.out) : null;
-}
+const isAncestor = (a, b, cwd) => gitRun(['merge-base', '--is-ancestor', a, b], cwd).ok;
 
 /**
- * Of the paths that changed between the judged head and the tip (record files aside), which are
- * NOT from the base? custody.compare's base excuse, applied to every class (test files included:
- * a test-only commit from another session is more than a base merge): a path is from the base
- * when the tip's blob equals the base commit's and the feature's own diff never touched it.
+ * The commits a `redo-merge-in` may drop: those in HEAD on neither the tip nor the base, when there
+ * is at least one and each has exactly two parents, the first in the tip's history and the second in
+ * the base's. Anything else, or git not answering, is [].
+ * @example mergeInsToRedo(tipSha, 'refs/remotes/origin/main', cwd) // ['<merge id>'] or []
+ * @returns {string[]} full commit ids
  */
-function featureChanges(judged, tip, base, cwd) {
-  const d = diffNames(judged, tip, cwd);
-  if (!d) return null;
-  const changed = d.filter((p) => !isRecordFile(p));
-  if (changed.length === 0) return [];
-  const mb = gitRun(['merge-base', tip, `origin/${base}`], cwd);
-  if (!mb.ok) return changed;
-  const fmb = gitRun(['merge-base', judged, mb.out], cwd);
-  const feature = fmb.ok ? diffNames(fmb.out, judged, cwd) : null;
-  const vsBase = diffNames(tip, mb.out, cwd);
-  if (!feature || !vsBase) return changed;
-  const touched = new Set(feature);
-  const differs = new Set(vsBase);
-  return changed.filter((p) => differs.has(p) || touched.has(p));
+function mergeInsToRedo(tip, baseRef, cwd) {
+  const list = gitRun(['rev-list', '--parents', 'HEAD', `^${tip}`, `^${baseRef}`], cwd);
+  if (!list.ok) return [];
+  const commits = names(list.out).map((line) => line.split(' '));
+  const isMergeIn = ([, first, second, ...more]) =>
+    second !== undefined && more.length === 0 && isAncestor(first, tip, cwd) && isAncestor(second, baseRef, cwd);
+  return commits.every(isMergeIn) ? commits.map(([id]) => id) : [];
 }
 
 /**
- * @param {{pr: number|string, branch: string, base: string, judged: string, trd?: string, cwd?: string}} args
- * @returns {{ok: boolean, reason?: string, head?: string, judged?: string, moved?: boolean, sync?: string, baseOnly?: boolean, changed?: string[]}}
+ * @param {{pr: number|string, base: string, judged: string, roundsLeft?: number|string, branch?: string, cwd?: string}} args
+ * @example syncHead({ pr: 7, base: 'main', judged: 'none', roundsLeft: 1 })
+ * @returns {{ok: boolean, reason?: string, branch?: string|null, head?: string|null, judged?: string, moved?: boolean, unjudged?: boolean,
+ *   sync?: string, baseOnly?: boolean, changed?: string[], onGreen?: 'go-on'|'moved'|'merge-with-issue', dropped?: string[], issues?: string[]}}
  */
 function syncHead(args) {
   const a = args || {};
   const fail = (reason) => ({ ok: false, reason });
   if (!/^[0-9]+$/.test(String(a.pr === undefined ? '' : a.pr))) return fail(USAGE);
-  for (const k of ['branch', 'base', 'judged']) {
-    if (typeof a[k] !== 'string' || !a[k] || a[k].startsWith('-')) return fail(`${USAGE} (bad --${k})`);
+  const isName = (s) => typeof s === 'string' && s !== '' && !s.startsWith('-');
+  for (const k of ['base', 'judged', 'branch']) {
+    if (k === 'branch' && a[k] === undefined) continue; // optional
+    if (!isName(a[k])) return fail(`${USAGE} (bad --${k})`);
   }
   if (a.judged !== 'none' && !/^[0-9a-f]{7,64}$/i.test(a.judged)) return fail(`${USAGE} (--judged must be a sha or none)`);
+  const roundsLeft = a.roundsLeft === undefined ? 'none' : String(a.roundsLeft);
+  if (!/^([0-9]+|none)$/.test(roundsLeft)) return fail(`${USAGE} (--rounds-left must be a number or none)`);
   const cwd = a.cwd;
 
-  const v = run('gh', ['pr', 'view', String(a.pr), '--json', 'state'], cwd);
+  const v = run('gh', ['pr', 'view', String(a.pr), '--json', 'state,headRefName'], cwd);
   if (!v.ok) return fail(`could not read PR ${a.pr}: ${v.err || 'gh failed'}`);
   let state;
+  let branch;
   try {
-    state = JSON.parse(v.out).state;
+    ({ state, headRefName: branch } = JSON.parse(v.out));
   } catch {
     return fail(`could not parse gh output for PR ${a.pr}`);
   }
-  if (state === 'MERGED') return { ok: true, head: null, judged: a.judged, moved: false, sync: 'none', baseOnly: false, changed: [] };
+  if (state === 'MERGED') {
+    return { ok: true, branch: isName(branch) ? branch : null, head: null, judged: a.judged, moved: false, unjudged: false, sync: 'none', baseOnly: false, changed: [], onGreen: 'go-on', dropped: [], issues: [] };
+  }
   if (state === 'CLOSED') return fail(`PR ${a.pr} is closed without being merged`);
+  // The name goes into git arguments below, so an option-shaped one is refused before any git call.
+  if (!isName(branch)) return fail(`PR ${a.pr} has no usable head branch name`);
+  if (a.branch !== undefined && a.branch !== branch) return fail(`--branch is ${a.branch}, but PR ${a.pr}'s branch is ${branch}`);
   // Only the PR's own branch may be moved: a fast-forward or merge on any other checkout would
   // rewrite the wrong branch (record-files merge-base-in refuses the same way).
   const cur = gitRun(['rev-parse', '--abbrev-ref', 'HEAD'], cwd);
-  if (!cur.ok || cur.out !== a.branch) return fail(`current branch is ${cur.out || 'unknown'}, not ${a.branch}`);
+  if (!cur.ok || cur.out !== branch) return fail(`current branch is ${cur.out || 'unknown'}, not ${branch}`);
 
-  const f = gitRun(['fetch', 'origin', `+refs/heads/${a.branch}:refs/remotes/origin/${a.branch}`, `+refs/heads/${a.base}:refs/remotes/origin/${a.base}`], cwd);
-  if (!f.ok) return fail(`could not fetch origin ${a.branch} and ${a.base}: ${f.err}`);
-  const tipR = gitRun(['rev-parse', '--verify', `refs/remotes/origin/${a.branch}^{commit}`], cwd);
-  if (!tipR.ok) return fail(`origin/${a.branch} does not name a commit`);
+  const f = gitRun(['fetch', 'origin', `+refs/heads/${branch}:refs/remotes/origin/${branch}`, `+refs/heads/${a.base}:refs/remotes/origin/${a.base}`], cwd);
+  if (!f.ok) return fail(`could not fetch origin ${branch} and ${a.base}: ${f.err}`);
+  const tipR = gitRun(['rev-parse', '--verify', `refs/remotes/origin/${branch}^{commit}`], cwd);
+  if (!tipR.ok) return fail(`origin/${branch} does not name a commit`);
   const tip = tipR.out;
   const localR = gitRun(['rev-parse', '--verify', 'HEAD'], cwd);
   if (!localR.ok) return fail('could not read local HEAD');
   const local = localR.out;
 
   let sync = 'none';
+  let dropped = [];
+  const issues = [];
   // Local strictly ahead of the tip (this run's own commit whose push has not landed yet, e.g. a
   // merge-in whose push failed before a resume): origin has not moved, there is nothing to catch
   // up with, and it is not two writers. Custody's local-versus-head check still guards the merge.
-  if (local !== tip && !gitRun(['merge-base', '--is-ancestor', tip, local], cwd).ok) {
-    if (gitRun(['merge-base', '--is-ancestor', local, tip], cwd).ok) {
+  if (local !== tip && !isAncestor(tip, local, cwd)) {
+    if (isAncestor(local, tip, cwd)) {
       const ff = gitRun(['merge', '--ff-only', tip], cwd);
       if (!ff.ok) return fail(`could not fast-forward to ${tip}: ${ff.err}`);
       sync = 'fast-forward';
+    } else if ((dropped = mergeInsToRedo(tip, `refs/remotes/origin/${a.base}`, cwd)).length > 0) {
+      // Kept before the move, so a dropped commit is never reachable only through the reflog.
+      for (const id of dropped) {
+        const k = gitRun(['update-ref', `refs/ensemble/dropped/${id}`, id], cwd);
+        if (!k.ok) return fail(`could not keep ${id} under refs/ensemble/dropped, so it was not dropped: ${k.err}`);
+      }
+      // --keep, never --hard: git refuses rather than overwrite an uncommitted edit.
+      const reset = gitRun(['reset', '--keep', tip], cwd);
+      if (!reset.ok) return fail(`could not move ${branch} to ${tip} to redo the merge-in: ${reset.err}`);
+      sync = 'redo-merge-in';
+      const refs = dropped.map((id) => `refs/ensemble/dropped/${id}`).join(', ');
+      issues.push(`dropped this checkout's unpushed merge of ${a.base} (${dropped.join(', ')}) to take origin/${branch}; it is kept locally at ${refs}. If it was a hand merge or hand repair of ${a.base}, recover it from there`);
     } else {
       // Three-dot: what local changed since it left the tip's history.
       const own = gitRun(['diff', '--name-only', '--no-renames', `${tip}...HEAD`], cwd);
@@ -193,32 +213,44 @@ function syncHead(args) {
       const bad = ownPaths ? ownPaths.filter((p) => !isRecordFile(p)) : null;
       if (!ownPaths || bad.length > 0) {
         const commits = names(gitRun(['rev-list', '--oneline', `${tip}..HEAD`], cwd).out).join('; ');
-        return fail(`local branch has commits that are not on origin/${a.branch} and change non-record files${bad ? ` (${bad.join(', ')})` : ''}: ${commits}. Two writers on one branch is a conflict, not a moved head: push or rebase them yourself`);
+        return fail(`local branch has commits that are not on origin/${branch} and change non-record files${bad ? ` (${bad.join(', ')})` : ''}: ${commits}. Two writers on one branch is a conflict, not a moved head: push or rebase them yourself`);
       }
       const m = gitRun(['merge', '--no-ff', '--no-edit', tip], cwd);
       if (!m.ok) {
         gitRun(['merge', '--abort'], cwd);
-        return fail(`merging origin/${a.branch} into the local record-file commits conflicted; the merge was aborted: ${m.err}`);
+        return fail(`merging origin/${branch} into the local record-file commits conflicted; the merge was aborted: ${m.err}`);
       }
       sync = 'merged';
     }
   }
 
   // Compare full ids: an abbreviated or upper-case --judged naming the tip is not a move.
-  // Unresolvable (or `none`) is unknown, and unknown means wait.
-  const j = a.judged === 'none' ? null : gitRun(['rev-parse', '--verify', '--quiet', `${a.judged}^{commit}`], cwd);
-  const judgedFull = j && j.ok ? j.out : null;
+  // resolveCommit fetches an id this checkout lacks, so a judged head that was force-pushed over is
+  // compared. Unresolvable (or `none`) is unknown, and unknown means wait.
+  const judgedFull = a.judged === 'none' ? null : resolveCommit(a.judged, cwd).sha || null;
+  const unjudged = !judgedFull;
   const moved = tip !== judgedFull;
   let baseOnly = false;
   let changed = [];
   if (moved && judgedFull) {
-    const fc = featureChanges(judgedFull, tip, a.base, cwd);
-    if (fc) {
-      changed = fc;
-      baseOnly = fc.length === 0;
-    }
+    // Which changes since the judged head are NOT from the base? custody's base rule, applied to
+    // every class but record files (a test-only commit from another session is more than a base
+    // merge). When git cannot answer, every non-record path counts as changed.
+    const mb = gitRun(['merge-base', tip, `origin/${a.base}`], cwd);
+    const d = diffAgainstBase(judgedFull, tip, mb.ok ? mb.out : null, (p) => !isRecordFile(p), cwd);
+    changed = d.kept.filter((p) => !d.fromBase.has(p));
+    baseOnly = !d.error && changed.length === 0;
   }
-  return { ok: true, head: tip, judged: a.judged, moved, sync, baseOnly, changed };
+  let onGreen = 'go-on';
+  if (moved && !unjudged && !baseOnly) onGreen = Number(roundsLeft) > 0 ? 'moved' : 'merge-with-issue';
+  // Conditional wording: the caller records it before the wait, which may still come back red.
+  if (onGreen === 'merge-with-issue') {
+    issues.push(`no fix-loop round is left, so on green CI the merge goes ahead at ${tip} with another writer's commits since ${judgedFull} and no findings collected on them`);
+  }
+  if (unjudged && a.judged !== 'none') {
+    issues.push(`the recorded judged head ${a.judged} could not be resolved, so no findings were collected on what changed since it`);
+  }
+  return { ok: true, branch, head: tip, judged: a.judged, moved, unjudged, sync, baseOnly, changed, onGreen, dropped, issues };
 }
 
 function flag(argv, name) {
@@ -234,7 +266,7 @@ function main(argv) {
   if (argv[0] === 'decide') return emit(decide({ pr: flag(argv, '--pr') }));
   if (argv[0] === 'pre-ci') return emit(preCi({ pr: flag(argv, '--pr') }));
   if (argv[0] === 'sync-head') {
-    return emit(syncHead({ pr: flag(argv, '--pr'), branch: flag(argv, '--branch'), base: flag(argv, '--base'), judged: flag(argv, '--judged'), trd: flag(argv, '--trd') }));
+    return emit(syncHead({ pr: flag(argv, '--pr'), branch: flag(argv, '--branch'), base: flag(argv, '--base'), judged: flag(argv, '--judged'), roundsLeft: flag(argv, '--rounds-left') }));
   }
   return emit({ ok: false, action: 'refused', reason: USAGE });
 }

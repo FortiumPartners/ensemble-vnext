@@ -14,7 +14,7 @@ beforeAll(() => {
   bin = fs.mkdtempSync(path.join(os.tmpdir(), 'merge-up-'));
   fs.writeFileSync(
     path.join(bin, 'gh'),
-    '#!/bin/sh\n[ -n "$STUB_PR_FAIL" ] && { echo "HTTP 404" >&2; exit 1; }\necho "$STUB_PR_JSON"\n',
+    '#!/bin/sh\n[ -n "$STUB_GH_LOG" ] && echo "$*" >> "$STUB_GH_LOG"\n[ -n "$STUB_PR_FAIL" ] && { echo "HTTP 404" >&2; exit 1; }\necho "$STUB_PR_JSON"\n',
     { mode: 0o755 },
   );
   process.env.PATH = `${bin}${path.delimiter}${origPath}`;
@@ -26,6 +26,7 @@ afterAll(() => {
 afterEach(() => {
   delete process.env.STUB_PR_JSON;
   delete process.env.STUB_PR_FAIL;
+  delete process.env.STUB_GH_LOG;
 });
 
 const pr = (state, mergeable, mergeStateStatus) => {
@@ -184,7 +185,7 @@ describe('sync-head', () => {
   const sync = (judged, extra = {}) => syncHead({ pr: 7, branch: 'feat', base: 'main', judged, cwd: local, ...extra });
 
   beforeEach(() => {
-    process.env.STUB_PR_JSON = JSON.stringify({ state: 'OPEN' });
+    process.env.STUB_PR_JSON = JSON.stringify({ state: 'OPEN', headRefName: 'feat' });
     root = fs.mkdtempSync(path.join(os.tmpdir(), 'sync-head-'));
     origin = path.join(root, 'origin.git');
     g(root, 'init', '-q', '--bare', '-b', 'main', origin);
@@ -286,7 +287,7 @@ describe('sync-head', () => {
     commit(other, 'src/more.js', 'm');
     g(other, 'push', '-q', 'origin', 'feat');
     process.env.STUB_PR_JSON = JSON.stringify({ state: 'MERGED' });
-    expect(sync(A)).toMatchObject({ ok: true, moved: false });
+    expect(sync(A)).toMatchObject({ ok: true, moved: false, unjudged: false, onGreen: 'go-on', dropped: [], issues: [] });
     expect(g(local, 'rev-parse', 'HEAD')).toBe(A);
     expect(g(local, 'rev-parse', '--verify', '-q', 'origin/feat')).toBe(A);
     process.env.STUB_PR_JSON = JSON.stringify({ state: 'CLOSED' });
@@ -311,6 +312,145 @@ describe('sync-head', () => {
     expect(sync('deadbeefdeadbeef')).toMatchObject({ ok: true, moved: true, baseOnly: false });
   });
 
+  const pushOther = (file) => {
+    const sha = commit(other, file, 'm');
+    g(other, 'push', '-q', 'origin', 'feat');
+    return sha;
+  };
+
+  test.each(['deadbeefdeadbeef', 'dead'.repeat(10)])('an unresolvable recorded judged id %s is unjudged: go-on, and one sentence naming it', (id) => {
+    const r = sync(id, { roundsLeft: '0' });
+    expect(r).toMatchObject({ ok: true, branch: 'feat', moved: true, unjudged: true, onGreen: 'go-on', dropped: [] });
+    expect(r.issues).toEqual([`the recorded judged head ${id} could not be resolved, so no findings were collected on what changed since it`]);
+  });
+
+  test('--judged none is unjudged: go-on, with nothing to say', () => {
+    expect(sync('none', { roundsLeft: '1' })).toMatchObject({ ok: true, moved: true, unjudged: true, onGreen: 'go-on', issues: [] });
+  });
+
+  test('another writer\'s change with a round left is moved', () => {
+    pushOther('src/more.js');
+    expect(sync(A, { roundsLeft: '1' })).toMatchObject({ ok: true, moved: true, unjudged: false, onGreen: 'moved', issues: [] });
+  });
+
+  test.each(['0', 'none', undefined])('another writer\'s change with rounds left %p is merge-with-issue, with one sentence', (roundsLeft) => {
+    const B = pushOther('src/more.js');
+    const r = sync(A, { roundsLeft });
+    expect(r).toMatchObject({ ok: true, unjudged: false, onGreen: 'merge-with-issue' });
+    expect(r.issues).toHaveLength(1);
+    expect(r.issues[0]).toContain(B);
+    expect(r.issues[0]).toMatch(/another writer.*no findings/);
+  });
+
+  test('base-only and not-moved are go-on, with nothing to say', () => {
+    expect(sync(A)).toMatchObject({ moved: false, unjudged: false, onGreen: 'go-on', issues: [] });
+    baseMergeOnOther();
+    expect(sync(A)).toMatchObject({ moved: true, baseOnly: true, unjudged: false, onGreen: 'go-on', issues: [] });
+  });
+
+  test('a full judged id on origin but not in the checkout is fetched and compared', () => {
+    // Judged, then force-pushed over: no branch reaches it, so fetching the branch does not bring it.
+    const judged = pushOther('src/judged.js');
+    g(other, 'reset', '-q', '--hard', A);
+    commit(other, 'src/more.js', 'm');
+    g(origin, 'config', 'receive.denyNonFastForwards', 'false'); // some machines' git config denies it
+    g(other, 'push', '-q', '--force', 'origin', 'feat');
+    expect(spawnSync('git', ['cat-file', '-e', `${judged}^{commit}`], { cwd: local }).status).not.toBe(0);
+    const r = sync(judged, { roundsLeft: '1' });
+    expect(r).toMatchObject({ ok: true, moved: true, unjudged: false, onGreen: 'moved' });
+    expect(r.changed).toEqual(['src/judged.js', 'src/more.js']);
+  });
+
+  test.each(['-1', 'two', ''])('a --rounds-left of %p is refused', (roundsLeft) => {
+    const r = sync(A, { roundsLeft });
+    expect(r.ok).toBe(false);
+    expect(r.reason).toMatch(/rounds-left/);
+  });
+
+  test('the CLI passes --rounds-left through', () => {
+    pushOther('src/more.js');
+    const r = spawnSync('node', [LIB, 'sync-head', '--pr', '7', '--base', 'main', '--judged', A, '--rounds-left', '2'], { cwd: local, encoding: 'utf8', env: process.env });
+    expect(JSON.parse(r.stdout)).toMatchObject({ ok: true, onGreen: 'moved' });
+  });
+
+  describe('an unpushed merge-in on a diverged branch', () => {
+    /** Pushes `file` to `branch` from the other clone, then returns that clone to feat. */
+    const pushTo = (branch, file) => {
+      g(other, 'checkout', '-q', '-B', branch, 'origin/main');
+      commit(other, file, 'b');
+      g(other, 'push', '-q', 'origin', branch);
+      g(other, 'checkout', '-q', 'feat');
+    };
+    /** This run's own merge of `origin/<branch>` into local feat, never pushed. */
+    const mergeLocally = (branch) => {
+      g(local, 'fetch', '-q', 'origin');
+      g(local, 'merge', '-q', '--no-ff', '--no-edit', `origin/${branch}`);
+      return g(local, 'rev-parse', 'HEAD');
+    };
+    const peerPush = (file = 'src/more.js') => {
+      const sha = commit(other, file, 'peer');
+      g(other, 'push', '-q', 'origin', 'feat');
+      return sha;
+    };
+    const kept = (id) => spawnSync('git', ['rev-parse', '--verify', '-q', `refs/ensemble/dropped/${id}`], { cwd: local, encoding: 'utf8' }).stdout.trim();
+
+    test('is dropped for the tip: redo-merge-in, the merge named and kept under refs/ensemble/dropped', () => {
+      pushTo('main', 'src/base.js');
+      const M = mergeLocally('main');
+      const B = peerPush();
+      const r = sync(A, { roundsLeft: '1' });
+      expect(r).toMatchObject({ ok: true, head: B, sync: 'redo-merge-in', dropped: [M], moved: true, onGreen: 'moved', changed: ['src/more.js'] });
+      expect(g(local, 'rev-parse', 'HEAD')).toBe(B);
+      expect(g(local, 'rev-parse', '--abbrev-ref', 'HEAD')).toBe('feat');
+      expect(g(local, 'status', '--porcelain')).toBe('');
+      expect(kept(M)).toBe(M);
+      expect(r.issues).toHaveLength(1);
+      expect(r.issues[0]).toContain(`refs/ensemble/dropped/${M}`);
+    });
+
+    const stillADivergence = (L, r) => {
+      expect(r.ok).toBe(false);
+      expect(r.reason).toMatch(/Two writers/);
+      expect(g(local, 'rev-parse', 'HEAD')).toBe(L);
+      expect(g(local, 'for-each-ref', 'refs/ensemble/dropped')).toBe('');
+    };
+
+    test('with a source commit on top still stops the run', () => {
+      pushTo('main', 'src/base.js');
+      mergeLocally('main');
+      const L = commit(local, 'src/mine.js', 'x');
+      peerPush();
+      stillADivergence(L, sync(A));
+    });
+
+    test('a local source commit under the merge-in still stops the run', () => {
+      commit(local, 'src/mine.js', 'x');
+      pushTo('main', 'src/base.js');
+      const L = mergeLocally('main');
+      peerPush();
+      stillADivergence(L, sync(A));
+    });
+
+    test('of a branch that is not the base still stops the run', () => {
+      pushTo('side', 'src/side.js');
+      const L = mergeLocally('side');
+      peerPush();
+      stillADivergence(L, sync(A));
+    });
+
+    test('an uncommitted edit the move would overwrite is refused and survives', () => {
+      pushTo('main', 'src/base.js');
+      const L = mergeLocally('main');
+      peerPush('src/a.js');
+      write(local, 'src/a.js', 'uncommitted');
+      const r = sync(A);
+      expect(r.ok).toBe(false);
+      expect(r.reason).toMatch(/could not move/);
+      expect(g(local, 'rev-parse', 'HEAD')).toBe(L);
+      expect(fs.readFileSync(path.join(local, 'src/a.js'), 'utf8')).toBe('uncommitted');
+    });
+  });
+
   test('local strictly ahead of the tip (an unpushed own commit) is not a divergence', () => {
     const L = commit(local, 'src/mine.js', 'x');
     expect(sync(A)).toMatchObject({ ok: true, head: A, moved: false, sync: 'none' });
@@ -328,6 +468,42 @@ describe('sync-head', () => {
     expect(g(local, 'rev-parse', 'HEAD')).toBe(before);
   });
 
+  test('one run makes exactly one gh call, asking for state and the branch name', () => {
+    process.env.STUB_GH_LOG = path.join(root, 'gh.log');
+    expect(sync(A).ok).toBe(true);
+    expect(fs.readFileSync(process.env.STUB_GH_LOG, 'utf8').trim().split('\n')).toEqual(['pr view 7 --json state,headRefName']);
+  });
+
+  test('no --branch: the branch is the PR\'s own', () => {
+    const B = commit(other, 'src/more.js', 'm');
+    g(other, 'push', '-q', 'origin', 'feat');
+    const r = syncHead({ pr: 7, base: 'main', judged: A, cwd: local });
+    expect(r).toMatchObject({ ok: true, head: B, moved: true, sync: 'fast-forward' });
+    expect(g(local, 'rev-parse', 'HEAD')).toBe(B);
+  });
+
+  test('a --branch that differs from the PR\'s is refused naming both, and nothing moves', () => {
+    commit(other, 'src/more.js', 'm');
+    g(other, 'push', '-q', 'origin', 'feat');
+    // The checkout agrees with the wrong --branch, so only the PR's own name can refuse it.
+    g(local, 'checkout', '-q', '-b', 'elsewhere');
+    const r = sync(A, { branch: 'elsewhere' });
+    expect(r.ok).toBe(false);
+    expect(r.reason).toBe("--branch is elsewhere, but PR 7's branch is feat");
+    expect(g(local, 'rev-parse', 'HEAD')).toBe(A);
+    expect(g(local, 'rev-parse', 'origin/feat')).toBe(A);
+  });
+
+  test.each([undefined, '', '--upload-pack=x'])('a headRefName of %p is refused before any git call', (headRefName) => {
+    commit(other, 'src/more.js', 'm');
+    g(other, 'push', '-q', 'origin', 'feat');
+    process.env.STUB_PR_JSON = JSON.stringify({ state: 'OPEN', headRefName });
+    // Outside a repository any git call would fail with its own reason.
+    const r = syncHead({ pr: 7, base: 'main', judged: A, cwd: root });
+    expect(r.ok).toBe(false);
+    expect(r.reason).toMatch(/branch name/);
+  });
+
   test('arguments are validated', () => {
     expect(sync(A, { pr: 'x' }).ok).toBe(false);
     expect(sync(A, { branch: '--upload-pack=x' }).ok).toBe(false);
@@ -335,8 +511,8 @@ describe('sync-head', () => {
     expect(sync(A, { base: '-x' }).ok).toBe(false);
   });
 
-  test('the CLI prints one JSON line and exits 0', () => {
-    const r = spawnSync('node', [LIB, 'sync-head', '--pr', '7', '--branch', 'feat', '--base', 'main', '--judged', A, '--trd', 'none'], { cwd: local, encoding: 'utf8', env: process.env });
+  test('the CLI prints one JSON line and exits 0, ignoring an old caller\'s --trd', () => {
+    const r = spawnSync('node', [LIB, 'sync-head', '--pr', '7', '--branch', 'feat', '--base', 'main', '--judged', A, '--trd', 'x'], { cwd: local, encoding: 'utf8', env: process.env });
     expect(r.status).toBe(0);
     expect(JSON.parse(r.stdout)).toMatchObject({ ok: true, moved: false });
   });
