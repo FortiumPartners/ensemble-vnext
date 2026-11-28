@@ -1798,3 +1798,12 @@ Reuse them; do not delete and recreate them. To pick up framework changes, re-ru
 ## Exercising the Playwright-less Jest battery (fix-jest-battery-red-on-clean-main, 2026-11-28)
 
 - [ran] On Node 26.12.0, `env -u CI PLAYWRIGHT_BROWSERS_PATH=$(mktemp -d) npx jest <status + three design files>` runs in about 3s: 4 suites pass, 123 passed / 32 skipped, one "Skipping the browser tests" warning per design file. With `CI=1` the three design files give 32 failed / 56 passed; two of the 32 (the CLI render and `--floor-contrast` tests) show only "Expected: 0, Received: 2" (the CLI's missing-tool exit) rather than the ToolError text.
+
+## Exercising the /plan missing-TRD refusal (fix-plan-docs-only-closable, 2026-11-28)
+
+- [ran] No service needed: call plan() from .claude/lib/fix-plan.js with node -e from the repo root, and replay Step 7 in a scratch project root (copy .claude/lib and .claude/rules/verification.md, leave docs/TRD empty): check-never-unattended returns status invalid with raw "cannot read TRD ...", and plan() then returns the COMMAND STUCK banner naming docs/TRD/<slug>.md. check-never-unattended exits non-zero in that case.
+
+## Exercising `/plan --implement` on a docs-only change (fix-plan-docs-only-closable, 2026-11-28)
+
+- [ran] One slot, run in order: `/plan --implement <README edit>` (about 7.5 min; chains build, audit, a test-adding reconcile, verification, close), then `/audit-build` (about 6 min, re-opens and re-closes), then `/close-feature` (11s, "already closed"). Scaffold with an absolute `--plugin-dir`, then `git init` the slot (the scaffold does not). The pipeline's close nulls `.trd-state/current.json`, so evidence that /plan wrote the pointer must come from the transcript (the write call and a subagent's mid-run `cat`), not from the end state.
+- [ran] A fixture slot nested inside this checkout lets fixture audit verifiers read the ENCLOSING repo (a re-audit rejected a finding about objective "O3" sourced from it). Read-only here (no Edit/Write outside the slot), but expect such rejected findings.

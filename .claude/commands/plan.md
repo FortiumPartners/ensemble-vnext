@@ -495,7 +495,7 @@ JSON
 any valid value (`"trivial"` is fine; no weight is ever decided at `route:'prd'`). **Read
 `chainSkill` from the result and dispatch on it; do not decide independently that the next
 call is `create-prd`.** This is the same decide/execute split that already governs the
-implement chain (`fix-plan.js:93-111` decides, this command performs) — one path, two halves.
+implement chain (`plan()` in `fix-plan.js` decides, this command performs) — one path, two halves.
 
 For `route:'prd'`, `plan()` returns `chainSkill: 'create-prd'` with `chainArgs` set to the
 investigation record's own path. `create-prd.md` carries `disable-model-invocation: true` —
@@ -561,7 +561,7 @@ calibration rather than as a gate:
 
 | Weight | Roughly | Earns |
 |---|---|---|
-| `trivial` | a one-line or one-file fix; the approach is not in question | a light TRD, straight to implement |
+| `trivial` | a one-line or one-file fix; the approach is not in question | a light TRD, and no extra stage before Step 7 |
 | `small` | more than a one-liner, still a contained fix with one obvious approach | the same, plus a second pair of eyes before implementing |
 | `medium` | a settled body of work that would naturally span several tasks — a dozen or more is typical — but carries no open product decision | full authoring, grounding and an audit, the way any other feature gets them |
 
@@ -594,6 +594,17 @@ reduction in verification depth, not an oversight.
 ---
 
 ## Step 5: Write the TRD
+
+**Every weight writes its TRD to disk before Step 7**: `trivial`, `small` and `medium`, a
+documentation-only change included. The TRD is what `/implement-trd`, `/audit-build` and
+`/close-feature` work from; without one the work cannot be closed. The one exception is a spec
+path where every criterion is swept (§2g): the sweep file is the record there. The Step 1.1
+early reject and the `prd` route (Step 3) never reach this step.
+
+**`/plan` never does the implementation edits itself**, however small they are: not a one-line
+fix, not a README. `--implement` is honoured only through the chain `plan()` returns in Step 7
+(`/implement-trd`, or the sweep chain), never by editing the project's files here. A TRD held
+"in my head" is not a TRD.
 
 ### Design input (`--design`)
 
@@ -1154,14 +1165,21 @@ against it — the model gathers neither the paths nor the files:
 node .claude/lib/functional-verification.js check-never-unattended docs/TRD/<slug>.md .claude/rules/verification.md
 ```
 
-This prints `{ hits, status, raw, touches }`. `status: 'invalid'` means §5b could not be read —
-**stop here; do not chain into `/implement-trd`** — and name the unreadable line (`raw`) in the
-readout. `status: 'absent'` means the project has no §5b at all — proceed, but add one readout
+This prints `{ hits, status, raw, touches }`. `status: 'invalid'` means the check could not be
+made: §5b could not be read, or the TRD itself could not (`cannot read TRD ...` in `raw`). Name
+`raw` in the readout and **still make the `plan()` call below**, passing that status: only
+`plan()` looks for a missing TRD and returns the right ending. It looks only with
+`"implement": true`, so on a run without `--implement` whose `raw` starts `cannot read TRD`,
+first write the TRD as the missing-record retry below describes and re-run this check. On
+`invalid`, whatever `plan()` returns, **stop here; do not chain into `/implement-trd`**; the one way on is the missing-record
+retry below, which re-runs this check. `status: 'absent'` means the project has no §5b at all — proceed, but add one readout
 line: "no never-unattended list declared — run `/verification-setup`." `status: 'none'` and
 `status: 'declared'` with an empty `hits` both mean no brake; say nothing extra.
 
 Pass `hits` as `neverUnattendedHit` and `status` as `neverUnattendedStatus` — `plan()` itself
-refuses to chain on `'invalid'`, so the stop above does not rest on this prose alone:
+refuses to chain on `'invalid'`, so the stop above does not rest on this prose alone. Run it
+from the project root: with `"implement": true` it checks that the records covering the work are
+on disk.
 
 ```bash
 node -e '
@@ -1183,7 +1201,8 @@ readout's NEXT, one fenced block per slash command and the commit as a plain lin
 `--implement` and an empty brake it returns `chain: true` with `chainSkill: null` and a
 `chainSteps` lookup: run **Step 7a** instead.
 
-Then do exactly what `plan()` returns, and nothing else:
+Then do exactly what `plan()` returns, and nothing else (one stated exception: the
+missing-record refusal, below the table):
 
 | Field | Meaning |
 |---|---|
@@ -1192,8 +1211,17 @@ Then do exactly what `plan()` returns, and nothing else:
 | `chain` + `chainSkill` + `chainArgs` | when `chainSkill` is not `null`: `Skill({ skill: chainSkill, args: chainArgs })` (append `--publish` to `chainArgs` when this run carried it). `chain: true` with `chainSkill: null` is the sweep chain: Step 7a |
 | `handoffLine` | emit before chaining |
 | `banner` / `bannerBody` | emit as the LAST line — **or `null`, meaning emit nothing** |
-| `notify` | run `.claude/hooks/notify-complete.sh "plan" "complete" "<summary>"` |
+| `notify` | run `.claude/hooks/notify-complete.sh "plan" "<status>" "<summary>"`, where `<status>` is `notifyStatus` when `plan()` returns one, else `complete` |
 | `verificationSection` | which TRD section carries the success definition, per kind |
+
+**The missing-record refusal** (`notifyStatus: "stuck"`, a `COMMAND STUCK` banner naming a file
+that is not on disk) is recoverable once. Do not emit that banner or run `notify` yet. Write the
+missing record the way this command writes it (the TRD per Step 5, with the checks this weight
+earns; the sweep file with `render-sweep`, §2g; on the spec path, then Step 6a's
+`render-objectives` and `check`), re-run the never-unattended check above, and call
+`plan()` once more with the new result. Do what the second call returns; if it refuses again, end
+with its `COMMAND STUCK` banner and `stuck` signal. Never get past the refusal by making the edits
+yourself.
 
 **The chained `/implement-trd` runs its own verification loop, and nothing substitutes for it.**
 When this run chains, the loop in `/implement-trd` Step 8 is the only verification: a scripted
@@ -1366,6 +1394,8 @@ whether you emit one at all** — `banner: null` means emit nothing. On unrecove
 ```bash
 .claude/hooks/notify-complete.sh "plan" "complete" "<one-line summary>"
 ```
+
+On a `COMMAND STUCK` ending pass `"stuck"` in place of `"complete"`.
 
 **Never on a handoff to a chained command.** This helper signals completion to webhooks, queues
 and tmux panes, and `command-status.md` Path B requires it fire **exactly once, at the actual
