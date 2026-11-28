@@ -136,19 +136,20 @@ none
 | FIX-007 | ship-sequencer.js writes every loop-on word into the saved snapshot | O3 | None | New test in ship-sequencer.test.js, failing before: after `start` with a `red, moved` contract, `shipped.json` has `loop.on` equal to `["red","moved"]`; a record hand-edited to the old string `"red"` still loops on `moved`; `.claude/lib` copy identical |
 | AMEND-001 | [test-gap] No test pins the two parent-ancestry conditions of the redo-merge-in rule (first parent in the tip's history, second in the base's), and no test covers stacked unpushed merge-ins, which must still stop the run — promoted from a gap discovery found by audit-build — find and fix every instance of this weakness across the feature's touched files, and list each one fixed (observed: packages/core/lib/merge-up.js mergeInsToRedo lines 127-134 (isAncestor(first, tip) && isAncestor(second, baseRef)); packages/core/lib/merge-up.test.js describe 'an unpushed merge-in on a diverged branch' (lines 376-452) has no stacked case, and its 'not the base' case also leaves a single-parent side commit in range. Mutation re-run on a scratch worktree with both clauses deleted: 5 passed, 0 fail) | amendment — no objective recorded | None | [test-gap] No test pins the two parent-ancestry conditions of the redo-merge-in rule (first parent in the tip's history, second in the base's), and no test covers stacked unpushed merge-ins, which must still stop the run no longer holds |
 | AMEND-002 | sync-head redo-merge-in: stop restoring intent-to-add (git add -N) entries; when any exist return ok:false naming them before any ref or index change; detect repo-wide from any cwd (--no-relative); failing-first tests (subdirectory; src/[ab].js beside untracked src/b.js) (`packages/core/lib/merge-up.js`, `packages/core/lib/merge-up.test.js`, `.claude/lib/merge-up.js`) — promoted from a gap discovery found by verify-build --fix [plan:B1 @ 2026-11-28T22:08:57Z] (observed: verification-plan.md blocker B1; FS-6 iteration 3) | plan blocker B1 | None | sync-head redo-merge-in: stop restoring intent-to-add (git add -N) entries; when any exist return ok:false naming them before any ref or index change; detect repo-wide from any cwd (--no-relative); failing-first tests (subdirectory; src/[ab].js beside untracked src/b.js) no longer holds |
+| AMEND-003 | [test-gap] No test pins the merge contract's two unjudged-head clauses (step 0 polls the PR head when unjudged is true; the CI wait covers any head when step 0 said unjudged); deleting both leaves 207/207 passing. — promoted from a gap discovery found by audit-build — find and fix every instance of this weakness across the feature's touched files, and list each one fixed (observed: packages/core/contracts/ship-primitive-merge.md:56-57 and :141-142; no 'unjudged' in packages/core/contracts/ship-primitives.test.js; ship-build.seam.test.js:547 waits on prHead() !== ctx.judgedHead without reading the contract text. Covering task: FIX-006.) | amendment — no objective recorded | None | [test-gap] No test pins the merge contract's two unjudged-head clauses (step 0 polls the PR head when unjudged is true; the CI wait covers any head when step 0 said unjudged); deleting both leaves 207/207 passing. no longer holds |
 
 ## Task Grounding
 
 ### FIX-001
 - **Touches:** `packages/core/lib/record-files.js`, `packages/core/lib/merge-up.js`, `.claude/lib/record-files.js`, `.claude/lib/merge-up.js`
-- **Reuse:** `record-files.js` `git()` (line 45) and `merge-up.js` `run()` (line 50) are the two copies. [read]
+- **Reuse:** `record-files.js` `git()` (line 44 when planned; line 64 now, beside the exported `run` at line 52) and `merge-up.js` `run()` (line 50 when planned; removed by this task) are the two copies. [read]
 - **Replaces:** `merge-up.js` `run()` and its `child_process` import. [read]
 - **Follow:** record-files.js must not require custody.js (its header: that would be a cycle). [read]
 - **Careful:** the two wrappers build `err` differently: record-files appends stdout on a non-zero exit, merge-up does not. The shared `run` takes merge-up's form and record-files' `git()` adds the stdout part itself. record-files also returns `status` and `raw`; merge-resolve.js and ci-baseline.js require this file, and ci-baseline.js is copied elsewhere with only record-files beside it, so add no new require. [read]
 
 ### FIX-002
 - **Touches:** `packages/core/lib/custody.js`, `packages/core/lib/merge-up.js`, `.claude/lib/custody.js`, `.claude/lib/merge-up.js`
-- **Reuse:** `custody.compare` (line 225) and `custody.diffNames` (line 213, `-z` output). [read]
+- **Reuse:** `custody.compare` (line 225 when planned; line 258 now) and `custody.diffNames` (line 213, `-z` output). [read]
 - **Replaces:** `featureChanges` and `diffNames` bodies in merge-up.js (lines 115-140). [read]
 - **Follow:** sync-head passes `merge-base(tip, origin/<base>)` as the base commit, which is what `featureChanges` computes today. [read]
 - **Careful:** `compare`'s error returns differ (`names: []` only on the first diff's failure); keep them. When git cannot answer, sync-head keeps reporting every non-record path as changed. [read]
@@ -198,13 +199,20 @@ none
 
 - **Touches:** `packages/core/lib/merge-up.js`, `packages/core/lib/merge-up.test.js`, `.claude/lib/merge-up.js`
 
+### AMEND-003
+
+- **Touches:** `packages/core/contracts/ship-primitives.test.js`
+- **Follow:** the file's existing merge-contract assertions (`step 0 …`, `CI is awaited …`), which slice the flattened contract text. [read]
+- **Careful:** each new assertion must fail when the sentence it pins is deleted from `ship-primitive-merge.md`, and pass with it. Tests only; no contract or behaviour change.
+
 ## Could Not Verify
 
-State after the delivered-code audit of 2026-11-28 (five of five verifiers reported).
+State after the delivered-code re-audit of 2026-11-28 (five of five verifiers reported). That re-audit was limited to whether the previous round's defects were fixed and to the files changed since commit ea0770e9; it took no fresh sample, so a requirement it did not reach was not re-checked by it.
 
 - **No PRD exists for this work** (it comes from GitHub issues #142, #143, #144 and #139), so the delivered code was checked against this TRD's objectives and tasks only. Whether it does what the issues' authors wanted was not validated.
+- **Requirements outside the re-audit's scope were not re-checked.** Objectives and tasks whose code did not change since ea0770e9 (the process wrapper, FIX-001; the loop-on snapshot, FIX-007) stand on the earlier audit round, not on this one.
 - **A real two-writer resume on GitHub was not run.** It is deferred to islayjames/ship-build-live-test and is out of scope for a local audit; the PR must say so, and it is filed under the owner's waived-criterion rule.
-- **No model session follows the new contract text.** The audit read the contract and its tests, which pin the text and play it from a harness; a live model following it was not exercised.
+- **No model session follows the new contract text.** The audit read the contract and its tests, which pin most of the text and play it from a harness; a live model following it was not exercised.
 - **A dropped graded merge leaves its `resolution` entry in `shipped.json`, and the redone merge writes a second one.** This is a known limitation of the design and was not exercised by the audit.
 - **The redo rule works from the commit's shape (the owner-approved remedy), not from a recorded id**, so an unpushed hand merge of the base is dropped too, recoverable from `refs/ensemble/dropped/`. This is a design limit, not something a test can close.
-- **The runtime-integrity test's mirror list does not name these libraries.** Copy equality rests on each task's own criterion; a byte comparison at audit time found the four `.claude/lib` copies and the `.claude/contracts` copy identical to their sources, but no standing test keeps them so.
+- **The runtime-integrity test's mirror list does not name these libraries.** Copy equality rests on each task's own criterion; a byte comparison after this re-audit found the four `.claude/lib` copies (record-files, merge-up, custody, ship-sequencer) and the `.claude/contracts` merge copy identical to their sources, but no standing test keeps them so.
