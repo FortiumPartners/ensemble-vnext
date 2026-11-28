@@ -20,16 +20,17 @@ const DIR = path.join(BOARDS, 'trips-refresh');
 const tmp = (p = 'dwalk-') => fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), p)));
 const run = (d) => render.render({ dir: DIR, out: path.join(d, 'out'), offline: true }); // no runtime: the pinned default
 
+// Needs no browser, so it stays outside the skippable describe.
+it('has the committed boards on disk', () => {
+  expect(fs.existsSync(path.join(DIR, 'design-map.json'))).toBe(true);
+  expect(fs.existsSync(path.join(BOARDS, '_design-system', 'fixture-web'))).toBe(true);
+});
+
 browserDescribe('rendering the committed walk boards with the pinned runtime (AC-F3.5, AC-N3)', () => {
   const FAILING = ['01-home', '04-trips', '01-home--as-is', '02-home--as-is', '03-trips--as-is', '04-trips--as-is'];
   const CLEAN = ['02-home', '03-trips'];
   let result;
   beforeAll(async () => { result = await run(tmp()); });
-
-  it('has the committed boards on disk', () => {
-    expect(fs.existsSync(path.join(DIR, 'design-map.json'))).toBe(true);
-    expect(fs.existsSync(path.join(BOARDS, '_design-system', 'fixture-web'))).toBe(true);
-  });
 
   it('errors for exactly the six boards, each saying the runtime mounted nothing', () => {
     expect(Object.keys(result.errors).sort()).toEqual([...FAILING].sort());

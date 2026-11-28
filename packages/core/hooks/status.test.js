@@ -117,6 +117,14 @@ beforeEach(() => {
   // realpath: macOS /var is a symlink.
   root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'status-test-')));
   project = at('project');
+
+  // The hook walks up to the filesystem root looking for project markers. Hide
+  // everything outside the temp root, so a .trd-state or .git above os.tmpdir()
+  // can neither fail a test nor have its implement.json rewritten by main().
+  const realExists = fs.existsSync;
+  jest.spyOn(fs, 'existsSync').mockImplementation(
+    (p) => String(p).startsWith(root + path.sep) && realExists(p)
+  );
 });
 
 afterEach(() => {
