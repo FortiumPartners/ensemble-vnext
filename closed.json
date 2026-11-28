@@ -1,0 +1,13 @@
+{
+  "feature": "fix-merge-up-sync-head",
+  "trd": "docs/TRD/fix-merge-up-sync-head.md",
+  "closedAt": "2026-11-28T23:23:15Z",
+  "closedBy": "audit",
+  "note": null,
+  "audit": {
+    "verdict": "VERDICT: proceed with these caveats: no source supplied — fidelity and omission unchecked (no PRD; the work comes from GitHub issues #142, #143, #144 and #139); no test pins the merge contract's two new rules for an unjudged head (step 0 polling the PR head, and the CI wait covering any unjudged head); this re-audit covered only last round's defects and the files changed since ea0770e9, so FIX-001 and FIX-007 stand on the earlier round; a real two-writer resume on GitHub and a live model following the contract were not exercised.",
+    "report": ".trd-state/fix-merge-up-sync-head/audit-build-report.md",
+    "auditedCommit": "3c2c68dc921f45bc34a4a8abf7d71ed2370656b4",
+    "anchorCommit": "97b6228b55cdd62471d7f9e8d981cebf13189aaa"
+  }
+}
