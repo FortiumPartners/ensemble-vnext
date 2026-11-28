@@ -4,7 +4,7 @@ Production-ready Django template with Gunicorn, PostgreSQL, and Celery support.
 
 ## Features
 
-- ✅ Django 5.0 with production settings
+- ✅ Django 5.1 with production settings
 - ✅ Gunicorn WSGI server with optimal workers
 - ✅ PostgreSQL database integration
 - ✅ Celery for background tasks
@@ -269,7 +269,7 @@ flyctl ssh console -C "python -c 'import redis; r=redis.from_url(\"$REDIS_URL\")
 
 ## Resources
 
-- [Django Deployment Checklist](https://docs.djangoproject.com/en/5.0/howto/deployment/checklist/)
+- [Django Deployment Checklist](https://docs.djangoproject.com/en/5.1/howto/deployment/checklist/)
 - [Fly.io Django Guide](https://fly.io/docs/languages-and-frameworks/django/)
 - [Gunicorn Documentation](https://docs.gunicorn.org/)
 - [Celery Best Practices](https://docs.celeryq.dev/en/stable/userguide/tasks.html)

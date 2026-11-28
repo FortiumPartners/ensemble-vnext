@@ -75,6 +75,7 @@
       "5fc838cc34f44abc3c7923e61944c468efc4b050",
       "6233fd9467b89cf255c9ff5e52a967fcc5a741eb",
       "6be8c96f30daa93e46bed906f5db48a35e07ef04",
+      "87b1dad0a190e4698bda67fc56459aa8b3b43041",
       "8f55b1c76baed848303dbc2e02a9525370bc2d48",
       "99abc3227ddfa690579e54b6340fce910608c28d",
       "a932bd555f62efb945c5e18cb7826bf628b2546a",
@@ -185,6 +186,7 @@
       "a0b820ff29a5942d297f3dce99012c8a59937793"
     ],
     "commands/implement-trd.md": [
+      "09ae20febc0b7e33383803f73ebf4357bae2f6f0",
       "0d205fff44e72aae410bf74ca013ff693a5f859a",
       "1d8633560d5b4f76f0c411f634a29db13b4cc125",
       "21286b53b5da80affc253c8b2ddf04af1ab9a658",
@@ -317,6 +319,7 @@
       "10372ac1bd25ff36dcfeaf449322bdba884e3f17",
       "1a9f9bce1241b0e9bde22b81c43cb6b7c81b8ea0",
       "27f674188b50c411d2a9c761eda0b16f6179ac0a",
+      "28c77d3a63fc2e289442deb4cea8e7a817d3e811",
       "34746e4c1680f2862ffe06785a84bb5e209a40a2",
       "5c4f327b44d301ab3fbe0f61b539ada4875fb351",
       "791893da5375045e9ac050011f4392cc8419ae8d",
@@ -401,6 +404,7 @@
     "contracts/ship-primitive-merge.md": [
       "446d41b36c4388a798a86102bd66411ce0d78c34",
       "4d3d9b7b244bbc61e6df028808b55aef7f1dfbe9",
+      "622b3ded7c8e702c72452e9dc35bf59ac97d19fb",
       "a4b309781d0047b24b174285532a349ff5f4d189",
       "c74b8a9c6782b236f44e5d67dd878017f20bd80d",
       "c8d3736389a22eb1df86d6873741ba76d9564d48",
@@ -433,6 +437,7 @@
     ],
     "contracts/ship-primitive-wait-ci.md": [
       "11c0ef962381d3b8bdb4850c91639fd6f6919961",
+      "216ad16400d696bd14729d811512dd9dc56cfc7d",
       "4dd14180ffdfee262a30c0c1f5ebd03e41824e18",
       "e1ea2e0c5396d3a1fd53ed3008e939a9e10b0683",
       "f9eb9daf62c57ae4b15f8e6c475ce8686a899733",
@@ -489,6 +494,7 @@
       "737cd7a170f6bd19ee9edbb659741552f8252270",
       "a68409e6db282b976b18615fad1379a68dc1a78e",
       "ca61d48f31fd178fecaa10b5c0d5faf2c1f3e4fb",
+      "fa827d622203d38bfbe5923eef14c8c5cc2f6809",
       "fd1c013a0bbc36f141ba4eeb086854c0252a54da"
     ],
     "hooks/router.py": [
@@ -504,7 +510,8 @@
       "96e1fb110784c7bb6be52c763e13263a7422e099",
       "ba0ff5672c7fd248686274a6631e3fc7b1befb35",
       "c042e66d35187ffe46fdb4e500e2b1ba2765b935",
-      "d3098af6a2a5dc7ae244c95bae73adf5a196d589"
+      "d3098af6a2a5dc7ae244c95bae73adf5a196d589",
+      "f85532e1526ca597946dcbcdf666defe1e29cee1"
     ],
     "hooks/runtime-refresh.sh": [
       "44ec938945006456919739b7ad469f5d025b56bf",
@@ -532,6 +539,7 @@
     "lib/audit-rounds.js": [
       "032ca5804c4cec94e22e1492dfc23738df755c9b",
       "0f9f89f35c75a6f596076f2d50ce4d17c88ebd8b",
+      "31c7602076f297cd594d8fa29480307026b9f38e",
       "a1f28912c4794890ded462365c6fcb34ffa5dfc0",
       "c9f703c2569132c8fa58b15424e059dd3ba32d34"
     ],
@@ -546,7 +554,11 @@
     "lib/ci-time.js": [
       "c14b5ddb79f021c82cb595f7becd11b6243c5c6c"
     ],
+    "lib/conflict-classifier.js": [
+      "2f66696340e0a75aa04f86e151ebdfc50a4bbf03"
+    ],
     "lib/custody.js": [
+      "1806b18dda3bdb5aca305c51d2502bd8d2d6b617",
       "3ac1d0aae0f741891856c7be6035cf77a301fdb4",
       "5bfa35e8464a4ee8635ca6901a4536caaf6e33ce",
       "7349c07f3784f5fc00482f523e4c2d281adeac00",
@@ -639,6 +651,7 @@
       "50cd011e8b45479e84c7f42ea4b9e356e1fde2b7"
     ],
     "lib/functional-verification.js": [
+      "227c4c99126c94c55f76dab1f6e656c44a20b477",
       "2ba322d8d4bea403d601551dcbb5fc7349ae3856",
       "30f9aaf9e2df45d3be43a0dc0d29fbb3c5a46daf",
       "39ceb09cec0fd1226e2e96332a300b137e7ea18c",
@@ -674,7 +687,11 @@
       "84d5a02abf89648d73a06c296ccaffb6f0017960",
       "a1045774869cd23e4c45703b37875cf98a108d5d"
     ],
+    "lib/merge-resolve.js": [
+      "44c0760beac49e1019ac0dc93fdd6d92930206de"
+    ],
     "lib/merge-up.js": [
+      "27cf1442b4b9b68593dd336bf789d340eb12e20a",
       "857f318b2cbd6b2eee0d9d97c0ab164773a662e9",
       "b29099b933582aa4bba4417134f152137bfb4d01"
     ],
@@ -713,6 +730,7 @@
       "429b942af537f9dc82be5b375a4c0b6bd07e334e",
       "4b90a6c6e4cee2b297bda3defdc51a0b2e8e7878",
       "77e90640bbe232f923c294bc1e2b3a7b2f4fce81",
+      "7c4a2ec87ef11e79c3791a972a8381d5b664e43e",
       "89a83a3f3ac46866db30025a780be131e9bad24a",
       "a43e6469b24e0eb5cbcfa60039998ba562b8f664",
       "a58e5ed68525ab9f323af722975a412d8a885e17",
@@ -2268,6 +2286,7 @@
       "19e8dba5316565d3dad84d6d9506ec957f8186f9",
       "a11a9e91e037d4805ace4a8daed15b7f9de654c2",
       "a9ae3bd5e21ae1fc05adb08cc0238c34144f9f23",
+      "e0fd32c6683a8671f90691ff5d4a55c1086aaa4d",
       "e2f4bae74cf113ebc5d92190f986ec5ed9daee7f",
       "e9772822bd0085364930631a8b187299eddb5215",
       "fa7e9de6bc3c72ddcef48e84a33a3ee62f63ab03",
@@ -2340,6 +2359,7 @@
       "493a13fbdb2293e9648a31adb5e283b7481af53d"
     ],
     "workflows/verify-functional.js": [
+      "0ce4194ec5d413ffaa2c10cd2f1b7ab78e73220f",
       "11bfd25b8602ae49b3c5a642001202b7689e8790",
       "1b93cefca2215a2241c3fe062b43375b928f40fa",
       "3ecdb3451872322ea3862022d89208d87a659c2c",
@@ -2363,7 +2383,8 @@
     "65afebb3ef08f75f7dd67e1ed6ce191a591f828d",
     "69c3f356a8677dbdd83edc6d7e121f9c33b81275",
     "90f76d6de6170f6c089a17042a5bd0eaf192206a",
-    "bd0eef284a7b1aab4cd3f68a328f1892dc12f913"
+    "bd0eef284a7b1aab4cd3f68a328f1892dc12f913",
+    "c5119c920d4b6afc9fd6c516799522541d0b1281"
   ],
   "tags": [
     "v4.2.0",
@@ -2414,7 +2435,8 @@
     "v4.17.8",
     "v4.17.9",
     "v4.17.10",
-    "v4.17.11"
+    "v4.17.11",
+    "v4.17.12"
   ],
   "version": 1
 }

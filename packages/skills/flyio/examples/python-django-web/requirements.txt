@@ -1,5 +1,5 @@
 # Django core
-Django==5.0.1
+Django==5.1.14
 psycopg2-binary==2.9.9
 
 # WSGI server

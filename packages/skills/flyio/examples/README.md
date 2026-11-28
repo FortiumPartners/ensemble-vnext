@@ -35,7 +35,7 @@ Full-stack React application with standalone build optimization.
 - Server-side rendering
 - Static + dynamic pages
 
-**Stack:** Next.js 14, React 18, Node.js 20
+**Stack:** Next.js 15, React 18, Node.js 20
 **Image Size:** ~100MB (standalone)
 **Memory:** 512MB
 **Features:** SSR, ISR, API routes, image optimization
@@ -79,7 +79,7 @@ Full-featured Django application with Celery workers.
 - Admin interfaces
 - Content management
 
-**Stack:** Django 5.0, PostgreSQL, Celery, Redis
+**Stack:** Django 5.1, PostgreSQL, Celery, Redis
 **Image Size:** ~200MB
 **Memory:** 512MB
 **Features:** ORM, admin, migrations, background jobs
