@@ -23,5 +23,11 @@
     "url": "",
     "updated_at": "2026-11-28T22:07:30.364Z",
     "command": "/implement-trd"
+  },
+  "verification-plan": {
+    "path": ".trd-state/fix-merge-up-sync-head/verification-plan.md",
+    "url": "",
+    "updated_at": "2026-11-28T22:08:57.996Z",
+    "command": "/refine-verification"
   }
 }
