@@ -3,12 +3,12 @@
   "baseline": null,
   "runs": {
     "unit": {
-      "tree": "604841bccf827705f0535d6d03ef1731748a0378+b8763db47292",
+      "tree": "3c2c68dc921f45bc34a4a8abf7d71ed2370656b4+9855ef5dc2e3",
       "status": "pass",
-      "command": "npx jest --no-watchman packages/core/lib/merge-up.test.js packages/core/lib/record-files.test.js packages/core/lib/custody.test.js packages/core/lib/ship-sequencer.test.js packages/core/lib/ship-build.seam.test.js packages/core/contracts/ship-primitives.test.js",
-      "durationSeconds": 143,
+      "command": "npx jest packages/core/contracts/ship-primitives.test.js packages/core/lib/ship-build.seam.test.js",
+      "durationSeconds": 108,
       "failures": [],
-      "at": "2026-11-28T22:24:00.097Z"
+      "at": "2026-11-28T23:06:11.152Z"
     },
     "integration": {
       "tree": "a702a16361bd4f21323858fb94822d8cf1ee2447+e41f43476503",

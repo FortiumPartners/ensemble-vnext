@@ -161,6 +161,21 @@
       "last_advanced": "2026-11-28T22:18:24.851Z",
       "current_problem": null,
       "completed_at": "2026-11-28T22:27:00.472Z"
+    },
+    "AMEND-003": {
+      "description": "Pin the merge contract's unjudged-head clauses with tests",
+      "phase": 1,
+      "status": "success",
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [
+        "packages/core/contracts/ship-primitives.test.js"
+      ],
+      "commit": null,
+      "started_at": "2026-11-28T22:58:10.208Z",
+      "last_advanced": "2026-11-28T23:06:16.445Z",
+      "completed_at": "2026-11-28T23:08:18.814Z"
     }
   },
   "checkpoints": [
@@ -187,12 +202,20 @@
         "findings": 0
       },
       "timestamp": "2026-11-28T22:27:05.541Z"
+    },
+    {
+      "phase": 1,
+      "commit": "bd69216915b770948ea60ed96639f087c3b4e6ef",
+      "review": {
+        "findings": 0
+      },
+      "timestamp": "2026-11-28T23:08:19.078Z"
     }
   ],
   "recovery": {
     "interrupted": false,
-    "last_healthy_checkpoint": "8eb3613a922407c47a64bae422585c68c0cd47d5",
-    "last_checkpoint_timestamp": "2026-11-28T22:27:05.541Z",
+    "last_healthy_checkpoint": "bd69216915b770948ea60ed96639f087c3b4e6ef",
+    "last_checkpoint_timestamp": "2026-11-28T23:08:19.078Z",
     "interrupt_reason": null
   },
   "run_started_at": "2026-11-28T19:47:36.713Z",

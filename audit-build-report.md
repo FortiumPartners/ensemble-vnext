@@ -1,29 +1,27 @@
-VERDICT: proceed with these caveats: no source supplied — fidelity and omission unchecked; the rule that redoes an unpushed merge-in rests on two commit-ancestry checks that no test pins, and stacked merge-ins are untested (FIX-005); a real two-writer resume on GitHub was not run (deferred to islayjames/ship-build-live-test)
+VERDICT: proceed with these caveats: no source supplied — fidelity and omission unchecked (no PRD; the work comes from GitHub issues #142, #143, #144 and #139); no test pins the merge contract's two new rules for an unjudged head (step 0 polling the PR head, and the CI wait covering any unjudged head); this re-audit covered only last round's defects and the files changed since ea0770e9, so FIX-001 and FIX-007 stand on the earlier round; a real two-writer resume on GitHub and a live model following the contract were not exercised.
 
 # Audit report: fix-merge-up-sync-head
 
 - Date: 2026-11-28
-- Audited commit: ea0770e9eaad4382652b3a1461c32f47ce507e53
+- Audited commit: 3c2c68dc921f45bc34a4a8abf7d71ed2370656b4
 - TRD: docs/TRD/fix-merge-up-sync-head.md
 - PRD: none
-- Findings: 3 · applied: 2 · rejected: 1 · still unverified: 6 · verifiers reporting: 5/5
+- Findings: 4 · applied: 3 · rejected: 0 · still unverified: 7 · verifiers reporting: 5/5
 
 AUDIT-BUILD: docs/TRD/fix-merge-up-sync-head.md    PRD: none
 
-VERDICT: proceed with these caveats: no source supplied — fidelity and omission unchecked; the rule that redoes an unpushed merge-in rests on two commit-ancestry checks that no test pins, and stacked merge-ins are untested (FIX-005); a real two-writer resume on GitHub was not run (deferred to islayjames/ship-build-live-test)
+VERDICT: proceed with these caveats: no source supplied — fidelity and omission unchecked (no PRD; the work comes from GitHub issues #142, #143, #144 and #139); no test pins the merge contract's two new rules for an unjudged head (step 0 polling the PR head, and the CI wait covering any unjudged head); this re-audit covered only last round's defects and the files changed since ea0770e9, so FIX-001 and FIX-007 stand on the earlier round; a real two-writer resume on GitHub and a live model following the contract were not exercised.
 
-Coverage: all 5 verifiers reported. 5 objectives/requirements and 7 tasks were checked against the delivered code. No PRD exists for this work, which comes from GitHub issues #142, #143, #144 and #139. So validation against product intent was not checked. Only the link between this TRD and the code was.
+TRACEABILITY GAPS — implemented, no test proving it
+- An unjudged head (no recorded judged commit, or one git cannot resolve) must make the merge step wait for CI (objective O1, issue #142). The contract does say this in both copies: packages/core/contracts/ship-primitive-merge.md:56-57 and :141-142. No test pins either sentence, though. ship-primitives.test.js never mentions `unjudged`. The seam test decides whether to wait from `prHead() !== ctx.judgedHead` and never reads the contract wording, so deleting both sentences leaves 207 of 207 tests passing. Task FIX-006 covers this, so it goes to /implement-trd --reconcile.
 
-UNTESTED-IN-PRACTICE
-- The redo-merge-in rule (FIX-005, objective O2) is built correctly but under-tested. The rule drops the run's own unpushed merge of the base when another writer has pushed. Two checks in packages/core/lib/merge-up.js `mergeInsToRedo` are not pinned by any test: the merge's first parent must be in the tip's history, and its second parent in the base's. Each "still stops the run" test leaves a single-parent commit in the dropped range, so the parent-count check alone rejects it. That includes the "merge of a non-base branch" case, whose side-branch commit trips it first. I re-ran the mutation in a scratch worktree: with both checks deleted, all 5 "unpushed merge-in" tests in packages/core/lib/merge-up.test.js still pass. Nothing tests two stacked unpushed merge-ins, which the Non-Goals say must still stop the run. Without those checks they would be silently dropped. FIX-005 covers this, so it goes to /implement-trd --reconcile.
-
-REJECTED THESE FINDINGS
-- The `shipped.json` citation at TRD line 26 is correct, not unresolved. It names a run record, not a repo file. packages/core/lib/ship-sequencer.js line 92 (`STATE_FILE = 'shipped.json'`) confirms that `start` writes it. No edit made.
+FIXED THE CITATION
+- FIX-001 grounding: `record-files.js` `git()` was cited at line 45. It was at line 44 when the work was planned and is at line 64 now, beside the exported `run` at line 52. The `merge-up.js` `run()` cited at line 50 was removed by this task, and the line now says so.
+- FIX-002 grounding: `custody.compare` was cited at line 225. That was right when the work was planned; the function is at line 258 now. `diffNames` at line 213 was already correct.
+Both citations were accurate before the code moved. Only the description changed; no requirement was edited.
 
 NO ACTION
-- Of the 7 tasks, 6 (FIX-001 to FIX-004, FIX-006, FIX-007) have no findings against them. A byte comparison at audit time also found the four `.claude/lib` copies and the `.claude/contracts/ship-primitive-merge.md` copy identical to their sources.
+- Last round's defect is fixed: there were no tests for the two parent-ancestry checks in the rule that redoes a dropped merge-in, and no test for stacked unpushed merge-ins (AMEND-001). Deleting either check now fails a test (packages/core/lib/merge-up.test.js).
+- The four .claude/lib copies (record-files, merge-up, custody, ship-sequencer) and the .claude/contracts merge copy are byte-identical to their packages/core sources (checked with cmp).
 
-Could Not Verify, rewritten in docs/TRD/fix-merge-up-sync-head.md:
-- Added: no PRD, so validation was not done.
-- Kept, as out of scope for a local audit: the deferred live GitHub resume; no live model session; the duplicate `resolution` entry after a dropped graded merge; the commit-shape limit of the redo rule; no standing test of the mirror copies.
-- Removed: the stacked merge-in claim. It is now the test gap above.
+The Could Not Verify section of docs/TRD/fix-merge-up-sync-head.md has been rewritten. It now states the re-audit's limited scope and the missing PRD, and keeps the four rows that were out of scope: the live GitHub resume, a live model session, the duplicate resolution entry, and the shape-based redo rule. The TRD edits are not committed.
