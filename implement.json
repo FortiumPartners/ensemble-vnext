@@ -1,0 +1,101 @@
+{
+  "version": "4.0.0",
+  "trd_file": "docs/TRD/fix-jest-battery-red-on-clean-main.md",
+  "trd_hash": "c83fda18b3a27cb1aaf2eb04c33ec3b12a8a64bac2e381d491f3a9de83435c25",
+  "branch": "feature/10-fix-jest-battery-red-on-clean-main",
+  "strategy": "bug-fix",
+  "phase_cursor": 1,
+  "tasks": {
+    "FIX-001": {
+      "description": "Rewrite status.test.js on real temporary directories and remove mock-fs from both package manifests and lockfiles; correct the comments that cite mock-fs as present",
+      "phase": 1,
+      "status": "success",
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [
+        "packages/core/hooks/status.test.js",
+        "package.json",
+        "package-lock.json",
+        "packages/core/hooks/package.json",
+        "packages/core/hooks/package-lock.json",
+        "packages/core/hooks/precompact.test.js",
+        "packages/core/hooks/status-ref.test.js",
+        "packages/core/lib/implement-state.test.js"
+      ],
+      "commit": null,
+      "started_at": "2026-11-28T18:38:12.666Z",
+      "completed_at": "2026-11-28T18:52:26.443Z",
+      "last_advanced": "2026-11-28T18:43:04.263Z"
+    },
+    "FIX-002": {
+      "description": "Skip the browser-needing design tests when Chromium is missing and CI is unset, through one shared helper",
+      "phase": 1,
+      "status": "success",
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [
+        "packages/core/lib/__fixtures__/chromium.js",
+        "packages/core/lib/design-render.test.js",
+        "packages/core/lib/design-render-walk.test.js",
+        "packages/core/lib/design-bundle.test.js",
+        ".github/workflows/ci.yml",
+        "docs/TRD/design-stage.md"
+      ],
+      "commit": null,
+      "started_at": "2026-11-28T18:38:12.666Z",
+      "completed_at": "2026-11-28T18:52:26.444Z",
+      "last_advanced": "2026-11-28T18:43:04.263Z"
+    }
+  },
+  "checkpoints": [
+    {
+      "phase": 1,
+      "commit": "db88a67a3cb8290236348ae4bbe15912e126ecdd",
+      "review": {
+        "findings": 0
+      },
+      "timestamp": "2026-11-28T18:52:27.650Z"
+    }
+  ],
+  "recovery": {
+    "last_healthy_checkpoint": "db88a67a3cb8290236348ae4bbe15912e126ecdd",
+    "last_checkpoint_timestamp": "2026-11-28T18:52:27.650Z",
+    "interrupted": false,
+    "interrupt_reason": null
+  },
+  "run_started_at": "2026-11-28T18:38:12.666Z",
+  "functional_verification": {
+    "prd_resolved": true,
+    "source_kind": "reproduction",
+    "prd_path": "docs/TRD/fix-jest-battery-red-on-clean-main.md § Reproduction",
+    "derive_dispatched": true,
+    "target": {
+      "environment": "local",
+      "source": "trd"
+    },
+    "environments": {
+      "local": {
+        "status": "usable",
+        "reason": "working tree; jest, bats, pytest installed"
+      },
+      "fixtures": {
+        "status": "usable",
+        "reason": "declared, may write; claude CLI present"
+      },
+      "claude-artifacts": {
+        "status": "usable",
+        "reason": "Artifact tool available"
+      },
+      "github-live-test": {
+        "status": "usable",
+        "reason": "declared, may write; gh login"
+      },
+      "production": {
+        "status": "unusable",
+        "reason": "must not be touched"
+      }
+    }
+  }
+}
