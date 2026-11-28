@@ -11,5 +11,11 @@
     "url": "",
     "updated_at": "2026-11-28T22:07:45.834Z",
     "command": "/implement-trd"
+  },
+  "audit-build": {
+    "path": ".trd-state/fix-plan-docs-only-closable/audit-build-report.md",
+    "url": "",
+    "updated_at": "2026-11-28T22:23:24.442Z",
+    "command": "/audit-build"
   }
 }
