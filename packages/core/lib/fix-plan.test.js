@@ -518,3 +518,9 @@ describe('fix-plan: sweepChainNext, the only sequencer', () => {
     expect(() => N({ after: 'nope' })).toThrow(/unknown chain step/);
   });
 });
+
+// This repository runs the vendored copy, so drift would silently drop the missing-TRD refusal.
+test('.claude/lib/fix-plan.js is byte-identical to packages/core/lib/fix-plan.js', () => {
+  const vendored = path.join(__dirname, '..', '..', '..', '.claude', 'lib', 'fix-plan.js');
+  expect(fs.readFileSync(vendored, 'utf8')).toBe(fs.readFileSync(path.join(__dirname, 'fix-plan.js'), 'utf8'));
+});
