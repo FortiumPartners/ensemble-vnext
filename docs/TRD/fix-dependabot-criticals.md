@@ -92,12 +92,10 @@ None apply — file deletion and version pins in reference examples; no screens,
 ### AMEND-001
 
 - **Touches:** `test/integration/tests/dependabot-criticals.test.sh`
-- **Careful:** no `file` was recorded for this discovery, so no `Touches` field is written here — the file-conflict guard in `task-graph.js` cannot protect this task from a concurrent one until an owner fills in `Touches` by hand. Until then this task has no inferred conflict edges and may be scheduled alongside anything.
 
 ### AMEND-002
 
 - **Touches:** `test/integration/tests/dependabot-criticals.test.sh`
-- **Careful:** no `file` was recorded for this discovery, so no `Touches` field is written here — the file-conflict guard in `task-graph.js` cannot protect this task from a concurrent one until an owner fills in `Touches` by hand. Until then this task has no inferred conflict edges and may be scheduled alongside anything.
 
 ## Could Not Verify
 Updated by /audit-build, 2026-11-28 (5 of 5 verifiers reported; 15 requirements and 3 tasks checked).

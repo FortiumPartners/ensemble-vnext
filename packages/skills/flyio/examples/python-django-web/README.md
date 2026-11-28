@@ -104,7 +104,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent.parent
 
 SECRET_KEY = config('SECRET_KEY')
 DEBUG = False
-ALLOWED_HOSTS = ['*.fly.dev', 'yourdomain.com']
+ALLOWED_HOSTS = ['.fly.dev', 'yourdomain.com']
 
 # Database
 DATABASES = {
