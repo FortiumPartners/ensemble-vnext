@@ -1,13 +1,17 @@
 'use strict';
 
 // AC-F3.5, AC-N3: the committed walk boards render with the pinned runtime and default arguments.
-// Needs Chromium (`npx playwright install chromium`; CI installs it). The boards are committed under
+// Needs Chromium (`npx playwright install chromium`; CI installs it). On CI a missing browser fails
+// these tests; elsewhere they are skipped with a warning naming that command. The boards are committed under
 // test/fixtures/design/walk/boards (copied from the former ignored evidence folder), so this reads tracked files on a fresh clone.
 
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const render = require('./design-render');
+const { chromiumMissing } = require('./__fixtures__/chromium');
+
+const browserDescribe = chromiumMissing() ? describe.skip : describe;
 
 jest.setTimeout(90000);
 
@@ -16,7 +20,7 @@ const DIR = path.join(BOARDS, 'trips-refresh');
 const tmp = (p = 'dwalk-') => fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), p)));
 const run = (d) => render.render({ dir: DIR, out: path.join(d, 'out'), offline: true }); // no runtime: the pinned default
 
-describe('rendering the committed walk boards with the pinned runtime (AC-F3.5, AC-N3)', () => {
+browserDescribe('rendering the committed walk boards with the pinned runtime (AC-F3.5, AC-N3)', () => {
   const FAILING = ['01-home', '04-trips', '01-home--as-is', '02-home--as-is', '03-trips--as-is', '04-trips--as-is'];
   const CLEAN = ['02-home', '03-trips'];
   let result;

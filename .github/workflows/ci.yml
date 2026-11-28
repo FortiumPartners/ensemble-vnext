@@ -52,7 +52,7 @@ jobs:
       - run: npm ci
       # design-render.test.js, design-render-walk.test.js and design-bundle.test.js drive a real
       # headless Chromium. `npm ci` installs Playwright as a library only, so without a browser
-      # those suites fail (they do not skip) with "run `npx playwright install chromium`"
+      # those suites fail here (CI is set, so they do not skip) with "run `npx playwright install chromium`"
       # (DSGN-B003, D13).
       #
       # The browser and its system fonts are installed in separate, bounded steps. The old single
@@ -61,7 +61,7 @@ jobs:
       # the browser is cached and downloaded without apt, and the apt-backed font install is
       # best-effort with a hard cap. Both steps are continue-on-error and emit a ::warning:: (a
       # soft-failed step otherwise shows green); on an outage the three Chromium suites still
-      # fail loudly and every other suite runs and reports. Each install attempt carries its own
+      # fail loudly on CI and every other suite runs and reports. Each install attempt carries its own
       # `timeout` inside the step cap, so a stalled attempt still reaches the retry and the
       # warning instead of being killed silently by the step limit.
       #
