@@ -15,8 +15,8 @@
   "success-definition": {
     "path": ".trd-state/fix-merge-up-sync-head/success-definition.md",
     "url": "",
-    "updated_at": "2026-11-28T21:42:44.048Z",
-    "command": "/implement-trd"
+    "updated_at": "2026-11-28T22:10:10.475Z",
+    "command": "/verify-build"
   },
   "verification-report": {
     "path": ".trd-state/fix-merge-up-sync-head/verification-report.md",

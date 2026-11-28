@@ -145,6 +145,22 @@
       "started_at": "2026-11-28T21:22:02.864Z",
       "completed_at": "2026-11-28T21:34:12.638Z",
       "last_advanced": "2026-11-28T21:33:16.257Z"
+    },
+    "AMEND-002": {
+      "description": "Refuse redo-merge-in when intent-to-add entries exist",
+      "phase": 1,
+      "status": "success",
+      "cycle_position": "complete",
+      "retry_count": 1,
+      "files_changed": [
+        "packages/core/lib/merge-up.js",
+        "packages/core/lib/merge-up.test.js",
+        ".claude/lib/merge-up.js"
+      ],
+      "started_at": "2026-11-28T22:10:39.424Z",
+      "last_advanced": "2026-11-28T22:18:24.851Z",
+      "current_problem": null,
+      "completed_at": "2026-11-28T22:27:00.472Z"
     }
   },
   "checkpoints": [
@@ -163,12 +179,20 @@
         "findings": 0
       },
       "timestamp": "2026-11-28T21:34:12.908Z"
+    },
+    {
+      "phase": 1,
+      "commit": "8eb3613a922407c47a64bae422585c68c0cd47d5",
+      "review": {
+        "findings": 0
+      },
+      "timestamp": "2026-11-28T22:27:05.541Z"
     }
   ],
   "recovery": {
     "interrupted": false,
-    "last_healthy_checkpoint": "d233f87c53611346735bbe6f625a43db68f90056",
-    "last_checkpoint_timestamp": "2026-11-28T21:34:12.908Z",
+    "last_healthy_checkpoint": "8eb3613a922407c47a64bae422585c68c0cd47d5",
+    "last_checkpoint_timestamp": "2026-11-28T22:27:05.541Z",
     "interrupt_reason": null
   },
   "run_started_at": "2026-11-28T19:47:36.713Z",
@@ -215,7 +239,16 @@
           "FS-6"
         ]
       }
-    ]
+    ],
+    "fix": {
+      "plan": ".trd-state/fix-merge-up-sync-head/verification-plan.md",
+      "stopRule": {
+        "maxRounds": 3,
+        "closedBelow": 1
+      },
+      "rounds": [],
+      "stopped": false
+    }
   },
   "audit": {
     "return": "passed, close deferred",

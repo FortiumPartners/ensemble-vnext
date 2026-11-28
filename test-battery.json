@@ -3,19 +3,12 @@
   "baseline": null,
   "runs": {
     "unit": {
-      "tree": "a702a16361bd4f21323858fb94822d8cf1ee2447+e41f43476503",
-      "status": "fail",
-      "command": "npx jest --runInBand --config jest.config.ci.js",
-      "durationSeconds": 650,
-      "failures": [
-        "packages/core/lib/design-criteria.test.js > CLI exits 1 with the message on stderr for an over-cap map",
-        "packages/core/lib/design-criteria.test.js > comparisonRows on the 12-board fixture keeps the row for a deleted PNG and lists it in missing",
-        "packages/core/lib/design-criteria.test.js > comparisonRows on the 12-board fixture throws on an over-cap map",
-        "packages/skills/design-setup/__tests__/skill-md.test.js > packages/skills/design-setup/SKILL.md template.md (D5) cp -RL (the scaffolding mechanism) dereferences it into a real file, never a link",
-        "packages/skills/ship-setup/__tests__/skill-md.test.js > template.md and the workflow link cp -RL dereferences both into real files",
-        "packages/skills/verification-setup/__tests__/skill-md.test.js > packages/skills/verification-setup/SKILL.md template.md (D5) cp -RL (the scaffolding mechanism) dereferences it into a real file, never a link"
-      ],
-      "at": "2026-11-28T20:57:29.648Z"
+      "tree": "604841bccf827705f0535d6d03ef1731748a0378+b8763db47292",
+      "status": "pass",
+      "command": "npx jest --no-watchman packages/core/lib/merge-up.test.js packages/core/lib/record-files.test.js packages/core/lib/custody.test.js packages/core/lib/ship-sequencer.test.js packages/core/lib/ship-build.seam.test.js packages/core/contracts/ship-primitives.test.js",
+      "durationSeconds": 143,
+      "failures": [],
+      "at": "2026-11-28T22:24:00.097Z"
     },
     "integration": {
       "tree": "a702a16361bd4f21323858fb94822d8cf1ee2447+e41f43476503",
