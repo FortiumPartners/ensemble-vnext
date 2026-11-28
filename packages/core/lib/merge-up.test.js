@@ -373,6 +373,21 @@ describe('sync-head', () => {
     expect(JSON.parse(r.stdout)).toMatchObject({ ok: true, onGreen: 'moved' });
   });
 
+  test('diff.relative run from a subdirectory neither hides a local source commit nor a peer change', () => {
+    g(local, 'config', 'diff.relative', 'true');
+    const B = commit(other, 'top.js', 'peer');
+    g(other, 'push', '-q', 'origin', 'feat');
+    const sub = path.join(local, 'src');
+    expect(sync(A, { cwd: sub })).toMatchObject({ ok: true, head: B, baseOnly: false, changed: ['top.js'] });
+    const L = commit(local, 'mine.js', 'x');
+    commit(other, 'top.js', 'peer again');
+    g(other, 'push', '-q', 'origin', 'feat');
+    const r = sync(B, { cwd: sub });
+    expect(r.ok).toBe(false);
+    expect(r.reason).toMatch(/Two writers/);
+    expect(g(local, 'rev-parse', 'HEAD')).toBe(L);
+  });
+
   describe('an unpushed merge-in on a diverged branch', () => {
     /** Pushes `file` to `branch` from the other clone, then returns that clone to feat. */
     const pushTo = (branch, file) => {

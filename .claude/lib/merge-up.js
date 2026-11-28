@@ -270,16 +270,18 @@ function syncHead(args) {
       // --keep, never --hard: git refuses rather than overwrite an uncommitted edit.
       const reset = gitRun(['reset', '--keep', tip], cwd);
       if (!reset.ok) return fail(`could not move ${branch} to ${tip} to redo the merge-in: ${reset.err}`);
+      const refs = dropped.map((id) => `refs/ensemble/dropped/${id}`).join(', ');
       if (indexInfo.entries > 0) {
         const re = run('git', ['update-index', '-z', '--index-info'], cwd, indexInfo.input);
-        if (!re.ok) return fail(`moved ${branch} to ${tip} to redo the merge-in, but could not stage again what was staged before (${indexInfo.paths.join(', ')}); the changes are in the working tree, unstaged: ${re.err}`);
+        // The drop has happened and a resume will not report it, so this reason names where it is kept.
+        if (!re.ok) return fail(`moved ${branch} to ${tip} to redo the merge-in (the dropped merge is kept at ${refs}), but could not stage again what was staged before (${indexInfo.paths.join(', ')}); the changes are in the working tree, unstaged: ${re.err}`);
       }
       sync = 'redo-merge-in';
-      const refs = dropped.map((id) => `refs/ensemble/dropped/${id}`).join(', ');
       issues.push(`dropped this checkout's unpushed merge of ${a.base} (${dropped.join(', ')}) to take origin/${branch}; it is kept locally at ${refs}. If it was a hand merge or hand repair of ${a.base}, recover it from there`);
     } else {
-      // Three-dot: what local changed since it left the tip's history.
-      const own = gitRun(['diff', '--name-only', '--no-renames', `${tip}...HEAD`], cwd);
+      // Three-dot: what local changed since it left the tip's history. diff.relative off, or a
+      // run from a subdirectory would not see a commit outside it.
+      const own = gitRun(['-c', 'diff.relative=false', 'diff', '--name-only', '--no-renames', `${tip}...HEAD`], cwd);
       const ownPaths = own.ok ? names(own.out) : null;
       const bad = ownPaths ? ownPaths.filter((p) => !isRecordFile(p)) : null;
       if (!ownPaths || bad.length > 0) {

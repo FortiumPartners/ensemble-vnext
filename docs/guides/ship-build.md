@@ -88,7 +88,8 @@ merge when the only local-only commits are run-record files. One case drops a lo
 every local-only commit is an unpushed merge of the base (a merge-in whose push failed) and the
 branch has moved on without it, `sync-head` keeps each at `refs/ensemble/dropped/<id>` (a local
 ref), moves the branch to the tip with `git reset --keep` (refused if it would overwrite an
-uncommitted edit) and reports `redo-merge-in`; the step then merges the base in again if GitHub
+uncommitted edit, if a file is staged and then edited again, or if any file is marked with
+`git add -N`) and reports `redo-merge-in`; the step then merges the base in again if GitHub
 still asks for it, and ISSUES names the dropped commit. A hand merge or hand repair of the base that
 you had not pushed has the same shape and is dropped too: recover it from that ref. Any other local
 commit that changes non-record files and is not on the branch is two writers on one branch, and
