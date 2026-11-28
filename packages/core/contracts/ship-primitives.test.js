@@ -352,9 +352,85 @@ describe('merge', () => {
     const iDecide = t.indexOf('merge-up.js decide');
     expect(iSync).toBeGreaterThan(-1);
     expect(iSync).toBeLessThan(iDecide);
-    expect(t).toMatch(/sync-head --pr <pr> --branch <branch> --base <base> \\ --judged <context\.judgedHead\|none>/);
+    expect(t).toMatch(/sync-head --pr <pr> --base <base> \\ --judged <context\.judgedHead\|none> --rounds-left <input\.loop\.roundsLeft\|none>/);
     expect(t).toMatch(/up to 8\s+times, 15s apart, like `decide`/);
     expect(t).toMatch(/One rule for every stop[^]*`sync-head` failure/);
+  });
+  test('step 0 passes no --branch or --trd to sync-head and asks gh for no branch name of its own', () => {
+    const step0 = t.slice(t.indexOf('0. **Catch up with the branch first.**'), t.indexOf('1. **Bring the base in'));
+    expect(step0).toMatch(/merge-up\.js sync-head/);
+    expect(step0).not.toMatch(/--branch|--trd|headRefName/);
+  });
+  test('step 0 names redo-merge-in and where a dropped commit is kept', () => {
+    const step0 = t.slice(t.indexOf('0. **Catch up with the branch first.**'), t.indexOf('1. **Bring the base in'));
+    expect(step0).toMatch(/`redo-merge-in`/);
+    expect(step0).toMatch(/`refs\/ensemble\/dropped\/<id>`/);
+  });
+  test('every sentence in sync-head\'s issues goes into data.issues of whatever the step returns', () => {
+    expect(t).toMatch(/Every sentence in `issues` goes into `data\.issues` of this step's result, as it is/);
+    expect(text('merge')).toMatch(/^`issues` \(any result\)/m);
+  });
+  test('the green wait acts on onGreen, for the head finally waited on, and decides nothing from context.judgedHead', () => {
+    const para = t.slice(t.indexOf('**A green wait.**'), t.indexOf('2. **Run the custody gate**'));
+    expect(para).toMatch(/`onGreen` from step 0/);
+    expect(para).toMatch(/head finally waited on, including a merge-in commit this step pushed/);
+    for (const word of ['go-on', 'moved', 'merge-with-issue']) expect(para).toContain(`- \`${word}\``);
+    expect(para).not.toMatch(/judgedHead` is recorded|With none recorded|baseOnly|roundsLeft/);
+    expect(t).not.toMatch(/This applies only when `context\.judgedHead` is recorded/);
+  });
+  // The unjudged-head and onGreen sentences the sync-head change added (AMEND-003). Each is
+  // pinned inside the paragraph it belongs to, so a like-worded sentence elsewhere cannot stand in.
+  describe('sync-head sentences, each pinned where it applies', () => {
+    const between = (from, to) => t.slice(t.indexOf(from), t.indexOf(to));
+    const step0 = between('0. **Catch up with the branch first.**', '1. **Bring the base in');
+    const ciWait = between('Then, after whichever action ran', '**A green wait.**');
+    const green = between('**A green wait.**', '2. **Run the custody gate**');
+    const goOn = between('- `go-on` (', '- `moved` (another');
+    const movedBullet = between('- `moved` (another', '- `merge-with-issue` (');
+    const withIssue = between('- `merge-with-issue` (', '2. **Run the custody gate**');
+
+    test('step 0 polls the PR head when moved is true or unjudged is true, before any CI wait', () => {
+      expect(step0).toMatch(/When `moved` is `true`, or `unjudged` is `true` \(`moved` is then `null`\), poll `gh pr view <pr> --json headRefOid` up to 40 times, 15s apart \(10 minutes\), until it equals `head` \(still different: `stop`\)/);
+    });
+    test('the CI wait covers any head when step 0 said unjudged', () => {
+      expect(ciWait).toContain('any head when step 0 said `unjudged` (there is no judged head, so the tip is not one)');
+    });
+    test.each([
+      ['--rounds-left is none without a loop', '(`--rounds-left` is `none` when `input.loop` is `null`.)'],
+      ['another checked-out branch stops', 'a closed PR, another branch checked out,'],
+      ['an overwritable uncommitted edit stops', 'an uncommitted edit a move would overwrite,'],
+      ['a stop names the remedy and repairs nothing', 'returns `stop` with its `reason`, which names the remedy; nothing is repaired.'],
+      ['a MERGED PR goes on untouched', 'A `MERGED` PR comes back `moved: false`, `onGreen: "go-on"` and touches nothing.'],
+      ['local is brought to the pushed tip', "it has brought local to the branch's pushed tip and returns `head` (that tip), `sync`,"],
+      ['moved is null when unjudged', '`moved` (`head` is not `context.judgedHead`; `null` when `unjudged`, because there is nothing to compare the tip with, which is not the same as another writer pushing)'],
+      ['what unjudged means', '`unjudged` (no judged head is recorded, or it does not resolve)'],
+      ['the other output fields', '`baseOnly`, `changed`, `onGreen`, `dropped` and `issues`.'],
+      ['the sync values and what redo-merge-in did', "`sync` is `none`, `fast-forward`, `merged` or `redo-merge-in`: this checkout's merge of the base had never been pushed and the branch moved on without it, so it was dropped to take the tip (`dropped` holds the ids,"],
+      ['a dropped merge-in is not redone by hand', 'Redo nothing by hand: step 1 asks `decide` as always and merges the base in again if GitHub still asks for it.'],
+      ['issues ride on every kind of result', 'whichever result that is (`merged`, `red`, `moved` or any `stop`).'],
+      ['what step 1 keeps', 'Keep `head`, `moved`, `unjudged`, `onGreen` and `issues` for step 1.'],
+    ])('step 0: %s', (_what, sentence) => {
+      expect(step0).toContain(sentence);
+    });
+    test('onGreen is not decided again from the context or step 0\'s other fields', () => {
+      expect(green).toContain("act on it and do not decide it again from the context or from step 0's other fields.");
+    });
+    test('go-on: an unmoved, unknown or base-only head goes to step 2 and spends no round', () => {
+      expect(goOn).toContain('(the head did not move, nothing is known about what it moved from, or only the base was merged in): go on to step 2. No loop round is spent.');
+    });
+    test('moved: only with a round left, a hand merge is proven first, and the new head is not waited on twice', () => {
+      expect(movedBullet).toContain("(another writer's commits, no findings collected on them, a loop round left):");
+      expect(movedBullet).toContain('read `gh pr view <pr> --json state` first; `MERGED` (merged by hand during the wait) goes on to step 2, which proves that merge. Otherwise return `moved`');
+      expect(movedBullet).toContain('`head` and `judgedHead` both the head just waited on.');
+      expect(movedBullet).toContain('it then finds `context.judgedHead` equal to the branch tip and does not wait again.');
+    });
+    test('merge-with-issue: only with no round left, re-proved at the gate, its sentence already in issues', () => {
+      expect(withIssue).toContain('(the same with no loop round left):');
+      expect(withIssue).toContain('which re-proves any must-pass criterion the new commits affect, and merge pinned to the new head. The sentence saying so is already in `issues`.');
+    });
+    test('the Result section carries issues unchanged', () => {
+      expect(t).toContain("`issues` (any result): the sentences `sync-head` returned in `issues` (step 0), unchanged, in `data.issues`; absent or empty when it had nothing to say.");
+    });
   });
   test('declares moved: results, stops-on, loop-on, and the data it carries', () => {
     const raw = text('merge');
@@ -363,17 +439,11 @@ describe('merge', () => {
     expect(raw).toMatch(/^loop-on: red, moved$/m);
     expect(t).toMatch(/return `moved` with `data: \{ failed: \[\], flaky, head, judgedHead \}`/);
     expect(raw).toMatch(/^`moved`, with `data`: `\{ failed: \[\], flaky, head, judgedHead \}`/m);
-    expect(t).toMatch(/`input\.loop` is not `null` and its `roundsLeft` is above 0/);
   });
-  test('red records judgedHead, and moved with no round left merges with an issues line', () => {
+  test('red records judgedHead, and merge-with-issue goes through the custody gate to the merge', () => {
     expect(t).toMatch(/`data: \{ failed, flaky, head, judgedHead \}`/);
     expect(text('merge')).toMatch(/^`red`, with `data`: `\{ failed, flaky, head, judgedHead \}`/m);
-    expect(t).toMatch(/With no loop round left, go on to the custody gate[^]*one `data\.issues` line/);
-  });
-  test('with no judgedHead recorded, a moved head is only waited on: no moved result, no round, no issues line', () => {
-    expect(t).toMatch(/This applies only when `context\.judgedHead` is recorded/);
-    expect(t).toMatch(/With\s+none recorded[^]*`moved` means only "not yet judged"[^]*no `moved` result and no\s+issues line/);
-    expect(t).toMatch(/and `context\.judgedHead` is recorded, the new commits came from another writer/);
+    expect(t).toMatch(/- `merge-with-issue`[^]*go on to the custody gate[^]*pinned to the new head/);
   });
   test('red carries wait-ci\'s failures for the loop, and a hand merge during the wait is proven, not stopped', () => {
     expect(t).toMatch(/return `red`, before the custody gate[^]*`head` names that red head, so `context\.head` points at the commit the loop is fixing/);

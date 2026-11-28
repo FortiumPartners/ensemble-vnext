@@ -1722,3 +1722,58 @@ describe('reconcile and check: fall back to the records ref', () => {
       .toMatchObject({ ok: false, reason: 'no anchor' });
   });
 });
+
+describe('diffAgainstBase (the base rule compare and merge-up sync-head share)', () => {
+  const put = (repo, file, text) => {
+    fs.mkdirSync(path.dirname(path.join(repo, file)), { recursive: true });
+    fs.writeFileSync(path.join(repo, file), text);
+    git(repo, 'add', '-A');
+    git(repo, 'commit', '-q', '-m', file);
+    return git(repo, 'rev-parse', 'HEAD');
+  };
+  /** main gains base.js; feature (anchor) gains own.js, then merges main and edits own.js. */
+  const history = () => {
+    const repo = tmp();
+    git(repo, 'init', '-q', '-b', 'main');
+    git(repo, 'config', 'user.email', 't@t');
+    git(repo, 'config', 'user.name', 't');
+    put(repo, 'seed', 's');
+    git(repo, 'checkout', '-q', '-b', 'feat');
+    const anchor = put(repo, 'own.js', '1');
+    git(repo, 'checkout', '-q', 'main');
+    const base = put(repo, 'base.js', 'b');
+    git(repo, 'checkout', '-q', 'feat');
+    git(repo, 'merge', '-q', '--no-ff', '--no-edit', 'main');
+    put(repo, 'skip.js', 's');
+    const head = put(repo, 'own.js', '2');
+    return { repo, anchor, base, head };
+  };
+  const keep = (p) => p !== 'skip.js';
+
+  test('filters by the caller class rule and marks what came from the base', () => {
+    const { repo, anchor, base, head } = history();
+    const r = custody.diffAgainstBase(anchor, head, base, keep, repo);
+    expect(r.error).toBeUndefined();
+    expect(r.names).toEqual(['base.js', 'own.js', 'skip.js']);
+    expect(r.kept).toEqual(['base.js', 'own.js']);
+    expect([...r.fromBase]).toEqual(['base.js']);
+  });
+
+  test('without a base commit nothing is excused', () => {
+    const { repo, anchor, head } = history();
+    const r = custody.diffAgainstBase(anchor, head, null, keep, repo);
+    expect(r.kept).toEqual(['base.js', 'own.js']);
+    expect(r.fromBase.size).toBe(0);
+  });
+
+  test('when git cannot answer, it says so and excuses nothing', () => {
+    const { repo, anchor, head } = history();
+    const unknown = 'f'.repeat(40);
+    const noBase = custody.diffAgainstBase(anchor, head, unknown, keep, repo);
+    expect(noBase.error).toMatch(/git merge-base failed/);
+    expect(noBase.kept).toEqual(['base.js', 'own.js']);
+    expect(noBase.fromBase.size).toBe(0);
+    const noDiff = custody.diffAgainstBase(unknown, head, null, keep, repo);
+    expect(noDiff).toMatchObject({ error: expect.stringMatching(/git diff failed/), names: null, kept: [] });
+  });
+});

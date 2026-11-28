@@ -30,22 +30,31 @@ for `red`.
 ## Do
 
 0. **Catch up with the branch first.** Another session may have pushed to the PR branch while this
-   run was parked or between steps, so local `HEAD` can trail the PR. With `<branch>` from
-   `gh pr view <pr> --json headRefName`:
+   run was parked or between steps, so local `HEAD` can trail the PR:
    ```bash
-   node .claude/lib/merge-up.js sync-head --pr <pr> --branch <branch> --base <base> \
-     --judged <context.judgedHead|none> --trd <work.trd|none>
+   node .claude/lib/merge-up.js sync-head --pr <pr> --base <base> \
+     --judged <context.judgedHead|none> --rounds-left <input.loop.roundsLeft|none>
    ```
-   It prints one JSON line. `ok: false` because it could not read the PR is run again, up to 8
-   times, 15s apart, like `decide`; still failing returns `stop` with its `reason`. Any other
-   `ok: false` (a closed PR, local commits that change non-record files and are not on the branch,
-   a conflicting merge of record-file commits, a fetch failure) returns `stop` with its `reason`,
-   which names the remedy; nothing is repaired. A `MERGED` PR comes back `moved: false` and
-   touches nothing. Otherwise it has brought local up to the branch's pushed tip (`sync` is
-   `none`, `fast-forward` or `merged`) and returns `head` (that tip), `moved` (`head` is not
-   `context.judgedHead`; true when none is recorded, because an unknown head is waited on),
-   `baseOnly` (every non-record change since the judged head came from the base) and `changed`.
-   Keep `head`, `moved` and `baseOnly` for step 1. When `moved`, poll
+   (`--rounds-left` is `none` when `input.loop` is `null`.) It prints one JSON line. `ok: false`
+   because it could not read the PR is run again, up to 8 times, 15s apart, like `decide`; still
+   failing returns `stop` with its `reason`. Any other `ok: false` (a closed PR, another branch
+   checked out, local commits that change non-record files and are not on the branch, an uncommitted
+   edit a move would overwrite, a conflicting merge of record-file commits, a fetch failure) returns
+   `stop` with its `reason`, which names the remedy; nothing is repaired. A `MERGED` PR comes back
+   `moved: false`, `onGreen: "go-on"` and touches nothing. Otherwise it has brought local to the
+   branch's pushed tip and returns `head` (that tip), `sync`, `moved` (`head` is not
+   `context.judgedHead`; `null` when `unjudged`, because there is nothing to compare the tip
+   with, which is not the same as another writer pushing), `unjudged` (no judged head is recorded,
+   or it does not resolve),
+   `baseOnly`, `changed`, `onGreen`, `dropped` and `issues`. `sync` is `none`, `fast-forward`,
+   `merged` or `redo-merge-in`: this checkout's merge of the base had never been pushed and the
+   branch moved on without it, so it was dropped to take the tip (`dropped` holds the ids, each
+   kept at `refs/ensemble/dropped/<id>`). Redo nothing by hand: step 1 asks `decide` as always and
+   merges the base in again if GitHub still asks for it.
+   Every sentence in `issues` goes into `data.issues` of this step's result, as it is, whichever
+   result that is (`merged`, `red`, `moved` or any `stop`).
+   Keep `head`, `moved`, `unjudged`, `onGreen` and `issues` for step 1. When `moved` is `true`,
+   or `unjudged` is `true` (`moved` is then `null`), poll
    `gh pr view <pr> --json headRefOid` up to 40 times, 15s apart (10 minutes), until it equals
    `head` (still different: `stop`): GitHub's head trails a push by about 80s, and `gh pr checks`
    reads checks on `headRefOid`, so a wait started earlier would judge the old head's checks and
@@ -129,7 +138,8 @@ for `red`.
      (`merged`, `red`, `moved`, and any `stop`) carries it as `data.resolution`, so `shipped.json`
      records the files, their class, the checks run, the re-proof scope and the failed-attempt count.
    Then, after whichever action ran, **wait for CI on every PR head that is not
-   `context.judgedHead`**: a head another session pushed (`moved` from step 0), a merge-in commit
+   `context.judgedHead`**: a head another session pushed (`moved` from step 0), any head when
+   step 0 said `unjudged` (there is no judged head, so the tip is not one), a merge-in commit
    this step pushed just now, or one pushed by an earlier attempt that stopped (a `--resume`
    included). A head equal to `context.judgedHead` is judged: do not wait on it, or a check the
    owner's bar accepted would turn into `red`; the same holds for a head `wait-ci` or
@@ -150,22 +160,21 @@ for `red`.
    `ship.md` lists) and hands this step out again; with no loop, `red` stops the run, so the merge
    never runs on red.
 
-   **A green wait on a moved head.** This applies only when `context.judgedHead` is recorded. With
-   none recorded (a `ship.md` with no `wait-ci` or `collect-findings` step, or a run recorded
-   before `judgedHead` existed), `moved` means only "not yet judged": the wait above is all it
-   asks for, nothing here applies, and the step goes on to step 2 with no `moved` result and no
-   issues line, so a run's own head never spends a loop round or reads as another writer's.
-   When the wait passed on a head step 0 reported `moved` and not
-   `baseOnly`, and `context.judgedHead` is recorded, the new commits came from another writer and
-   nobody has collected findings on them. With a round left (`input.loop` is not `null` and its `roundsLeft` is above 0), return
-   `moved` with `data: { failed: [], flaky, head, judgedHead }`, `head` and `judgedHead` both the
-   head just waited on. The sequencer runs the same loop (`collect-findings` on the new head, and
-   `fix-findings`, `push`, `wait-ci` when it finds something) and hands this step out again; it
-   then finds `context.judgedHead` equal to the branch tip and does not wait again. With no loop
-   round left, go on to the custody gate, which re-proves any must-pass criterion the new commits
-   affect, and merge pinned to the new head; add one `data.issues` line saying the merge ran with
-   another session's commits and no findings collected on them. A moved head that is only the
-   base merged in, or a green wait on a head that did not move, goes straight on to step 2.
+   **A green wait.** `onGreen` from step 0 says what a passed wait leads to; act on it and do not
+   decide it again from the context or from step 0's other fields. It applies to the head finally
+   waited on, including a merge-in commit this step pushed on top of another writer's head.
+   - `go-on` (the head did not move, nothing is known about what it moved from, or only the base was
+     merged in): go on to step 2. No loop round is spent.
+   - `moved` (another writer's commits, no findings collected on them, a loop round left): read
+     `gh pr view <pr> --json state` first; `MERGED` (merged by hand during the wait) goes on to
+     step 2, which proves that merge. Otherwise return
+     `moved` with `data: { failed: [], flaky, head, judgedHead }`, `head` and `judgedHead` both the
+     head just waited on. The sequencer runs the same loop (`collect-findings` on the new head, and
+     `fix-findings`, `push`, `wait-ci` when it finds something) and hands this step out again; it
+     then finds `context.judgedHead` equal to the branch tip and does not wait again.
+   - `merge-with-issue` (the same with no loop round left): go on to the custody gate, which
+     re-proves any must-pass criterion the new commits affect, and merge pinned to the new head.
+     The sentence saying so is already in `issues`.
 2. **Run the custody gate**, as `ship-custody-gate.md` says, with `--head` set to the PR's
    `headRefOid`, before reading the PR's state: a PR merged by hand while the run was parked
    still re-anchors before the merge-link proof. A gate stop returns `stop` before `gh pr merge`,
@@ -207,6 +216,9 @@ merge ran.
 `moved`, with `data`: `{ failed: [], flaky, head, judgedHead }`: the branch moved under this run
 (another session pushed), CI passed on the new head, and the new commits are more than the base
 merged in; no merge ran. The loop collects findings on them, then hands this step out again.
+
+`issues` (any result): the sentences `sync-head` returned in `issues` (step 0), unchanged, in
+`data.issues`; absent or empty when it had nothing to say.
 
 `resolution` (any result): when the graded merge ran in this step, `data.resolution` is the entry
 `merge-resolve.js` printed: `{ outcome, class, files: [{ path, class }], checks: [{ name, status }],

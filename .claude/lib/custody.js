@@ -211,8 +211,42 @@ function headSha(cwd) {
 
 /** The paths `git diff --no-renames` reports between two commits, or null on failure. */
 function diffNames(a, b, cwd) {
-  const r = run('git', ['diff', '--no-renames', '--name-only', '-z', a, b], cwd);
+  // diff.relative would narrow the list to the caller's subdirectory, and a submodule's
+  // `ignore = all` would drop its pointer; both hide changes.
+  const r = run('git', ['-c', 'diff.relative=false', 'diff', '--no-renames', '--name-only', '--ignore-submodules=dirty', '-z', a, b], cwd);
   return r.ok ? { names: r.raw.split('\0').filter(Boolean) } : { error: `git diff failed: ${r.err}` };
+}
+
+/**
+ * The base rule, in one place (`compare` below and merge-up.js sync-head): diffs two commits,
+ * keeps the paths the caller's class rule accepts, and marks those that came from the base branch:
+ * `b`'s blob equals `baseCommit`'s AND the feature's own diff
+ * (merge-base(a, baseCommit)..a) never touched the path.
+ * @param {string|null} baseCommit the base commit `b` took in; null marks nothing
+ * @param {(p: string) => boolean} keep which differing paths matter to this caller
+ * @example diffAgainstBase(judged, tip, base, (p) => !isRecordFile(p), cwd)
+ * @returns {{names: string[]|null, kept: string[], fromBase: Set<string>, mergeBase?: string, error?: string}}
+ *   `names` is every differing path and null when the diff of `a` and `b` itself failed; `kept` is
+ *   in git's order. With `error`, `fromBase` is empty: nothing is excused on a guess.
+ */
+function diffAgainstBase(a, b, baseCommit, keep, cwd) {
+  const none = new Set();
+  const d = diffNames(a, b, cwd);
+  if (d.error) return { names: null, kept: [], fromBase: none, error: d.error };
+  const kept = d.names.filter(keep);
+  const result = { names: d.names, kept, fromBase: none };
+  if (!baseCommit || kept.length === 0) return result;
+
+  const mb = run('git', ['merge-base', a, baseCommit], cwd);
+  if (!mb.ok) return { ...result, error: `git merge-base failed: ${mb.err}` };
+  const feature = diffNames(mb.out, a, cwd);
+  const vsBase = diffNames(b, baseCommit, cwd);
+  const failed = feature.error || vsBase.error;
+  if (failed) return { ...result, error: failed };
+  const touchedByFeature = new Set(feature.names);
+  const differsFromBase = new Set(vsBase.names);
+  const fromBase = new Set(kept.filter((p) => !differsFromBase.has(p) && !touchedByFeature.has(p)));
+  return { ...result, fromBase, mergeBase: mb.out };
 }
 
 /**
@@ -223,25 +257,19 @@ function diffNames(a, b, cwd) {
  *   means `differing` is empty. `excused` is empty without a baseCommit.
  */
 function compare(a, b, trdRel, cwd, baseCommit) {
-  const d = diffNames(a, b, cwd);
-  if (d.error) return { equal: false, differing: [], excused: [], names: [], error: d.error };
   // Every class but `ignored` and `test-only` differs; the tiers act in reconcile, never here.
-  const shipped = d.names.filter((p) => { const c = classifyPath(p, trdRel); return c !== 'ignored' && c !== 'test-only'; });
-  if (!baseCommit || shipped.length === 0) return { equal: shipped.length === 0, differing: shipped, excused: [], names: d.names };
+  const isShipped = (p) => { const c = classifyPath(p, trdRel); return c !== 'ignored' && c !== 'test-only'; };
+  const d = diffAgainstBase(a, b, baseCommit, isShipped, cwd);
+  if (d.error) {
+    const failed = { equal: false, differing: [], excused: [], error: d.error };
+    return d.names ? failed : { ...failed, names: [] };
+  }
+  if (!baseCommit) return { equal: d.kept.length === 0, differing: d.kept, excused: [], names: d.names };
 
-  const mb = run('git', ['merge-base', a, baseCommit], cwd);
-  if (!mb.ok) return { equal: false, differing: [], excused: [], error: `git merge-base failed: ${mb.err}` };
-  const feature = diffNames(mb.out, a, cwd);
-  const vsBase = diffNames(b, baseCommit, cwd);
-  const failed = feature.error || vsBase.error;
-  if (failed) return { equal: false, differing: [], excused: [], error: failed };
-  const touchedByFeature = new Set(feature.names);
-  const differsFromBase = new Set(vsBase.names);
   const excused = [];
   const differing = [];
-  for (const p of shipped) {
-    const baseOnly = !differsFromBase.has(p) && !touchedByFeature.has(p);
-    (baseOnly || mergedCleanly(p, a, mb.out, baseCommit, b, cwd) ? excused : differing).push(p);
+  for (const p of d.kept) {
+    (d.fromBase.has(p) || mergedCleanly(p, a, d.mergeBase, baseCommit, b, cwd) ? excused : differing).push(p);
   }
   return { equal: differing.length === 0, differing, excused, names: d.names };
 }
@@ -1022,4 +1050,4 @@ function main(argv) {
 
 if (require.main === module) process.exit(main(process.argv.slice(2)));
 
-module.exports = { reconcile, check, detach, classifyPath, resolveCommit, compare, coverMatcher, trdRelative, main };
+module.exports = { reconcile, check, detach, classifyPath, resolveCommit, compare, diffAgainstBase, coverMatcher, trdRelative, main };
