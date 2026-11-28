@@ -1,7 +1,26 @@
 'use strict';
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
 const { plan, sweepChainNext, SWEEP_CHAIN_INPUTS, VERIFICATION_SECTION } = require('./fix-plan');
 
-const P = (over = {}) => plan({ weight: 'trivial', route: 'plan', kind: 'defect', slug: 'demo', ...over });
+/** A temp project root holding the named files, for plan()'s disk check. */
+const roots = [];
+const rootWith = (...files) => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'fix-plan-'));
+  roots.push(root);
+  for (const f of files) {
+    fs.mkdirSync(path.dirname(path.join(root, f)), { recursive: true });
+    fs.writeFileSync(path.join(root, f), '# record\n');
+  }
+  return root;
+};
+afterAll(() => roots.forEach((r) => fs.rmSync(r, { recursive: true, force: true })));
+
+// Every record the slugs below hand off to, so the other tests see an unrefused plan().
+const ROOT = rootWith(...['demo', 'lane'].flatMap((s) => [`docs/TRD/${s}.md`, `docs/plan/${s}.sweep.md`]));
+
+const P = (over = {}) => plan({ weight: 'trivial', route: 'plan', kind: 'defect', slug: 'demo', root: ROOT, ...over });
 
 describe('fix-plan: the invariant that prose kept breaking', () => {
   // Each of these pins one of round 3's defects, where the same table was written
@@ -171,7 +190,7 @@ describe('fix-plan: the two /fix strings are gone', () => {
     for (const weight of ['trivial', 'small', 'medium']) {
       for (const route of ['plan', 'prd']) {
         for (const implement of [false, true]) {
-          const r = plan({ weight, route, implement, slug: 'demo' });
+          const r = plan({ weight, route, implement, slug: 'demo', root: ROOT });
           seen.push(r.banner, r.bannerBody, r.handoffLine);
         }
       }
@@ -286,6 +305,96 @@ describe('fix-plan: the sweep path (plan-from-spec)', () => {
 
   test('route prd still wins over a sweep list', () => {
     expect(P({ route: 'prd', sweepList: true }).chainSkill).toBe('create-prd');
+  });
+});
+
+// Issue #198: a docs-only run left no TRD, so nothing could close it. An implementing
+// hand-off is refused unless the records covering the work are on disk.
+describe('fix-plan: an implementing hand-off needs its record on disk', () => {
+  const TRD = 'docs/TRD/demo.md';
+  const SWEEP = 'docs/plan/demo.sweep.md';
+  const go = (over = {}) => P({ implement: true, root: rootWith(), ...over });
+
+  const expectRefused = (r) => {
+    expect(r.chain).toBe(false);
+    expect(r.chainSkill).toBeNull();
+    expect(r.chainArgs).toBeNull();
+    expect(r.chainSteps).toBeUndefined();
+    expect(r.handoffLine).toBeNull();
+    expect(r.writePointer).toBe(false);
+    expect(r.banner).toBe('═══ COMMAND STUCK: /plan ═══');
+    expect(r.notify).toBe(true);
+    expect(r.notifyStatus).toBe('stuck');
+  };
+
+  test('a missing TRD is refused at every weight, naming the file', () => {
+    for (const weight of ['trivial', 'small', 'medium']) {
+      const r = go({ weight });
+      expectRefused(r);
+      expect(r.writeTrd).toBe(true);
+      expect(r.bannerBody).toContain(TRD);
+      expect(r.verificationSection).toBe(VERIFICATION_SECTION.defect);
+    }
+  });
+
+  test('the refusal wins over a never-unattended hit and over an invalid list', () => {
+    for (const over of [{ neverUnattendedHit: ['auth/'] }, { neverUnattendedStatus: 'invalid' }]) {
+      const r = go(over);
+      expectRefused(r);
+      expect(r.bannerBody).toContain(TRD);
+      expect(r.bannerBody).not.toMatch(/never-unattended/);
+    }
+  });
+
+  test('coreTrd false without a sweep list does not waive the TRD', () => {
+    expectRefused(go({ coreTrd: false }));
+  });
+
+  test('sweep list: both missing records are named', () => {
+    const r = go({ sweepList: true });
+    expectRefused(r);
+    expect(r.bannerBody).toContain(SWEEP);
+    expect(r.bannerBody).toContain(TRD);
+  });
+
+  test('sweep list: only the missing one is named', () => {
+    const noSweep = go({ sweepList: true, root: rootWith(TRD) });
+    expectRefused(noSweep);
+    expect(noSweep.bannerBody).toContain(SWEEP);
+    expect(noSweep.bannerBody).not.toContain(TRD);
+
+    const noTrd = go({ sweepList: true, root: rootWith(SWEEP) });
+    expectRefused(noTrd);
+    expect(noTrd.bannerBody).toContain(TRD);
+    expect(noTrd.bannerBody).not.toContain(SWEEP);
+  });
+
+  test('sweep list with no core TRD needs only the sweep file', () => {
+    expect(go({ sweepList: true, coreTrd: false, root: rootWith(SWEEP) }).chain).toBe(true);
+    const r = go({ sweepList: true, coreTrd: false });
+    expectRefused(r);
+    expect(r.writeTrd).toBe(false);
+    expect(r.bannerBody).toContain(SWEEP);
+    expect(r.bannerBody).not.toContain(TRD);
+  });
+
+  test('root defaults to the current directory', () => {
+    const cwd = jest.spyOn(process, 'cwd').mockReturnValue(rootWith(TRD));
+    try {
+      expect(P({ implement: true, root: undefined }).chain).toBe(true);
+      cwd.mockReturnValue(rootWith());
+      expectRefused(P({ implement: true, root: undefined }));
+    } finally {
+      cwd.mockRestore();
+    }
+  });
+
+  test('without --implement, and on route prd, nothing on disk is required', () => {
+    const empty = rootWith();
+    for (const over of [{}, { sweepList: true }, { neverUnattendedStatus: 'invalid' }]) {
+      expect(P({ ...over, implement: false, root: empty })).toEqual(P({ ...over, implement: false }));
+    }
+    expect(go({ route: 'prd' })).toEqual(P({ route: 'prd', implement: true }));
   });
 });
 

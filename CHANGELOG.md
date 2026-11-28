@@ -12,6 +12,10 @@ the work is actually released.
 
 ## [Unreleased]
 
+### Fixed
+
+- **A documentation-only `/plan` can no longer leave work that cannot be closed (issue #198).** One `/plan --implement` run edited two docs files itself and wrote no TRD, so `/audit-build` and `/close-feature` ended STUCK. `plan.md` now says every weight writes its TRD before the hand-off, a docs-only change included, and that `/plan` never makes the implementation edits itself. `plan()` in `fix-plan.js` refuses an implementing hand-off whose TRD (or sweep file) is not on disk; the run may write it and retry once, and otherwise ends COMMAND STUCK.
+
 ## [4.17.12] - 2026-11-21
 
 Two changes since 4.17.11: three fixes from #189, and **the graded merge** (#191, #192, #193, #196, #199), below.

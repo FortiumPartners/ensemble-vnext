@@ -1376,8 +1376,19 @@ describe('plan.md spec path (plan-from-spec)', () => {
       expect(chain).toMatch(/those args are the only calls that carry `--chained`/);
       expect(chain).not.toMatch(/chainSteps\.implement[^.]*--chained/);
       const { plan } = require('../lib/fix-plan');
-      const r = plan({ weight: 'small', route: 'plan', implement: true, kind: 'defect', slug: 's',
-        sweepList: true, coreTrd: true, neverUnattendedHit: [], neverUnattendedStatus: 'none' });
+      // plan() refuses an implementing hand-off whose records are not on disk.
+      const root = fs.mkdtempSync(path.join(require('os').tmpdir(), 'surface-plan-'));
+      let r;
+      try {
+        for (const f of ['docs/TRD/s.md', 'docs/plan/s.sweep.md']) {
+          fs.mkdirSync(path.dirname(path.join(root, f)), { recursive: true });
+          fs.writeFileSync(path.join(root, f), '# record\n');
+        }
+        r = plan({ weight: 'small', route: 'plan', implement: true, kind: 'defect', slug: 's', root,
+          sweepList: true, coreTrd: true, neverUnattendedHit: [], neverUnattendedStatus: 'none' });
+      } finally {
+        fs.rmSync(root, { recursive: true, force: true });
+      }
       expect(r.chainSteps.sweep.args).toMatch(/--chained/);
       expect(r.chainSteps.verify.args).toMatch(/--chained/);
       expect(r.chainSteps.implement.args).not.toMatch(/--chained/);
