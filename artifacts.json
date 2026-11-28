@@ -17,5 +17,11 @@
     "url": "",
     "updated_at": "2026-11-28T22:23:24.442Z",
     "command": "/audit-build"
+  },
+  "verification-report": {
+    "path": ".trd-state/fix-plan-docs-only-closable/verification-report.md",
+    "url": "",
+    "updated_at": "2026-11-28T22:41:04.671Z",
+    "command": "/implement-trd"
   }
 }

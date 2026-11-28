@@ -100,7 +100,17 @@
     "source_kind": "reproduction",
     "prd_path": "docs/TRD/fix-plan-docs-only-closable.md § Reproduction",
     "derive_dispatched": true,
-    "runs": [],
+    "runs": [
+      {
+        "n": 1,
+        "command": "/implement-trd",
+        "started_at": "2026-11-28T22:24:02.342Z",
+        "scope": "full",
+        "outcome": "satisfied",
+        "finished_at": "2026-11-28T22:40:56.666Z",
+        "open": []
+      }
+    ],
     "target": {
       "environment": "fixtures",
       "source": "trd"
@@ -127,5 +137,10 @@
         "reason": "verification.md: must not be touched"
       }
     }
+  },
+  "audit": {
+    "return": "passed, close deferred",
+    "runId": "wf_2eab3253-677",
+    "calls": 1
   }
 }

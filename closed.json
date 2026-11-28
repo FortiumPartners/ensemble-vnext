@@ -1,0 +1,13 @@
+{
+  "feature": "fix-plan-docs-only-closable",
+  "trd": "docs/TRD/fix-plan-docs-only-closable.md",
+  "closedAt": "2026-11-28T22:41:18Z",
+  "closedBy": "audit",
+  "note": null,
+  "audit": {
+    "verdict": "VERDICT: proceed with these caveats: no source supplied — fidelity and omission unchecked (this defect has an owner-approved brief, no PRD); nothing has yet tested that a /plan --implement run on a README-only change leaves a TRD that /close-feature can close (objective O3), because no headless run has been made; no test keeps the vendored copy .claude/lib/fix-plan.js identical to packages/core/lib/fix-plan.js",
+    "report": ".trd-state/fix-plan-docs-only-closable/audit-build-report.md",
+    "auditedCommit": "536eec743ab316c449cf5ccca9a1aaab316ee780",
+    "anchorCommit": "3dba3ac5adbad08e12b74dcfe10fd46fa5af8104"
+  }
+}

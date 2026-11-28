@@ -1,0 +1,63 @@
+[
+  {
+    "criterion": "FS-1",
+    "artifact": ".trd-state/fix-plan-docs-only-closable/evidence/FS-1.txt",
+    "locator": "# TRD: readme-contributing",
+    "screenshot": null,
+    "judgeOnly": false
+  },
+  {
+    "criterion": "FS-2",
+    "artifact": ".trd-state/fix-plan-docs-only-closable/evidence/FS-2.txt",
+    "locator": "\"trd\": \"docs/TRD/readme-contributing.md\",",
+    "reason": "/plan wrote current.json naming the TRD, and subagents read it back mid-run. The same run then closed the feature, so current.json held null fields when the run ended. The artifact records both states.",
+    "screenshot": null,
+    "judgeOnly": false
+  },
+  {
+    "criterion": "FS-3",
+    "artifact": ".trd-state/fix-plan-docs-only-closable/evidence/FS-3.txt",
+    "locator": "═══ COMMAND COMPLETE: /close-feature ═══",
+    "reason": "/close-feature reported the feature as already closed and changed nothing. closed.json had been written by the pipeline's own audit and rewritten by the standalone /audit-build.",
+    "screenshot": null,
+    "judgeOnly": false
+  },
+  {
+    "criterion": "FS-4",
+    "artifact": ".trd-state/fix-plan-docs-only-closable/evidence/FS-4.txt",
+    "locator": "AUDIT-BUILD: docs/TRD/readme-contributing.md    PRD: none",
+    "screenshot": null,
+    "judgeOnly": false
+  },
+  {
+    "criterion": "FS-7",
+    "artifact": ".trd-state/fix-plan-docs-only-closable/evidence/FS-7.txt",
+    "locator": "first README write anywhere in the run",
+    "screenshot": null,
+    "judgeOnly": false
+  },
+  {
+    "criterion": "FS-5",
+    "artifact": ".trd-state/fix-plan-docs-only-closable/evidence/FS-5-plan-missing-trd.txt",
+    "locator": "RESULT chain=false chainSkill=null notifyStatus=stuck",
+    "reason": "plan() was called through node against both .claude/lib and packages/core/lib with no docs/TRD/no-such-trd.md on disk. The full return object is in the file, and its bannerBody names docs/TRD/no-such-trd.md. The file also holds the fix-plan Jest run (60 of 60 passed).",
+    "screenshot": null,
+    "judgeOnly": false
+  },
+  {
+    "criterion": "FS-6",
+    "artifact": ".trd-state/fix-plan-docs-only-closable/evidence/FS-6-step7-replay.txt",
+    "locator": "Reason: docs/TRD/no-such-trd.md is not on disk, so nothing is built.",
+    "reason": "This is a scripted replay, not a live model session. It ran in a throwaway project root with an empty docs/TRD: check-never-unattended, then plan() with that result, then the one retry, at all three weights. The COMMAND STUCK banner appears above each Reason line.",
+    "screenshot": null,
+    "judgeOnly": false
+  },
+  {
+    "criterion": "FS-8",
+    "artifact": ".trd-state/fix-plan-docs-only-closable/evidence/FS-8-plan-md-lines.txt",
+    "locator": "**`/plan` never does the implementation edits itself**, however small they are: not a one-line",
+    "reason": "The file quotes Step 5 (lines 598-607) and the weight table from both copies of plan.md, which are identical. The trivial row no longer reads 'a light TRD, straight to implement'. It now reads 'a light TRD, and no extra stage before Step 7', and the appended git diff shows that change. The row itself does not repeat that the TRD is written; the sentence 'Every weight writes its TRD to disk before Step 7' in Step 5 says so.",
+    "screenshot": null,
+    "judgeOnly": false
+  }
+]
