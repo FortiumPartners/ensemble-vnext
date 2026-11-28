@@ -134,6 +134,7 @@ none
 | FIX-005 | sync-head drops the run's own unpushed merge-in on divergence and reports redo-merge-in | O2 | FIX-004 | New tests, failing before: local = own merge-in of the base (base brought a source file), tip = another clone's push gives `ok: true, sync: "redo-merge-in"`, HEAD equals the tip, `dropped` names the merge, `refs/ensemble/dropped/<id>` points at it and `issues` names it. Still `ok: false` with HEAD unmoved: a local source commit; a merge-in followed by a source commit; a merge of a non-base branch; an uncommitted edit that the move would overwrite (the edit survives). `.claude/lib` copy identical |
 | FIX-006 | Merge contract reads sync-head's fields; update contract tests, seam test and the ship-build guide | O1, O2, O3 | FIX-005 | Step 0 passes no `--branch`/`--trd`, passes `--rounds-left`, and asks `gh` for no branch name of its own; the green-wait paragraph acts on `onGreen` and no longer conditions on whether `context.judgedHead` is recorded; step 0 names `redo-merge-in`; every sentence in `issues` goes into `data.issues` of the step's result; seam test plays `onGreen` and adds an unresolvable-judgedHead case (no `moved`, no round, no issues line) and a failed-push-then-peer-push resume that ends merged; guide's "A moved head" paragraph no longer says nothing is reset; `.claude/contracts` copy identical; `npx jest packages/core/contracts/ship-primitives.test.js packages/core/lib/ship-build.seam.test.js` passes |
 | FIX-007 | ship-sequencer.js writes every loop-on word into the saved snapshot | O3 | None | New test in ship-sequencer.test.js, failing before: after `start` with a `red, moved` contract, `shipped.json` has `loop.on` equal to `["red","moved"]`; a record hand-edited to the old string `"red"` still loops on `moved`; `.claude/lib` copy identical |
+| AMEND-001 | [test-gap] No test pins the two parent-ancestry conditions of the redo-merge-in rule (first parent in the tip's history, second in the base's), and no test covers stacked unpushed merge-ins, which must still stop the run — promoted from a gap discovery found by audit-build — find and fix every instance of this weakness across the feature's touched files, and list each one fixed (observed: packages/core/lib/merge-up.js mergeInsToRedo lines 127-134 (isAncestor(first, tip) && isAncestor(second, baseRef)); packages/core/lib/merge-up.test.js describe 'an unpushed merge-in on a diverged branch' (lines 376-452) has no stacked case, and its 'not the base' case also leaves a single-parent side commit in range. Mutation re-run on a scratch worktree with both clauses deleted: 5 passed, 0 fail) | amendment — no objective recorded | None | [test-gap] No test pins the two parent-ancestry conditions of the redo-merge-in rule (first parent in the tip's history, second in the base's), and no test covers stacked unpushed merge-ins, which must still stop the run no longer holds |
 
 ## Task Grounding
 
@@ -186,11 +187,19 @@ none
 - **Follow:** the live contract still decides looping (line 995). [read]
 - **Careful:** ship-sequencer.test.js line 1080 and seam test line 1003 expect the string; update both. [read]
 
+### AMEND-001
+
+- **Touches:** `packages/core/lib/merge-up.test.js`
+- **Reuse:** the describe block "an unpushed merge-in on a diverged branch" and its two-clone helpers. [read]
+- **Careful:** each new test must fail when the ancestry clause it pins is deleted from `mergeInsToRedo`, and pass with it. Tests only; no behaviour change.
+
 ## Could Not Verify
 
-- A real two-writer resume on GitHub is not run; it is deferred (islayjames/ship-build-live-test). The PR must say so, and it is filed under the owner's waived-criterion rule.
-- No model session follows the new contract text; tests pin the text and play it from a harness.
-- A dropped graded merge leaves its `resolution` entry in `shipped.json`, and the redone merge writes a second one.
-- The redo rule works from the commit's shape (the owner-approved remedy), not from a recorded id; an unpushed hand merge of the base is dropped too, recoverable from `refs/ensemble/dropped/`.
-- An unpushed merge-in with another local commit on top (a second merge-in, or a fallback run-record commit) still stops the run, as today.
-- The runtime-integrity test's mirror list does not name these libraries; copy equality is checked by each task's own criterion.
+State after the delivered-code audit of 2026-11-28 (five of five verifiers reported).
+
+- **No PRD exists for this work** (it comes from GitHub issues #142, #143, #144 and #139), so the delivered code was checked against this TRD's objectives and tasks only. Whether it does what the issues' authors wanted was not validated.
+- **A real two-writer resume on GitHub was not run.** It is deferred to islayjames/ship-build-live-test and is out of scope for a local audit; the PR must say so, and it is filed under the owner's waived-criterion rule.
+- **No model session follows the new contract text.** The audit read the contract and its tests, which pin the text and play it from a harness; a live model following it was not exercised.
+- **A dropped graded merge leaves its `resolution` entry in `shipped.json`, and the redone merge writes a second one.** This is a known limitation of the design and was not exercised by the audit.
+- **The redo rule works from the commit's shape (the owner-approved remedy), not from a recorded id**, so an unpushed hand merge of the base is dropped too, recoverable from `refs/ensemble/dropped/`. This is a design limit, not something a test can close.
+- **The runtime-integrity test's mirror list does not name these libraries.** Copy equality rests on each task's own criterion; a byte comparison at audit time found the four `.claude/lib` copies and the `.claude/contracts` copy identical to their sources, but no standing test keeps them so.

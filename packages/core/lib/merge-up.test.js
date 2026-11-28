@@ -438,6 +438,53 @@ describe('sync-head', () => {
       stillADivergence(L, sync(A));
     });
 
+    // The next three leave only merge commits that are on neither the tip nor the base, so the
+    // parent-count check passes and one clause of mergeInsToRedo is all that stops the drop.
+
+    // Only the first-parent clause: the second merge's first parent is the first, unpushed, one.
+    test('stacked on another unpushed merge-in still stops the run (first parent not in the tip)', () => {
+      pushTo('main', 'src/base.js');
+      mergeLocally('main');
+      pushTo('main', 'src/base2.js'); // from origin/main, so the base moves forward
+      const L = mergeLocally('main');
+      peerPush();
+      stillADivergence(L, sync(A));
+    });
+
+    // Only the second-parent clause. The hand-added file keeps the record-file path from merging.
+    test('of a commit from the branch itself, not the base, still stops the run', () => {
+      const B = peerPush('src/one.js');
+      g(local, 'fetch', '-q', 'origin');
+      g(local, 'merge', '-q', '--no-ff', '--no-commit', B);
+      const L = commit(local, 'src/mine.js', 'x', 'merge with a hand edit');
+      expect(g(local, 'rev-list', '--parents', '-n', '1', L).split(' ')).toEqual([L, A, B]);
+      peerPush('src/two.js');
+      stillADivergence(L, sync(A));
+    });
+
+    // Only the two-parent limit: both clauses hold, and a third parent comes on top.
+    test('with a third parent still stops the run', () => {
+      pushTo('main', 'src/base.js');
+      const M = mergeLocally('main');
+      const parents = [A, 'origin/main', 'origin/main~1'].flatMap((p) => ['-p', p]);
+      const L = g(local, 'commit-tree', `${M}^{tree}`, ...parents, '-m', 'octopus');
+      g(local, 'reset', '-q', '--hard', L);
+      peerPush();
+      stillADivergence(L, sync(A));
+    });
+
+    test('that cannot be kept under refs/ensemble/dropped is not dropped', () => {
+      pushTo('main', 'src/base.js');
+      const M = mergeLocally('main');
+      peerPush();
+      write(local, `.git/refs/ensemble/dropped/${M}.lock`, ''); // makes git update-ref fail
+      const r = sync(A);
+      expect(r.ok).toBe(false);
+      expect(r.reason).toMatch(/could not keep/);
+      expect(g(local, 'rev-parse', 'HEAD')).toBe(M);
+      expect(g(local, 'for-each-ref', 'refs/ensemble/dropped')).toBe('');
+    });
+
     test('an uncommitted edit the move would overwrite is refused and survives', () => {
       pushTo('main', 'src/base.js');
       const L = mergeLocally('main');
