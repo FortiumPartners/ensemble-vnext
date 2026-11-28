@@ -3,8 +3,8 @@
   "trd": {
     "path": "docs/TRD/fix-plan-docs-only-closable.md",
     "url": "https://claude.ai/artifact/JM5QDrnKK8Pc5LFDzBd6zT",
-    "updated_at": "2026-11-28T21:53:21.548Z",
-    "command": "/plan"
+    "updated_at": "2026-11-28T22:47:16.097Z",
+    "command": "/implement-trd"
   },
   "success-definition": {
     "path": ".trd-state/fix-plan-docs-only-closable/success-definition.md",
