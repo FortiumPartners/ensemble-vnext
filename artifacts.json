@@ -5,5 +5,11 @@
     "url": "https://claude.ai/artifact/CKR4bXmrnMo9b7jx4a9dLq",
     "updated_at": "2026-11-28T18:27:57.635Z",
     "command": "/plan"
+  },
+  "audit-build": {
+    "path": ".trd-state/fix-dependabot-criticals/audit-build-report.md",
+    "url": "",
+    "updated_at": "2026-11-28T19:49:17.807Z",
+    "command": "/audit-build"
   }
 }
