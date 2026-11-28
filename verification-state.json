@@ -1,0 +1,89 @@
+{
+  "iteration": 1,
+  "criteria": [
+    {
+      "id": "FS-1",
+      "status": "met",
+      "tier1": "pass",
+      "artifact": ".trd-state/fix-jest-battery-red-on-clean-main/evidence/fs1-status-combined.txt",
+      "reason": "Met. On Node v26.12.0, status.test.js ran twice: once with an empty PLAYWRIGHT_BROWSERS_PATH, once with Chromium installed (a probe in the same file shows Chromium 148 launches headless). Both runs: 1 suite passed, 67 of 67 tests, exit 0, no TypeError.",
+      "cause": null,
+      "provenAt": 1,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null,
+      "kind": null,
+      "settled": null,
+      "verificationDigest": null,
+      "causeKey": null,
+      "awaiting": null
+    },
+    {
+      "id": "FS-2",
+      "status": "met",
+      "tier1": "pass",
+      "artifact": ".trd-state/fix-jest-battery-red-on-clean-main/evidence/fs2-design-hidden.txt",
+      "reason": "Met. With CI unset and Chromium hidden on Node v26.12.0, all 3 design suites passed (56 passed, 32 skipped, exit 0). Each file prints the skip warning naming `npx playwright install chromium`. No ToolError appears.",
+      "cause": null,
+      "provenAt": 1,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null,
+      "kind": null,
+      "settled": null,
+      "verificationDigest": null,
+      "causeKey": null,
+      "awaiting": null
+    },
+    {
+      "id": "FS-3",
+      "status": "met",
+      "tier1": "pass",
+      "artifact": ".trd-state/fix-jest-battery-red-on-clean-main/evidence/fs3-four-hidden.txt",
+      "reason": "Met. The reproduction command with all four files, CI unset and Chromium hidden, on Node v26.12.0: 4 of 4 suites passed, 123 passed and 32 skipped of 155, no failed count, exit 0. The baseline was 4 failed suites and 33 failed tests.",
+      "cause": null,
+      "provenAt": 1,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null,
+      "kind": null,
+      "settled": null,
+      "verificationDigest": null,
+      "causeKey": null,
+      "awaiting": null
+    },
+    {
+      "id": "FS-4",
+      "status": "met",
+      "tier1": "pass",
+      "artifact": ".trd-state/fix-jest-battery-red-on-clean-main/evidence/fs4-design-ci.txt",
+      "reason": "Met. With CI=1 and Chromium hidden: 3 of 3 suites failed, 32 tests failed and 56 passed, exit 1. The output shows ToolError: Playwright's Chromium is not installed in all three files.",
+      "cause": null,
+      "provenAt": 1,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null,
+      "kind": null,
+      "settled": null,
+      "verificationDigest": null,
+      "causeKey": null,
+      "awaiting": null
+    }
+  ],
+  "gapsClosed": [
+    0
+  ],
+  "outcome": "satisfied",
+  "causes": [],
+  "exercised": [
+    {
+      "iteration": 1,
+      "ids": [
+        "FS-1",
+        "FS-2",
+        "FS-3",
+        "FS-4"
+      ]
+    }
+  ]
+}

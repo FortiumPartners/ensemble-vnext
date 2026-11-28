@@ -1,0 +1,13 @@
+{
+  "feature": "fix-jest-battery-red-on-clean-main",
+  "trd": "docs/TRD/fix-jest-battery-red-on-clean-main.md",
+  "closedAt": "2026-11-28T19:20:15Z",
+  "closedBy": "audit",
+  "note": null,
+  "audit": {
+    "verdict": "VERDICT: proceed with these caveats: no source supplied — fidelity and omission unchecked; no automated test proves that the browser tests never skip when CI is set (O2), or that only the \"Executable doesn't exist\" error counts as a missing browser (O1); one permission-denied test in status.test.js passes whether or not the read fails; the CI run on the PR and on main is not yet known",
+    "report": ".trd-state/fix-jest-battery-red-on-clean-main/audit-build-report.md",
+    "auditedCommit": "0cae2bf0c5aeca02d9c8a7f518ec18a118cfaf45",
+    "anchorCommit": "2135e4b677a6ba944211fe46cf04628e70e784cc"
+  }
+}

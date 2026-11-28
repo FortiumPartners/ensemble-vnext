@@ -134,6 +134,22 @@
         "status": "unusable",
         "reason": "must not be touched"
       }
-    }
+    },
+    "runs": [
+      {
+        "n": 1,
+        "command": "/implement-trd",
+        "started_at": "2026-11-28T19:18:05.370Z",
+        "scope": "full",
+        "outcome": "satisfied",
+        "finished_at": "2026-11-28T19:19:59.115Z",
+        "open": []
+      }
+    ]
+  },
+  "audit": {
+    "return": "passed, close deferred",
+    "runId": "wf_b3ae5044-0d8",
+    "calls": 1
   }
 }
