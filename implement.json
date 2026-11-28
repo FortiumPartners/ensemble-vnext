@@ -1,0 +1,96 @@
+{
+  "version": "4.0.0",
+  "trd_file": "docs/TRD/fix-plan-docs-only-closable.md",
+  "trd_hash": "3239334742baf5951d14c9378ea7891eda148328c74f9cb695aab76d44b26a4c",
+  "branch": "feature/12-fix-plan-docs-only-closable",
+  "strategy": "bug-fix",
+  "phase_cursor": 1,
+  "run_started_at": "2026-11-28T21:53:59Z",
+  "tasks": {
+    "FIX-001": {
+      "description": "Make plan() refuse an implementing hand-off whose record is missing from disk, with unit tests; update the vendored copy.",
+      "phase": 1,
+      "status": "success",
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [
+        "packages/core/lib/fix-plan.js",
+        "packages/core/lib/fix-plan.test.js",
+        "packages/core/commands/verify-command-surface.test.js",
+        ".claude/lib/fix-plan.js"
+      ],
+      "commit": null,
+      "started_at": "2026-11-28T21:53:59Z",
+      "completed_at": "2026-11-28T22:07:43.035Z",
+      "last_advanced": "2026-11-28T22:00:45.852Z"
+    },
+    "FIX-002": {
+      "description": "State in plan.md that every weight writes the TRD before Step 7 (docs-only included), that /plan never does the edits itself, and how to act on the refusal; reword the weight table's \"straight to implement\"; make Step 7 call plan() even when the never-unattended check says invalid; add a prose test; update the vendored copy and CHANGELOG.",
+      "phase": 1,
+      "status": "success",
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [
+        "packages/core/commands/plan.md",
+        ".claude/commands/plan.md",
+        "packages/core/commands/plan-always-trd-prose.test.js",
+        "CHANGELOG.md"
+      ],
+      "commit": null,
+      "started_at": "2026-11-28T21:53:59Z",
+      "completed_at": "2026-11-28T22:07:43.035Z",
+      "last_advanced": "2026-11-28T22:00:45.853Z"
+    }
+  },
+  "checkpoints": [
+    {
+      "phase": 1,
+      "commit": "e52fa036506ae69051f5225df0916d84ce3bf9ca",
+      "review": {
+        "findings": 0
+      },
+      "timestamp": "2026-11-28T22:07:43.300Z"
+    }
+  ],
+  "recovery": {
+    "last_healthy_checkpoint": "e52fa036506ae69051f5225df0916d84ce3bf9ca",
+    "last_checkpoint_timestamp": "2026-11-28T22:07:43.300Z",
+    "interrupted": false,
+    "interrupt_reason": null
+  },
+  "functional_verification": {
+    "prd_resolved": true,
+    "source_kind": "reproduction",
+    "prd_path": "docs/TRD/fix-plan-docs-only-closable.md § Reproduction",
+    "derive_dispatched": true,
+    "runs": [],
+    "target": {
+      "environment": "fixtures",
+      "source": "trd"
+    },
+    "environments": {
+      "local": {
+        "status": "usable",
+        "reason": "this working tree; jest, bats, pytest installed"
+      },
+      "fixtures": {
+        "status": "usable",
+        "reason": "claude CLI logged in; scaffold script present"
+      },
+      "claude-artifacts": {
+        "status": "usable",
+        "reason": "Artifact tool available"
+      },
+      "github-live-test": {
+        "status": "usable",
+        "reason": "gh logged in with repo and workflow scopes"
+      },
+      "production": {
+        "status": "unusable",
+        "reason": "verification.md: must not be touched"
+      }
+    }
+  }
+}
