@@ -344,7 +344,7 @@ describe('precompact.js writes _session-log.md to the shared records ref', () =>
   const git = (cwd, ...args) =>
     execFileSync('git', args, { cwd, encoding: 'utf-8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
 
-  // A real repo: mock-fs breaks real git (why status has its own test file).
+  // A real repo, so the records-ref write runs against real git.
   function initRepoWithNoFeature(cwd) {
     git(cwd, 'init', '-q', '-b', 'topic');
     git(cwd, 'config', 'user.email', 't@example.com');

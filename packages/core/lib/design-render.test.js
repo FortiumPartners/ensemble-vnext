@@ -1,7 +1,8 @@
 'use strict';
 
-// Needs Chromium: `npx playwright install chromium` (CI installs it in the jest job). A missing
-// browser fails these tests with that message rather than skipping them (D13).
+// Needs Chromium: `npx playwright install chromium` (CI installs it in the jest job). On CI a
+// missing browser fails these tests with that message (D13); elsewhere the tests that need it are
+// skipped with a warning naming the command (__fixtures__/chromium.js).
 //
 // The fixture boards render with the pinned runtime and no network (D14) unless DC_RUNTIME names a
 // newer dc-runtime.js, in which case the same boards are the release-change test (AC-F3.5) and the
@@ -13,6 +14,7 @@ const path = require('path');
 const http = require('http');
 const { spawnSync } = require('child_process');
 const render = require('./design-render');
+const { chromiumMissing } = require('./__fixtures__/chromium');
 
 jest.setTimeout(90000);
 
@@ -20,7 +22,10 @@ const FIX = path.join(__dirname, '__fixtures__', 'design');
 const LIVE = Boolean(process.env.DC_RUNTIME);
 const RUNTIME = LIVE ? path.resolve(process.env.DC_RUNTIME) : path.join(__dirname, 'dc-runtime.js');
 const OFFLINE = !LIVE;
-const maybeIt = LIVE ? it.skip : it;
+const NO_BROWSER = chromiumMissing();
+const browserIt = NO_BROWSER ? it.skip : it;
+const browserDescribe = NO_BROWSER ? describe.skip : describe;
+const maybeIt = LIVE || NO_BROWSER ? it.skip : it;
 
 const ENV = { ...process.env, GIT_AUTHOR_NAME: 't', GIT_AUTHOR_EMAIL: 't@t', GIT_COMMITTER_NAME: 't', GIT_COMMITTER_EMAIL: 't@t' };
 const sh = (cwd, ...args) => {
@@ -49,7 +54,7 @@ const run = (d, o = {}) => render.render({ dir: d.dir, runtime: RUNTIME, out: pa
 const bytes = (f) => fs.readFileSync(f);
 const png = (r, id, state = null) => r.frames.find((f) => f.board === id && f.state === state).png;
 
-describe('rendering the fixture boards (AC-F3.1, AC-F3.2, AC-F3.4, AC-F3.5)', () => {
+browserDescribe('rendering the fixture boards (AC-F3.1, AC-F3.2, AC-F3.4, AC-F3.5)', () => {
   const d = mkDesign(
     [board('01-plain'), board('02-state', { states: { empty: { setup: 'no rows', props: { empty: true } } } }), board('03-broken')],
     { '01-plain.dc.html': fixture('plain.dc.html'), '02-state.dc.html': fixture('stateful.dc.html'), '03-broken.dc.html': fixture('broken.dc.html') },
@@ -100,7 +105,7 @@ describe('rendering the fixture boards (AC-F3.1, AC-F3.2, AC-F3.4, AC-F3.5)', ()
   });
 });
 
-describe('rendering older source', () => {
+browserDescribe('rendering older source', () => {
   const alpha = fixture('plain.dc.html').replaceAll('Plain board', 'ALPHA');
   const beta = fixture('plain.dc.html').replaceAll('Plain board', 'BETA');
   let d; let c1; let atAlpha; let atBeta;
@@ -143,7 +148,7 @@ describe('a board that uses the design system (D4)', () => {
     .replace('background: #f8fafc;', '');
   const paint = "document.documentElement.style.background = '#ff0000';\n";
 
-  it('copies docs/ui/_design-system/<folder>/ in as ds/<folder>/, from the same commit under --at', async () => {
+  browserIt('copies docs/ui/_design-system/<folder>/ in as ds/<folder>/, from the same commit under --at', async () => {
     const d = mkDesign([board('01-ds')], { '01-ds.dc.html': withDs });
     const without = await run(d);
     const dsDir = path.join(d.repo, 'docs', 'ui', '_design-system', 'acme');
@@ -211,6 +216,9 @@ describe('missing tools exit 2 naming the install step (D13)', () => {
   const cli = path.join(__dirname, 'design-render.js');
   const cliRun = (d, env = {}) => spawnSync(process.execPath, [cli, 'render', '--dir', d.dir, '--runtime', RUNTIME, '--out', path.join(d.repo, 'o')],
     { cwd: d.repo, env: { ...process.env, ...env }, encoding: 'utf8' });
+  // Playwright resolves from this repository: run the CLI with the repo as the project root.
+  const runFromRepo = (d, env = {}) => spawnSync(process.execPath, [cli, 'render', '--dir', d.dir, '--runtime', RUNTIME, '--out', path.join(d.repo, 'o')],
+    { cwd: path.join(__dirname, '..', '..', '..'), env: { ...process.env, ...env }, encoding: 'utf8' });
 
   it('resolveTool names the package and the install command', () => {
     expect(() => render.resolveTool('definitely-not-installed-pkg', os.tmpdir(), 'run `npm install x`')).toThrow(render.ToolError);
@@ -251,15 +259,16 @@ describe('missing tools exit 2 naming the install step (D13)', () => {
     expect(r.stderr).not.toMatch(/playwright is not installed/i);
   });
 
-  it('exits 2 when Playwright has no Chromium, and renders through the CLI when it has', () => {
+  it('exits 2 when Playwright has no Chromium', () => {
     const d = mkDesign([board('01-plain')], { '01-plain.dc.html': fixture('plain.dc.html') });
-    // Playwright resolves from this repository: run the CLI with the repo as the project root.
-    const run2 = (env) => spawnSync(process.execPath, [cli, 'render', '--dir', d.dir, '--runtime', RUNTIME, '--out', path.join(d.repo, 'o')],
-      { cwd: path.join(__dirname, '..', '..', '..'), env: { ...process.env, ...env }, encoding: 'utf8' });
-    const noBrowser = run2({ PLAYWRIGHT_BROWSERS_PATH: tmp('empty-browsers-') });
+    const noBrowser = runFromRepo(d, { PLAYWRIGHT_BROWSERS_PATH: tmp('empty-browsers-') });
     expect(noBrowser.status).toBe(2);
     expect(noBrowser.stderr).toMatch(/npx playwright install chromium/);
-    const ok = run2({});
+  });
+
+  browserIt('renders through the CLI when Playwright has Chromium', () => {
+    const d = mkDesign([board('01-plain')], { '01-plain.dc.html': fixture('plain.dc.html') });
+    const ok = runFromRepo(d);
     expect(ok.status).toBe(0);
     expect(JSON.parse(ok.stdout).frames).toHaveLength(1);
   });
@@ -432,7 +441,7 @@ describe('the pinned runtime (D1, D2)', () => {
     expect(bad.stderr).toMatch(/--live is required/);
   });
 
-  it('render with no runtime uses the pinned one', async () => {
+  browserIt('render with no runtime uses the pinned one', async () => {
     const d = mkDesign([board('01-plain')], { '01-plain.dc.html': fixture('plain.dc.html') });
     const r = await render.render({ dir: d.dir, out: path.join(d.repo, 'o'), repo: d.repo, offline: true });
     expect(r.frames).toHaveLength(1);
@@ -488,14 +497,14 @@ describe('measures (D3)', () => {
   };
   const of = (r, id, check, verdict) => r.measures.filter((m) => m.board === id && m.check === check && (verdict === undefined || m.verdict === verdict));
 
-  it('can run the script in the board iframe through page.frames()', async () => {
+  browserIt('can run the script in the board iframe through page.frames()', async () => {
     const d = mk();
     const r = await run(d, { boards: [ids.contrast] });
     expect(of(r, ids.contrast, 'measurement')).toEqual([]);
     expect(of(r, ids.contrast, 'contrast').length).toBeGreaterThan(0);
   });
 
-  it('with no floor, reports the lowest contrast and smallest target and no verdict', async () => {
+  browserIt('with no floor, reports the lowest contrast and smallest target and no verdict', async () => {
     const r = await run(mk(), { boards: [ids.contrast, ids.target] });
     const [c] = of(r, ids.contrast, 'contrast');
     expect(c.verdict).toBeNull();
@@ -505,7 +514,7 @@ describe('measures (D3)', () => {
     expect(t).toMatchObject({ verdict: null, value: 24, count: 2 });
   });
 
-  it('ten low-contrast elements sharing one colour pair give one below-floor measure with count 10', async () => {
+  browserIt('ten low-contrast elements sharing one colour pair give one below-floor measure with count 10', async () => {
     const r = await run(mk(), { boards: [ids.contrast], floor: { contrast: 4.5 } });
     const m = of(r, ids.contrast, 'contrast');
     expect(m).toHaveLength(1);
@@ -513,7 +522,7 @@ describe('measures (D3)', () => {
     expect(m[0].value).toBeLessThan(4.5);
   });
 
-  it('flags a 24 px link under a 44 px floor, and not the 48 px button', async () => {
+  browserIt('flags a 24 px link under a 44 px floor, and not the 48 px button', async () => {
     const r = await run(mk(), { boards: [ids.target], floor: { target: 44 } });
     const m = of(r, ids.target, 'target-size');
     expect(m).toHaveLength(1);
@@ -521,7 +530,7 @@ describe('measures (D3)', () => {
     expect(m[0].element).toMatch(/^a/);
   });
 
-  it('reports clipped text and overlapping buttons as layout faults', async () => {
+  browserIt('reports clipped text and overlapping buttons as layout faults', async () => {
     const r = await run(mk(), { boards: [ids.clipped, ids.overlap] });
     expect(of(r, ids.clipped, 'layout').map((m) => m.detail)).toContain('clipped-text');
     expect(of(r, ids.overlap, 'layout')).toContainEqual(expect.objectContaining({ verdict: 'fault', detail: 'overlapping-targets', count: 1 }));
@@ -530,12 +539,12 @@ describe('measures (D3)', () => {
     expect(plain).not.toContain('overlapping-targets');
   });
 
-  it('without a tokens.json, fidelity is not-measured and compares nothing', async () => {
+  browserIt('without a tokens.json, fidelity is not-measured and compares nothing', async () => {
     const r = await run(mk(), { boards: [ids.offtoken] });
     expect(of(r, ids.offtoken, 'fidelity')).toEqual([expect.objectContaining({ verdict: 'not-measured' })]);
   });
 
-  it('one off-token per distinct colour with a count, in the grouped tokens shape; a stacked family compares by its first family', async () => {
+  browserIt('one off-token per distinct colour with a count, in the grouped tokens shape; a stacked family compares by its first family', async () => {
     const d = mk();
     writeTokens(d, { color: { tokens: [{ name: 'ink', value: '#111111' }, { name: 'paper', value: '#fff' }] }, type: { families: { mono: 'monospace, "Courier New"' } } });
     const r = await run(d, { boards: [ids.offtoken] });
@@ -546,14 +555,14 @@ describe('measures (D3)', () => {
     expect(f.filter((m) => m.detail === 'border')).toEqual([]); // zero-width borders are not compared
   });
 
-  it('reads the list tokens shape too', async () => {
+  browserIt('reads the list tokens shape too', async () => {
     const d = mk();
     writeTokens(d, { tokens: [{ name: 'ink', value: '#111' }, { name: 'paper', value: 'rgb(255 255 255)' }, { name: 'radius', value: '6px' }] });
     const f = of(await run(d, { boards: [ids.offtoken] }), ids.offtoken, 'fidelity', 'off-token');
     expect(f.map((m) => `${m.detail}:${m.value}`)).toEqual(['text:rgba(255, 0, 0, 1)']);
   });
 
-  it('an hsl() colour token makes colour fidelity not-measured, naming the token', async () => {
+  browserIt('an hsl() colour token makes colour fidelity not-measured, naming the token', async () => {
     const d = mk();
     writeTokens(d, { color: { tokens: [{ name: 'brand', value: 'hsl(220 50% 50%)' }] }, type: { families: { mono: 'monospace' } } });
     const f = of(await run(d, { boards: [ids.offtoken] }), ids.offtoken, 'fidelity');
@@ -561,7 +570,7 @@ describe('measures (D3)', () => {
     expect(f.filter((m) => m.detail === 'text')).toEqual([]);
   });
 
-  it('reports a failed x-import from the console, not as a render error', async () => {
+  browserIt('reports a failed x-import from the console, not as a render error', async () => {
     const r = await run(mk(), { boards: [ids.imp] });
     const f = of(r, ids.imp, 'fidelity', 'import-failed');
     expect(f).toHaveLength(1);
@@ -570,7 +579,7 @@ describe('measures (D3)', () => {
     expect((r.errors[ids.imp] || []).join(' ')).not.toMatch(/FAILED to load/);
   });
 
-  it('takes the state from the target, not the copy filename', async () => {
+  browserIt('takes the state from the target, not the copy filename', async () => {
     const d = mkDesign([board('02-state', { states: { empty: { props: { empty: true } } } })], { '02-state.dc.html': fixture('stateful.dc.html') });
     const r = await run(d, { floor: { contrast: 4.5 } });
     expect(r.measures.some((m) => m.state === 'empty')).toBe(true);
@@ -580,15 +589,21 @@ describe('measures (D3)', () => {
     expect(r.frames.every((f) => f.viewport === '320x200')).toBe(true);
   });
 
-  it('maps --floor-contrast and --floor-target on the CLI, and rejects a bad number', () => {
+  const floorCli = (...extra) => {
     const d = mk();
     const cli = path.join(__dirname, 'design-render.js');
-    const args = (...extra) => [cli, 'render', '--dir', d.dir, '--runtime', RUNTIME, '--out', path.join(d.repo, 'o'), '--boards', ids.target, ...extra];
-    const cwd = path.join(__dirname, '..', '..', '..');
-    const ok = spawnSync(process.execPath, args('--floor-target', '44'), { cwd, encoding: 'utf8' });
+    return spawnSync(process.execPath, [cli, 'render', '--dir', d.dir, '--runtime', RUNTIME, '--out', path.join(d.repo, 'o'), '--boards', ids.target, ...extra],
+      { cwd: path.join(__dirname, '..', '..', '..'), encoding: 'utf8' });
+  };
+
+  browserIt('maps --floor-contrast and --floor-target on the CLI', () => {
+    const ok = floorCli('--floor-target', '44');
     expect(ok.status).toBe(0);
     expect(JSON.parse(ok.stdout).measures.find((m) => m.check === 'target-size').verdict).toBe('below-floor');
-    const bad = spawnSync(process.execPath, args('--floor-contrast', 'abc'), { cwd, encoding: 'utf8' });
+  });
+
+  it('rejects a bad floor number on the CLI', () => {
+    const bad = floorCli('--floor-contrast', 'abc');
     expect(bad.status).toBe(1);
     expect(bad.stderr).toMatch(/--floor-contrast must be a positive number/);
   });
@@ -641,7 +656,7 @@ class Component extends DCLogic { renderVals() { return {}; } }
   };
   const ct = (r, id, check = 'contrast') => r.measures.filter((m) => m.board === id && m.check === check && m.verdict === 'below-floor');
 
-  it('marks a library internal reused, keeps a hand-drawn child of the same import drawn, in separate groups', async () => {
+  browserIt('marks a library internal reused, keeps a hand-drawn child of the same import drawn, in separate groups', async () => {
     const r = await run(mk(), { boards: ['lib'], floor: { contrast: 4.5 } });
     const m = ct(r, 'lib');
     expect(m).toHaveLength(2); // same colour pair, so only the flag keeps them apart
@@ -652,20 +667,20 @@ class Component extends DCLogic { renderVals() { return {}; } }
     expect(drawn).not.toHaveProperty('reused');
   });
 
-  it('does not mark the same colours reused outside any import', async () => {
+  browserIt('does not mark the same colours reused outside any import', async () => {
     const m = ct(await run(mk(), { boards: ['plain'], floor: { contrast: 4.5 } }), 'plain');
     expect(m).toHaveLength(1);
     expect(m[0]).not.toHaveProperty('reused');
   });
 
-  it('does not mark a dc-import part\'s own elements reused (OQ-1: parts are stamped like a board)', async () => {
+  browserIt('does not mark a dc-import part\'s own elements reused (OQ-1: parts are stamped like a board)', async () => {
     const m = ct(await run(mk(), { boards: ['part'], floor: { contrast: 4.5 } }), 'part');
     expect(m).toHaveLength(1);
     expect(m[0].element).toMatch(/part low/);
     expect(m[0]).not.toHaveProperty('reused');
   });
 
-  it('skips contrast inside disabled controls but still measures an enabled twin and every target', async () => {
+  browserIt('skips contrast inside disabled controls but still measures an enabled twin and every target', async () => {
     const r = await run(mk(), { boards: ['off'], floor: { contrast: 4.5, target: 44 } });
     const c = ct(r, 'off');
     expect(c).toHaveLength(1);
@@ -705,7 +720,7 @@ describe('state names that are not file-safe', () => {
     expect(d.get('as/is')).toBe('as-is-2');
   });
 
-  it('renders a state named with ? : no errors, real state name on the frame, slugged PNG', async () => {
+  browserIt('renders a state named with ? : no errors, real state name on the frame, slugged PNG', async () => {
     const d = mkDesign(
       [board('02-state', { states: { 'empty?': { setup: 'no rows', props: { empty: true } } } })],
       { '02-state.dc.html': fixture('stateful.dc.html') },

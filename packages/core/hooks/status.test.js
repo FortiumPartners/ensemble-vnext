@@ -5,14 +5,18 @@
  *
  * Run tests with: npx jest status.test.js
  *
+ * Filesystem cases run against a real temporary directory, one per test.
+ *
  * Prerequisites:
- *   npm install --save-dev jest mock-fs
+ *   npm ci
  */
 
 'use strict';
 
-const mockFs = require('mock-fs');
+const fs = require('fs');
+const os = require('os');
 const path = require('path');
+const { spawnSync } = require('child_process');
 
 // Import module under test
 const status = require('./status');
@@ -33,12 +37,43 @@ const implementState = require('../lib/implement-state');
 // Store original environment variables
 const originalEnv = { ...process.env };
 
+// Per-test temp root, and `<root>/project` inside it (not created until a test asks).
+let root;
+let project;
+
+/** Absolute path under the temp root. */
+const at = (...parts) => path.join(root, ...parts);
+
 /**
- * Helper to create mock project structure.
- * @param {Object} options Configuration options
- * @returns {Object} Mock file system structure
+ * Write a tree under `dir`: strings and Buffers become files, plain objects directories.
+ * @param {string} dir Directory to populate (created if missing)
+ * @param {Object} tree Entry name -> content or subtree
  */
-function createMockProject(options = {}) {
+function writeTree(dir, tree) {
+  fs.mkdirSync(dir, { recursive: true });
+  for (const [name, node] of Object.entries(tree)) {
+    const target = path.join(dir, name);
+    if (typeof node === 'string' || Buffer.isBuffer(node)) {
+      fs.mkdirSync(path.dirname(target), { recursive: true });
+      fs.writeFileSync(target, node);
+    } else {
+      writeTree(target, node);
+    }
+  }
+}
+
+/** Write a file with a given modification time (ms since epoch). */
+function writeWithMtime(filePath, content, mtime) {
+  fs.mkdirSync(path.dirname(filePath), { recursive: true });
+  fs.writeFileSync(filePath, content);
+  fs.utimesSync(filePath, new Date(mtime), new Date(mtime));
+}
+
+/**
+ * Create a project on disk at `project`.
+ * @param {Object} options Configuration options
+ */
+function createProject(options = {}) {
   const {
     hasTrdState = true,
     trdName = 'test-trd',
@@ -47,35 +82,27 @@ function createMockProject(options = {}) {
     additionalTrds = {}
   } = options;
 
-  const structure = {
-    '/home/user/project': {}
-  };
+  fs.mkdirSync(project, { recursive: true });
+  if (!hasTrdState) return;
 
-  if (hasTrdState) {
-    structure['/home/user/project']['.trd-state'] = {};
+  const stateDir = path.join(project, '.trd-state');
+  fs.mkdirSync(stateDir);
 
-    if (implementJson) {
-      structure['/home/user/project']['.trd-state'][trdName] = {
-        'implement.json': mockFs.file({
-          content: JSON.stringify(implementJson),
-          mtime: new Date(implementJsonMtime)
-        })
-      };
-    }
-
-    // Add additional TRD directories
-    for (const [name, data] of Object.entries(additionalTrds)) {
-      structure['/home/user/project']['.trd-state'][name] = {
-        'implement.json': mockFs.file({
-          content: JSON.stringify(data.implementJson),
-          mtime: new Date(data.mtime || Date.now())
-        })
-      };
-    }
+  const trds = { ...additionalTrds };
+  if (implementJson) {
+    trds[trdName] = { implementJson, mtime: implementJsonMtime };
   }
-
-  return structure;
+  for (const [name, data] of Object.entries(trds)) {
+    writeWithMtime(
+      path.join(stateDir, name, 'implement.json'),
+      JSON.stringify(data.implementJson),
+      data.mtime || Date.now()
+    );
+  }
 }
+
+// Root ignores file modes, so a chmod cannot make anything unreadable for it.
+const IS_ROOT = typeof process.getuid === 'function' && process.getuid() === 0;
 
 // Setup and teardown
 beforeEach(() => {
@@ -84,11 +111,26 @@ beforeEach(() => {
   delete process.env.STATUS_HOOK_DEBUG;
   delete process.env.CLAUDE_SESSION_ID;
   delete process.env.SESSION_ID;
+  // resolveProjectRoot() prefers this over hookData.cwd: left set, main() would
+  // rewrite the REAL project's implement.json.
+  delete process.env.CLAUDE_PROJECT_DIR;
+
+  // realpath: macOS /var is a symlink.
+  root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'status-test-')));
+  project = at('project');
+
+  // The hook walks up to the filesystem root looking for project markers. Hide
+  // everything outside the temp root, so a .trd-state or .git above os.tmpdir()
+  // can neither fail a test nor have its implement.json rewritten by main().
+  const realExists = fs.existsSync;
+  jest.spyOn(fs, 'existsSync').mockImplementation(
+    (p) => String(p).startsWith(root + path.sep) && realExists(p)
+  );
 });
 
 afterEach(() => {
-  // Restore filesystem
-  mockFs.restore();
+  jest.restoreAllMocks();
+  fs.rmSync(root, { recursive: true, force: true });
   // Restore environment
   Object.keys(process.env).forEach(key => {
     if (!originalEnv.hasOwnProperty(key)) {
@@ -104,78 +146,64 @@ afterEach(() => {
 
 describe('findTrdStateDir', () => {
   it('should find .trd-state directory in current directory', () => {
-    mockFs(createMockProject({ hasTrdState: true }));
+    createProject({ hasTrdState: true });
 
-    const result = findTrdStateDir('/home/user/project');
-    expect(result).toBe('/home/user/project/.trd-state');
+    const result = findTrdStateDir(project);
+    expect(result).toBe(at('project', '.trd-state'));
   });
 
   it('should return null when no .trd-state directory exists', () => {
-    mockFs(createMockProject({ hasTrdState: false }));
+    createProject({ hasTrdState: false });
 
-    const result = findTrdStateDir('/home/user/project');
+    const result = findTrdStateDir(project);
     expect(result).toBeNull();
   });
 
   it('should find .trd-state when starting from nested directory', () => {
-    const structure = createMockProject({ hasTrdState: true });
+    createProject({ hasTrdState: true });
     // Add nested directories
-    structure['/home/user/project']['src'] = {
-      'components': {
-        'utils': {}
-      }
-    };
-    mockFs(structure);
+    writeTree(at('project', 'src'), { components: { utils: {} } });
 
-    const result = findTrdStateDir('/home/user/project/src/components/utils');
-    expect(result).toBe('/home/user/project/.trd-state');
+    const result = findTrdStateDir(at('project', 'src', 'components', 'utils'));
+    expect(result).toBe(at('project', '.trd-state'));
   });
 
   it('should handle filesystem root boundary', () => {
-    mockFs({
-      '/': {},
-      '/tmp': {}
-    });
-
-    const result = findTrdStateDir('/tmp');
+    // Nothing between the temp root and the filesystem root holds .trd-state.
+    const result = findTrdStateDir(root);
     expect(result).toBeNull();
   });
 
   it('should not match .trd-state that is a file instead of directory', () => {
-    mockFs({
-      '/home/user/project': {
+    writeTree(root, {
+      project: {
         '.trd-state': 'not a directory'  // File, not directory
       }
     });
 
-    const result = findTrdStateDir('/home/user/project');
+    const result = findTrdStateDir(project);
     expect(result).toBeNull();
   });
 
   it('should find .trd-state in parent when nested two levels deep', () => {
-    const structure = createMockProject({ hasTrdState: true });
-    structure['/home/user/project']['src'] = {
-      'components': {}
-    };
-    mockFs(structure);
+    createProject({ hasTrdState: true });
+    writeTree(at('project', 'src'), { components: {} });
 
-    const result = findTrdStateDir('/home/user/project/src/components');
-    expect(result).toBe('/home/user/project/.trd-state');
+    const result = findTrdStateDir(at('project', 'src', 'components'));
+    expect(result).toBe(at('project', '.trd-state'));
   });
 
   it('should return first .trd-state found when walking up', () => {
-    mockFs({
-      '/home/user': {
-        '.trd-state': {}  // Parent has .trd-state
-      },
-      '/home/user/project': {
+    writeTree(root, {
+      '.trd-state': {},  // Parent has .trd-state
+      project: {
         '.trd-state': {}  // Current also has .trd-state
       }
     });
 
-    // Should find the one in /home/user/project first
-    const result = findTrdStateDir('/home/user/project');
-    expect(result).toBe('/home/user/project/.trd-state');
+    // Should find the one in the project directory first
+    const result = findTrdStateDir(project);
+    expect(result).toBe(at('project', '.trd-state'));
   });
 });
 
@@ -185,37 +213,37 @@ describe('findTrdStateDir', () => {
 
 describe('findImplementFiles', () => {
   it('should find implement.json files in subdirectories', () => {
-    mockFs(createMockProject({
+    createProject({
       hasTrdState: true,
       trdName: 'feature-one',
       implementJson: { tasks: {} },
       additionalTrds: {
         'feature-two': { implementJson: { tasks: {} } }
       }
-    }));
+    });
 
-    const files = findImplementFiles('/home/user/project/.trd-state');
+    const files = findImplementFiles(at('project', '.trd-state'));
     expect(files.length).toBe(2);
-    expect(files).toContain('/home/user/project/.trd-state/feature-one/implement.json');
-    expect(files).toContain('/home/user/project/.trd-state/feature-two/implement.json');
+    expect(files).toContain(at('project', '.trd-state', 'feature-one', 'implement.json'));
+    expect(files).toContain(at('project', '.trd-state', 'feature-two', 'implement.json'));
   });
 
   it('should return empty array when no implement.json files exist', () => {
-    mockFs({
-      '/home/user/project': {
+    writeTree(root, {
+      project: {
         '.trd-state': {
           'empty-dir': {}
         }
       }
     });
 
-    const files = findImplementFiles('/home/user/project/.trd-state');
+    const files = findImplementFiles(at('project', '.trd-state'));
     expect(files).toEqual([]);
   });
 
   it('should skip directories without implement.json', () => {
-    mockFs({
-      '/home/user/project': {
+    writeTree(root, {
+      project: {
         '.trd-state': {
           'has-json': {
             'implement.json': JSON.stringify({ tasks: {} })
@@ -227,25 +255,25 @@ describe('findImplementFiles', () => {
       }
     });
 
-    const files = findImplementFiles('/home/user/project/.trd-state');
+    const files = findImplementFiles(at('project', '.trd-state'));
     expect(files.length).toBe(1);
-    expect(files[0]).toBe('/home/user/project/.trd-state/has-json/implement.json');
+    expect(files[0]).toBe(at('project', '.trd-state', 'has-json', 'implement.json'));
   });
 
   it('should handle empty .trd-state directory', () => {
-    mockFs({
-      '/home/user/project': {
+    writeTree(root, {
+      project: {
         '.trd-state': {}
       }
     });
 
-    const files = findImplementFiles('/home/user/project/.trd-state');
+    const files = findImplementFiles(at('project', '.trd-state'));
     expect(files).toEqual([]);
   });
 
   it('should not include files directly in .trd-state (only subdirectories)', () => {
-    mockFs({
-      '/home/user/project': {
+    writeTree(root, {
+      project: {
         '.trd-state': {
           'implement.json': JSON.stringify({ tasks: {} }),  // Direct file - should be skipped
           'subdir': {
@@ -255,9 +283,9 @@ describe('findImplementFiles', () => {
       }
     });
 
-    const files = findImplementFiles('/home/user/project/.trd-state');
+    const files = findImplementFiles(at('project', '.trd-state'));
     expect(files.length).toBe(1);
-    expect(files[0]).toBe('/home/user/project/.trd-state/subdir/implement.json');
+    expect(files[0]).toBe(at('project', '.trd-state', 'subdir', 'implement.json'));
   });
 });
 
@@ -275,36 +303,34 @@ describe('readImplementJson', () => {
       }
     };
 
-    mockFs({
-      '/tmp/test.json': JSON.stringify(testData)
+    writeTree(root, {
+      'test.json': JSON.stringify(testData)
     });
 
-    const result = readImplementJson('/tmp/test.json');
+    const result = readImplementJson(at('test.json'));
     expect(result).toEqual(testData);
   });
 
   it('should return null for non-existent file', () => {
-    mockFs({});
-
-    const result = readImplementJson('/tmp/nonexistent.json');
+    const result = readImplementJson(at('nonexistent.json'));
     expect(result).toBeNull();
   });
 
   it('should return null for corrupt JSON', () => {
-    mockFs({
-      '/tmp/corrupt.json': '{invalid json content'
+    writeTree(root, {
+      'corrupt.json': '{invalid json content'
     });
 
-    const result = readImplementJson('/tmp/corrupt.json');
+    const result = readImplementJson(at('corrupt.json'));
     expect(result).toBeNull();
   });
 
   it('should handle empty file', () => {
-    mockFs({
-      '/tmp/empty.json': ''
+    writeTree(root, {
+      'empty.json': ''
     });
 
-    const result = readImplementJson('/tmp/empty.json');
+    const result = readImplementJson(at('empty.json'));
     expect(result).toBeNull();
   });
 
@@ -321,11 +347,11 @@ describe('readImplementJson', () => {
       session_id: 'test-123'
     };
 
-    mockFs({
-      '/tmp/complex.json': JSON.stringify(complexData)
+    writeTree(root, {
+      'complex.json': JSON.stringify(complexData)
     });
 
-    const result = readImplementJson('/tmp/complex.json');
+    const result = readImplementJson(at('complex.json'));
     expect(result).toEqual(complexData);
   });
 });
@@ -337,78 +363,51 @@ describe('readImplementJson', () => {
 describe('wasModifiedRecently', () => {
   it('should return true for recently modified file', () => {
     const recentTime = Date.now() - (5 * 60 * 1000);  // 5 minutes ago
-    mockFs({
-      '/tmp/recent.json': mockFs.file({
-        content: '{}',
-        mtime: new Date(recentTime)
-      })
-    });
+    writeWithMtime(at('recent.json'), '{}', recentTime);
 
-    const result = wasModifiedRecently('/tmp/recent.json', 30);
+    const result = wasModifiedRecently(at('recent.json'), 30);
     expect(result).toBe(true);
   });
 
   it('should return false for old file', () => {
     const oldTime = Date.now() - (60 * 60 * 1000);  // 60 minutes ago
-    mockFs({
-      '/tmp/old.json': mockFs.file({
-        content: '{}',
-        mtime: new Date(oldTime)
-      })
-    });
+    writeWithMtime(at('old.json'), '{}', oldTime);
 
-    const result = wasModifiedRecently('/tmp/old.json', 30);
+    const result = wasModifiedRecently(at('old.json'), 30);
     expect(result).toBe(false);
   });
 
   it('should return false for non-existent file', () => {
-    mockFs({});
-
-    const result = wasModifiedRecently('/tmp/nonexistent.json', 30);
+    const result = wasModifiedRecently(at('nonexistent.json'), 30);
     expect(result).toBe(false);
   });
 
   it('should handle edge case at exactly the cutoff time', () => {
     const exactCutoff = Date.now() - (30 * 60 * 1000);  // Exactly 30 minutes ago
-    mockFs({
-      '/tmp/edge.json': mockFs.file({
-        content: '{}',
-        mtime: new Date(exactCutoff)
-      })
-    });
+    writeWithMtime(at('edge.json'), '{}', exactCutoff);
 
     // At exactly the cutoff, mtime === cutoff, so mtime > cutoff is false
-    const result = wasModifiedRecently('/tmp/edge.json', 30);
+    const result = wasModifiedRecently(at('edge.json'), 30);
     expect(result).toBe(false);
   });
 
   it('should use default 30 minutes when not specified', () => {
     const twentyMinsAgo = Date.now() - (20 * 60 * 1000);
-    mockFs({
-      '/tmp/default.json': mockFs.file({
-        content: '{}',
-        mtime: new Date(twentyMinsAgo)
-      })
-    });
+    writeWithMtime(at('default.json'), '{}', twentyMinsAgo);
 
     // Using default parameter (30 minutes)
-    const result = wasModifiedRecently('/tmp/default.json');
+    const result = wasModifiedRecently(at('default.json'));
     expect(result).toBe(true);
   });
 
   it('should handle custom time window', () => {
     const tenMinsAgo = Date.now() - (10 * 60 * 1000);
-    mockFs({
-      '/tmp/custom.json': mockFs.file({
-        content: '{}',
-        mtime: new Date(tenMinsAgo)
-      })
-    });
+    writeWithMtime(at('custom.json'), '{}', tenMinsAgo);
 
     // 10 minutes ago is within 5 minute window? No
-    expect(wasModifiedRecently('/tmp/custom.json', 5)).toBe(false);
+    expect(wasModifiedRecently(at('custom.json'), 5)).toBe(false);
     // 10 minutes ago is within 15 minute window? Yes
-    expect(wasModifiedRecently('/tmp/custom.json', 15)).toBe(true);
+    expect(wasModifiedRecently(at('custom.json'), 15)).toBe(true);
   });
 });
 
@@ -424,16 +423,15 @@ describe('clearSessionId', () => {
       tasks: {}
     };
 
-    mockFs({
-      '/tmp/implement.json': JSON.stringify(initialData)
+    writeTree(root, {
+      'implement.json': JSON.stringify(initialData)
     });
 
-    const result = clearSessionId('/tmp/implement.json', { ...initialData });
+    const result = clearSessionId(at('implement.json'), { ...initialData });
     expect(result).toBe(true);
 
     // Read back the file to verify
-    const fs = require('fs');
-    const written = JSON.parse(fs.readFileSync('/tmp/implement.json', 'utf-8'));
+    const written = JSON.parse(fs.readFileSync(at('implement.json'), 'utf-8'));
     expect(written.session_id).toBeNull();
     expect(written.last_session_completed).toBeDefined();
     expect(written.last_session_completed).toMatch(/^\d{4}-\d{2}-\d{2}T/);  // ISO date format
@@ -445,11 +443,11 @@ describe('clearSessionId', () => {
       tasks: {}
     };
 
-    mockFs({
-      '/tmp/implement.json': JSON.stringify(dataWithoutSession)
+    writeTree(root, {
+      'implement.json': JSON.stringify(dataWithoutSession)
     });
 
-    const result = clearSessionId('/tmp/implement.json', { ...dataWithoutSession });
+    const result = clearSessionId(at('implement.json'), { ...dataWithoutSession });
     expect(result).toBe(true);
   });
 
@@ -460,11 +458,11 @@ describe('clearSessionId', () => {
       tasks: {}
     };
 
-    mockFs({
-      '/tmp/implement.json': JSON.stringify(dataWithNullSession)
+    writeTree(root, {
+      'implement.json': JSON.stringify(dataWithNullSession)
     });
 
-    const result = clearSessionId('/tmp/implement.json', { ...dataWithNullSession });
+    const result = clearSessionId(at('implement.json'), { ...dataWithNullSession });
     expect(result).toBe(true);
   });
 
@@ -479,14 +477,13 @@ describe('clearSessionId', () => {
       metadata: { key: 'value' }
     };
 
-    mockFs({
-      '/tmp/implement.json': JSON.stringify(initialData)
+    writeTree(root, {
+      'implement.json': JSON.stringify(initialData)
     });
 
-    clearSessionId('/tmp/implement.json', { ...initialData });
+    clearSessionId(at('implement.json'), { ...initialData });
 
-    const fs = require('fs');
-    const written = JSON.parse(fs.readFileSync('/tmp/implement.json', 'utf-8'));
+    const written = JSON.parse(fs.readFileSync(at('implement.json'), 'utf-8'));
     expect(written.current_phase).toBe(2);
     expect(written.cycle_position).toBe('verify');
     expect(written.tasks['T001'].status).toBe('success');
@@ -538,24 +535,18 @@ describe('getSessionId', () => {
 
 describe('error handling - missing file', () => {
   it('should handle readImplementJson with missing file gracefully', () => {
-    mockFs({});
-
-    const result = readImplementJson('/nonexistent/path/implement.json');
+    const result = readImplementJson(at('nonexistent', 'path', 'implement.json'));
     expect(result).toBeNull();
   });
 
   it('should handle findImplementFiles with non-existent directory gracefully', () => {
-    mockFs({});
-
     // This should not throw, should return empty array
-    const files = findImplementFiles('/nonexistent/.trd-state');
+    const files = findImplementFiles(at('nonexistent', '.trd-state'));
     expect(files).toEqual([]);
   });
 
   it('should handle wasModifiedRecently with missing file', () => {
-    mockFs({});
-
-    const result = wasModifiedRecently('/nonexistent/file.json');
+    const result = wasModifiedRecently(at('nonexistent', 'file.json'));
     expect(result).toBe(false);
   });
 });
@@ -566,47 +557,47 @@ describe('error handling - missing file', () => {
 
 describe('error handling - corrupt JSON', () => {
   it('should handle incomplete JSON object', () => {
-    mockFs({
-      '/tmp/incomplete.json': '{"key": "value"'
+    writeTree(root, {
+      'incomplete.json': '{"key": "value"'
     });
 
-    const result = readImplementJson('/tmp/incomplete.json');
+    const result = readImplementJson(at('incomplete.json'));
     expect(result).toBeNull();
   });
 
   it('should handle JSON with trailing comma', () => {
-    mockFs({
-      '/tmp/trailing.json': '{"key": "value",}'
+    writeTree(root, {
+      'trailing.json': '{"key": "value",}'
     });
 
-    const result = readImplementJson('/tmp/trailing.json');
+    const result = readImplementJson(at('trailing.json'));
     expect(result).toBeNull();
   });
 
   it('should handle non-JSON content', () => {
-    mockFs({
-      '/tmp/notjson.json': 'This is not JSON at all'
+    writeTree(root, {
+      'notjson.json': 'This is not JSON at all'
     });
 
-    const result = readImplementJson('/tmp/notjson.json');
+    const result = readImplementJson(at('notjson.json'));
     expect(result).toBeNull();
   });
 
   it('should handle binary content', () => {
-    mockFs({
-      '/tmp/binary.json': Buffer.from([0x00, 0x01, 0x02, 0x03])
+    writeTree(root, {
+      'binary.json': Buffer.from([0x00, 0x01, 0x02, 0x03])
     });
 
-    const result = readImplementJson('/tmp/binary.json');
+    const result = readImplementJson(at('binary.json'));
     expect(result).toBeNull();
   });
 
   it('should handle file with only whitespace', () => {
-    mockFs({
-      '/tmp/whitespace.json': '   \n\t  '
+    writeTree(root, {
+      'whitespace.json': '   \n\t  '
     });
 
-    const result = readImplementJson('/tmp/whitespace.json');
+    const result = readImplementJson(at('whitespace.json'));
     expect(result).toBeNull();
   });
 });
@@ -616,30 +607,30 @@ describe('error handling - corrupt JSON', () => {
 // =============================================================================
 
 describe('error handling - permission denied', () => {
-  it('should handle unreadable file in readImplementJson', () => {
-    mockFs({
-      '/tmp/unreadable.json': mockFs.file({
-        content: '{"key": "value"}',
-        mode: 0o000  // No permissions
-      })
-    });
+  (IS_ROOT ? it.skip : it)('should handle unreadable file in readImplementJson', () => {
+    writeTree(root, { 'unreadable.json': '{"key": "value"}' });
+    fs.chmodSync(at('unreadable.json'), 0o000);  // No permissions
 
-    const result = readImplementJson('/tmp/unreadable.json');
-    expect(result).toBeNull();
+    try {
+      const result = readImplementJson(at('unreadable.json'));
+      expect(result).toBeNull();
+    } finally {
+      fs.chmodSync(at('unreadable.json'), 0o600);
+    }
   });
 
-  it('should handle unreadable directory in findImplementFiles', () => {
-    mockFs({
-      '/home/user/project': {
-        '.trd-state': mockFs.directory({
-          mode: 0o000,  // No permissions
-          items: {}
-        })
-      }
-    });
+  (IS_ROOT ? it.skip : it)('should handle unreadable directory in findImplementFiles', () => {
+    const stateDir = at('project', '.trd-state');
+    // Something to find: a readable directory returns this file, so [] proves the error.
+    writeTree(stateDir, { 'feature': { 'implement.json': '{}' } });
+    fs.chmodSync(stateDir, 0o000);  // No permissions
 
-    const files = findImplementFiles('/home/user/project/.trd-state');
-    expect(files).toEqual([]);
+    try {
+      const files = findImplementFiles(stateDir);
+      expect(files).toEqual([]);
+    } finally {
+      fs.chmodSync(stateDir, 0o700);  // so cleanup can remove it
+    }
   });
 
   it('should handle a write failure in clearSessionId', () => {
@@ -647,26 +638,24 @@ describe('error handling - permission denied', () => {
     // which is atomic (temp file + rename, same pattern advanceCyclePosition already
     // used). A rename only requires write permission on the DIRECTORY, not on the
     // target file being replaced -- so a read-only implement.json no longer blocks the
-    // write the way a bare fs.writeFileSync() did before this change (mock-fs confirms
-    // real Unix rename() semantics: renaming over a 0o444 file succeeds when the
-    // directory is writable). To exercise the failure path that DOES survive the move
-    // to save(), force the underlying write to throw directly, matching the technique
+    // write the way a bare fs.writeFileSync() did before this change (Unix rename()
+    // semantics: renaming over a 0o444 file succeeds when the directory is writable).
+    // To exercise the failure path that DOES survive the move to save(), force the underlying write to throw directly, matching the technique
     // implement-state.test.js's own save() tests use for the same reason.
     const data = {
       session_id: 'test-session',
       tasks: {}
     };
 
-    mockFs({
-      '/tmp/implement.json': JSON.stringify(data)
+    writeTree(root, {
+      'implement.json': JSON.stringify(data)
     });
 
-    const fs = require('fs');
     const writeSpy = jest.spyOn(fs, 'writeFileSync').mockImplementation(() => {
       throw new Error('simulated disk-full during temp write');
     });
 
-    const result = clearSessionId('/tmp/implement.json', { ...data });
+    const result = clearSessionId(at('implement.json'), { ...data });
     expect(result).toBe(false);
 
     writeSpy.mockRestore();
@@ -734,14 +723,14 @@ describe('main function', () => {
     const consoleSpy = jest.spyOn(console, 'log').mockImplementation();
     const exitSpy = jest.spyOn(process, 'exit').mockImplementation(() => {});
 
-    mockFs(createMockProject({
+    createProject({
       hasTrdState: true,
       implementJson: { tasks: {} }
-    }));
+    });
 
     process.env.STATUS_HOOK_DISABLE = '1';
 
-    await main({ cwd: '/home/user/project' });
+    await main({ cwd: project });
 
     const output = JSON.parse(consoleSpy.mock.calls[0][0]);
     expect(output.hookSpecificOutput.status).toBe('disabled');
@@ -754,9 +743,9 @@ describe('main function', () => {
     const consoleSpy = jest.spyOn(console, 'log').mockImplementation();
     const exitSpy = jest.spyOn(process, 'exit').mockImplementation(() => {});
 
-    mockFs(createMockProject({ hasTrdState: false }));
+    createProject({ hasTrdState: false });
 
-    await main({ cwd: '/home/user/project' });
+    await main({ cwd: project });
 
     const output = JSON.parse(consoleSpy.mock.calls[0][0]);
     expect(output.hookSpecificOutput.status).toBe('no_state');
@@ -769,15 +758,15 @@ describe('main function', () => {
     const consoleSpy = jest.spyOn(console, 'log').mockImplementation();
     const exitSpy = jest.spyOn(process, 'exit').mockImplementation(() => {});
 
-    mockFs({
-      '/home/user/project': {
+    writeTree(root, {
+      project: {
         '.trd-state': {
           'empty-subdir': {}  // No implement.json
         }
       }
     });
 
-    await main({ cwd: '/home/user/project' });
+    await main({ cwd: project });
 
     const output = JSON.parse(consoleSpy.mock.calls[0][0]);
     expect(output.hookSpecificOutput.status).toBe('no_files');
@@ -791,13 +780,13 @@ describe('main function', () => {
     const exitSpy = jest.spyOn(process, 'exit').mockImplementation(() => {});
 
     const recentTime = Date.now() - (5 * 60 * 1000);  // 5 minutes ago
-    mockFs(createMockProject({
+    createProject({
       hasTrdState: true,
       implementJson: { tasks: {}, current_phase: 1 },
       implementJsonMtime: recentTime
-    }));
+    });
 
-    await main({ cwd: '/home/user/project' });
+    await main({ cwd: project });
 
     const output = JSON.parse(consoleSpy.mock.calls[0][0]);
     expect(output.hookSpecificOutput.status).toBe('verified');
@@ -811,13 +800,13 @@ describe('main function', () => {
     const exitSpy = jest.spyOn(process, 'exit').mockImplementation(() => {});
 
     const oldTime = Date.now() - (60 * 60 * 1000);  // 60 minutes ago
-    mockFs(createMockProject({
+    createProject({
       hasTrdState: true,
       implementJson: { tasks: {}, current_phase: 1 },
       implementJsonMtime: oldTime
-    }));
+    });
 
-    await main({ cwd: '/home/user/project' });
+    await main({ cwd: project });
 
     const output = JSON.parse(consoleSpy.mock.calls[0][0]);
     expect(output.hookSpecificOutput.status).toBe('unchanged');
@@ -831,7 +820,7 @@ describe('main function', () => {
     const exitSpy = jest.spyOn(process, 'exit').mockImplementation(() => {});
 
     const oldTime = Date.now() - (60 * 60 * 1000);  // 60 minutes ago (not recent)
-    mockFs(createMockProject({
+    createProject({
       hasTrdState: true,
       implementJson: {
         tasks: {},
@@ -839,9 +828,9 @@ describe('main function', () => {
         session_id: 'active-session'  // Has active session to clear
       },
       implementJsonMtime: oldTime
-    }));
+    });
 
-    await main({ cwd: '/home/user/project' });
+    await main({ cwd: project });
 
     const output = JSON.parse(consoleSpy.mock.calls[0][0]);
     expect(output.hookSpecificOutput.status).toBe('session_cleared');
@@ -854,7 +843,8 @@ describe('main function', () => {
     const consoleSpy = jest.spyOn(console, 'log').mockImplementation();
     const exitSpy = jest.spyOn(process, 'exit').mockImplementation(() => {});
 
-    mockFs(createMockProject({ hasTrdState: true }));
+    createProject({ hasTrdState: true });
+    jest.spyOn(process, 'cwd').mockReturnValue(project);
 
     await main({});
 
@@ -871,12 +861,12 @@ describe('main function', () => {
     const consoleSpy = jest.spyOn(console, 'log').mockImplementation();
     const exitSpy = jest.spyOn(process, 'exit').mockImplementation(() => {});
 
-    mockFs(createMockProject({
+    createProject({
       hasTrdState: true,
       implementJson: { tasks: {} }
-    }));
+    });
 
-    await main({ cwd: '/home/user/project' });
+    await main({ cwd: project });
 
     expect(exitSpy).toHaveBeenCalledWith(0);
 
@@ -894,12 +884,12 @@ describe('output format', () => {
     const consoleSpy = jest.spyOn(console, 'log').mockImplementation();
     const exitSpy = jest.spyOn(process, 'exit').mockImplementation(() => {});
 
-    mockFs(createMockProject({
+    createProject({
       hasTrdState: true,
       implementJson: { tasks: {} }
-    }));
+    });
 
-    await main({ cwd: '/home/user/project' });
+    await main({ cwd: project });
 
     const output = JSON.parse(consoleSpy.mock.calls[0][0]);
     expect(output).toHaveProperty('hookSpecificOutput');
@@ -915,12 +905,12 @@ describe('output format', () => {
     const consoleSpy = jest.spyOn(console, 'log').mockImplementation();
     const exitSpy = jest.spyOn(process, 'exit').mockImplementation(() => {});
 
-    mockFs(createMockProject({
+    createProject({
       hasTrdState: true,
       implementJson: { tasks: {} }
-    }));
+    });
 
-    await main({ cwd: '/home/user/project' });
+    await main({ cwd: project });
 
     const output = JSON.parse(consoleSpy.mock.calls[0][0]);
     expect(output.hookSpecificOutput.timestamp).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/);
@@ -942,7 +932,7 @@ describe('edge cases', () => {
     const recentTime = Date.now() - (5 * 60 * 1000);  // 5 minutes ago
     const oldTime = Date.now() - (60 * 60 * 1000);  // 60 minutes ago
 
-    mockFs(createMockProject({
+    createProject({
       hasTrdState: true,
       trdName: 'recent-trd',
       implementJson: { tasks: {}, current_phase: 1 },
@@ -953,9 +943,9 @@ describe('edge cases', () => {
           mtime: oldTime
         }
       }
-    }));
+    });
 
-    await main({ cwd: '/home/user/project' });
+    await main({ cwd: project });
 
     // Should report verified because at least one file was modified
     const output = JSON.parse(consoleSpy.mock.calls[0][0]);
@@ -971,16 +961,16 @@ describe('edge cases', () => {
 
     const recentTime = Date.now() - (5 * 60 * 1000);
 
-    mockFs(createMockProject({
+    createProject({
       hasTrdState: true,
       implementJson: {
         tasks: {},
         session_id: 'active-session'  // Has session to clear
       },
       implementJsonMtime: recentTime  // Also recently modified
-    }));
+    });
 
-    await main({ cwd: '/home/user/project' });
+    await main({ cwd: project });
 
     // session_cleared takes priority over verified
     const output = JSON.parse(consoleSpy.mock.calls[0][0]);
@@ -995,13 +985,13 @@ describe('edge cases', () => {
     const exitSpy = jest.spyOn(process, 'exit').mockImplementation(() => {});
 
     const recentTime = Date.now() - (5 * 60 * 1000);
-    mockFs(createMockProject({
+    createProject({
       hasTrdState: true,
       implementJson: { current_phase: 1 },  // No tasks property
       implementJsonMtime: recentTime
-    }));
+    });
 
-    await main({ cwd: '/home/user/project' });
+    await main({ cwd: project });
 
     // Should still work without crashing
     expect(consoleSpy).toHaveBeenCalled();
@@ -1010,22 +1000,19 @@ describe('edge cases', () => {
     exitSpy.mockRestore();
   });
 
-  it('should output error status on exception', async () => {
-    const consoleSpy = jest.spyOn(console, 'log').mockImplementation();
-    const exitSpy = jest.spyOn(process, 'exit').mockImplementation(() => {});
+  it('should output error status on exception', () => {
+    // The catch lives in the stdin handler, not in main(), and only runs as a hook:
+    // run the script itself and give it input that cannot be parsed.
+    const result = spawnSync(process.execPath, [require.resolve('./status')], {
+      input: '{not json',
+      cwd: root,
+      env: { ...process.env },
+      encoding: 'utf-8'
+    });
 
-    // Force an error by passing invalid hookData that would cause issues
-    mockFs({});
-
-    // The main function should catch errors and output error status
-    // We need to test the stdin handler error path indirectly
-    // For now, test that main handles edge cases gracefully
-    await main({ cwd: '/home/user/project' });
-
-    expect(consoleSpy).toHaveBeenCalled();
-
-    consoleSpy.mockRestore();
-    exitSpy.mockRestore();
+    expect(result.status).toBe(0);  // non-blocking even on error
+    const output = JSON.parse(result.stdout);
+    expect(output.hookSpecificOutput.status).toBe('error');
   });
 });
 
@@ -1086,13 +1073,12 @@ describe('advanceCyclePosition', () => {
       }
     };
 
-    mockFs({ '/tmp/parallel.json': JSON.stringify(data) });
+    writeTree(root, { 'parallel.json': JSON.stringify(data) });
 
-    const result = advanceCyclePosition('/tmp/parallel.json', data);
+    const result = advanceCyclePosition(at('parallel.json'), data);
     expect(result).toBe(true);
 
-    const fs = require('fs');
-    const written = JSON.parse(fs.readFileSync('/tmp/parallel.json', 'utf-8'));
+    const written = JSON.parse(fs.readFileSync(at('parallel.json'), 'utf-8'));
     expect(written.tasks.T001.cycle_position).toBe('checks');
     expect(written.tasks.T002.cycle_position).toBe('debug');
     // T003 wasn't in_progress; untouched.
@@ -1111,9 +1097,9 @@ describe('advanceCyclePosition', () => {
       }
     };
 
-    mockFs({ '/tmp/mid-debug.json': JSON.stringify(data) });
+    writeTree(root, { 'mid-debug.json': JSON.stringify(data) });
 
-    const result = advanceCyclePosition('/tmp/mid-debug.json', data);
+    const result = advanceCyclePosition(at('mid-debug.json'), data);
     expect(result).toBe(false);
     expect(data.tasks.T001.cycle_position).toBe('checks');
   });
@@ -1125,17 +1111,17 @@ describe('advanceCyclePosition', () => {
       }
     };
 
-    mockFs({ '/tmp/at-debug.json': JSON.stringify(data) });
+    writeTree(root, { 'at-debug.json': JSON.stringify(data) });
 
-    const result = advanceCyclePosition('/tmp/at-debug.json', data);
+    const result = advanceCyclePosition(at('at-debug.json'), data);
     expect(result).toBe(true);
     expect(data.tasks.T001.cycle_position).toBe('complete');
   });
 
   it('returns false when no task is in_progress', () => {
     const data = { tasks: { T001: { status: 'success', cycle_position: 'complete' } } };
-    mockFs({ '/tmp/none.json': JSON.stringify(data) });
+    writeTree(root, { 'none.json': JSON.stringify(data) });
 
-    expect(advanceCyclePosition('/tmp/none.json', data)).toBe(false);
+    expect(advanceCyclePosition(at('none.json'), data)).toBe(false);
   });
 });
