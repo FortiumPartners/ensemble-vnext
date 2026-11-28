@@ -16,14 +16,8 @@ const { reconcile,
 
 const FIXTURE_PATH = path.join(__dirname, '__fixtures__/implement-trd-rework/implement.json');
 
-// NOTE on test doubles: `mock-fs@5.2.0` (the devDependency named in the task) is broken under
-// Node 22 in this environment — a standalone repro showed `mockFs({...})` never returns
-// (the process hangs/no-ops silently instead of patching `fs`), a known class of issue for
-// unmaintained fs-mocking libraries against newer Node internal bindings. Rather than ship
-// tests that silently pass against an inert mock, these tests use a real temp directory
-// (`fs.mkdtempSync`) for file I/O and `jest.spyOn` on the real `fs` module to simulate a
-// mid-write crash. This is a deliberate deviation from the task's stated tooling, flagged
-// here and in the delivery report rather than silently swapped.
+// NOTE on test doubles: these tests use a real temp directory (`fs.mkdtempSync`) for file I/O
+// and `jest.spyOn` on the real `fs` module to simulate a mid-write crash.
 
 /** Deep-clone a plain JSON-shaped object. */
 function clone(obj) {

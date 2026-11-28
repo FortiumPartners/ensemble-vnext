@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "slug": "fix-dependabot-criticals",
+  "name": "Fix: clear the critical Dependabot alerts (#206)",
+  "source": {
+    "command": "/plan-fix",
+    "artifact": "docs/plans/fix-dependabot-criticals/brief.md"
+  },
+  "repo": "/Users/james/dev/fortium/ensemble-vnext",
+  "base_branch": "main",
+  "rigor": "solo",
+  "features": [
+    {
+      "name": "fix-dependabot-criticals",
+      "description": "# Brief: Clear ensemble-vnext's 17 critical Dependabot alerts (GitHub issue #206)\n\nOwner-approved 2026-11-28 (\"Sure lets fix the dependabot issues\"). Issue #206 was filed for Burke ahead of ZRG's CIO review and holds the full alert table (`gh issue view 206`). None of the alerts is in the shipped plugin.\n\n## Steps\n1. `gh api repos/FortiumPartners/ensemble-vnext/dependabot/alerts --paginate -q '.[] | select(.state==\"open\" and .security_advisory.severity==\"critical\") | .dependency.manifest_path'`\n2. Look at the manifests it names.\n\n## Expected\n0 open critical alerts, with nothing that ships changed.\n\n## Actual\n17 open critical alerts (checked 2026-11-28):\n- 11 in `test/evals/analysis-archive/runs-20260116/**/workspace/**/package-lock.json` (handlebars, proxy-addr): snapshots of generated eval workspaces, 481 tracked files, 25 MB. The archive also holds 81 high, 64 medium and 18 low alerts.\n- 4 in `packages/skills/flyio/examples/nodejs-nextjs-web/package.json` (`\"next\": \"14.0.4\"`; patched at 15.5.28 or later).\n- 2 in `packages/skills/flyio/examples/python-django-web/requirements.txt` (`Django==5.0.1`; patched at 5.1.14).\n\n## Where\n- `test/evals/analysis-archive/` (whole folder). Files that name it: `test/evals/README.md:4` and `:46`, `test/integration/tests/plan-command.test.sh:32` and `:89` (an exclusion list entry), `packages/core/scripts/check-test-suites.sh:31` (a `-not -path` exclusion). `docs/TRD/plan-weight-router.md:557` is a historical TRD row: leave it.\n- `packages/skills/flyio/examples/nodejs-nextjs-web/package.json:12` (`next`). That example has no lockfile. If `eslint-config-next` is pinned there, raise it to match.\n- `packages/skills/flyio/examples/python-django-web/requirements.txt:2` (`Django`). django-cors-headers 4.3.1 supports Django 5.1.\n- The repository has no `.github/dependabot.yml`; `packages/full/` has no copy of the flyio examples.\n\n## Change\n1. `git rm -r test/evals/analysis-archive/`. Git history keeps the archive. Update `test/evals/README.md` to say the archive was removed on 2026-11-28 to clear the Dependabot alerts and can be found in git history. The exclusion entries in the plan-command test and in check-test-suites.sh may stay or go, but both tests must pass.\n2. Set `next` to `15.5.29` (the version Dependabot PR #204 proposes) and `Django` to `5.1.14`. Glance over the Next example's code (`next.config.js` and the app files) for anything Next 15 removed. No build is needed: these are reference examples that no test runs.\n3. While the manifests are open, bump any other pin in these same two example manifests that has an open high alert and a patched version, without crossing a major version. Leave the high alerts in the root `package-lock.json` and `packages/core/hooks/package-lock.json` alone; they are out of scope and belong to issue #2.\n\n## How to check\n- The step 1 command prints nothing once the merge to main has been rescanned. That takes a few minutes after the push; before the merge, check the branch by confirming the three paths no longer hold the vulnerable versions.\n- `bats test/integration/tests/plan-command.test.sh` and `bash packages/core/scripts/check-test-suites.sh` pass, and ci.yml is green on the PR and on main.\n\n## After merge (ship steps)\n- Close Dependabot PRs #201, #202, #203 and #205 (they bump lockfiles inside the deleted archive) and #204 (`next` in the example) as superseded, each with a comment naming the fix PR.\n- Comment on issue #206 with the result (open critical count before and after) and close it. Comment on #2 with the remaining open high count.\n\n## Open questions\nnone\n\nDecisions: delete the archive rather than bump its lockfiles: owner approved deletion (owner, 2026-11-28).\n",
+      "repo": "/Users/james/dev/fortium/ensemble-vnext",
+      "sequence_order": 0,
+      "dependencies": [],
+      "entry_point": "idea",
+      "route": "plan",
+      "route_rigor": "solo"
+    }
+  ]
+}

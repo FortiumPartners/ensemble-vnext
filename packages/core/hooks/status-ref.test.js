@@ -1,10 +1,10 @@
 /**
- * status.js with the feature folder absent (real git, no mock-fs).
+ * status.js with the feature folder absent (real git).
  *
  * status.js is deliberately unchanged by readers-fall-back-to-the-ref: it only walks existing
  * `.trd-state/<slug>/implement.json` files, so with the folder absent it has nothing to do, must
  * not materialise the folder from the records ref, and must not fetch. These tests pin that.
- * Kept apart from status.test.js because mock-fs there breaks real git.
+ * Kept apart from status.test.js, which covers the plain-filesystem behaviour.
  */
 
 'use strict';

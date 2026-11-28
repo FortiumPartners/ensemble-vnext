@@ -8,6 +8,9 @@ const path = require('path');
 const { spawnSync } = require('child_process');
 const bundle = require('./design-bundle');
 const render = require('./design-render');
+const { chromiumMissing } = require('./__fixtures__/chromium');
+
+const browserIt = chromiumMissing() ? it.skip : it;
 
 jest.setTimeout(90000);
 
@@ -138,7 +141,7 @@ class Component extends DCLogic { renderVals() { return {}; } }
     return render.render({ dir, runtime: process.env.DC_RUNTIME || RUNTIME, out: path.join(repo, 'out'), offline: !process.env.DC_RUNTIME, repo });
   }
 
-  it('renders with no render errors, and differently from the same board without the bundle', async () => {
+  browserIt('renders with no render errors, and differently from the same board without the bundle', async () => {
     const withLib = await renderBoard(boardWith('<script src="lib/bundle.js"></script>'), true);
     expect(withLib.errors).toEqual({});
     const without = await renderBoard(boardWith(''), false);
