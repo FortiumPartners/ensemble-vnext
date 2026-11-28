@@ -161,7 +161,9 @@ for `red`.
    waited on, including a merge-in commit this step pushed on top of another writer's head.
    - `go-on` (the head did not move, nothing is known about what it moved from, or only the base was
      merged in): go on to step 2. No loop round is spent.
-   - `moved` (another writer's commits, no findings collected on them, a loop round left): return
+   - `moved` (another writer's commits, no findings collected on them, a loop round left): read
+     `gh pr view <pr> --json state` first; `MERGED` (merged by hand during the wait) goes on to
+     step 2, which proves that merge. Otherwise return
      `moved` with `data: { failed: [], flaky, head, judgedHead }`, `head` and `judgedHead` both the
      head just waited on. The sequencer runs the same loop (`collect-findings` on the new head, and
      `fix-findings`, `push`, `wait-ci` when it finds something) and hands this step out again; it

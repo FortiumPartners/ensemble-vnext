@@ -245,7 +245,8 @@ function syncHead(args) {
   if (moved && !unjudged && !baseOnly) onGreen = Number(roundsLeft) > 0 ? 'moved' : 'merge-with-issue';
   // Conditional wording: the caller records it before the wait, which may still come back red.
   if (onGreen === 'merge-with-issue') {
-    issues.push(`no fix-loop round is left, so on green CI the merge goes ahead at ${tip} with another writer's commits since ${judgedFull} and no findings collected on them`);
+    // `tip` is not named as the merged head: the merge step may push a merge-in on top of it.
+    issues.push(`no fix-loop round is left, so on green CI the merge goes ahead with another writer's commits (since ${judgedFull}, branch tip ${tip}) and no findings collected on them`);
   }
   if (unjudged && a.judged !== 'none') {
     issues.push(`the recorded judged head ${a.judged} could not be resolved, so no findings were collected on what changed since it`);
