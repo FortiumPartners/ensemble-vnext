@@ -1789,3 +1789,7 @@ Reuse them; do not delete and recreate them. To pick up framework changes, re-ru
 - [ran] A `check` that fails twice then stops needs a third call: `fix`, `fix`, then `stop` (`failedAttempts` 2). After a `stop` the state is `stopped`, so `commit` answers "no resolution in progress", not "checks have not passed"; the latter wording appears after a `fix`.
 - [ran] FS-8 grep for `exec(` matches the regex `.exec(entry)` at merge-resolve.js:86; it is not a process call. Only two `spawnSync` calls exist, both with argument arrays.
 - [ran] `npx jest --no-watchman` on merge-resolve, ship-primitives and ship-build.seam tests: 220 passed, ~88s.
+
+## Exercising the Playwright-less Jest battery (fix-jest-battery-red-on-clean-main, 2026-11-28)
+
+- [ran] On Node 26.12.0, `env -u CI PLAYWRIGHT_BROWSERS_PATH=$(mktemp -d) npx jest <status + three design files>` runs in about 3s: 4 suites pass, 123 passed / 32 skipped, one "Skipping the browser tests" warning per design file. With `CI=1` the three design files give 32 failed / 56 passed; two of the 32 (the CLI render and `--floor-contrast` tests) show only "Expected: 0, Received: 2" (the CLI's missing-tool exit) rather than the ToolError text.
