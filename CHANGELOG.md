@@ -12,9 +12,26 @@ the work is actually released.
 
 ## [Unreleased]
 
+## [4.17.13] - 2026-11-28
+
+Four fixes since 4.17.12: the Jest battery on a clean `main` (#207), the critical Dependabot alerts (#215), a documentation-only `/plan` that could not be closed (#223), and the merge step's sync-head check (#225).
+
 ### Fixed
 
-- **A documentation-only `/plan` can no longer leave work that cannot be closed (issue #198).** One `/plan --implement` run edited two docs files itself and wrote no TRD, so `/audit-build` and `/close-feature` ended STUCK. `plan.md` now says every weight writes its TRD before the hand-off, a docs-only change included, and that `/plan` never makes the implementation edits itself. `plan()` in `fix-plan.js` refuses an implementing hand-off whose TRD (or sweep file) is not on disk; the run may write it and retry once, and otherwise ends COMMAND STUCK.
+- **The Jest battery passes on a clean `main` (issue #138, PR #207).** Four test files failed for environment reasons. `status.test.js` now uses real temporary directories, and `mock-fs` (broken on Node 26) is removed from both manifests and lockfiles. Without Playwright's Chromium and with `CI` unset, the browser-driven design tests skip and name `npx playwright install chromium`; with `CI` set they still fail, so CI cannot pass on a missing browser.
+- **The 17 critical Dependabot alerts are cleared (issue #206, PR #215).** The eval-run archive `test/evals/analysis-archive/` (481 files, kept in git history) is deleted. The Fly.io skill examples, which ship with the plugin, move to `next` and `eslint-config-next` 15.5.29 and `Django` 5.1.14. Open critical alerts went from 17 to 0; 22 high, 22 medium and 8 low remain (#2).
+- **A documentation-only `/plan` can no longer leave work that cannot be closed (issue #198, PR #223).** One `/plan --implement` run edited two docs files itself and wrote no TRD, so `/audit-build` and `/close-feature` ended STUCK. `plan.md` now says every weight writes its TRD before the hand-off, a docs-only change included, and that `/plan` never makes the implementation edits itself. `plan()` in `fix-plan.js` refuses an implementing hand-off whose TRD (or sweep file) is not on disk; the run may write it and retry once, and otherwise ends COMMAND STUCK.
+- **The merge step's sync-head check (issues #139, #142, #143, #144, PR #225).** `/ship-build`'s merge step checks that the checkout has caught up with its branch before merging. A PR head with no earlier review to compare against is now reported as "unjudged", not as another writer's push. A resume whose own unpushed merge of the base has diverged now redoes that merge instead of stopping. The five smaller findings of #144 are fixed, git calls go through one shared wrapper (#139), and submodule changes marked `ignore = all` are now seen by the sync-head check and the custody gate, which makes the gate stricter than before.
+
+### Known open
+
+Each fix's audit passed with caveats, filed as issues so that someone decides on each:
+
+- #214 (Jest battery): no test proves the browser tests never skip when `CI` is set, or that only the "Executable doesn't exist" error counts as a missing browser; one permission-denied test passes whether or not the read fails; 6 tests fail when the checkout sits under `/tmp` with setgid folders.
+- #222 (Dependabot): no test checks the new example pins or that the archive is gone; one scaffold test failed intermittently under load, cause unknown.
+- #224 (docs-only `/plan`): not checked live on a README-only change; no test keeps the vendored `.claude/lib/fix-plan.js` identical to `packages/core/lib/fix-plan.js`.
+- #226 (sync head): the second audit round re-checked only the first round's defects; no resume with two writers has run on real GitHub, and no live model session has followed the new merge contract.
+- #227: in its first week the graded merge (4.17.12) resolved none of the 10 Storybook clashes that reached it; six were real clashes, and narrower rules are proposed there.
 
 ## [4.17.12] - 2026-11-21
 
