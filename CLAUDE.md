@@ -324,14 +324,14 @@ and `/ship-setup` (#74–#77), docs and live-test fixes (#79–#84).
 4.17.10: skipped verify loop recorded (#174); `/plan` sizes the delta (#176).
 4.17.11: scripted rebase engine (#181, #183, #186); token count once per message (#179); Stop judge (#185).
 4.17.12: stop check, audit coverage and identity re-check (#189); graded merge (#191–#193, #196, #199).
-4.17.13: Jest battery green on clean main (#207); Dependabot criticals cleared (#215); docs-only `/plan` closable (#223); merge-step sync head (#225).
+4.17.13: Jest on clean main (#207); Dependabot criticals (#215); docs-only `/plan` (#223); sync head (#225).
 
 Every framework-shipped skill is named once, in `packages/skills/framework-skills.txt`,
 marked `check` or `support`, and `/rebase-project` reads that list rather than a hardcoded
 one (4.10.0/4.9.0).
 
 **Known open**, newest first (details and older ones in `CHANGELOG.md`):
-- 4.17.7–4.17.13: unproven live: waived-failure filing (#131), moved-head resume (#142–#145), #167, #170, #172, #175,
+- 4.17.7–4.17.13: unproven live: waived-failure filing (#131), moved-head resume (#145), #167, #170, #172, #175,
   #180, #182, #184, #187, #190, #194, #195, #197, #214, #222, #224, #226.
 - 4.17.3–4.17.5: not live on GitHub: #95, #99–#103, #106–#111, a second-account approval,
   CodeRabbit/Codex. A merge re-dispatched after its branch is deleted stops at custody.
