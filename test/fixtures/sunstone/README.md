@@ -100,4 +100,8 @@ A test that walks this tree comparing writer output must skip these:
 - Stubs and inputs: `capture-reqs/stub/`, `capture-evals/skills/`, `capture-reqs/work/`
   (the TRD and PRD the tool read), `capture/out-cohort/metrics-input-synthetic.json`,
   everything under `capture/inputs/` (the rich cohort, its cases and Sunstone's committed baseline)
+- Vendored references: `reference/telemetry/record.js` (Sunstone `packages/telemetry/hooks/record.js`)
+  and `reference/telemetry/ensemble-stats.js` (Sunstone `packages/telemetry/bin/ensemble-stats.js`),
+  both at Sunstone commit `c9a147fedb5b1ec25a51e6e3b29930bc99f701ac`, unchanged, byte for byte;
+  `packages/core/hooks/usage-telemetry.test.js` pins each by SHA-256
 - By extension: any `.md`, `.diff`, `.txt` (this README, `LICENSE`, `NOTICE`, the traceability report, diffs, text renderings)

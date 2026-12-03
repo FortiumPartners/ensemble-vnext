@@ -1834,3 +1834,10 @@ Reuse them; do not delete and recreate them. To pick up framework changes, re-ru
 - [ran] `scaffold-project.sh --plugin-dir packages/full <dir>` with a RELATIVE `--plugin-dir` exits 0 but copies no agents, lib or commands ("Commands directory not found"); pass an absolute `--plugin-dir` (about 176 files, 48 in `.claude/lib`).
 - [ran] `HANDLERS` in `pr-metrics.js` is frozen, so a handler cannot be swapped in-process; to reach the catch path with a token-shaped message, wrap `JSON.stringify` to throw once before `main(['metrics'])`.
 - [ran] `first-review-latency` and `open-to-merge` are not passed through `redact` (header says so): a string `number` field of token shape prints unredacted.
+## Exercising usage telemetry (usage-telemetry.js, router.py, usage-stats.js)
+
+- [ran] Bash here is zsh: an unquoted `$args` is not word-split, so a differential loop over argument strings must run under `bash -c`; under zsh every case silently becomes "Unknown argument" with identical output on both sides.
+- [ran] `scaffold-project.sh --plugin-dir` needs an ABSOLUTE plugin path; a relative one copies 0 files. A scaffolded scratch project (router.py, usage-telemetry.js, lib/sunstone-mode.js, 26 commands) lets `router.py` be piped `{prompt,cwd,session_id}` with no model session.
+- [ran] Unset CLAUDE_PROJECT_DIR and ENSEMBLE_TELEMETRY before running the hook; the reference record.js and the hook both honour them ahead of payload.cwd.
+- [ran] A usage-stats inventory differential needs two repo layouts with the same names: Sunstone's (`packages/*/commands/*.yaml`, `skills/**/SKILL.md`) for the reference, this project's (`packages/core/commands/*.md`, `packages/full/agents-lib/*.md`, `packages/skills/framework-skills.txt`) for usage-stats.js.
+- [ran] `generate-hooks-artifacts.sh --check` exits 0 on the committed tree; `.trd-state/` is gitignored so evidence there leaves `git status --porcelain` empty.

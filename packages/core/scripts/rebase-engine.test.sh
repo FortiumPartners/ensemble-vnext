@@ -755,10 +755,10 @@ c = copy.deepcopy(p); c["hooks"]["PostToolUse"].append({"hooks": [{"type": "comm
 PY
     run _guard "$plugin" "$TEST_DIR/fewer.json"
     [ "$status" -eq 1 ]
-    [[ "$output" == *"plugin: 11 registrations, 1 prompt; merged: 10 registrations, 1 prompt"* ]]
+    [[ "$output" == *"plugin: 12 registrations, 1 prompt; merged: 11 registrations, 1 prompt"* ]]
     run _guard "$plugin" "$TEST_DIR/noprompt.json"
     [ "$status" -eq 1 ]
-    [[ "$output" == *"merged: 11 registrations, 0 prompt"* ]]
+    [[ "$output" == *"merged: 12 registrations, 0 prompt"* ]]
     run _guard "$plugin" "$plugin"
     [ "$status" -eq 0 ]
     run _guard "$plugin" "$TEST_DIR/plus.json"
