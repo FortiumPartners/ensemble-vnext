@@ -3,12 +3,12 @@
   "baseline": null,
   "runs": {
     "evals": {
-      "tree": "d8c5cef1adebecba2bcd2caab18e481a28a03b14+f21c2dfe3c40",
+      "tree": "60733b5f3f81df49a3690a701bdfe1bd71d06da8+5ba93c9db0cf",
       "status": "pass",
       "command": "npm run test:evals",
       "durationSeconds": 7,
       "failures": [],
-      "at": "2026-12-03T21:18:49.914Z"
+      "at": "2026-12-03T21:22:12.044Z"
     },
     "ci": {
       "tree": "d8c5cef1adebecba2bcd2caab18e481a28a03b14+f21c2dfe3c40",

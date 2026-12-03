@@ -5,5 +5,11 @@
     "url": "",
     "updated_at": "2026-12-03T20:53:53.960Z",
     "command": "/plan"
+  },
+  "audit-build": {
+    "path": ".trd-state/eval-coverage-sunstone-readable/audit-build-report.md",
+    "url": "",
+    "updated_at": "2026-12-03T21:25:49.513Z",
+    "command": "/audit-build"
   }
 }

@@ -1,0 +1,115 @@
+{
+  "requirements": [
+    {
+      "id": "O1",
+      "statement": "Sunstone's unchanged computeCoverage, given the generated folder as repoRoot, this repository's evals/skills as skillsDir and evals/exemptions.json, returns one row per skill in framework-skills.txt, with no errors and the same per-skill status and counts as sunstone-evals.js coverage --json. Must pass.",
+      "source": "TRD Objectives O1 (brief section 4)",
+      "served_by": [
+        "FIX-001",
+        "FIX-002"
+      ]
+    },
+    {
+      "id": "O2",
+      "statement": "The files are written in Sunstone mode only, and the writer never deletes or overwrites a file it did not generate. packages/skills/ does not move.",
+      "source": "TRD Objectives O2 (owner's decision, 2026-12-03, default taken)",
+      "served_by": [
+        "FIX-001"
+      ]
+    },
+    {
+      "id": "FIX-001-AC1",
+      "statement": "The vendored computeCoverage over a generated copy of this repository's skill list returns one row per listed skill, errors: [], and the same row statuses and counts as the port; without the writer it returns total 0.",
+      "source": "TRD Master Task List, FIX-001 acceptance criterion (1)",
+      "served_by": [
+        "FIX-001"
+      ]
+    },
+    {
+      "id": "FIX-001-AC2",
+      "statement": "The same holds on a root with one evaluated, one exempt and one missing skill, the evaluated one through the generated eval.json; two skills whose specs share a name are both evaluated; a top-level prompt spec works; a generated check passes and fails as ours does, with {workspace} used after a cd.",
+      "source": "TRD Master Task List, FIX-001 acceptance criterion (2)",
+      "served_by": [
+        "FIX-001"
+      ]
+    },
+    {
+      "id": "FIX-001-AC3",
+      "statement": "Setting off: exit 0 and nothing written.",
+      "source": "TRD Master Task List, FIX-001 acceptance criterion (3)",
+      "served_by": [
+        "FIX-001"
+      ]
+    },
+    {
+      "id": "FIX-001-AC4",
+      "statement": "An unmarked evals/skills/<skill> holding an eval.json, an unmarked --dir, a symlinked target, a file added to or edited in a generated folder, and a stale exemption each exit 2 with existing content unchanged.",
+      "source": "TRD Master Task List, FIX-001 acceptance criterion (4)",
+      "served_by": [
+        "FIX-001"
+      ]
+    },
+    {
+      "id": "FIX-001-AC5",
+      "statement": "A skill that stops being evaluated loses its generated folder on the next run.",
+      "source": "TRD Master Task List, FIX-001 acceptance criterion (5)",
+      "served_by": [
+        "FIX-001"
+      ]
+    },
+    {
+      "id": "FIX-001-AC6",
+      "statement": "A spec with no prompt exits 2 and writes nothing.",
+      "source": "TRD Master Task List, FIX-001 acceptance criterion (6)",
+      "served_by": [
+        "FIX-001"
+      ]
+    },
+    {
+      "id": "FIX-002-AC1",
+      "statement": "README names the verb, the exact computeCoverage call and the fixture limit, and says to re-run the verb before each read (the output is a snapshot).",
+      "source": "TRD Master Task List, FIX-002 acceptance criteria",
+      "served_by": [
+        "FIX-002"
+      ]
+    },
+    {
+      "id": "FIX-002-AC2",
+      "statement": "git check-ignore evals/sunstone-tree/x lists the output; git check-ignore evals/skills/x does not.",
+      "source": "TRD Master Task List, FIX-002 acceptance criteria",
+      "served_by": [
+        "FIX-002"
+      ]
+    },
+    {
+      "id": "FIX-002-AC3",
+      "statement": "NOTICE is updated if the file reproduces Sunstone behaviour; CHANGELOG Unreleased has the entry.",
+      "source": "TRD Master Task List, FIX-002 acceptance criteria",
+      "served_by": [
+        "FIX-002"
+      ]
+    }
+  ],
+  "tasks": [
+    {
+      "id": "FIX-001",
+      "description": "Add the coverage-tree writer (verb sunstone-evals.js coverage-tree), its gate, marker-based ownership, and tests. Serves O1, O2. No dependencies.",
+      "touches": [
+        "test/evals/framework/sunstone/coverage-tree.js (new)",
+        "test/evals/framework/sunstone/coverage-tree.test.js (new)",
+        "test/evals/framework/sunstone-evals.js",
+        "test/evals/framework/sunstone-conformance.test.js"
+      ]
+    },
+    {
+      "id": "FIX-002",
+      "description": "Document the verb in the eval README, ignore the generated output, add the changelog entry and NOTICE update if needed. Serves O1. Depends on FIX-001.",
+      "touches": [
+        "test/evals/README.md",
+        ".gitignore",
+        "CHANGELOG.md",
+        "NOTICE"
+      ]
+    }
+  ]
+}
