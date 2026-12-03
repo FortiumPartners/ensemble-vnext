@@ -1,0 +1,13 @@
+{
+  "feature": "review-runs-in-sunstone-form",
+  "trd": "docs/TRD/review-runs-in-sunstone-form.md",
+  "closedAt": "2026-12-03T15:24:58Z",
+  "closedBy": "audit",
+  "note": null,
+  "audit": {
+    "verdict": "VERDICT: proceed with these caveats: no source supplied — fidelity and omission unchecked (this is a /plan TRD with no PRD, so the code was checked against the TRD only); review runs proven on fixture records only, never on a live /implement-trd or /ship-build close; whether /code-review's own child agents still show up with no start row in live runs is unmeasured",
+    "report": ".trd-state/review-runs-in-sunstone-form/audit-build-report.md",
+    "auditedCommit": "956bcf664f3c30b1824d9ebad6816baa6993ee99",
+    "anchorCommit": "1d9694119f5a1c03bf2197a9fdd516e29ae9e2f5"
+  }
+}
