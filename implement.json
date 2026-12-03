@@ -1,0 +1,71 @@
+{
+  "version": "4.0.0",
+  "trd_file": "docs/TRD/requirement-status-counts-separate-test-tasks.md",
+  "trd_hash": "5a319092553c5dede60213eebfdab9075b281b14af22002337879c0e4fc92546",
+  "branch": "feature/17-fix-sunstone-conformance-followups-3",
+  "strategy": "bug-fix",
+  "phase_cursor": 2,
+  "run_started_at": "2026-12-03T20:16:05.178Z",
+  "tasks": {
+    "FIX-001": {
+      "description": "Count a dependent task's tests in requirementStatus",
+      "phase": 1,
+      "status": "success",
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [
+        "packages/core/lib/sunstone-reqs.js",
+        ".claude/lib/sunstone-reqs.js",
+        "packages/core/lib/sunstone-reqs.test.js",
+        "docs/TRD/requirement-and-completion-figures-in-sunstone-form.md"
+      ],
+      "commit": "06c4c9d4fbfa57f43f94b639bcaf1a85eaa05ce3",
+      "completed_at": "2026-12-03T20:16:05.179Z"
+    }
+  },
+  "checkpoints": [
+    {
+      "phase": 1,
+      "commit": "06c4c9d4fbfa57f43f94b639bcaf1a85eaa05ce3",
+      "review": null,
+      "coverage": {
+        "unit": 80.49,
+        "integration": null,
+        "reason": "no separate integration suite for this library"
+      },
+      "timestamp": "2026-12-03T20:26:08.769Z"
+    }
+  ],
+  "recovery": {
+    "interrupted": false,
+    "last_healthy_checkpoint": "06c4c9d4fbfa57f43f94b639bcaf1a85eaa05ce3",
+    "last_checkpoint_timestamp": "2026-12-03T20:26:08.769Z",
+    "interrupt_reason": null
+  },
+  "functional_verification": {
+    "prd_resolved": true,
+    "source_kind": "reproduction",
+    "prd_path": "docs/TRD/requirement-status-counts-separate-test-tasks.md § Reproduction",
+    "derive_dispatched": true,
+    "runs": [],
+    "target": {
+      "environment": "local",
+      "source": "trd"
+    },
+    "environments": {
+      "local": {
+        "status": "usable",
+        "reason": "working tree; jest and node installed"
+      },
+      "fixtures": {
+        "status": "unusable",
+        "reason": "not needed"
+      },
+      "production": {
+        "status": "unusable",
+        "reason": "must not be touched"
+      }
+    }
+  }
+}
