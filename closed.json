@@ -1,0 +1,13 @@
+{
+  "feature": "optional-beads-tracking",
+  "trd": "docs/TRD/optional-beads-tracking.md",
+  "closedAt": "2026-12-03T13:37:48Z",
+  "closedBy": "audit",
+  "note": null,
+  "audit": {
+    "verdict": "VERDICT: proceed with these caveats: planned, not built yet: BEADS-T002 (the live end-to-end run against real `br` 0.6.0 and Sunstone's consumers) -- it needs `br` 0.6.0 and a working Rust toolchain, and this machine has neither (PRD R3); B005's files (create-trd.md, plan.md, trd-authoring.md, create-trd.js) have no test checking that the .claude/ copies match their sources; every `br`-facing test runs against the project's own stub, so its assumptions about real `br` output are unproven; the owner still has to decide whether `br` goes in stack.md (PRD OQ-13)",
+    "report": ".trd-state/optional-beads-tracking/audit-build-report.md",
+    "auditedCommit": "8d6dd344d686a6a3e094053539a4fcaec192ff74",
+    "anchorCommit": "4cf13100920c6fbba896e940f55a5961841c278a"
+  }
+}

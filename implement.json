@@ -319,7 +319,21 @@
     "source_kind": "prd",
     "prd_path": "docs/PRD/optional-beads-tracking.md",
     "derive_dispatched": true,
-    "runs": [],
+    "runs": [
+      {
+        "n": 1,
+        "command": "/implement-trd",
+        "started_at": "2026-12-03T13:19:06.281Z",
+        "scope": "full",
+        "outcome": "satisfied",
+        "finished_at": "2026-12-03T13:37:22.584Z",
+        "open": [
+          "FS-18",
+          "FS-19",
+          "FS-36"
+        ]
+      }
+    ],
     "target": {
       "environment": "local",
       "source": "trd"
@@ -345,6 +359,13 @@
         "status": "unusable",
         "reason": "must not be touched"
       }
-    }
+    },
+    "outcome": "satisfied",
+    "reportPath": ".trd-state/optional-beads-tracking/verification-report.md"
+  },
+  "audit": {
+    "return": "passed, close deferred",
+    "runId": "wf_95ebda14-c74",
+    "calls": 1
   }
 }

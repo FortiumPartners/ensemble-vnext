@@ -29,5 +29,17 @@
     "url": "",
     "updated_at": "2026-12-03T13:18:10.206Z",
     "command": "/audit-build"
+  },
+  "success-definition": {
+    "path": ".trd-state/optional-beads-tracking/success-definition.md",
+    "url": "",
+    "updated_at": "2026-12-03T13:18:20.314Z",
+    "command": "/implement-trd"
+  },
+  "verification-report": {
+    "path": ".trd-state/optional-beads-tracking/verification-report.md",
+    "url": "",
+    "updated_at": "2026-12-03T13:37:59.170Z",
+    "command": "/implement-trd"
   }
 }
