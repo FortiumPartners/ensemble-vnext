@@ -1,0 +1,89 @@
+{
+  "iteration": 1,
+  "criteria": [
+    {
+      "id": "FS-1",
+      "status": "met",
+      "tier1": "pass",
+      "artifact": ".trd-state/eval-coverage-sunstone-readable/evidence/FS-1-2-real-tree.txt",
+      "reason": "Both commands on a copy of HEAD print equal counts (0 evaluated, 0 exempt, 16 missing, 16 total) with repoRoot recorded as evals/sunstone-tree. The vendored coverage.js sha256 (4c6a067c...) matches the checkout, whose file is unchanged since it was vendored.",
+      "cause": null,
+      "provenAt": 1,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null,
+      "kind": null,
+      "settled": null,
+      "verificationDigest": null,
+      "causeKey": null,
+      "awaiting": null
+    },
+    {
+      "id": "FS-2",
+      "status": "met",
+      "tier1": "pass",
+      "artifact": ".trd-state/eval-coverage-sunstone-readable/evidence/FS-2-rows-diff.txt",
+      "reason": "16 sorted rows from each tool, empty diff, Sunstone errors [].",
+      "cause": null,
+      "provenAt": 1,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null,
+      "kind": null,
+      "settled": null,
+      "verificationDigest": null,
+      "causeKey": null,
+      "awaiting": null
+    },
+    {
+      "id": "FS-3",
+      "status": "met",
+      "tier1": "pass",
+      "artifact": ".trd-state/eval-coverage-sunstone-readable/evidence/FS-3-evaluated.txt",
+      "reason": "In a throwaway copy both tools report ship-setup evaluated, counts equal at 1/0/15/16, no errors.",
+      "cause": null,
+      "provenAt": 1,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null,
+      "kind": null,
+      "settled": null,
+      "verificationDigest": null,
+      "causeKey": null,
+      "awaiting": null
+    },
+    {
+      "id": "FS-4",
+      "status": "met",
+      "tier1": "pass",
+      "artifact": ".trd-state/eval-coverage-sunstone-readable/evidence/FS-4-exempt.txt",
+      "reason": "In a throwaway copy both tools report design-setup exempt, counts equal at 0/1/15/16, no errors.",
+      "cause": null,
+      "provenAt": 1,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null,
+      "kind": null,
+      "settled": null,
+      "verificationDigest": null,
+      "causeKey": null,
+      "awaiting": null
+    }
+  ],
+  "gapsClosed": [
+    0
+  ],
+  "outcome": "satisfied",
+  "causes": [],
+  "exercised": [
+    {
+      "iteration": 1,
+      "ids": [
+        "FS-1",
+        "FS-2",
+        "FS-3",
+        "FS-4"
+      ]
+    }
+  ]
+}

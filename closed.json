@@ -1,0 +1,13 @@
+{
+  "feature": "eval-coverage-sunstone-readable",
+  "trd": "docs/TRD/eval-coverage-sunstone-readable.md",
+  "closedAt": "2026-12-03T21:28:13Z",
+  "closedBy": "audit",
+  "note": null,
+  "audit": {
+    "verdict": "VERDICT: proceed with these caveats: no source supplied — fidelity and omission unchecked; CI does not run the new tests (they run only with `npm run test:evals`); no real skill has an eval yet, so the \"evaluated\" case is proven on a staged test folder only; we did not check whether Sunstone can run a generated eval (by design it has no starting files), only that Sunstone can read it.",
+    "report": ".trd-state/eval-coverage-sunstone-readable/audit-build-report.md",
+    "auditedCommit": "60733b5f3f81df49a3690a701bdfe1bd71d06da8",
+    "anchorCommit": "f05d3bc959ea65efeacbed862cd5cadbe8fabf5d"
+  }
+}
