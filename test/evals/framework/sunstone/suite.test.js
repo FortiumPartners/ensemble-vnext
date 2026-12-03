@@ -155,13 +155,21 @@ describe('outcomes (section 3.3)', () => {
     expect(outcomeOf({ binary_checks: [{ name: 'c1', passed: true }, { name: 'c2', passed: false }] }).outcome).toBe('fail');
   });
 
-  test('a run the cap never started has no record and no run-level object, and notRun counts it', () => {
+  test('a run the cap never started is an incomplete "budget exhausted" record, has no run-level object, and notRun counts it', () => {
     const spec = fx.devLoopSpec({ runs_per_variant: 3 });
     const b = build({ spec, entries: [withS(), base()], meta: { repeats: 3, repeats_source: 'eval' } });
-    expect(b.log.records).toHaveLength(2);
+    expect(b.log.records).toHaveLength(6);
+    expect(b.log.records.map((r) => `${r.arm}#${r.run}:${r.outcome}`)).toEqual([
+      'with-skill#1:pass', 'with-skill#2:incomplete', 'with-skill#3:incomplete',
+      'baseline#1:pass', 'baseline#2:incomplete', 'baseline#3:incomplete',
+    ]);
+    for (const r of b.log.records.filter((x) => x.outcome === 'incomplete')) {
+      expect(r).toMatchObject({ incompleteReason: 'budget exhausted', costUsd: null, durationMs: null, graders: [], invoked: null });
+    }
     expect(b.log.results[0].runs).toHaveLength(2);
     expect(b.log.results[0].withSkill.notRun).toBe(2);
     expect(b.log.results[0].baseline.notRun).toBe(2);
+    expect(b.log.results[0].providerErrors).toBe(0);
     expect(b.log.results[0].outcome).toBe('incomplete');
   });
 

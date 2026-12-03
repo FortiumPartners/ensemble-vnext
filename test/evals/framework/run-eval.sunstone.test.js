@@ -47,15 +47,20 @@ afterEach(() => {
 const go = (s, extra = []) => runEval.run([s.specPath, '--output', s.runDir, '--timeout', '30', '--quiet', ...extra]);
 
 describe('setting off', () => {
-  test('records cost and turns, adds no Sunstone fields and writes no Sunstone file', async () => {
+  test('records the session capture (cost, turns, model, invoked skills, duration), adds no Sunstone fields and writes no Sunstone file', async () => {
     const s = setup({ enabled: false });
+    process.env.STUB_MODEL = 'stub-model-9';
+    process.env.STUB_SKILL = '1';
     const r = await go(s);
     expect(r.exit_code).toBe(0);
     const doc = JSON.parse(fs.readFileSync(path.join(s.runDir, 'sessions.json'), 'utf8'));
     expect(doc.sunstone).toBeUndefined();
     for (const v of doc.variants) {
-      expect(v).toMatchObject({ cost_usd: 0.5, num_turns: 4 });
-      expect(Object.keys(v).sort()).toEqual(['binary_checks', 'cost_usd', 'num_turns', 'run_index', 'session_id', 'status', 'variant_id']);
+      expect(v).toMatchObject({ cost_usd: 0.5, num_turns: 4, model: 'stub-model-9', invoked_skills: ['x'] });
+      expect(Number.isInteger(v.duration_ms)).toBe(true);
+      expect(Object.keys(v).sort()).toEqual(['binary_checks', 'cost_usd', 'duration_ms', 'invoked_skills', 'model', 'num_turns', 'run_index', 'session_id', 'status', 'variant_id']);
+      const meta = JSON.parse(fs.readFileSync(path.join(s.runDir, v.session_id, 'metadata.json'), 'utf8'));
+      expect(meta).toMatchObject({ cost_usd: 0.5, num_turns: 4, model: 'stub-model-9', invoked_skills: ['x'] });
     }
     expect(fs.existsSync(path.join(s.out, 'results'))).toBe(false);
   });
@@ -105,6 +110,17 @@ describe('setting on', () => {
     const doc = JSON.parse(fs.readFileSync(path.join(s.runDir, 'sessions.json'), 'utf8'));
     expect(doc.variants.length).toBeLessThan(12);
     expect(doc.variants.length).toBe(2);
+    // The suite log holds a record for every planned run: the ten the cap never started are incomplete, "budget exhausted"
+    const files = fs.readdirSync(path.join(s.out, 'results'));
+    const log = JSON.parse(fs.readFileSync(path.join(s.out, 'results', files[0]), 'utf8'));
+    expect(log.records).toHaveLength(12);
+    const exhausted = log.records.filter((r) => r.incompleteReason === 'budget exhausted');
+    expect(exhausted).toHaveLength(10);
+    for (const r of exhausted) expect(r).toMatchObject({ outcome: 'incomplete', costUsd: null });
+    // notRun counts every planned run not executed: the ten never started, and the two that ran unverifiable (no binary checks)
+    expect(log.results[0].withSkill.notRun + log.results[0].baseline.notRun).toBe(12);
+    expect(log.results[0].providerErrors).toBe(0);
+    expect(log).toMatchObject({ maxUsd: 10, totalCostUsd: 10 });
   });
 });
 

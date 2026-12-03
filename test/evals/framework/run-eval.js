@@ -25,7 +25,8 @@
  *   --update-baselines Replace a committed Sunstone baseline deliberately (Sunstone mode only)
  *   --help             Show this help
  *
- * Every session records its cost (cost_usd) and turn count (num_turns) from claude's own result line.
+ * Every session records its cost (cost_usd) and turn count (num_turns) from claude's own result line, the model it
+ * reported (model), the skills it passed to the Skill tool (invoked_skills) and its wall-clock duration (duration_ms).
  * With ensemble.sunstoneMetrics true the run also writes Sunstone's eval files (see test/evals/README.md):
  * evals/results/<model>-<stamp>.json, evals/baselines/claude/<skill>.json, under evals/limits.json's spend cap,
  * and exits with Sunstone's codes (0 pass, 1 failed or regressed, 2 a file or usage error, 3 claude missing, 4 incomplete).
@@ -322,7 +323,7 @@ function launchSession(variant, basePrompt, outputDir, timeout, options = {}) {
       // so the actual session directory is based on the returned sessionId
       const id = sessionId || generatedId;
       const actualSessionDir = id ? path.join(outputDir, id) : sessionDir;
-      const { cost_usd, num_turns } = readCostAndTurns(actualSessionDir);
+      const { cost_usd, num_turns, model, invoked_skills } = readCostAndTurns(actualSessionDir);
       // A non-zero exit before claude produced any stream (a bad argument, a missing dependency) never reached the agent.
       const noStream = code !== 0 && code !== null && code !== 124 && !safeExists(path.join(actualSessionDir, 'session.jsonl'));
       // run-session.sh does not stop on a fixture it could not clone: it logs this line and runs claude in an empty workspace,
@@ -340,6 +341,8 @@ function launchSession(variant, basePrompt, outputDir, timeout, options = {}) {
         claude_ran: !noStream,
         cost_usd,
         num_turns,
+        model,
+        invoked_skills,
         duration_ms: Date.now() - startedAt
       });
     });
@@ -369,18 +372,21 @@ function safeExists(p) {
 }
 
 /**
- * The cost and turn count run-session.sh recorded in a session's metadata.json: numbers, or null when the file or field
- * is missing or not a number (a session whose result line is missing records null, never 0).
+ * What run-session.sh recorded in a session's metadata.json from claude's stream: cost and turn count (numbers, or null when
+ * the file or field is missing or not a number; a session whose result line is missing records null, never 0), the model from
+ * `system/init` (a string, else null) and the skills passed to the `Skill` tool (an array of names, else null).
  */
 function readCostAndTurns(sessionDir) {
   try {
     const meta = JSON.parse(fs.readFileSync(path.join(sessionDir, 'metadata.json'), 'utf8'));
     return {
       cost_usd: typeof meta.cost_usd === 'number' ? meta.cost_usd : null,
-      num_turns: typeof meta.num_turns === 'number' ? meta.num_turns : null
+      num_turns: typeof meta.num_turns === 'number' ? meta.num_turns : null,
+      model: typeof meta.model === 'string' && meta.model ? meta.model : null,
+      invoked_skills: Array.isArray(meta.invoked_skills) ? meta.invoked_skills.filter((x) => typeof x === 'string') : null
     };
   } catch (e) {
-    return { cost_usd: null, num_turns: null };
+    return { cost_usd: null, num_turns: null, model: null, invoked_skills: null };
   }
 }
 
@@ -806,14 +812,17 @@ async function run(args) {
       session_id: session.session_id,
       status: session.exit_code === 0 ? 'completed' : 'failed',
       binary_checks: [],
-      // Always recorded, from claude's own result line: null when the session reported none
+      // Always recorded (D2): cost and turns from claude's own result line, null when the session reported none; the model
+      // from system/init and the skills passed to the Skill tool, null when unknown; wall-clock ms around the spawn
       cost_usd: typeof session.cost_usd === 'number' ? session.cost_usd : null,
-      num_turns: typeof session.num_turns === 'number' ? session.num_turns : null
+      num_turns: typeof session.num_turns === 'number' ? session.num_turns : null,
+      model: typeof session.model === 'string' ? session.model : null,
+      invoked_skills: Array.isArray(session.invoked_skills) ? session.invoked_skills : null,
+      duration_ms: typeof session.duration_ms === 'number' ? Math.round(session.duration_ms) : null
     };
 
     // Sunstone mode: what write-log needs to rebuild the suite log from this directory alone
     if (sunstone) {
-      result.duration_ms = typeof session.duration_ms === 'number' ? session.duration_ms : null;
       result.exit_code = session.exit_code === undefined ? null : session.exit_code;
       if (session.cost_estimated) result.cost_estimated = true;
       if (session.setup_error) result.setup_error = session.setup_error;

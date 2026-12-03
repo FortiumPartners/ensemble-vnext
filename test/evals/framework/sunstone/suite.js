@@ -41,6 +41,7 @@ const REPO_ROOT = path.resolve(__dirname, '..', '..', '..', '..');
 const WITH = 'with-skill';
 const BASE = 'baseline';
 const MAX_STREAM_BYTES = 256 * 1024 * 1024;
+const BUDGET_EXHAUSTED = 'budget exhausted';
 
 class SuiteError extends Error {
   constructor(message) { super(message); this.name = 'SuiteError'; }
@@ -336,6 +337,25 @@ function buildRun({ entry, arm, spec, ident, runDir, secrets, reserveUsd }) {
   };
 }
 
+/**
+ * The run-level shape of a run the spend cap never started (section 3.3): `incomplete` with `incompleteReason` "budget exhausted",
+ * no cost, no duration, no graders. It becomes a record only; Sunstone's per-eval `runs[]` and arm counts take executed runs, so
+ * it is left out of them and counted there as `notRun` (exec.js:292), exactly as when it had no record at all.
+ */
+function unstartedRun({ arm, run, ident }) {
+  return {
+    id: ident.evalId, type: 'agent', skill: ident.skill, runtime: 'claude',
+    invoked: null, loadedSkills: [], invokedSkills: [], loadedPlugins: [], loadedSource: null,
+    turns: null, claudeExitCode: null, timedOut: false, pass: null,
+    outcome: 'incomplete', verdict: null, judgedScore: null, judgeModel: null, graders: [],
+    incompleteReason: BUDGET_EXHAUSTED,
+    costUsd: null, durationMs: null,
+    evalId: ident.evalId, arm, run,
+    model: results.UNKNOWN_MODEL,
+    invocationMode: 'plain',
+  };
+}
+
 /** `<modelTag>-<stamp>.json` as Sunstone's run.js (717-720); `modelTag` is always `default` (we pass no `--model`). */
 function logFileName(now = new Date()) {
   return `default-${now.toISOString().replace(/[:.]/g, '-')}.json`;
@@ -358,10 +378,17 @@ function buildSuite({ spec, specPath, sessions, runDir, root, limits, secrets = 
   const repeatsPlan = repeatsPlanFor(spec, { repeats: meta.repeats, repeatsSource: meta.repeats_source }, limits);
 
   const runsByArm = { [WITH]: [], [BASE]: [] };
+  // Every planned run of an arm, in run order: the executed ones, and an `incomplete` "budget exhausted" record for each repeat
+  // the spend cap never started (it has no sessions.json entry). Only the executed ones feed the per-eval result.
+  const recordRuns = [];
   const variants = Array.isArray(sessions.variants) ? sessions.variants : [];
   for (const [arm, id] of [[WITH, plan.withSkill], [BASE, plan.baseline]]) {
     const mine = variants.filter((v) => v.variant_id === id).sort((a, b) => a.run_index - b.run_index);
     for (const entry of mine) runsByArm[arm].push(buildRun({ entry, arm, spec, ident, runDir, secrets, reserveUsd }));
+    const started = new Set(runsByArm[arm].map((r) => r.run));
+    const unstarted = [];
+    for (let run = 1; run <= repeatsPlan.repeats; run++) if (!started.has(run)) unstarted.push(unstartedRun({ arm, run, ident }));
+    recordRuns.push(...[...runsByArm[arm], ...unstarted].sort((a, b) => a.run - b.run));
   }
 
   const ev = { id: ident.evalId, skill: ident.skill, invocation: 'plain' };
@@ -370,7 +397,7 @@ function buildSuite({ spec, specPath, sessions, runDir, root, limits, secrets = 
     skill: ident.skill, skillVersion: ident.skillVersion, skillHash: ident.skillHash, packageHash: ident.packageHash, evalVersion: ident.evalVersion,
     replay: { model: null, settings: { maxTurns: null, allowedTools: null, timeoutSec: meta.timeout_sec, runUsd: limits.runReserveUsd } },
   };
-  const records = evalResult.runs.map((r) => results.buildResult(r, ctx));
+  const records = recordRuns.map((r) => results.buildResult(r, ctx));
   const total = evalResult.runs.reduce((s, r) => s + (r.costUsd || 0), 0);
   const log = {
     requestedModel: null,
@@ -477,6 +504,6 @@ function produce({ spec, specPath, sessions, runDir, paths, limits, secrets = []
 
 module.exports = {
   SuiteError, REPO_ROOT, WITH, BASE, sunstonePaths, armOf, planArms, parseStream, firstStderrLine, judgeGraders, decideOutcome,
-  workingTree, isStoredIdentity, identityFor, buildRun, logFileName, buildSuite, applyBaselines, exitCodeFor, produce, isUnder,
+  workingTree, isStoredIdentity, identityFor, buildRun, unstartedRun, BUDGET_EXHAUSTED, logFileName, buildSuite, applyBaselines, exitCodeFor, produce, isUnder,
   validateBar, repeatsPlanFor, precheck,
 };

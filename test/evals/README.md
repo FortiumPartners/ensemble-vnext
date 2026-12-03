@@ -59,7 +59,8 @@ worth measuring.
 
 With `ensemble.sunstoneMetrics` true in `.claude/settings.json`, `node test/evals/framework/run-eval.js <spec>`
 also writes Sunstone's eval files in Sunstone's exact form (the harness stays dormant otherwise; with the setting
-off the only change is that every session records `cost_usd` and `num_turns` in `sessions.json`). Run commands are
+off the only change is that every session records `cost_usd`, `num_turns`, `model`, `invoked_skills` and `duration_ms`
+in `sessions.json`). Run commands are
 written without `--local`: local execution is the default and `--remote` runs write no Sunstone files.
 
 | File | Where | Committed |

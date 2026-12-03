@@ -305,6 +305,22 @@ run_stub_session() {
     grep -q '^  "cost_usd": 0.0123,$' "$OUT/s1/metadata.json"
 }
 
+@test "stub: metadata.json carries the system/init model and the skills passed to the Skill tool" {
+    stub_setup
+    STUB_MODEL=stub-model-7 STUB_SKILL=1 run_stub_session s8
+    [ "$status" -eq 0 ]
+    run jq -c '[.model, .invoked_skills]' "$OUT/s8/metadata.json"
+    [ "$output" = '["stub-model-7",["x"]]' ]
+}
+
+@test "stub: no Skill tool_use gives an empty invoked_skills list, and the default model is kept" {
+    stub_setup
+    run_stub_session s9
+    [ "$status" -eq 0 ]
+    run jq -c '[.model, .invoked_skills]' "$OUT/s9/metadata.json"
+    [ "$output" = '["stub-model-1",[]]' ]
+}
+
 @test "stub: a stream with no result line gives null for both, not 0" {
     stub_setup
     STUB_NO_RESULT=1 run_stub_session s2

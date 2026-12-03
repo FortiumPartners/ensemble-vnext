@@ -29,7 +29,8 @@
 #   Session output saved to: <output-dir>/<session-id>/
 #   - session.jsonl  - Claude's stream-json event stream (local mode); remote session info otherwise
 #   - stderr.log     - Claude's stderr (local mode)
-#   - metadata.json  - Session metadata (variant, fixture, timing, cost_usd, num_turns)
+#   - metadata.json  - Session metadata (variant, fixture, timing, cost_usd, num_turns,
+#                      model, invoked_skills)
 #   - workspace/     - Cloned fixture (if --keep)
 #
 # Environment Variables:
@@ -168,8 +169,9 @@ Output Files:
     Session output saved to: <output-dir>/<session-id>/
     - session.jsonl  - Claude's stream-json event stream (local), or remote session info
     - stderr.log     - Claude's stderr (local mode)
-    - metadata.json  - Session metadata (variant, fixture, timing, cost_usd, num_turns;
-                       the last two are null when claude reports no result line)
+    - metadata.json  - Session metadata (variant, fixture, timing, cost_usd, num_turns,
+                       model, invoked_skills; cost and turns are null when claude
+                       reports no result line, model is null with no system/init)
     - workspace/     - Cloned fixture (if --keep)
 
 Examples:
@@ -349,40 +351,74 @@ EOF
 }
 
 # extract_result_fields <session.jsonl>
-# Prints "<cost_usd> <num_turns>" from the LAST type:"result" line of claude's
-# stream, each a JSON number or "null". A missing file, a missing result line,
-# a malformed line or a non-numeric field gives null (never 0). Never fails.
+# Prints one JSON object read from claude's stream-json:
+#   {"cost_usd":..., "num_turns":..., "model":..., "invoked_skills":[...]}
+# cost_usd and num_turns come from the LAST type:"result" line (total_cost_usd,
+# else cost_usd; Sunstone's rule), model from the first system/init line that
+# names one, invoked_skills = the sorted, distinct names passed to the Skill tool.
+# A missing file, a missing result line, a malformed line or a non-numeric field
+# gives null (never 0); no Skill tool_use gives []. Never fails.
+NULL_RESULT_FIELDS='{"cost_usd":null,"num_turns":null,"model":null,"invoked_skills":[]}'
 extract_result_fields() {
-    local file="$1" line=""
+    local file="$1" fields=""
     if [[ -f "$file" ]]; then
         if command -v jq &>/dev/null; then
-            line="$(jq -R -c 'fromjson? | select(type == "object" and .type == "result")
-                | [((.total_cost_usd | numbers) // (.cost_usd | numbers) // null), ((.num_turns | numbers) // null)]' \
-                "$file" 2>/dev/null | tail -1)" || line=""
+            fields="$(jq -R -s -c '
+                [split("\n")[] | fromjson? | select(type == "object")] as $ev
+                | ([$ev[] | select(.type == "result")] | last) as $r
+                | {
+                    cost_usd: (if $r == null then null else (($r.total_cost_usd | numbers) // ($r.cost_usd | numbers) // null) end),
+                    num_turns: (if $r == null then null else (($r.num_turns | numbers) // null) end),
+                    model: ([$ev[] | select(.type == "system" and .subtype == "init") | .model | strings
+                             | gsub("^\\s+|\\s+$"; "") | select(length > 0 and length <= 200)] | first),
+                    invoked_skills: ([$ev[] | (.message | objects | .content | arrays | .[])
+                             | select(type == "object" and .type == "tool_use" and .name == "Skill")
+                             | .input | objects | (.skill // .name) | strings | select(length > 0)] | unique)
+                  }' "$file" 2>/dev/null)" || fields=""
         elif command -v node &>/dev/null; then
-            line="$(node -e '
+            fields="$(node -e '
                 const fs = require("fs");
-                let last = null;
+                let last = null, model = null;
+                const skills = new Set();
                 for (const l of fs.readFileSync(process.argv[1], "utf8").split("\n")) {
-                    try { const o = JSON.parse(l); if (o && o.type === "result") last = o; } catch (e) {}
+                    let o;
+                    try { o = JSON.parse(l); } catch (e) { continue; }
+                    if (!o || typeof o !== "object") continue;
+                    if (o.type === "result") last = o;
+                    if (model === null && o.type === "system" && o.subtype === "init" && typeof o.model === "string") {
+                        const m = o.model.trim();
+                        if (m && m.length <= 200) model = m;
+                    }
+                    const content = o.message && typeof o.message === "object" && Array.isArray(o.message.content) ? o.message.content : [];
+                    for (const b of content) {
+                        if (b && b.type === "tool_use" && b.name === "Skill" && b.input && typeof b.input === "object") {
+                            const n = b.input.skill || b.input.name;
+                            if (typeof n === "string" && n) skills.add(n);
+                        }
+                    }
                 }
                 const n = (v) => (typeof v === "number" ? v : null);
-                if (last) console.log(JSON.stringify([n(last.total_cost_usd) !== null ? n(last.total_cost_usd) : n(last.cost_usd), n(last.num_turns)]));
-            ' "$file" 2>/dev/null)" || line=""
+                console.log(JSON.stringify({
+                    cost_usd: last ? (n(last.total_cost_usd) !== null ? n(last.total_cost_usd) : n(last.cost_usd)) : null,
+                    num_turns: last ? n(last.num_turns) : null,
+                    model,
+                    invoked_skills: [...skills].sort()
+                }));
+            ' "$file" 2>/dev/null)" || fields=""
         fi
     fi
-    [[ -n "$line" ]] || line='[null,null]'
-    line="${line#[}"
-    line="${line%]}"
-    echo "${line%%,*} ${line#*,}"
+    [[ -n "$fields" ]] || fields="$NULL_RESULT_FIELDS"
+    echo "$fields"
 }
 
+# update_metadata_completion <metadata.json> <end_time> <exit_code> [<fields JSON>]
+# Merges end_time, exit_code and the fields object from extract_result_fields
+# (cost_usd, num_turns, model, invoked_skills) into metadata.json, 2-space JSON.
 update_metadata_completion() {
     local metadata_file="$1"
     local end_time="$2"
     local exit_code="$3"
-    local cost_usd="${4:-null}"
-    local num_turns="${5:-null}"
+    local fields="${4:-$NULL_RESULT_FIELDS}"
 
     if [[ -f "$metadata_file" ]]; then
         local temp_file
@@ -390,18 +426,20 @@ update_metadata_completion() {
         if command -v jq &>/dev/null; then
             jq --arg end_time "$end_time" \
                --arg exit_code "$exit_code" \
-               --argjson cost_usd "$cost_usd" \
-               --argjson num_turns "$num_turns" \
-               '. + {end_time: $end_time, exit_code: ($exit_code | tonumber), cost_usd: $cost_usd, num_turns: $num_turns}' \
+               --argjson fields "$fields" \
+               '. + {end_time: $end_time, exit_code: ($exit_code | tonumber)}
+                  + {cost_usd: $fields.cost_usd, num_turns: $fields.num_turns, model: $fields.model, invoked_skills: $fields.invoked_skills}' \
                "$metadata_file" > "$temp_file" && mv "$temp_file" "$metadata_file"
         elif command -v node &>/dev/null; then
             node -e '
                 const fs = require("fs");
-                const [f, endTime, exitCode, cost, turns] = process.argv.slice(1);
+                const [f, endTime, exitCode, fieldsText, out] = process.argv.slice(1);
                 const m = JSON.parse(fs.readFileSync(f, "utf8"));
-                Object.assign(m, { end_time: endTime, exit_code: Number(exitCode), cost_usd: JSON.parse(cost), num_turns: JSON.parse(turns) });
-                fs.writeFileSync(process.argv[6], JSON.stringify(m, null, 2) + "\n");
-            ' "$metadata_file" "$end_time" "$exit_code" "$cost_usd" "$num_turns" "$temp_file" \
+                const x = JSON.parse(fieldsText);
+                Object.assign(m, { end_time: endTime, exit_code: Number(exitCode),
+                    cost_usd: x.cost_usd, num_turns: x.num_turns, model: x.model, invoked_skills: x.invoked_skills });
+                fs.writeFileSync(out, JSON.stringify(m, null, 2) + "\n");
+            ' "$metadata_file" "$end_time" "$exit_code" "$fields" "$temp_file" \
                 && mv "$temp_file" "$metadata_file"
         else
             rm -f "$temp_file"
@@ -691,18 +729,15 @@ fi
 # line of claude's stream (local mode only; a remote output is a URL). Read under
 # set +e and never allowed to change EXIT_CODE.
 END_TIME="$(date -Iseconds)"
-COST_USD="null"
-NUM_TURNS="null"
+# Remote mode records all four as null: its output is a URL, not claude's stream
+RESULT_FIELDS='{"cost_usd":null,"num_turns":null,"model":null,"invoked_skills":null}'
 if [[ "$USE_LOCAL" == "true" ]]; then
     set +e
     RESULT_FIELDS="$(extract_result_fields "$SESSION_OUTPUT_FILE")"
     set -e
-    COST_USD="${RESULT_FIELDS%% *}"
-    NUM_TURNS="${RESULT_FIELDS#* }"
-    [[ -n "$COST_USD" ]] || COST_USD="null"
-    [[ -n "$NUM_TURNS" ]] || NUM_TURNS="null"
+    [[ -n "$RESULT_FIELDS" ]] || RESULT_FIELDS="$NULL_RESULT_FIELDS"
 fi
-update_metadata_completion "$SESSION_DIR/metadata.json" "$END_TIME" "$EXIT_CODE" "$COST_USD" "$NUM_TURNS"
+update_metadata_completion "$SESSION_DIR/metadata.json" "$END_TIME" "$EXIT_CODE" "$RESULT_FIELDS"
 
 # Cleanup workspace unless --keep specified
 if [[ "$KEEP_WORKSPACE" != "true" ]] && [[ -d "$WORKSPACE_DIR" ]]; then
