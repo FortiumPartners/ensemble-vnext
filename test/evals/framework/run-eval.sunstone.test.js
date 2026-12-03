@@ -110,13 +110,11 @@ describe('setting on', () => {
     const doc = JSON.parse(fs.readFileSync(path.join(s.runDir, 'sessions.json'), 'utf8'));
     expect(doc.variants.length).toBeLessThan(12);
     expect(doc.variants.length).toBe(2);
-    // The suite log holds a record for every planned run: the ten the cap never started are incomplete, "budget exhausted"
+    // The suite log holds a record for executed runs only: the ten the cap never started have none (Sunstone's evals/run.js)
     const files = fs.readdirSync(path.join(s.out, 'results'));
     const log = JSON.parse(fs.readFileSync(path.join(s.out, 'results', files[0]), 'utf8'));
-    expect(log.records).toHaveLength(12);
-    const exhausted = log.records.filter((r) => r.incompleteReason === 'budget exhausted');
-    expect(exhausted).toHaveLength(10);
-    for (const r of exhausted) expect(r).toMatchObject({ outcome: 'incomplete', costUsd: null });
+    expect(log.records).toHaveLength(2);
+    expect(log.records.filter((r) => r.incompleteReason === 'budget exhausted')).toHaveLength(0);
     // notRun counts every planned run not executed: the ten never started, and the two that ran unverifiable (no binary checks)
     expect(log.results[0].withSkill.notRun + log.results[0].baseline.notRun).toBe(12);
     expect(log.results[0].providerErrors).toBe(0);
