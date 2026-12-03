@@ -1,0 +1,143 @@
+{
+  "iteration": 1,
+  "criteria": [
+    {
+      "id": "FS-1",
+      "status": "met",
+      "tier1": "pass",
+      "artifact": ".trd-state/phase-coverage-in-the-checkpoint/evidence/fs1.txt",
+      "reason": "checkpoint(state,1,{commit,review,coverage}) stored coverage {unit:87.5,integration:62,reason:null} on the record alongside phase, commit, review and timestamp",
+      "cause": null,
+      "provenAt": 1,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null,
+      "kind": null,
+      "settled": null,
+      "verificationDigest": null,
+      "causeKey": null,
+      "awaiting": null
+    },
+    {
+      "id": "FS-2",
+      "status": "met",
+      "tier1": "pass",
+      "artifact": ".trd-state/phase-coverage-in-the-checkpoint/evidence/fs2.txt",
+      "reason": "the gate:verify-app schema captured from the running phase workflow requires coverage {unit, integration, reason}: unit/integration number or null within 0-100, reason string or null; both valid samples accepted, missing coverage and unit 101 / -1 rejected",
+      "cause": null,
+      "provenAt": 1,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null,
+      "kind": null,
+      "settled": null,
+      "verificationDigest": null,
+      "causeKey": null,
+      "awaiting": null
+    },
+    {
+      "id": "FS-3",
+      "status": "met",
+      "tier1": "pass",
+      "artifact": ".trd-state/phase-coverage-in-the-checkpoint/evidence/fs34.txt",
+      "reason": "phase workflow run with a stubbed gate agent returning coverage {87.5, 62, null}; the returned gate object carries that coverage unchanged",
+      "cause": null,
+      "provenAt": 1,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null,
+      "kind": null,
+      "settled": null,
+      "verificationDigest": null,
+      "causeKey": null,
+      "awaiting": null
+    },
+    {
+      "id": "FS-4",
+      "status": "met",
+      "tier1": "pass",
+      "artifact": ".trd-state/phase-coverage-in-the-checkpoint/evidence/fs34.txt",
+      "reason": "phase workflow run with a gate agent that returns nothing; gate.coverage is {unit:null, integration:null, reason:\"gate agent returned nothing\"}",
+      "cause": null,
+      "provenAt": 1,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null,
+      "kind": null,
+      "settled": null,
+      "verificationDigest": null,
+      "causeKey": null,
+      "awaiting": null
+    },
+    {
+      "id": "FS-5",
+      "status": "met",
+      "tier1": "pass",
+      "artifact": ".trd-state/phase-coverage-in-the-checkpoint/evidence/fs5.txt",
+      "reason": "implement-trd.md §5.2 (line 1468) calls checkpoint(state, N, {commit, review, coverage: parse($COVERAGE_JSON)}), with $COVERAGE_JSON documented as the JSON of the workflow gate.coverage",
+      "cause": null,
+      "provenAt": 1,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null,
+      "kind": null,
+      "settled": null,
+      "verificationDigest": null,
+      "causeKey": null,
+      "awaiting": null
+    },
+    {
+      "id": "FS-6",
+      "status": "met",
+      "tier1": "pass",
+      "artifact": ".trd-state/phase-coverage-in-the-checkpoint/evidence/fs6.txt",
+      "reason": "checkpoint() given the dead-gate value stored unit and integration as null (never 0) with the reason text",
+      "cause": null,
+      "provenAt": 1,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null,
+      "kind": null,
+      "settled": null,
+      "verificationDigest": null,
+      "causeKey": null,
+      "awaiting": null
+    },
+    {
+      "id": "FS-7",
+      "status": "met",
+      "tier1": "pass",
+      "artifact": ".trd-state/phase-coverage-in-the-checkpoint/evidence/fs7.txt",
+      "reason": "a pre-change implement.json (checkpoints without coverage) loaded, a phase-3 checkpoint with coverage was added and saved without error; the two old entries still have no coverage key, the new one has it",
+      "cause": null,
+      "provenAt": 1,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null,
+      "kind": null,
+      "settled": null,
+      "verificationDigest": null,
+      "causeKey": null,
+      "awaiting": null
+    }
+  ],
+  "gapsClosed": [
+    0
+  ],
+  "outcome": "satisfied",
+  "causes": [],
+  "exercised": [
+    {
+      "iteration": 1,
+      "ids": [
+        "FS-1",
+        "FS-2",
+        "FS-3",
+        "FS-4",
+        "FS-5",
+        "FS-6",
+        "FS-7"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "feature": "phase-coverage-in-the-checkpoint",
+  "trd": "docs/TRD/phase-coverage-in-the-checkpoint.md",
+  "closedAt": "2026-12-03T06:28:17Z",
+  "closedBy": "audit",
+  "note": null,
+  "audit": {
+    "verdict": "VERDICT: proceed with these caveats: no source supplied — fidelity and omission unchecked; the comment in checkpoint() points at the wrong line for the State File Schema (implement-state.js:399 cites implement-trd.md:1541, but the heading is at :1545); no test shows that low or missing coverage with a passing gate still completes the phase; a live verify-app returning coverage is unproven (no model session was run)",
+    "report": ".trd-state/phase-coverage-in-the-checkpoint/audit-build-report.md",
+    "auditedCommit": "5b1fb538ad3e15dc02270acfd8df1fb9d6df15a8",
+    "anchorCommit": "a6613c5830af0344fcc54954c27247ade4f2a0f9"
+  }
+}
