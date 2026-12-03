@@ -31,6 +31,9 @@ export const meta = {
 //                      passed through only because the gate prompt already carries whatever
 //                      path context it needs; this script never resolves a path itself)
 // }
+//
+// returns: { phase, tasks, gate: { verifyApp, coverage: { unit, integration, reason }, ... }, status }
+//   gate.coverage is always an object: the verify-app agent's report, or nulls plus a reason.
 // ---------------------------------------------------------------------------
 
 // Copied from audit-trd.js (ITR-B008's grounding names this as reuse, not reinvention).
@@ -233,16 +236,35 @@ const verifyResult = await agent(GATE.verifyPrompt, {
   schema: {
     type: 'object',
     additionalProperties: false,
-    required: ['status'],
+    required: ['status', 'coverage'],
     properties: {
       status: { type: 'string', enum: ['pass', 'fail'] },
       notes: { type: 'string' },
+      // Percent 0-100 as the test runner reported it; null (never 0) when it could not be
+      // measured, with the one reason covering both values. Recorded only -- no floor here.
+      coverage: {
+        type: 'object',
+        additionalProperties: false,
+        required: ['unit', 'integration', 'reason'],
+        properties: {
+          unit: { type: ['number', 'null'], minimum: 0, maximum: 100 },
+          integration: { type: ['number', 'null'], minimum: 0, maximum: 100 },
+          reason: { type: ['string', 'null'] },
+        },
+      },
     },
   },
 })
 if (!verifyResult) log('WARNING: gate:verify-app returned nothing -- treating the phase gate as failed on this stage')
 const verifyStatus = verifyResult ? verifyResult.status : 'fail'
 log(`gate: verify-app -> ${verifyStatus}`)
+// Always an object, so the command's JSON.parse never sees an empty argument. Passed through
+// as reported; range and type rules live in implement-state.js's normalizeCoverage.
+const gateCoverage = (verifyResult && verifyResult.coverage) || {
+  unit: null,
+  integration: null,
+  reason: verifyResult ? 'gate did not report coverage' : 'gate agent returned nothing',
+}
 
 // REMOVED 2026-08-18: gate:code-simplifier and gate:verify-app (post-simplify).
 //
@@ -304,6 +326,7 @@ return {
   tasks: taskList,
   gate: {
     verifyApp: verifyStatus,
+    coverage: gateCoverage,
     simplify: simplifyStatus,
     // *Reported flags distinguish "the agent ran and said this" from "the agent died and we
     // defaulted". Without them a dead reviewer's `findings: 0` is byte-identical to a clean

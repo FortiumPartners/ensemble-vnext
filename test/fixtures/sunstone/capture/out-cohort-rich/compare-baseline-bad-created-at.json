@@ -1,0 +1,16 @@
+{
+  "ok": false,
+  "reason": "baseline: every PR record needs a readable createdAt",
+  "cohortOk": false,
+  "insufficient": [],
+  "targets": [],
+  "targetsMet": false,
+  "guardrail": "unknown",
+  "guardrailBreaches": [],
+  "guardrailUnknown": [],
+  "byTier": {
+    "baseline": [],
+    "current": []
+  },
+  "met": false
+}

@@ -1,0 +1,28 @@
+{
+  "version": "4.0.0",
+  "trd_file": "docs/TRD/widget.md",
+  "strategy": "tdd",
+  "phase_cursor": 2,
+  "tasks": {
+    "TRD-001": {
+      "description": "TRD-001",
+      "phase": 1,
+      "status": "success"
+    },
+    "TRD-001-TEST": {
+      "description": "TRD-001-TEST",
+      "phase": 1,
+      "status": "success"
+    },
+    "TRD-002": {
+      "description": "TRD-002",
+      "phase": 2,
+      "status": "pending"
+    },
+    "TRD-002-TEST": {
+      "description": "TRD-002-TEST",
+      "phase": 2,
+      "status": "pending"
+    }
+  }
+}

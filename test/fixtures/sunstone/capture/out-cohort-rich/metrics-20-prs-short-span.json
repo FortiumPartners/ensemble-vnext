@@ -1,0 +1,92 @@
+{
+  "ok": true,
+  "cohort": {
+    "prCount": 20,
+    "earliestCreatedAt": "2027-02-19T18:13:38Z",
+    "latestCreatedAt": "2027-02-28T22:16:26Z",
+    "spanDays": 9,
+    "meetsMinPrs": true,
+    "meetsMinSpanDays": false,
+    "bots": [
+      "github-actions",
+      "coderabbitai",
+      "dependabot",
+      "copilot-pull-request-reviewer",
+      "renovate"
+    ]
+  },
+  "metrics": {
+    "humanApprovalsPerPr": {
+      "median": 0,
+      "p95": 2,
+      "prsWithAny": 5
+    },
+    "humanComments": {
+      "total": 38,
+      "medianPerPr": 2,
+      "p95PerPr": 4,
+      "prsWithAny": 16
+    },
+    "waitOnHumanHours": {
+      "median": 7.95,
+      "p95": 43.2,
+      "prsWithHumanResponse": 17,
+      "prsWithNoHumanResponse": 3
+    },
+    "roundsToPass": {
+      "median": 1,
+      "p95": 4,
+      "mean": 1.4,
+      "max": 4,
+      "prsCommitDataTruncated": []
+    },
+    "shareNeeding5PlusRounds": {
+      "count": 0,
+      "share": 0
+    },
+    "noiseRate": {
+      "value": null,
+      "reason": "no per-finding author-response records were supplied; the noise rate is not estimated",
+      "counts": null,
+      "presented": 0
+    },
+    "reverts": {
+      "revertPrsInCohort": 0,
+      "revertCommitsOnDefaultBranch": null
+    },
+    "incidents": {
+      "value": null,
+      "reason": "no incident count was supplied; it is never asserted"
+    },
+    "byTier": [
+      {
+        "tier": "high",
+        "prs": 6,
+        "humanApprovalsMedian": 0,
+        "roundsMedian": 0.5,
+        "waitHoursMedian": 18.175
+      },
+      {
+        "tier": "low",
+        "prs": 3,
+        "humanApprovalsMedian": 1,
+        "roundsMedian": 3,
+        "waitHoursMedian": 4.216666666666667
+      },
+      {
+        "tier": "medium",
+        "prs": 6,
+        "humanApprovalsMedian": 0,
+        "roundsMedian": 1,
+        "waitHoursMedian": 8.375
+      },
+      {
+        "tier": "untiered",
+        "prs": 5,
+        "humanApprovalsMedian": 0,
+        "roundsMedian": 2,
+        "waitHoursMedian": 7.95
+      }
+    ]
+  }
+}

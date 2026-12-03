@@ -36,6 +36,13 @@ const DEFAULT_THRESHOLDS = Object.freeze({ high: 70, medium: 40 });
 const BATCH_CAP = 200;
 const MARKER_PATH = '.trd-state/_docs-audit/last-run.json';
 const CONTRACT_PATH = '.claude/contracts/docs-audit.md';
+// The output directories of the completion-figures step (sunstone-reqs.js write): /audit-docs
+// reviews and edits nothing under them. The whole directory, not only that step's file names,
+// as the TRD (requirement-and-completion-figures-in-sunstone-form, O7) states.
+const GENERATED_REPORTS = Object.freeze([
+  /^docs\/req-traceability\//,
+  /^docs\/reports\//,
+]);
 const GENERATED_INDEXES = Object.freeze(['docs/PRD/INDEX.md', 'docs/TRD/INDEX.md']);
 const MAP_HEADING = 'Where this lives in the code';
 const DEV_AGENTS = Object.freeze([
@@ -129,6 +136,9 @@ function structureClass(text) {
 
 /** Folder proposes, structure confirms; disagreement -> loose, reported (AC-F1.2). */
 function classify(relPath, text) {
+  if (GENERATED_REPORTS.some((re) => re.test(relPath))) {
+    return { class: 'loose', folderClass: 'loose', structureClass: 'none', disagreement: false, generated: true };
+  }
   if (GENERATED_INDEXES.includes(relPath)) {
     return { class: 'loose', folderClass: relPath.startsWith('docs/PRD/') ? 'prd' : 'trd',
       structureClass: 'none', disagreement: false, generated: true };

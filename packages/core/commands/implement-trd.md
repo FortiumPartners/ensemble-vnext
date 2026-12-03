@@ -1156,12 +1156,16 @@ under `--chained` this command never owns the run's own terminator.
 
 ### 4.1 Mark phase tasks in progress (state-write-before-dispatch)
 
-Before calling `Workflow`, for every task in phase N not already `status: "success"`:
+Before calling `Workflow`, for every task of the phase GROUP (Step 4.0) not already
+`status: "success"`:
 
 ```javascript
-task.status = "in_progress";
-task.cycle_position = "implement";
+implement-state.markDispatched(state, ids);  // in_progress + implement, stamps dispatched_at,
+                                             // resets started_at / completed_at to null
 ```
+
+`dispatched_at` is the lower bound `recordResult` uses to find this attempt's rows in the dispatch
+ledger (Step 4.4); a re-dispatch of the phase (Step 4.4's retry branch) goes back through this step.
 
 Write `implement.json` (`implement-state.save()`) **before** the `Workflow` call. The
 `SubagentStop` hook (`status.js`) advances every `in_progress` task by one `CYCLE_ORDER` step
@@ -1248,8 +1252,10 @@ acceptance criterion of every task in phase N:
 </phase_verification>
 <instructions>
 Run the full test suite against files changed since the last checkpoint (git diff
-{last_checkpoint_commit_or_merge_base}). Report pass/fail counts and unit/integration
-coverage %. Read .claude/rules/constitution.md's verification_level; if any task in this
+{last_checkpoint_commit_or_merge_base}). Report pass/fail counts. Return
+coverage: {unit, integration, reason} — each value a percentage from 0 to 100 exactly as the
+test runner reported it, or null with a reason when the project reports none. Never return 0
+for a figure you do not have. Read .claude/rules/constitution.md's verification_level; if any task in this
 phase carries [LIVE] or the level is live-required/e2e-required, start the service and
 verify against a running instance — do not approve on mocked tests alone.
 Return status "pass" only when every acceptance criterion above is met.
@@ -1307,10 +1313,13 @@ the context cold.
 ### 4.4 Interpret the phase result
 
 `Workflow` returns `{ phase, tasks: [{id, status, filesChanged, filesDeleted?, error?}], gate:
-{verifyApp, simplify, review: {findings}}, status: "complete"|"failed" }`.
+{verifyApp, simplify, review: {findings}, coverage: {unit, integration, reason}}, status: "complete"|"failed" }`.
 
 For every task in the result: `implement-state.recordResult(state, id, {status, filesChanged,
-filesDeleted, error})`.
+filesDeleted, error}, {projectRoot})`. For a task that `markDispatched` stamped, `recordResult`
+takes `started_at` and `completed_at` from the dispatch ledger's measured `start` and `stop` rows
+for that task's subagent (`task:<id>`); a row it cannot find leaves that time `null`. Never write
+either time yourself.
 
 **Then branch on the state `recordResult` wrote, NEVER on the status the workflow returned.**
 They disagree exactly when it matters: the attestation check inside `recordResult` flips a
@@ -1425,7 +1434,7 @@ baseline-only failures once in the checkpoint's notes as "already failing on <ba
 retry itself (§3.4's Error Handling — retry policy is durable state and belongs to this
 command). Increment a phase-level retry counter (stored per failed task's `retry_count`,
 already incremented by `recordResult`). If every failed task's `retry_count < 3`: re-dispatch
-the **whole phase** (AC-F16.6 — "a retried phase re-runs its whole task set", including tasks
+the **whole phase** (back through Step 4.1, so `markDispatched` runs again) (AC-F16.6 — "a retried phase re-runs its whole task set", including tasks
 that succeeded on the prior attempt, since `implement-phase.js` has no partial-retry input).
 If any failed task's `retry_count >= 3`: STUCK (Step 10.1), naming the task, the phase, and
 whether the failure matches a documented risk (Step 1.6).
@@ -1437,6 +1446,15 @@ whether the failure matches a documented risk (Step 1.6).
 After a phase's `Workflow` call returns `status: "complete"` and the resolved battery is green (or was skipped):
 
 ### 5.1 Git Checkpoint — product code only
+
+**Sunstone quality gate (only with `ensemble.sunstoneMetrics` on).** Before the commit, run
+`node .claude/lib/sunstone-reqs.js gate --phase "$N" --coverage "$COVERAGE_JSON" --strategy <strategy> --unit-floor <Step 1.1 unit floor> --int-floor <Step 1.1 integration floor> --battery <green|skipped|baseline>`
+(strategy as §1.4 resolved it, `tdd` by default; floors as Step 1.1 read them; `--battery` is the
+Step 4 result). It prints one JSON line. Only `enabled: true` with a non-null `commit` changes the
+message: use that `commit` string as the commit message instead of the line below, and keep the
+printed `line` for 5.2 as `qualityGate`. `enabled: false` (the setting is off), a null `commit`
+(gate failed, or battery not green) or a gate call that errors leaves the commit message below
+exactly as it is; an error is one ISSUES line and never blocks the checkpoint.
 
 ```bash
 git add -A -- . ':(exclude).trd-state'
@@ -1460,12 +1478,22 @@ does push, but only the feature's records ref, never the branch.)
 
 ```bash
 node -e '
-  const { checkpoint, save } = require("./.claude/lib/implement-state");
-  const state = require(process.argv[1]);
-  checkpoint(state, Number(process.argv[2]), { commit: process.argv[3], review: JSON.parse(process.argv[4]) });
+  const { load, checkpoint, save } = require("./.claude/lib/implement-state");
+  const parse = (s) => { if (!s) return undefined; try { return JSON.parse(s); } catch (e) { return undefined; } };
+  const state = load(process.argv[1]);
+  checkpoint(state, Number(process.argv[2]), { commit: process.argv[3], review: parse(process.argv[4]), coverage: parse(process.argv[5]), qualityGate: process.argv[6] });
   save(process.argv[1], state);
-' ".trd-state/<trd-name>/implement.json" "$N" "$COMMIT_SHA" "$REVIEW_JSON"
+' ".trd-state/<trd-name>/implement.json" "$N" "$COMMIT_SHA" "$REVIEW_JSON" "$COVERAGE_JSON" "$QUALITY_GATE_LINE"
 ```
+
+`$QUALITY_GATE_LINE` is the gate's printed `line` from 5.1 when the setting is on, and empty
+otherwise; an empty one leaves the checkpoint record without a `quality_gate` field.
+
+`$COVERAGE_JSON` is the JSON of the workflow's `gate.coverage` (`$REVIEW_JSON` likewise of
+`gate.review`). An empty or unparsable argument never aborts the checkpoint: a bad coverage
+argument leaves `checkpoint()` to record nulls with its default reason, a bad review one is
+stored as `null`. The state file is read with `load()`, not `require()`, because `require`
+treats a path starting `.trd-state/` as a package name and fails.
 
 Advance `phase_cursor`.
 
@@ -1553,8 +1581,9 @@ the durable companion to `implement.json` — state records *what* happened, the
       "retry_count": 0,
       "files_changed": [],
       "commit": "sha or null",
-      "started_at": "ISO8601 or null",
-      "completed_at": "ISO8601 or null"
+      "dispatched_at": "ISO8601 - set by markDispatched (Step 4.1) before each dispatch",
+      "started_at": "ISO8601 or null - the task subagent's ledger start row",
+      "completed_at": "ISO8601 or null - its ledger stop row, on success"
     }
   },
   "checkpoints": [
@@ -1562,6 +1591,7 @@ the durable companion to `implement.json` — state records *what* happened, the
       "phase": 1,
       "commit": "sha",
       "review": { "findings": 0 },
+      "coverage": { "unit": 87.5, "integration": 62, "reason": null },
       "timestamp": "ISO8601"
     }
   ],
@@ -1598,6 +1628,8 @@ the durable companion to `implement.json` — state records *what* happened, the
   }
 }
 ```
+
+**On `checkpoints[].coverage`:** the unit and integration percentages the phase gate reported, as the test runner printed them; a figure the project does not report is `null` with a `reason`. Checkpoints written before this field existed either lack it or carry an ad-hoc `{unit, integration}` with no `reason`, written as a fraction from 0 to 1 (`0.959` meant 95.9%) and with `0` standing for "not measured"; a reader must not treat those as percentages (no `reason` key marks them).
 
 **On `functional_verification` (present whenever verification runs — i.e. absent
 `--no-verify` — FV-B005):**
@@ -2473,6 +2505,25 @@ The records are not pushed here: every `record-ref.js write` (Step 5.3 and the f
 pushes the feature's records ref itself. This push is the branch's product code only.
 
 Under `--shipping` (§3.7) skip this push entirely and go on to the readout (or the RETURN line). The RETURN line still waits for §7.2's review result and its pathspec commit.
+
+**Sunstone completion reports (only with `ensemble.sunstoneMetrics` on, not under `--chained`).**
+Before the push, and only when the held-back close below will be attempted (`audit.return` is
+`passed, close deferred` and one of its two conditions holds), write and commit the two reports:
+
+```bash
+node .claude/lib/sunstone-reqs.js write --trd <trd> --run-tests --suite-result <PASS|FAIL|NONE> --suite-command "<battery command>" --state-dir .trd-state/<feature>
+```
+
+`--suite-result` comes from running the battery command Step 4 resolved once more, now, on the
+tree as it stands (the end-of-run review, audit and verification fixes landed after the last phase
+gate, so that gate's result is stale): `PASS` when green or failing only on tests already failing
+on the base branch, `FAIL` when red, `NONE` (and nothing run) when no battery resolves. The command
+prints JSON; with the setting off it writes nothing
+(`written: false`). When it wrote, commit only the two `docs/` files it names, by pathspec, never
+a `.trd-state/` path: `git add -- <traceability> <completion>` then
+`git commit -m "docs(<feature>): requirement traceability and completion reports"`. A failed `write` or
+commit is one ISSUES line and never changes the close or the banner. Reports go before the push so
+the close anchors after the report commit.
 
 ```bash
 git push -u origin {branch_name}

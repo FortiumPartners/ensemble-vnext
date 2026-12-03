@@ -23,6 +23,16 @@
       "description": "Auto-formats files touched by Edit/Write/MultiEdit using project-detected formatters."
     },
     {
+      "file": "usage-telemetry.js",
+      "event": "PostToolUse",
+      "matcher": "Skill|Task|Agent",
+      "order": 2,
+      "timeout": 5,
+      "registration": "command",
+      "shippable": true,
+      "description": "Appends one {ts, session_id, kind, name} line per skill or agent use to `.ensemble/telemetry/usage.jsonl` (Sunstone form); only when `ensemble.sunstoneMetrics` is true, `ENSEMBLE_TELEMETRY=1` or `.ensemble/telemetry/enabled` exists. Also the writer of command lines for router.py."
+    },
+    {
       "file": "dispatch-ledger.js",
       "event": "SubagentStart",
       "matcher": "",
@@ -84,6 +94,16 @@
       "registration": "command",
       "shippable": true,
       "description": "Auto-loads in-flight TRD/PRD state from `.trd-state/current.json` into session context."
+    },
+    {
+      "file": "command-log.js",
+      "event": "SessionEnd",
+      "matcher": "",
+      "order": 1,
+      "timeout": 5,
+      "registration": "command",
+      "shippable": true,
+      "description": "Closes the open command run in the persistent command log (`.trd-state/_command-log.jsonl`) as cancelled when the session ends; writes one log line, commits nothing."
     },
     {
       "file": "runtime-refresh.sh",

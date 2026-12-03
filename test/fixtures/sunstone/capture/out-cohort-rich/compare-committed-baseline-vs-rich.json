@@ -1,0 +1,106 @@
+{
+  "ok": true,
+  "cohortOk": true,
+  "insufficient": [],
+  "targets": [
+    {
+      "id": "rounds-to-pass",
+      "metric": "roundsToPass.median",
+      "requiredReduction": 0.3,
+      "baseline": 0,
+      "current": 1,
+      "achievedReduction": null,
+      "met": false,
+      "reason": "baseline-is-zero-current-is-higher"
+    },
+    {
+      "id": "prs-needing-5-plus-rounds",
+      "metric": "shareNeeding5PlusRounds.share",
+      "requiredReduction": 0.5,
+      "baseline": 0,
+      "current": 0.05970149253731343,
+      "achievedReduction": null,
+      "met": false,
+      "reason": "baseline-is-zero-current-is-higher"
+    },
+    {
+      "id": "noise-rate",
+      "metric": "noiseRate.value",
+      "requiredReduction": 0.3,
+      "baseline": null,
+      "current": 0.4375,
+      "achievedReduction": null,
+      "met": false,
+      "reason": "baseline-value-unavailable"
+    },
+    {
+      "id": "human-approvals-median",
+      "metric": "humanApprovalsPerPr.median",
+      "requiredReduction": null,
+      "baseline": 0,
+      "current": 1,
+      "achievedReduction": null,
+      "met": false,
+      "reason": "baseline-is-zero-current-is-higher"
+    },
+    {
+      "id": "wait-on-human-p95",
+      "metric": "waitOnHumanHours.p95",
+      "requiredReduction": null,
+      "baseline": 362.19944444444445,
+      "current": 26.5,
+      "achievedReduction": 0.926835889986947,
+      "met": true
+    }
+  ],
+  "targetsMet": false,
+  "guardrail": "failed",
+  "guardrailBreaches": [
+    {
+      "metric": "revertPrsInCohort",
+      "baseline": 1,
+      "current": 4
+    }
+  ],
+  "guardrailUnknown": [
+    {
+      "metric": "incidents",
+      "baseline": null,
+      "current": 2
+    }
+  ],
+  "byTier": {
+    "baseline": [],
+    "current": [
+      {
+        "tier": "high",
+        "prs": 14,
+        "humanApprovalsMedian": 0,
+        "roundsMedian": 3,
+        "waitHoursMedian": 7.233333333333333
+      },
+      {
+        "tier": "low",
+        "prs": 16,
+        "humanApprovalsMedian": 1,
+        "roundsMedian": 0,
+        "waitHoursMedian": 3
+      },
+      {
+        "tier": "medium",
+        "prs": 20,
+        "humanApprovalsMedian": 1,
+        "roundsMedian": 1.5,
+        "waitHoursMedian": 4.325
+      },
+      {
+        "tier": "untiered",
+        "prs": 17,
+        "humanApprovalsMedian": 1,
+        "roundsMedian": 1,
+        "waitHoursMedian": 10.583333333333334
+      }
+    ]
+  },
+  "met": false
+}

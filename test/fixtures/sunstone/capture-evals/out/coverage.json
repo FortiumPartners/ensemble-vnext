@@ -1,0 +1,1291 @@
+{
+  "rows": [
+    {
+      "skill": "a11y-perf-checks",
+      "packages": [
+        "e2e-testing"
+      ],
+      "status": "evaluated",
+      "evalId": "a11y-perf-checks",
+      "runtimes": [
+        "claude",
+        "pi"
+      ]
+    },
+    {
+      "skill": "act-local-ci",
+      "packages": [
+        "git"
+      ],
+      "status": "evaluated",
+      "evalId": "act-local-ci",
+      "runtimes": [
+        "claude"
+      ]
+    },
+    {
+      "skill": "adapter-ci-local-act",
+      "packages": [
+        "git"
+      ],
+      "status": "exempt",
+      "reason": "Toolchain/workflow adapter loaded by the resolver (adapter.yaml capabilities), not invoked by name; it has no model-driven behavior to eval on its own."
+    },
+    {
+      "skill": "adapter-container-deploy-docker-kubectl",
+      "packages": [
+        "infrastructure"
+      ],
+      "status": "exempt",
+      "reason": "Toolchain/workflow adapter loaded by the resolver (adapter.yaml capabilities), not invoked by name; it has no model-driven behavior to eval on its own."
+    },
+    {
+      "skill": "adapter-e2e-quality-playwright",
+      "packages": [
+        "e2e-testing"
+      ],
+      "status": "exempt",
+      "reason": "Toolchain/workflow adapter loaded by the resolver (adapter.yaml capabilities), not invoked by name; it has no model-driven behavior to eval on its own."
+    },
+    {
+      "skill": "adapter-host-azure-devops",
+      "packages": [
+        "infrastructure"
+      ],
+      "status": "exempt",
+      "reason": "Toolchain/workflow adapter loaded by the resolver (adapter.yaml capabilities), not invoked by name; it has no model-driven behavior to eval on its own."
+    },
+    {
+      "skill": "adapter-host-github",
+      "packages": [
+        "git"
+      ],
+      "status": "exempt",
+      "reason": "Toolchain/workflow adapter loaded by the resolver (adapter.yaml capabilities), not invoked by name; it has no model-driven behavior to eval on its own."
+    },
+    {
+      "skill": "adapter-iac-terraform",
+      "packages": [
+        "infrastructure"
+      ],
+      "status": "exempt",
+      "reason": "Toolchain/workflow adapter loaded by the resolver (adapter.yaml capabilities), not invoked by name; it has no model-driven behavior to eval on its own."
+    },
+    {
+      "skill": "adapter-lint-reviewdog",
+      "packages": [
+        "development"
+      ],
+      "status": "exempt",
+      "reason": "Toolchain/workflow adapter loaded by the resolver (adapter.yaml capabilities), not invoked by name; it has no model-driven behavior to eval on its own."
+    },
+    {
+      "skill": "adapter-package-runner-npm",
+      "packages": [
+        "core"
+      ],
+      "status": "exempt",
+      "reason": "Toolchain/workflow adapter loaded by the resolver (adapter.yaml capabilities), not invoked by name; it has no model-driven behavior to eval on its own."
+    },
+    {
+      "skill": "adapter-platform-cloud-aws",
+      "packages": [
+        "infrastructure"
+      ],
+      "status": "exempt",
+      "reason": "Toolchain/workflow adapter loaded by the resolver (adapter.yaml capabilities), not invoked by name; it has no model-driven behavior to eval on its own."
+    },
+    {
+      "skill": "adapter-review-coderabbit",
+      "packages": [
+        "quality"
+      ],
+      "status": "exempt",
+      "reason": "Toolchain/workflow adapter loaded by the resolver (adapter.yaml capabilities), not invoked by name; it has no model-driven behavior to eval on its own."
+    },
+    {
+      "skill": "adapter-test-runner-default",
+      "packages": [
+        "development"
+      ],
+      "status": "exempt",
+      "reason": "Toolchain/workflow adapter loaded by the resolver (adapter.yaml capabilities), not invoked by name; it has no model-driven behavior to eval on its own."
+    },
+    {
+      "skill": "adapter-tracker-azure-boards",
+      "packages": [
+        "infrastructure"
+      ],
+      "status": "exempt",
+      "reason": "Toolchain/workflow adapter loaded by the resolver (adapter.yaml capabilities), not invoked by name; it has no model-driven behavior to eval on its own."
+    },
+    {
+      "skill": "adapter-tracker-beads",
+      "packages": [
+        "development"
+      ],
+      "status": "exempt",
+      "reason": "Toolchain/workflow adapter loaded by the resolver (adapter.yaml capabilities), not invoked by name; it has no model-driven behavior to eval on its own."
+    },
+    {
+      "skill": "adapter-tracker-jira",
+      "packages": [
+        "infrastructure"
+      ],
+      "status": "exempt",
+      "reason": "Toolchain/workflow adapter loaded by the resolver (adapter.yaml capabilities), not invoked by name; it has no model-driven behavior to eval on its own."
+    },
+    {
+      "skill": "adapter-tracker-kata",
+      "packages": [
+        "development"
+      ],
+      "status": "exempt",
+      "reason": "Toolchain/workflow adapter loaded by the resolver (adapter.yaml capabilities), not invoked by name; it has no model-driven behavior to eval on its own."
+    },
+    {
+      "skill": "adapter-workflow-git-town",
+      "packages": [
+        "git"
+      ],
+      "status": "exempt",
+      "reason": "Toolchain/workflow adapter loaded by the resolver (adapter.yaml capabilities), not invoked by name; it has no model-driven behavior to eval on its own."
+    },
+    {
+      "skill": "adapter-workflow-plain-git",
+      "packages": [
+        "git"
+      ],
+      "status": "exempt",
+      "reason": "Toolchain/workflow adapter loaded by the resolver (adapter.yaml capabilities), not invoked by name; it has no model-driven behavior to eval on its own."
+    },
+    {
+      "skill": "adapter-worktree-plain-git",
+      "packages": [
+        "git"
+      ],
+      "status": "exempt",
+      "reason": "Toolchain/workflow adapter loaded by the resolver (adapter.yaml capabilities), not invoked by name; it has no model-driven behavior to eval on its own."
+    },
+    {
+      "skill": "ai-readiness-diagnostic-report",
+      "packages": [
+        "assessment"
+      ],
+      "status": "evaluated",
+      "evalId": "ai-readiness-diagnostic-report",
+      "runtimes": [
+        "claude"
+      ]
+    },
+    {
+      "skill": "anthropic",
+      "packages": [
+        "ai"
+      ],
+      "status": "evaluated",
+      "evalId": "anthropic",
+      "runtimes": [
+        "claude",
+        "pi"
+      ]
+    },
+    {
+      "skill": "architecture-overview-report",
+      "packages": [
+        "assessment"
+      ],
+      "status": "evaluated",
+      "evalId": "architecture-overview-report",
+      "runtimes": [
+        "claude"
+      ]
+    },
+    {
+      "skill": "assess-ai-readiness",
+      "packages": [
+        "assessment"
+      ],
+      "status": "evaluated",
+      "evalId": "assess-ai-readiness",
+      "runtimes": [
+        "claude"
+      ]
+    },
+    {
+      "skill": "assess-architect",
+      "packages": [
+        "assessment"
+      ],
+      "status": "evaluated",
+      "evalId": "assess-architect",
+      "runtimes": [
+        "claude"
+      ]
+    },
+    {
+      "skill": "assess-cicd",
+      "packages": [
+        "assessment"
+      ],
+      "status": "evaluated",
+      "evalId": "assess-cicd",
+      "runtimes": [
+        "claude"
+      ]
+    },
+    {
+      "skill": "assess-code-quality",
+      "packages": [
+        "assessment"
+      ],
+      "status": "evaluated",
+      "evalId": "assess-code-quality",
+      "runtimes": [
+        "claude"
+      ]
+    },
+    {
+      "skill": "assess-config",
+      "packages": [
+        "assessment"
+      ],
+      "status": "evaluated",
+      "evalId": "assess-config",
+      "runtimes": [
+        "claude"
+      ]
+    },
+    {
+      "skill": "assess-purpose",
+      "packages": [
+        "assessment"
+      ],
+      "status": "evaluated",
+      "evalId": "assess-purpose",
+      "runtimes": [
+        "claude"
+      ]
+    },
+    {
+      "skill": "assess-repo",
+      "packages": [
+        "assessment"
+      ],
+      "status": "evaluated",
+      "evalId": "assess-repo",
+      "runtimes": [
+        "claude"
+      ]
+    },
+    {
+      "skill": "assess-security",
+      "packages": [
+        "assessment"
+      ],
+      "status": "evaluated",
+      "evalId": "assess-security",
+      "runtimes": [
+        "claude"
+      ]
+    },
+    {
+      "skill": "assess-team",
+      "packages": [
+        "assessment"
+      ],
+      "status": "evaluated",
+      "evalId": "assess-team",
+      "runtimes": [
+        "claude"
+      ]
+    },
+    {
+      "skill": "assess-team-dimension",
+      "packages": [
+        "assessment"
+      ],
+      "status": "exempt",
+      "reason": "Worker skill dispatched only by assess-team (six parallel dimension runs); its six output files, scores and caps are checked by the assess-team eval, so a standalone eval would duplicate that one."
+    },
+    {
+      "skill": "assess-testing",
+      "packages": [
+        "assessment"
+      ],
+      "status": "evaluated",
+      "evalId": "assess-testing",
+      "runtimes": [
+        "claude"
+      ]
+    },
+    {
+      "skill": "assessment-report-suite",
+      "packages": [
+        "assessment"
+      ],
+      "status": "evaluated",
+      "evalId": "assessment-report-suite",
+      "runtimes": [
+        "claude"
+      ]
+    },
+    {
+      "skill": "assessment-scoring-conflation-audit",
+      "packages": [
+        "assessment"
+      ],
+      "status": "evaluated",
+      "evalId": "assessment-scoring-conflation-audit",
+      "runtimes": [
+        "claude"
+      ]
+    },
+    {
+      "skill": "aws",
+      "packages": [
+        "infrastructure"
+      ],
+      "status": "evaluated",
+      "evalId": "aws",
+      "runtimes": [
+        "claude",
+        "pi"
+      ]
+    },
+    {
+      "skill": "blazor",
+      "packages": [
+        "blazor"
+      ],
+      "status": "evaluated",
+      "evalId": "blazor",
+      "runtimes": [
+        "claude",
+        "pi"
+      ]
+    },
+    {
+      "skill": "changelog-generator",
+      "packages": [
+        "git"
+      ],
+      "status": "evaluated",
+      "evalId": "changelog-generator",
+      "runtimes": [
+        "claude"
+      ]
+    },
+    {
+      "skill": "completion-verification",
+      "packages": [
+        "development"
+      ],
+      "status": "evaluated",
+      "evalId": "completion-verification",
+      "runtimes": [
+        "claude"
+      ]
+    },
+    {
+      "skill": "detect-stack",
+      "packages": [
+        "core"
+      ],
+      "status": "evaluated",
+      "evalId": "detect-stack",
+      "runtimes": [
+        "claude"
+      ]
+    },
+    {
+      "skill": "dotnet",
+      "packages": [
+        "dotnet"
+      ],
+      "status": "evaluated",
+      "evalId": "dotnet",
+      "runtimes": [
+        "claude",
+        "pi"
+      ]
+    },
+    {
+      "skill": "ensemble-analyze-complexity",
+      "packages": [
+        "development"
+      ],
+      "status": "evaluated",
+      "evalId": "ensemble-analyze-complexity",
+      "runtimes": [
+        "claude"
+      ]
+    },
+    {
+      "skill": "ensemble-analyze-requirements",
+      "packages": [
+        "development"
+      ],
+      "status": "evaluated",
+      "evalId": "ensemble-analyze-requirements",
+      "runtimes": [
+        "claude"
+      ]
+    },
+    {
+      "skill": "ensemble-assess",
+      "packages": [
+        "assessment"
+      ],
+      "status": "exempt",
+      "reason": "Pure keyword dispatcher (repo, team, config, report, repo --only <dimension>) that loads another assessment skill and re-implements none of its logic; the target skills have or need their own evals."
+    },
+    {
+      "skill": "ensemble-author-playwright-tests",
+      "packages": [
+        "e2e-testing"
+      ],
+      "status": "exempt",
+      "reason": "An interactive session with a QA engineer that runs each test against a live QA environment and syncs results to Azure DevOps test plans and tasks, so it cannot run non-interactively or offline and its outputs live in an external service."
+    },
+    {
+      "skill": "ensemble-beads-build",
+      "packages": [
+        "development"
+      ],
+      "status": "evaluated",
+      "evalId": "ensemble-beads-build",
+      "runtimes": [
+        "claude"
+      ]
+    },
+    {
+      "skill": "ensemble-beads-build-wave",
+      "packages": [
+        "development"
+      ],
+      "status": "evaluated",
+      "evalId": "ensemble-beads-build-wave",
+      "runtimes": [
+        "claude"
+      ]
+    },
+    {
+      "skill": "ensemble-check-binding-drift",
+      "packages": [
+        "product"
+      ],
+      "status": "evaluated",
+      "evalId": "ensemble-check-binding-drift",
+      "runtimes": [
+        "claude"
+      ]
+    },
+    {
+      "skill": "ensemble-check-feature-drift",
+      "packages": [
+        "product"
+      ],
+      "status": "evaluated",
+      "evalId": "ensemble-check-feature-drift",
+      "runtimes": [
+        "claude"
+      ]
+    },
+    {
+      "skill": "ensemble-configure-team",
+      "packages": [
+        "development"
+      ],
+      "status": "evaluated",
+      "evalId": "ensemble-configure-team",
+      "runtimes": [
+        "claude"
+      ]
+    },
+    {
+      "skill": "ensemble-create-prd",
+      "packages": [
+        "product"
+      ],
+      "status": "evaluated",
+      "evalId": "ensemble-create-prd",
+      "runtimes": [
+        "claude",
+        "pi"
+      ]
+    },
+    {
+      "skill": "ensemble-create-trd",
+      "packages": [
+        "development"
+      ],
+      "status": "evaluated",
+      "evalId": "ensemble-create-trd",
+      "runtimes": [
+        "claude"
+      ]
+    },
+    {
+      "skill": "ensemble-discover-standards",
+      "packages": [
+        "core"
+      ],
+      "status": "evaluated",
+      "evalId": "ensemble-discover-standards",
+      "runtimes": [
+        "claude",
+        "pi"
+      ]
+    },
+    {
+      "skill": "ensemble-feature",
+      "packages": [
+        "development"
+      ],
+      "status": "exempt",
+      "reason": "Pure dispatcher that only builds a /ensemble:new-feature invocation and then hands off to the ensemble-new-feature stage machine (run state, PRD/TRD, beads, PR stages), so it produces no artifact of its own that an offline script can check."
+    },
+    {
+      "skill": "ensemble-fix-issue",
+      "packages": [
+        "development"
+      ],
+      "status": "evaluated",
+      "evalId": "ensemble-fix-issue",
+      "runtimes": [
+        "claude"
+      ]
+    },
+    {
+      "skill": "ensemble-fold-prompt",
+      "packages": [
+        "core"
+      ],
+      "status": "evaluated",
+      "evalId": "ensemble-fold-prompt",
+      "runtimes": [
+        "claude"
+      ]
+    },
+    {
+      "skill": "ensemble-generate-feature-tests",
+      "packages": [
+        "product"
+      ],
+      "status": "evaluated",
+      "evalId": "ensemble-generate-feature-tests",
+      "runtimes": [
+        "claude"
+      ]
+    },
+    {
+      "skill": "ensemble-generate-reqnroll-bindings",
+      "packages": [
+        "product"
+      ],
+      "status": "evaluated",
+      "evalId": "ensemble-generate-reqnroll-bindings",
+      "runtimes": [
+        "claude"
+      ]
+    },
+    {
+      "skill": "ensemble-implement-bead",
+      "packages": [
+        "development"
+      ],
+      "status": "evaluated",
+      "evalId": "ensemble-implement-bead",
+      "runtimes": [
+        "claude"
+      ]
+    },
+    {
+      "skill": "ensemble-implement-trd-tasks",
+      "packages": [
+        "development"
+      ],
+      "status": "evaluated",
+      "evalId": "ensemble-implement-trd-tasks-plan",
+      "runtimes": [
+        "claude"
+      ]
+    },
+    {
+      "skill": "ensemble-inject-standards",
+      "packages": [
+        "core"
+      ],
+      "status": "evaluated",
+      "evalId": "ensemble-inject-standards",
+      "runtimes": [
+        "claude"
+      ]
+    },
+    {
+      "skill": "ensemble-issue",
+      "packages": [
+        "development"
+      ],
+      "status": "exempt",
+      "reason": "Pure keyword router that only hands off to the fix-issue and list-issue skills (which need br/bv, gh and a live issue run); its only own behaviour is a keyword-table print on no match, so there is nothing script-checkable that is not the delegated skills' behaviour."
+    },
+    {
+      "skill": "ensemble-list-issue",
+      "packages": [
+        "development"
+      ],
+      "status": "evaluated",
+      "evalId": "ensemble-list-issue",
+      "runtimes": [
+        "claude"
+      ]
+    },
+    {
+      "skill": "ensemble-new-feature",
+      "packages": [
+        "development"
+      ],
+      "status": "evaluated",
+      "evalId": "ensemble-new-feature",
+      "runtimes": [
+        "claude"
+      ]
+    },
+    {
+      "skill": "ensemble-onboard",
+      "packages": [
+        "development"
+      ],
+      "status": "evaluated",
+      "evalId": "ensemble-onboard",
+      "runtimes": [
+        "claude"
+      ]
+    },
+    {
+      "skill": "ensemble-pr-merge",
+      "packages": [
+        "git"
+      ],
+      "status": "evaluated",
+      "evalId": "ensemble-pr-merge",
+      "runtimes": [
+        "claude"
+      ]
+    },
+    {
+      "skill": "ensemble-prd",
+      "packages": [
+        "product"
+      ],
+      "status": "evaluated",
+      "evalId": "ensemble-prd",
+      "runtimes": [
+        "claude"
+      ]
+    },
+    {
+      "skill": "ensemble-refine-prd",
+      "packages": [
+        "product"
+      ],
+      "status": "evaluated",
+      "evalId": "ensemble-refine-prd",
+      "runtimes": [
+        "claude",
+        "pi"
+      ]
+    },
+    {
+      "skill": "ensemble-refine-trd",
+      "packages": [
+        "development"
+      ],
+      "status": "evaluated",
+      "evalId": "ensemble-refine-trd",
+      "runtimes": [
+        "claude"
+      ]
+    },
+    {
+      "skill": "ensemble-reinstall-plugins",
+      "packages": [
+        "core"
+      ],
+      "status": "evaluated",
+      "evalId": "ensemble-reinstall-plugins",
+      "runtimes": [
+        "claude"
+      ]
+    },
+    {
+      "skill": "ensemble-release",
+      "packages": [
+        "git"
+      ],
+      "status": "exempt",
+      "reason": "Orchestrates a real release: deploys to staging and canary-then-100% production through a deployment orchestrator, monitors live error rate and health checks, publishes a GitHub release and can roll production back, none of which a stub can stand in for honestly, and --dry-run is documented as a future enhancement."
+    },
+    {
+      "skill": "ensemble-reqnroll",
+      "packages": [
+        "product"
+      ],
+      "status": "exempt",
+      "reason": "Pure keyword dispatcher (features, feature-drift, bindings, binding-drift, tdd) that reads and follows a sibling command's SKILL.md and re-implements none of it; each target has or needs its own eval, and the only own behaviour is printing a keyword table on no match."
+    },
+    {
+      "skill": "ensemble-reqnroll-tdd",
+      "packages": [
+        "product"
+      ],
+      "status": "exempt",
+      "reason": "Its core is a red-then-green gate that builds and runs a .NET xUnit project (dotnet restore needs the NuGet network) while delegating to two other agents, so nothing offline and deterministic remains to check beyond what the ensemble-generate-reqnroll-bindings and reqnroll evals already cover."
+    },
+    {
+      "skill": "ensemble-requirement-status",
+      "packages": [
+        "development"
+      ],
+      "status": "evaluated",
+      "evalId": "ensemble-requirement-status",
+      "runtimes": [
+        "claude"
+      ]
+    },
+    {
+      "skill": "ensemble-retro",
+      "packages": [
+        "development"
+      ],
+      "status": "evaluated",
+      "evalId": "ensemble-retro",
+      "runtimes": [
+        "claude"
+      ]
+    },
+    {
+      "skill": "ensemble-sessionlog",
+      "packages": [
+        "core"
+      ],
+      "status": "evaluated",
+      "evalId": "ensemble-sessionlog",
+      "runtimes": [
+        "claude"
+      ]
+    },
+    {
+      "skill": "ensemble-standards",
+      "packages": [
+        "core"
+      ],
+      "status": "exempt",
+      "reason": "Pure keyword dispatcher (discover, inject, fold) that hands off to the sibling standards commands and re-implements none of their phases; the targets have or need their own evals and the only own behaviour is a keyword-table print on no match."
+    },
+    {
+      "skill": "ensemble-trd",
+      "packages": [
+        "development"
+      ],
+      "status": "exempt",
+      "reason": "Pure keyword dispatcher over the TRD-adjacent commands (create, refine, implement, analyze, complexity, validate, verify, status, graph) that forwards to the sibling SKILL.md and re-implements none of it; each target has or needs its own eval and the only own behaviour is a keyword-table print on no match."
+    },
+    {
+      "skill": "ensemble-trd-dependency-graph",
+      "packages": [
+        "development"
+      ],
+      "status": "evaluated",
+      "evalId": "ensemble-trd-dependency-graph",
+      "runtimes": [
+        "claude"
+      ]
+    },
+    {
+      "skill": "ensemble-validate-requirements",
+      "packages": [
+        "development"
+      ],
+      "status": "evaluated",
+      "evalId": "ensemble-validate-requirements",
+      "runtimes": [
+        "claude"
+      ]
+    },
+    {
+      "skill": "ensemble-verify-requirements",
+      "packages": [
+        "development"
+      ],
+      "status": "evaluated",
+      "evalId": "ensemble-verify-requirements",
+      "runtimes": [
+        "claude"
+      ]
+    },
+    {
+      "skill": "exunit",
+      "packages": [
+        "exunit"
+      ],
+      "status": "evaluated",
+      "evalId": "exunit",
+      "runtimes": [
+        "claude"
+      ]
+    },
+    {
+      "skill": "flake-reproduction",
+      "packages": [
+        "quality"
+      ],
+      "status": "evaluated",
+      "evalId": "flake-reproduction",
+      "runtimes": [
+        "claude"
+      ]
+    },
+    {
+      "skill": "flyio",
+      "packages": [
+        "infrastructure"
+      ],
+      "status": "evaluated",
+      "evalId": "flyio",
+      "runtimes": [
+        "claude",
+        "pi"
+      ]
+    },
+    {
+      "skill": "git-town",
+      "packages": [
+        "git"
+      ],
+      "status": "evaluated",
+      "evalId": "git-town",
+      "runtimes": [
+        "claude"
+      ]
+    },
+    {
+      "skill": "helm",
+      "packages": [
+        "infrastructure"
+      ],
+      "status": "evaluated",
+      "evalId": "helm",
+      "runtimes": [
+        "claude",
+        "pi"
+      ]
+    },
+    {
+      "skill": "implement-trd-tasks-reference",
+      "packages": [
+        "development"
+      ],
+      "status": "exempt",
+      "reason": "On-demand reference (sections 1-7) that /ensemble:implement-trd-tasks reads on pointer, explicitly 'not a standalone workflow', so it has no behaviour of its own to run; its rules are exercised only through the commands that read it."
+    },
+    {
+      "skill": "incident-triage",
+      "packages": [
+        "quality"
+      ],
+      "status": "evaluated",
+      "evalId": "incident-triage",
+      "runtimes": [
+        "claude"
+      ]
+    },
+    {
+      "skill": "jest",
+      "packages": [
+        "jest"
+      ],
+      "status": "evaluated",
+      "evalId": "jest",
+      "runtimes": [
+        "claude"
+      ]
+    },
+    {
+      "skill": "jira",
+      "packages": [
+        "infrastructure"
+      ],
+      "status": "evaluated",
+      "evalId": "jira",
+      "runtimes": [
+        "claude",
+        "pi"
+      ]
+    },
+    {
+      "skill": "kubernetes",
+      "packages": [
+        "infrastructure"
+      ],
+      "status": "evaluated",
+      "evalId": "kubernetes",
+      "runtimes": [
+        "claude",
+        "pi"
+      ]
+    },
+    {
+      "skill": "langgraph",
+      "packages": [
+        "ai"
+      ],
+      "status": "evaluated",
+      "evalId": "langgraph",
+      "runtimes": [
+        "claude",
+        "pi"
+      ]
+    },
+    {
+      "skill": "linear",
+      "packages": [
+        "infrastructure"
+      ],
+      "status": "evaluated",
+      "evalId": "linear",
+      "runtimes": [
+        "claude",
+        "pi"
+      ]
+    },
+    {
+      "skill": "local-ci-gate",
+      "packages": [
+        "development"
+      ],
+      "status": "evaluated",
+      "evalId": "local-ci-gate",
+      "runtimes": [
+        "claude"
+      ]
+    },
+    {
+      "skill": "nestjs",
+      "packages": [
+        "nestjs"
+      ],
+      "status": "evaluated",
+      "evalId": "nestjs",
+      "runtimes": [
+        "claude",
+        "pi"
+      ]
+    },
+    {
+      "skill": "openai",
+      "packages": [
+        "ai"
+      ],
+      "status": "evaluated",
+      "evalId": "openai",
+      "runtimes": [
+        "claude",
+        "pi"
+      ]
+    },
+    {
+      "skill": "perplexity",
+      "packages": [
+        "ai"
+      ],
+      "status": "evaluated",
+      "evalId": "perplexity",
+      "runtimes": [
+        "claude",
+        "pi"
+      ]
+    },
+    {
+      "skill": "phoenix",
+      "packages": [
+        "phoenix"
+      ],
+      "status": "evaluated",
+      "evalId": "phoenix",
+      "runtimes": [
+        "claude",
+        "pi"
+      ]
+    },
+    {
+      "skill": "pr-merge-trace",
+      "packages": [
+        "development"
+      ],
+      "status": "evaluated",
+      "evalId": "pr-merge-trace",
+      "runtimes": [
+        "claude"
+      ]
+    },
+    {
+      "skill": "pr-review-cycle",
+      "packages": [
+        "development"
+      ],
+      "status": "evaluated",
+      "evalId": "pr-review-cycle",
+      "runtimes": [
+        "claude"
+      ]
+    },
+    {
+      "skill": "pr-review-eval",
+      "packages": [
+        "development"
+      ],
+      "status": "evaluated",
+      "evalId": "pr-review-eval",
+      "runtimes": [
+        "claude"
+      ]
+    },
+    {
+      "skill": "pr-review-explainer",
+      "packages": [
+        "development"
+      ],
+      "status": "evaluated",
+      "evalId": "pr-review-explainer",
+      "runtimes": [
+        "claude"
+      ]
+    },
+    {
+      "skill": "pr-review-remediation",
+      "packages": [
+        "quality"
+      ],
+      "status": "evaluated",
+      "evalId": "pr-review-remediation",
+      "runtimes": [
+        "claude",
+        "pi"
+      ]
+    },
+    {
+      "skill": "pr-review-request",
+      "packages": [
+        "development"
+      ],
+      "status": "evaluated",
+      "evalId": "pr-review-request",
+      "runtimes": [
+        "claude"
+      ]
+    },
+    {
+      "skill": "pr-review-sweep",
+      "packages": [
+        "development"
+      ],
+      "status": "evaluated",
+      "evalId": "pr-review-sweep",
+      "runtimes": [
+        "claude"
+      ]
+    },
+    {
+      "skill": "pytest",
+      "packages": [
+        "pytest"
+      ],
+      "status": "evaluated",
+      "evalId": "pytest",
+      "runtimes": [
+        "claude"
+      ]
+    },
+    {
+      "skill": "rails",
+      "packages": [
+        "rails"
+      ],
+      "status": "evaluated",
+      "evalId": "rails",
+      "runtimes": [
+        "claude",
+        "pi"
+      ]
+    },
+    {
+      "skill": "railway",
+      "packages": [
+        "infrastructure"
+      ],
+      "status": "evaluated",
+      "evalId": "railway",
+      "runtimes": [
+        "claude",
+        "pi"
+      ]
+    },
+    {
+      "skill": "react",
+      "packages": [
+        "react"
+      ],
+      "status": "evaluated",
+      "evalId": "react",
+      "runtimes": [
+        "claude",
+        "pi"
+      ]
+    },
+    {
+      "skill": "reqnroll",
+      "packages": [
+        "reqnroll"
+      ],
+      "status": "evaluated",
+      "evalId": "reqnroll",
+      "runtimes": [
+        "claude"
+      ]
+    },
+    {
+      "skill": "rspec",
+      "packages": [
+        "rspec"
+      ],
+      "status": "evaluated",
+      "evalId": "rspec",
+      "runtimes": [
+        "claude"
+      ]
+    },
+    {
+      "skill": "safe-migration",
+      "packages": [
+        "development"
+      ],
+      "status": "evaluated",
+      "evalId": "safe-migration",
+      "runtimes": [
+        "claude"
+      ]
+    },
+    {
+      "skill": "smoke-test-runner",
+      "packages": [
+        "e2e-testing"
+      ],
+      "status": "evaluated",
+      "evalId": "smoke-test-runner",
+      "runtimes": [
+        "claude"
+      ]
+    },
+    {
+      "skill": "staleness-gate",
+      "packages": [
+        "development"
+      ],
+      "status": "exempt",
+      "reason": "Procedural gate whose outcome depends on wall-clock file mtimes (a TRD older than 24h or source files newer than it) and on the exit status of the model-driven /ensemble:refine-trd command, and which writes no artifact, so a deterministic offline eval cannot honestly set up or check it."
+    },
+    {
+      "skill": "supabase",
+      "packages": [
+        "infrastructure"
+      ],
+      "status": "evaluated",
+      "evalId": "supabase",
+      "runtimes": [
+        "claude",
+        "pi"
+      ]
+    },
+    {
+      "skill": "threat-model",
+      "packages": [
+        "quality"
+      ],
+      "status": "evaluated",
+      "evalId": "threat-model",
+      "runtimes": [
+        "claude",
+        "pi"
+      ]
+    },
+    {
+      "skill": "tool-path-resolution",
+      "packages": [
+        "development"
+      ],
+      "status": "evaluated",
+      "evalId": "tool-path-resolution",
+      "runtimes": [
+        "claude",
+        "pi"
+      ]
+    },
+    {
+      "skill": "vercel",
+      "packages": [
+        "infrastructure"
+      ],
+      "status": "evaluated",
+      "evalId": "vercel",
+      "runtimes": [
+        "claude",
+        "pi"
+      ]
+    },
+    {
+      "skill": "weaviate",
+      "packages": [
+        "ai"
+      ],
+      "status": "evaluated",
+      "evalId": "weaviate",
+      "runtimes": [
+        "claude",
+        "pi"
+      ]
+    },
+    {
+      "skill": "writing-playwright-tests",
+      "packages": [
+        "e2e-testing"
+      ],
+      "status": "evaluated",
+      "evalId": "writing-playwright-tests",
+      "runtimes": [
+        "claude",
+        "pi"
+      ]
+    },
+    {
+      "skill": "xunit",
+      "packages": [
+        "xunit"
+      ],
+      "status": "evaluated",
+      "evalId": "xunit",
+      "runtimes": [
+        "claude"
+      ]
+    }
+  ],
+  "errors": [],
+  "counts": {
+    "evaluated": 92,
+    "exempt": 30,
+    "missing": 0,
+    "total": 122
+  }
+}

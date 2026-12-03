@@ -1,0 +1,388 @@
+{
+  "ok": true,
+  "status": "DONE",
+  "runId": "run1",
+  "headSha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "baseSha": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "prState": "OPEN",
+  "mode": {
+    "ok": true,
+    "mode": "light",
+    "tier": "medium",
+    "effectiveTier": "medium",
+    "securityLane": true,
+    "requires": {
+      "depth": "standard",
+      "minReviewers": 2,
+      "verifiersPerFinding": 3
+    },
+    "reasons": [
+      "medium-tier"
+    ]
+  },
+  "tier": {
+    "ok": true,
+    "tier": "medium",
+    "effectiveTier": "medium",
+    "humansRequired": 1,
+    "originalTier": "medium",
+    "finalTier": "medium",
+    "characteristics": [
+      {
+        "kind": "product",
+        "paths": [
+          "src/a.js"
+        ]
+      }
+    ],
+    "paths": {
+      "sensitive": [],
+      "high": [],
+      "uncited": []
+    },
+    "reasons": [
+      "product-change",
+      "second-assessment-missing",
+      "not-low-tier"
+    ],
+    "raised": [],
+    "lowered": [],
+    "ignored": [],
+    "waiver": {
+      "applies": false,
+      "reason": "not-low-tier",
+      "evidence": null,
+      "enabledBy": null
+    },
+    "soloMaintainer": {
+      "eligible": false,
+      "login": null
+    },
+    "refusals": [],
+    "assignedBy": "review-run (changed paths only)",
+    "warnings": [],
+    "at": "2026-11-11T12:00:00.000Z"
+  },
+  "depth": {
+    "mode": "standard",
+    "verifiersPerCandidate": 3,
+    "reviewersPerSlice": 2
+  },
+  "gate": {
+    "ok": true,
+    "mergeable": false,
+    "blockers": [
+      {
+        "code": "open-important-finding",
+        "message": "Important finding f1 (src/a.js:3) is still open",
+        "nextAction": "fix it, or have the operator record the decision on the current head with their login, a timestamp, a reason and a decision, accept or follow-on (ledger resolve)",
+        "findingId": "f1",
+        "locationOrLink": "src/a.js:3",
+        "severity": "important"
+      },
+      {
+        "code": "approvals-unsatisfied",
+        "message": "0 of 1 required human approval(s) are bound to the current commit",
+        "nextAction": "request review from a person who has not approved this head, then re-run the gate once they approve",
+        "reason": "insufficient-human-approvals",
+        "humansRequired": 1,
+        "humansCounted": 0
+      }
+    ],
+    "warnings": [],
+    "findings": {
+      "important": 1,
+      "nits": 0,
+      "preExisting": 0,
+      "unrecognised": 0,
+      "open": [
+        "f1"
+      ]
+    },
+    "securityLane": {
+      "status": "clean",
+      "open": [],
+      "cleared": [],
+      "resolved": []
+    },
+    "coverage": {
+      "status": "complete",
+      "open": [],
+      "decided": [],
+      "unreadable": []
+    },
+    "approvals": {
+      "ok": true,
+      "satisfied": false,
+      "reason": "insufficient-human-approvals",
+      "tier": "medium",
+      "headSha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "humansRequired": 1,
+      "soloMaintainer": false,
+      "humansCounted": 0,
+      "approvedBy": [],
+      "directedBy": null,
+      "ignored": [],
+      "refusals": [],
+      "reasons": [
+        "insufficient-human-approvals"
+      ],
+      "warnings": []
+    },
+    "tier": "medium",
+    "headSha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "reasons": [
+      "open-important-finding",
+      "approvals-unsatisfied"
+    ],
+    "dispositionChoices": [
+      {
+        "id": "f1",
+        "severity": "important",
+        "locationOrLink": "src/a.js:3",
+        "votes": {
+          "real": 3,
+          "notReal": 0,
+          "abstain": 0,
+          "expected": 3
+        },
+        "beadId": null,
+        "closedBeadId": null,
+        "group": "blocking",
+        "security": false,
+        "choices": [
+          {
+            "id": "fix-here",
+            "label": "Fix on this PR",
+            "requiresReason": false,
+            "batchable": true,
+            "default": true,
+            "note": "Queued: one fix agent, one push. The head moves and any approvals reset."
+          },
+          {
+            "id": "accept",
+            "label": "Accept without fixing",
+            "requiresReason": true,
+            "batchable": false,
+            "default": false
+          }
+        ],
+        "default": "fix-here",
+        "requiresReason": true
+      }
+    ],
+    "dispositionGroups": [
+      {
+        "group": "blocking",
+        "label": "Blocking",
+        "ids": [
+          "f1"
+        ],
+        "batchChoices": [
+          "fix-here"
+        ]
+      }
+    ],
+    "mergeConfirmation": {
+      "undecided": [
+        "f1"
+      ],
+      "undecidedBlocking": [
+        "f1"
+      ],
+      "openBeads": 0,
+      "findingsWithoutBead": 1,
+      "findingsWithClosedBead": [],
+      "acceptedBlocking": [],
+      "staleResolutions": [],
+      "undecidedCoverage": [],
+      "acceptedCoverage": [],
+      "summary": "0 open bead(s); 0 blocking findings accepted; 1 blocking finding(s) undecided"
+    }
+  },
+  "reviewStatus": {
+    "baseSha": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "headSha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "reviewedHeadSha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "reviewedTreeSha": "cccccccccccccccccccccccccccccccccccccccc",
+    "headTreeSha": "cccccccccccccccccccccccccccccccccccccccc",
+    "reviewOnly": false,
+    "prUrl": null,
+    "rounds": {
+      "used": 0,
+      "max": 3
+    },
+    "findingCounts": {
+      "total": 1,
+      "actionable": 1,
+      "deferred": 0,
+      "awaitingDecision": 0
+    },
+    "coverage": {
+      "status": "complete",
+      "gaps": []
+    },
+    "tests": {
+      "skipped": true,
+      "command": "none: the baseline run produced no usable result (no relevant test files, a timed-out run or no run)",
+      "passed": false
+    },
+    "reportPath": "/private/tmp/claude-501/-Users-james-dev-fortium-ensemble-vnext/4b3e761d-350e-4fe8-a284-b3531d78f123/scratchpad/capture/out-run/repo/.ensemble/pr-review/pr-7.json",
+    "contract": {
+      "statuses": [
+        "REVIEW_COMPLETE",
+        "REVIEW_PENDING",
+        "REVIEW_BLOCKED"
+      ],
+      "roundCap": 3,
+      "requiresForComplete": [
+        "LOCAL_REVIEW_COMPLETE",
+        "REMOTE_REVIEW_COMPLETE"
+      ]
+    },
+    "status": "REVIEW_PENDING",
+    "localPhase": "LOCAL_REVIEW_PENDING",
+    "remotePhase": "REMOTE_REVIEW_PENDING",
+    "reasons": [
+      "unresolved actionable finding",
+      "pending remote review",
+      "tests skipped"
+    ],
+    "next": "run-fix-round"
+  },
+  "ledger": [
+    {
+      "id": "f1",
+      "source": "reviewer-s1-a",
+      "locationOrLink": "src/a.js:3",
+      "severity": "important",
+      "failureMode": "the loop reads past the end of the list",
+      "disposition": "fix",
+      "evidence": "src/a.js line 3 indexes list[list.length]",
+      "originalTextOrLink": "src/a.js:3",
+      "verification": {
+        "outcome": "present",
+        "reason": "verifier-majority",
+        "presented": true,
+        "tally": {
+          "real": 3,
+          "notReal": 0,
+          "abstain": 0,
+          "expected": 3,
+          "needed": 2
+        },
+        "assigned": [
+          "verifier-1",
+          "verifier-2",
+          "verifier-3"
+        ],
+        "incompleteVerifiers": [],
+        "ignoredVotes": []
+      }
+    }
+  ],
+  "carry": {
+    "appliedRange": "full-range",
+    "carried": 0,
+    "reverified": 1,
+    "recorded": 0,
+    "skipped": [
+      {
+        "id": "f1",
+        "reason": "no-hash"
+      }
+    ]
+  },
+  "votes": {
+    "verification": "performed",
+    "outcomes": [
+      {
+        "id": "f1",
+        "outcome": "present",
+        "reason": "verifier-majority",
+        "tally": {
+          "real": 3,
+          "notReal": 0,
+          "abstain": 0,
+          "expected": 3,
+          "needed": 2
+        }
+      }
+    ]
+  },
+  "security": {
+    "status": "clean",
+    "findings": []
+  },
+  "coverage": {
+    "complete": true,
+    "unreviewedSlices": [],
+    "uncovered": []
+  },
+  "notReviewed": {
+    "unreviewedSlices": [],
+    "unreviewedPaths": [],
+    "underReviewedPaths": [],
+    "incompleteVerifiers": [],
+    "unbriefable": [],
+    "expiredAgents": [],
+    "changedResults": []
+  },
+  "approvals": {
+    "ok": true,
+    "satisfied": false,
+    "reason": "insufficient-human-approvals",
+    "tier": "medium",
+    "headSha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "humansRequired": 1,
+    "soloMaintainer": false,
+    "humansCounted": 0,
+    "approvedBy": [],
+    "directedBy": null,
+    "ignored": [],
+    "refusals": [],
+    "reasons": [
+      "insufficient-human-approvals"
+    ],
+    "warnings": []
+  },
+  "protection": {
+    "state": "absent",
+    "baseRefName": "main",
+    "needed": 1,
+    "requiredReviews": 0
+  },
+  "precheck": {
+    "ok": true,
+    "blockers": [],
+    "comment": {
+      "action": "created",
+      "id": 1
+    }
+  },
+  "unavailable": [],
+  "warnings": [
+    "agent-authored-unverified: the caller stated agentAuthored:false, so no \"Directed by:\" line was required and nobody was credited as the director; the runner cannot verify who wrote this pull request"
+  ],
+  "reducedReview": "tests not shown: no baseline run, a timed-out one, or no relevant test files",
+  "statePath": "/private/tmp/claude-501/-Users-james-dev-fortium-ensemble-vnext/4b3e761d-350e-4fe8-a284-b3531d78f123/scratchpad/capture/out-run/repo/.ensemble/pr-review/pr-7.json",
+  "metrics": {
+    "wallMs": 290100,
+    "runnerCalls": 3,
+    "dispatchRounds": 2,
+    "agentsDispatched": 6,
+    "agentsByRole": {
+      "reviewer": 2,
+      "security": 1,
+      "verifier": 3
+    },
+    "adjudicationCalls": 0,
+    "orchestratorTurns": {
+      "atLeast": 5,
+      "basis": "one model turn per runner call plus one per dispatch round (the model starts that round's agents): the turns this protocol itself requires. A lower bound, not a measurement of the model: the runner cannot see the dispatcher's transcript, so turns spent outside the protocol (reading the skill, retries, the final report) are not counted, and re-reading a finished run is not counted either."
+    },
+    "runnerMs": 7100,
+    "agentActiveMs": 283800,
+    "orchestratorOnlyMs": 0
+  }
+}

@@ -1,0 +1,16 @@
+Ensemble vNext
+This repository includes material from Ensemble by Sunstone Partners
+(https://github.com/Sunstone-Partners/ensemble), commit
+c9a147fedb5b1ec25a51e6e3b29930bc99f701ac, licensed under the Apache License,
+Version 2.0: Copyright 2026 Sunstone Partners.
+
+That material is the output fixtures under test/fixtures/sunstone/, the format
+definitions derived from Sunstone's writers, and any code later ported from it.
+The licence text is test/fixtures/sunstone/LICENSE and Sunstone's own notice is
+test/fixtures/sunstone/NOTICE.
+
+Code ported from it so far: the redaction tables in packages/core/hooks/lib/command-log.js, and
+the span trace file form (span_start and span_end lines, run-id charset) in
+packages/core/lib/run-trace-writer.js, which packages/core/hooks/lib/command-log.js starts when a
+command run closes. The trace form follows packages/development/lib/run-trace.js; spans are built
+after the fact from measured records rather than opened and closed live.

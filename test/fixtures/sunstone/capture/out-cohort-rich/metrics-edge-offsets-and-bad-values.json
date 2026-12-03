@@ -1,0 +1,71 @@
+{
+  "ok": true,
+  "cohort": {
+    "prCount": 5,
+    "earliestCreatedAt": "2026-09-01T09:30:00Z",
+    "latestCreatedAt": "2026-10-20T01:00:00+05:00",
+    "spanDays": 48,
+    "meetsMinPrs": false,
+    "meetsMinSpanDays": true,
+    "bots": [
+      "github-actions",
+      "coderabbitai",
+      "dependabot",
+      "copilot-pull-request-reviewer",
+      "renovate"
+    ]
+  },
+  "metrics": {
+    "humanApprovalsPerPr": {
+      "median": 0,
+      "p95": 1,
+      "prsWithAny": 2
+    },
+    "humanComments": {
+      "total": 3,
+      "medianPerPr": 0,
+      "p95PerPr": 3,
+      "prsWithAny": 1
+    },
+    "waitOnHumanHours": {
+      "median": 3.875,
+      "p95": 4,
+      "prsWithHumanResponse": 2,
+      "prsWithNoHumanResponse": 3
+    },
+    "roundsToPass": {
+      "median": 0,
+      "p95": 1,
+      "mean": 0.2,
+      "max": 1,
+      "prsCommitDataTruncated": []
+    },
+    "shareNeeding5PlusRounds": {
+      "count": 0,
+      "share": 0
+    },
+    "noiseRate": {
+      "value": null,
+      "reason": "no per-finding author-response records were supplied; the noise rate is not estimated",
+      "counts": null,
+      "presented": 0
+    },
+    "reverts": {
+      "revertPrsInCohort": 0,
+      "revertCommitsOnDefaultBranch": null
+    },
+    "incidents": {
+      "value": null,
+      "reason": "no incident count was supplied; it is never asserted"
+    },
+    "byTier": [
+      {
+        "tier": "untiered",
+        "prs": 5,
+        "humanApprovalsMedian": 0,
+        "roundsMedian": 0,
+        "waitHoursMedian": 3.875
+      }
+    ]
+  }
+}

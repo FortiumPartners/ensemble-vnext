@@ -1,0 +1,36 @@
+Review timing for run run1
+  wall (orchestrator window):  4m50s
+  orchestrator turns:          MISSING (the review span does not record turns)
+  orchestrator tool calls:     MISSING (the review span does not record tool_calls)
+  agents active (union):       4m44s
+  orchestrator-only:           5.9s (2%)
+  before first dispatch:       5.5s
+  host load (1-minute average): MISSING (no load samples file at /private/tmp/claude-501/-Users-james-dev-fortium-ensemble-vnext/4b3e761d-350e-4fe8-a284-b3531d78f123/scratchpad/capture/out-run/repo/.ensemble/state/toolchain/load-run1.jsonl: the sampler was not run for this review (node lib/pr-review-load.js sample --run-id run1))
+  critical path:               4m44s
+    round 1: reviewer 3m25s (reviewer-s1-a) -> verifier 1m18s (verifier-1) -> verdict 0ms
+  dispatched agents: 6 (0 unusable)
+  agent figures from the collect payload (a figure nobody supplied is MISSING, never 0):
+    security-lane (1 agent)
+      security-lane  round 1 wave 1  3m25s  tool calls MISSING  turns MISSING  effort MISSING  model MISSING  retries MISSING  429s MISSING
+      totals: no count was supplied
+      MISSING: tool calls: the dispatcher supplied no tool_calls for this agent at collect; turns: the dispatcher supplied no turns for this agent at collect; effort: the dispatcher supplied no effort for this agent at collect; model: the dispatcher supplied no model for this agent at collect; retries: the dispatcher supplied no retries for this agent at collect; 429s: the dispatcher supplied no rate_limits for this agent at collect
+    reviewer (2 agents)
+      reviewer-s1-a  round 1 wave 1  3m25s  tool calls 31  turns 33  effort high  model claude-opus-4-5  retries 0  429s 0
+      reviewer-s1-b  round 1 wave 1  3m25s  tool calls MISSING  turns MISSING  effort high  model claude-opus-4-5  retries 0  429s MISSING
+      totals: tool calls 31 or more (1 of 2 have one), turns 33 or more (1 of 2 have one), retries 0 (2 of 2 have one), 429s 0 or more (1 of 2 have one)
+      MISSING: tool calls: the harness job result reports no tool-call count; turns: not reported; 429s: the harness does not report 429s
+    verifier (3 agents)
+      verifier-1  round 1 wave 1  1m18s  tool calls 9  turns 10  effort high  model claude-sonnet-4-5  retries 0  429s 0
+      verifier-2  round 1 wave 1  1m18s  tool calls 12  turns MISSING  effort MISSING  model MISSING  retries MISSING  429s MISSING
+      verifier-3  round 1 wave 1  1m18s  tool calls MISSING  turns MISSING  effort MISSING  model MISSING  retries MISSING  429s MISSING
+      totals: tool calls 21 or more (2 of 3 have one), turns 10 or more (1 of 3 have one), retries 0 or more (1 of 3 have one), 429s 0 or more (1 of 3 have one)
+      MISSING: tool calls: the dispatcher supplied no tool_calls for this agent at collect; turns: the dispatcher supplied no turns for this agent at collect; effort: the dispatcher supplied no effort for this agent at collect; model: the dispatcher supplied no model for this agent at collect; retries: the dispatcher supplied no retries for this agent at collect; 429s: the dispatcher supplied no rate_limits for this agent at collect
+  slowest per stage:
+    review.head-read         1 span(s)  850ms
+    review.gate              1 span(s)  450ms
+    review.verdict           1 span(s)  0ms
+    review.classifier        0 span(s)  MISSING (no span recorded)
+    review.second-assessor   0 span(s)  MISSING (no span recorded)
+    review.security-lane     1 span(s)  3m25s
+    review.reviewer          2 span(s)  3m25s
+    review.verifier          3 span(s)  1m18s
