@@ -1,0 +1,23 @@
+{
+  "skill": "ensemble-create-prd",
+  "skillVersion": "2.7.0",
+  "skillHash": "28ad39346ead122285785d3236d7a7a2e8ce02b1ada10a1fc7683c5ae959fa34",
+  "packageHash": "c789547cc9885b6ba1b235d33400dcece13300707b69c56f1d8951f160546005",
+  "evalVersion": "f541ac6aad77abb2546da805cdce809164035f00709db0c86bf1add2d80fee2d",
+  "model": "claude-stub-1",
+  "runtime": "claude",
+  "granularity": "package",
+  "repeats": 2,
+  "bar": 2,
+  "withSkill": {
+    "passes": 2,
+    "runs": 2
+  },
+  "baseline": {
+    "passes": 0,
+    "runs": 2
+  },
+  "reliable": true,
+  "uplift": 1,
+  "recordedAt": "2026-12-03T05:38:10.777Z"
+}

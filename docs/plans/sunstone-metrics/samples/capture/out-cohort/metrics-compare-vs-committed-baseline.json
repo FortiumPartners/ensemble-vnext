@@ -1,0 +1,86 @@
+{
+  "ok": true,
+  "cohortOk": true,
+  "insufficient": [],
+  "targets": [
+    {
+      "id": "rounds-to-pass",
+      "metric": "roundsToPass.median",
+      "requiredReduction": 0.3,
+      "baseline": 0,
+      "current": 0,
+      "achievedReduction": null,
+      "met": true,
+      "reason": "baseline-is-zero-held-at-zero"
+    },
+    {
+      "id": "prs-needing-5-plus-rounds",
+      "metric": "shareNeeding5PlusRounds.share",
+      "requiredReduction": 0.5,
+      "baseline": 0,
+      "current": 0,
+      "achievedReduction": null,
+      "met": true,
+      "reason": "baseline-is-zero-held-at-zero"
+    },
+    {
+      "id": "noise-rate",
+      "metric": "noiseRate.value",
+      "requiredReduction": 0.3,
+      "baseline": null,
+      "current": null,
+      "achievedReduction": null,
+      "met": false,
+      "reason": "baseline-value-unavailable"
+    },
+    {
+      "id": "human-approvals-median",
+      "metric": "humanApprovalsPerPr.median",
+      "requiredReduction": null,
+      "baseline": 0,
+      "current": 0,
+      "achievedReduction": null,
+      "met": true,
+      "reason": "baseline-is-zero-held-at-zero"
+    },
+    {
+      "id": "wait-on-human-p95",
+      "metric": "waitOnHumanHours.p95",
+      "requiredReduction": null,
+      "baseline": 362.19944444444445,
+      "current": 22,
+      "achievedReduction": 0.9392599841401069,
+      "met": true
+    }
+  ],
+  "targetsMet": false,
+  "guardrail": "unknown",
+  "guardrailBreaches": [],
+  "guardrailUnknown": [
+    {
+      "metric": "incidents",
+      "baseline": null,
+      "current": null
+    }
+  ],
+  "byTier": {
+    "baseline": [],
+    "current": [
+      {
+        "tier": "medium",
+        "prs": 11,
+        "humanApprovalsMedian": 0,
+        "roundsMedian": 0,
+        "waitHoursMedian": 4
+      },
+      {
+        "tier": "untiered",
+        "prs": 11,
+        "humanApprovalsMedian": 0,
+        "roundsMedian": 0,
+        "waitHoursMedian": 3.75
+      }
+    ]
+  },
+  "met": false
+}
