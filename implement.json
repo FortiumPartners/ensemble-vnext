@@ -56,6 +56,21 @@
       "started_at": "2026-12-03T06:00:47.979Z",
       "completed_at": "2026-12-03T06:17:05.339Z",
       "last_advanced": "2026-12-03T06:02:06.410Z"
+    },
+    "AMEND-001": {
+      "description": "Test: a passing gate with low or null coverage still completes the phase",
+      "phase": 1,
+      "status": "success",
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [
+        "packages/core/workflows/implement-phase.test.js"
+      ],
+      "commit": null,
+      "started_at": "2026-12-03T06:22:27.609Z",
+      "completed_at": "2026-12-03T06:23:07.149Z",
+      "last_advanced": "2026-12-03T06:23:00.813Z"
     }
   },
   "checkpoints": [
@@ -71,11 +86,24 @@
         "reason": "no JS integration coverage tool; unit figure covers implement-state.js only, implement-phase.js not instrumentable by Jest"
       },
       "timestamp": "2026-12-03T06:17:05.559Z"
+    },
+    {
+      "phase": 1,
+      "commit": "59b91201c9cf146dc39d45def093cd9c8b10f9c2",
+      "review": {
+        "findings": 0
+      },
+      "coverage": {
+        "unit": null,
+        "integration": null,
+        "reason": "Jest reported 97.05% stmts / 94.18% branches for implement-state.js, but implement-phase.js cannot be instrumented (babel parse error), so there is no combined figure for the two files. No integration suite applies."
+      },
+      "timestamp": "2026-12-03T06:23:14.760Z"
     }
   ],
   "recovery": {
-    "last_healthy_checkpoint": "9e15ef9875ca6f408f60bdff663b31cd708f14b8",
-    "last_checkpoint_timestamp": "2026-12-03T06:17:05.559Z",
+    "last_healthy_checkpoint": "59b91201c9cf146dc39d45def093cd9c8b10f9c2",
+    "last_checkpoint_timestamp": "2026-12-03T06:23:14.760Z",
     "interrupted": false,
     "interrupt_reason": null
   },

@@ -1,0 +1,125 @@
+{
+  "requirements": [
+    {
+      "id": "O1",
+      "statement": "When the phase gate (verify-app) reports unit and integration coverage, that phase's checkpoint in implement.json stores them as coverage.unit and coverage.integration, each a number from 0 to 100 as reported.",
+      "source": "TRD Objectives, row O1 (Must pass: yes)",
+      "served_by": [
+        "FIX-001",
+        "FIX-002",
+        "FIX-003"
+      ]
+    },
+    {
+      "id": "O2",
+      "statement": "When the gate reports no coverage (project reports none, agent omits it, or gate agent died), the checkpoint stores coverage.unit / coverage.integration as null with a non-empty coverage.reason, never 0 for unknown.",
+      "source": "TRD Objectives, row O2 (Must pass: yes)",
+      "served_by": [
+        "FIX-001",
+        "FIX-002",
+        "FIX-003"
+      ]
+    },
+    {
+      "id": "O3",
+      "statement": "An implement.json written before this change (checkpoints with no coverage key) still loads, and checkpointing onto it works.",
+      "source": "TRD Objectives, row O3 (Must pass: yes)",
+      "served_by": [
+        "FIX-001"
+      ]
+    },
+    {
+      "id": "O4",
+      "statement": "Coverage is always captured, whatever any setting says, and the vendored copies under .claude/ stay byte-identical to packages/core/.",
+      "source": "TRD Objectives, row O4 (Must pass: blank)",
+      "served_by": [
+        "FIX-001",
+        "FIX-002",
+        "FIX-003"
+      ]
+    },
+    {
+      "id": "D1",
+      "statement": "Each value is stored as reported (percent 0-100, decimals kept), never rounded, never 0 for unknown; any value that is not a finite number from 0 to 100 becomes null; a null value with missing or empty reason gets default reason 'no coverage reported'.",
+      "source": "TRD Decision, Shape and Normalisation bullets (checkable rule, not a numbered objective)",
+      "served_by": [
+        "FIX-001"
+      ]
+    },
+    {
+      "id": "D2",
+      "statement": "The gate agent schema requires coverage {unit, integration, reason}, with unit and integration each number 0-100 or null, and reason string or null; the workflow always returns a coverage object (defaulting with reason 'gate did not report coverage' or 'gate agent returned nothing').",
+      "source": "TRD Decision, Normalisation and required-field bullets",
+      "served_by": [
+        "FIX-002"
+      ]
+    },
+    {
+      "id": "D3",
+      "statement": "No gating: gateOk stays verifyStatus === 'pass'; no coverage floor enforcement; PHASE banner and checkpoint commit message unchanged; no new setting.",
+      "source": "TRD Decision (Record only, no gating) and Non-Goals",
+      "served_by": []
+    },
+    {
+      "id": "A1",
+      "statement": "checkpoint(state, 1, {commit, review, coverage: {unit: 87.5, integration: 62, reason: null}}) leaves state.checkpoints[0].coverage equal to {unit: 87.5, integration: 62, reason: null}; today the record has no coverage key.",
+      "source": "TRD Intended Change, After paragraph (checkable before/after)",
+      "served_by": [
+        "FIX-001"
+      ]
+    },
+    {
+      "id": "A2",
+      "statement": "Each of FIX-001 cases (a)-(e) fails against today's checkpoint(), and FIX-002 cases (a)-(c) fail today.",
+      "source": "TRD Master Task List, FIX-001 and FIX-002 acceptance criteria",
+      "served_by": [
+        "FIX-001",
+        "FIX-002"
+      ]
+    },
+    {
+      "id": "A3",
+      "statement": "cmp of packages/core/lib/implement-state.js and .claude/lib/implement-state.js is silent; same for implement-phase.js workflow copies and implement-trd.md command copies; npx jest and bats test/integration/tests/runtime-integrity.test.sh are green.",
+      "source": "TRD Master Task List, acceptance criteria for FIX-001, FIX-002, FIX-003",
+      "served_by": [
+        "FIX-001",
+        "FIX-002",
+        "FIX-003"
+      ]
+    }
+  ],
+  "tasks": [
+    {
+      "id": "FIX-001",
+      "description": "Add normalizeCoverage(raw) to implement-state.js, export it, make checkpoint() store coverage on the pushed record; update JSDoc; mirror to .claude/lib; add Jest cases.",
+      "touches": [
+        "packages/core/lib/implement-state.js",
+        ".claude/lib/implement-state.js",
+        "packages/core/lib/implement-state.test.js"
+      ]
+    },
+    {
+      "id": "FIX-002",
+      "description": "Add required coverage object to implement-phase.js gate agent schema; return gate.coverage always (defaulting with reason); update header comment; mirror to .claude/workflows; add Jest cases.",
+      "touches": [
+        "packages/core/workflows/implement-phase.js",
+        ".claude/workflows/implement-phase.js",
+        "packages/core/workflows/implement-phase.test.js"
+      ]
+    },
+    {
+      "id": "FIX-003",
+      "description": "In implement-trd.md: §4.3 verify prompt asks for coverage percentages with null and reason; §4.4 documents gate.coverage; §5.2 passes coverage via COVERAGE_JSON; State File Schema example gets a coverage key; mirror to .claude/commands.",
+      "touches": [
+        "packages/core/commands/implement-trd.md",
+        ".claude/commands/implement-trd.md"
+      ]
+    }
+  ],
+  "open_questions": [
+    "Section reads verbatim: 'none'"
+  ],
+  "could_not_verify": [
+    "Whether a live verify-app returns coverage reliably under the new schema; needs a headless /implement-trd in a fixtures slot, outside unit-level verification (verbatim row under Could Not Verify, which is a bullet list, not a table)."
+  ]
+}
