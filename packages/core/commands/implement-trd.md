@@ -2514,11 +2514,14 @@ Before the push, and only when the held-back close below will be attempted (`aud
 node .claude/lib/sunstone-reqs.js write --trd <trd> --run-tests --suite-result <PASS|FAIL|NONE> --suite-command "<battery command>" --state-dir .trd-state/<feature>
 ```
 
-`--suite-result` is `PASS` when the last phase gate's battery was green, `FAIL` when red, `NONE`
-when it was skipped. The command prints JSON; with the setting off it writes nothing
+`--suite-result` comes from running the battery command Step 4 resolved once more, now, on the
+tree as it stands (the end-of-run review, audit and verification fixes landed after the last phase
+gate, so that gate's result is stale): `PASS` when green or failing only on tests already failing
+on the base branch, `FAIL` when red, `NONE` (and nothing run) when no battery resolves. The command
+prints JSON; with the setting off it writes nothing
 (`written: false`). When it wrote, commit only the two `docs/` files it names, by pathspec, never
 a `.trd-state/` path: `git add -- <traceability> <completion>` then
-`git commit -m "docs: requirement traceability and completion reports"`. A failed `write` or
+`git commit -m "docs(<feature>): requirement traceability and completion reports"`. A failed `write` or
 commit is one ISSUES line and never changes the close or the banner. Reports go before the push so
 the close anchors after the report commit.
 

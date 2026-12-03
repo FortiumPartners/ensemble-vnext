@@ -159,7 +159,7 @@ const toPosix = (p) => p.split(path.sep).join('/');
 
 /** The value of the TRD's `**Source PRD**:` line, first token, or null (absent, or `None…`). */
 function sourcePrdRef(markdown) {
-  const m = /^\*\*Source PRD\*\*:\s*(.*)$/m.exec(markdown);
+  const m = /^\*\*Source PRD\*\*:[ \t]*(.*)$/m.exec(markdown);
   if (!m) return null;
   const value = m[1].trim();
   if (!value || /^none\b/i.test(value)) return null;
@@ -183,12 +183,21 @@ function isFile(p) {
  * `prd` is null unless the TRD's `**Source PRD**:` resolves to a file (from the root, then from
  * the TRD's directory); `prdRef` is the reference as written (null when none is named).
  */
-function loadInputs({ root, trdPath, stateDir }) {
+function loadInputs({ root, trdPath, stateDir, tolerateParseError = false }) {
   const absRoot = path.resolve(root || process.cwd());
   const absTrd = path.resolve(absRoot, trdPath);
   const slug = deriveSlug(absTrd);
   const markdown = fs.readFileSync(absTrd, 'utf8');
-  const parsed = parseTrd(markdown, { path: absTrd });
+  let parsed;
+  let parseError = null;
+  try {
+    parsed = parseTrd(markdown, { path: absTrd });
+  } catch (e) {
+    // The completion report reads a parse failure as its PARSE-FAILURE gap; every other caller throws.
+    if (!tolerateParseError) throw e;
+    parseError = e.message;
+    parsed = { tasks: [], phases: {}, grounding: {}, warnings: [] };
+  }
   const objectives = objectiveRows(markdown);
 
   const prdRef = sourcePrdRef(markdown);
@@ -205,7 +214,11 @@ function loadInputs({ root, trdPath, stateDir }) {
     }
   }
 
-  const absState = path.resolve(absRoot, stateDir || path.join('.trd-state', slug));
+  const stem = path.basename(absTrd).replace(/\.[^.]+$/, '');
+  const defaultState = [stem, slug]
+    .map((d) => path.resolve(absRoot, '.trd-state', d))
+    .find((d) => isFile(path.join(d, 'implement.json'))) || path.resolve(absRoot, '.trd-state', slug);
+  const absState = stateDir ? path.resolve(absRoot, stateDir) : defaultState;
   const statePath = path.join(absState, 'implement.json');
   let state;
   try {
@@ -221,7 +234,7 @@ function loadInputs({ root, trdPath, stateDir }) {
     index = null;
   }
 
-  return { root: absRoot, slug, trdPath: toPosix(path.relative(absRoot, absTrd)), parsed, objectives, prd, prdPath, prdRef, state, index };
+  return { root: absRoot, slug, trdPath: toPosix(path.relative(absRoot, absTrd)), parsed, parseError, objectives, prd, prdPath, prdRef, state, index };
 }
 
 // ---------------------------------------------------------------------------
@@ -411,6 +424,7 @@ function buildChain(inputs, opts = {}) {
     }
   }
 
+  const testRuns = new Map(); // primary test task id -> result: one jest run per task, not per row
   const chain = [];
   const universe = new Set([...Object.keys(declared), ...Object.keys(implByReq), ...Object.keys(testByReq)]);
   for (const req of [...universe].sort()) {
@@ -446,8 +460,11 @@ function buildChain(inputs, opts = {}) {
 
     let testResult = 'not_run';
     if (opts.runTests && primaryTest) {
-      const testFiles = touchesOf(inputs, primaryTest).filter((p) => RUNNABLE_TEST_RE.test(p));
-      testResult = testFiles.length === 0 ? 'no_test_files_declared' : runJest(testFiles, cwd, exec);
+      if (!testRuns.has(primaryTest)) {
+        const testFiles = touchesOf(inputs, primaryTest).filter((p) => RUNNABLE_TEST_RE.test(p));
+        testRuns.set(primaryTest, testFiles.length === 0 ? 'no_test_files_declared' : runJest(testFiles, cwd, exec));
+      }
+      testResult = testRuns.get(primaryTest);
     }
 
     let verdict;
@@ -556,7 +573,8 @@ function completionReport(inputs, { date, trdPath, suite } = {}) {
   // Step 1: is the task inventory trustworthy? A failure skips Steps 2-4.
   const warnings = inputs.parsed.warnings || [];
   const noTasks = warnings.find((w) => /no tasks found/i.test(w));
-  if (tasks.length === 0) gaps['PARSE-FAILURE'].push(noTasks ? `parser warning: '${noTasks}'` : 'no tasks were parsed from the TRD');
+  if (inputs.parseError) gaps['PARSE-FAILURE'].push(`parser error: '${inputs.parseError}'`);
+  else if (tasks.length === 0) gaps['PARSE-FAILURE'].push(noTasks ? `parser warning: '${noTasks}'` : 'no tasks were parsed from the TRD');
   for (const w of warnings) if (/^Malformed table row/.test(w)) gaps['PARSE-FAILURE'].push(`parser warning: '${w}'`);
   const parseFailed = gaps['PARSE-FAILURE'].length > 0;
 
@@ -735,7 +753,7 @@ function runWrite(argv) {
   const date = flags.date === undefined ? localDate() : flags.date;
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw usageError(WRITE_USAGE);
 
-  const inputs = loadInputs({ root, trdPath: flags.trd, stateDir: flags['state-dir'] });
+  const inputs = loadInputs({ root, trdPath: flags.trd, stateDir: flags['state-dir'], tolerateParseError: true });
   const result = buildChain(inputs, { runTests: flags['run-tests'] === true });
   const trace = renderVerifyReport(result, { slug: inputs.slug, modeEffective: 'checkbox', prdPath: inputs.prdPath });
   const completion = completionReport(inputs, {
@@ -776,7 +794,11 @@ function runGate(argv) {
   } catch (e) {
     throw new Error(`--coverage is not valid JSON: ${e.message}`);
   }
-  const num = (v) => (typeof v === 'string' && v.trim() !== '' && Number.isFinite(Number(v)) ? Number(v) : null);
+  // A floor may arrive as the constitution writes it (`60%`): the sign is dropped, never the floor.
+  const num = (v) => {
+    const t = typeof v === 'string' ? v.trim().replace(/%$/, '').trim() : '';
+    return t !== '' && Number.isFinite(Number(t)) ? Number(t) : null;
+  };
   const g = qualityGate({
     phase,
     coverage,

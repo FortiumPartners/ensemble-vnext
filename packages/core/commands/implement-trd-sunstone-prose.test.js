@@ -30,6 +30,8 @@ describe('implement-trd Sunstone wiring (FIX-004)', () => {
     expect(s90).toContain('--suite-result');
     expect(s90.indexOf('sunstone-reqs.js write')).toBeLessThan(s90.indexOf('git push -u origin'));
     expect(s90).toMatch(/never a `\.trd-state\/` path/);
+    expect(s90).toMatch(/running the battery command Step 4 resolved once more, now/);
+    expect(s90).toContain('git commit -m "docs(<feature>): requirement traceability and completion reports"');
   });
 
   test('the .claude copies are byte-identical to packages/core', () => {

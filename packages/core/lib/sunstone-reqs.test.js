@@ -268,6 +268,22 @@ describe('inputs', () => {
     expect(inputsOf(root)).toMatchObject({ prd: null, prdRef: null });
   });
 
+  test('an empty Source PRD line never reads the next line as the reference', () => {
+    const root = widgetRoot();
+    const trd = path.join(root, 'docs', 'TRD', 'widget.md');
+    fs.writeFileSync(trd, fs.readFileSync(trd, 'utf8').replace('**Source PRD**: docs/PRD/widget.md', '**Source PRD**:\n'));
+    expect(inputsOf(root)).toMatchObject({ prd: null, prdRef: null });
+  });
+
+  test('the default state folder is the TRD filename stem, as /implement-trd names it, before the slug', () => {
+    const root = widgetRoot();
+    fs.renameSync(path.join(root, 'docs', 'TRD', 'widget.md'), path.join(root, 'docs', 'TRD', 'Wid_get.md'));
+    fs.renameSync(path.join(root, '.trd-state', 'widget'), path.join(root, '.trd-state', 'Wid_get'));
+    const inputs = reqs.loadInputs({ root, trdPath: 'docs/TRD/Wid_get.md' });
+    expect(inputs.slug).toBe('wid-get');
+    expect(Object.keys(inputs.state.tasks).length).toBeGreaterThan(0);
+  });
+
   test('extractReqPriorities reads inline tags and Priority lines', () => {
     const md = ['### REQ-001: A (must)', 'x', '### REQ-002: B', '**Priority:** Should', '## Next', '### REQ-003: C'].join('\n');
     expect(reqs.extractReqPriorities(md)).toEqual([
@@ -293,6 +309,15 @@ describe('--run-tests', () => {
     expect(rowOf(failing, 'O1')).toMatchObject({ test_result: 'fail', status_icon: 'PARTIAL' });
     const none = reqs.buildChain(inputsOf(WIDGET), { runTests: true, exec: () => { throw new Error('unreached'); } });
     expect(rowOf(none, 'REQ-001').test_result).toBe('no_test_files_declared');
+  });
+
+  test('a primary test task shared by several rows is run once', () => {
+    const root = selfTestedRoot({ index: { requirements: [{ id: 'O3', served_by: ['T-1'] }] } });
+    const calls = [];
+    const result = reqs.buildChain(inputsOf(root, 'self'), { runTests: true, exec: (cmd, args) => { calls.push(args); } });
+    expect(rowOf(result, 'O1').primary_test_task_id).toBe('T-1');
+    expect(rowOf(result, 'O3')).toMatchObject({ primary_test_task_id: 'T-1', test_result: 'pass' });
+    expect(calls).toHaveLength(2);
   });
 
   test('a self-tested impl is its own primary test, ahead of another test task', () => {
@@ -607,6 +632,18 @@ describe('write verb', () => {
     expect(fs.existsSync(path.join(root, 'docs', 'reports'))).toBe(false);
   });
 
+  test('a TRD the parser rejects still gets a completion report, with a PARSE-FAILURE gap', () => {
+    const root = prioritisedWidget(ALL_CLOSED);
+    const trd = path.join(root, 'docs', 'TRD', 'widget.md');
+    fs.writeFileSync(trd, fs.readFileSync(trd, 'utf8').replace(/Master Task List/g, 'Task Table'));
+    const r = cli(root, W);
+    expect(r.code).toBe(0);
+    const out = JSON.parse(r.out);
+    expect(out).toMatchObject({ written: true, completionVerdict: 'INCOMPLETE', gapCount: 1 });
+    expect(fs.readFileSync(path.join(root, out.completion), 'utf8')).toMatch(/### PARSE-FAILURE \(1\)\n- parser error: 'No "Master Task List" heading found/);
+    expect(() => inputsOf(root)).toThrow(/Master Task List/);
+  });
+
   test('suite NONE writes an INCOMPLETE completion report', () => {
     const root = prioritisedWidget(ALL_CLOSED);
     const out = JSON.parse(cli(root, ['write', '--trd', 'docs/TRD/widget.md', '--suite-result', 'NONE', '--date', '2026-12-03']).out);
@@ -634,6 +671,11 @@ describe('gate verb', () => {
     for (const battery of ['skipped', 'baseline']) {
       expect(JSON.parse(cli(WIDGET, ['gate', '--phase', '2', '--coverage', COV, '--battery', battery]).out).commit).toBeNull();
     }
+  });
+
+  test('a floor written with a percent sign is still enforced', () => {
+    const miss = JSON.parse(cli(WIDGET, ['gate', '--phase', '2', '--coverage', JSON.stringify({ unit: 40, integration: 62 }), '--unit-floor', '60%', '--int-floor', '50 %', '--battery', 'green']).out);
+    expect(miss).toMatchObject({ enabled: true, passed: false, commit: null });
   });
 
   test('setting off prints {"enabled":false}', () => {

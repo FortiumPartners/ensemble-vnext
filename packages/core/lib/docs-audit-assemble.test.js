@@ -119,12 +119,15 @@ describe('classification (D3)', () => {
     expect(classify('docs/reports/x-completion-2026-12-03.md', '# R\n')).toMatchObject({ class: 'loose', generated: true, disagreement: false });
     expect(classify('docs/req-traceability/x-2026-12-03.md', null)).toMatchObject({ class: 'loose', generated: true, disagreement: false });
     expect(classify('docs/guides/x.md', '# G\n')).toMatchObject({ class: 'loose', generated: false });
+    expect(classify('docs/reports/hand-written.md', '# H\n')).toMatchObject({ class: 'loose', generated: false });
     const repo = mkRepo();
-    commitFiles(repo, 'seed', { 'docs/reports/a-completion-2026-12-03.md': '# R\n', 'docs/req-traceability/a-2026-12-03.md': '# T\n', 'docs/guides/g.md': '# G\n', 'README.md': 'x' });
+    commitFiles(repo, 'seed', { 'docs/reports/a-completion-2026-12-03.md': '# R\n', 'docs/req-traceability/a-2026-12-03.md': '# T\n', 'docs/reports/hand-written.md': '# H\n', 'docs/guides/g.md': '# G\n', 'README.md': 'x' });
     const out = run(repo, { mode: 'comprehensive' });
     const reviewed = out.batches.flatMap((b) => b.docs);
     expect(reviewed).toContain('docs/guides/g.md');
-    expect(reviewed.some((p) => /docs\/(reports|req-traceability)\//.test(p))).toBe(false);
+    expect(reviewed).toContain('docs/reports/hand-written.md');
+    expect(reviewed).not.toContain('docs/reports/a-completion-2026-12-03.md');
+    expect(reviewed).not.toContain('docs/req-traceability/a-2026-12-03.md');
   });
 
   test('a binary file in docs/PRD/ is loose with text:false', () => {

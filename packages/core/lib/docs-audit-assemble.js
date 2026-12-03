@@ -36,8 +36,13 @@ const DEFAULT_THRESHOLDS = Object.freeze({ high: 70, medium: 40 });
 const BATCH_CAP = 200;
 const MARKER_PATH = '.trd-state/_docs-audit/last-run.json';
 const CONTRACT_PATH = '.claude/contracts/docs-audit.md';
-// Written by the completion-figures step, never by hand: /audit-docs must not review or edit them.
-const GENERATED_DIRS = Object.freeze(['docs/reports/', 'docs/req-traceability/']);
+// Written by the completion-figures step (sunstone-reqs.js write), never by hand: /audit-docs must
+// not review or edit them. Only that step's file names: a hand-written doc in docs/reports/ is
+// still reviewed.
+const GENERATED_REPORTS = Object.freeze([
+  /^docs\/req-traceability\/[^/]+-\d{4}-\d{2}-\d{2}\.md$/,
+  /^docs\/reports\/[^/]+-completion-\d{4}-\d{2}-\d{2}\.md$/,
+]);
 const GENERATED_INDEXES = Object.freeze(['docs/PRD/INDEX.md', 'docs/TRD/INDEX.md']);
 const MAP_HEADING = 'Where this lives in the code';
 const DEV_AGENTS = Object.freeze([
@@ -131,7 +136,7 @@ function structureClass(text) {
 
 /** Folder proposes, structure confirms; disagreement -> loose, reported (AC-F1.2). */
 function classify(relPath, text) {
-  if (GENERATED_DIRS.some((d) => relPath.startsWith(d))) {
+  if (GENERATED_REPORTS.some((re) => re.test(relPath))) {
     return { class: 'loose', folderClass: 'loose', structureClass: 'none', disagreement: false, generated: true };
   }
   if (GENERATED_INDEXES.includes(relPath)) {
