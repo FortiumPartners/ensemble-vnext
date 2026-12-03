@@ -11,5 +11,11 @@
     "url": "",
     "updated_at": "2026-12-03T10:53:53.180Z",
     "command": "/implement-trd"
+  },
+  "audit-build": {
+    "path": ".trd-state/eval-results-in-sunstone-form/audit-build-report.md",
+    "url": "",
+    "updated_at": "2026-12-03T11:14:36.433Z",
+    "command": "/audit-build"
   }
 }
