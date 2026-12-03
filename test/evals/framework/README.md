@@ -186,6 +186,8 @@ Uses `claude --print` for local execution. Best for development and testing.
 - Supports `--plugin-dir` and `--setting-sources local`
 - Output redirects normally to file
 - Session logs stored locally in `~/.claude/projects/`
+- Runs `claude --output-format stream-json --verbose`: stdout goes to `session.jsonl`, stderr to `stderr.log`, and the last `result` line's `total_cost_usd` and `num_turns` are recorded in `metadata.json` (null when absent, never 0)
+- `run-eval.js` uses local mode by default (no `--local` needed); `--remote` selects remote mode
 
 ### Remote Mode (default)
 
@@ -352,8 +354,9 @@ results/my-eval-run/
 ├── python-cli/
 │   ├── <session-uuid>/
 │   │   ├── workspace/           # Generated code
-│   │   ├── session.jsonl        # Session transcript
-│   │   ├── metadata.json        # Session metadata
+│   │   ├── session.jsonl        # Session transcript (stream-json)
+│   │   ├── stderr.log           # claude's stderr
+│   │   ├── metadata.json        # Session metadata (incl. cost_usd, num_turns)
 │   │   └── scores/              # Per-rubric absolute scores
 │   │       ├── code-quality.json
 │   │       ├── test-quality.json
@@ -365,11 +368,15 @@ results/my-eval-run/
 │   │   ├── baseline-comparison-architecture.json
 │   │   └── baseline-comparison-error-handling.json
 │   └── ...
+├── sessions.json                # Per-session results; cost_usd and num_turns always, more with ensemble.sunstoneMetrics
 ├── analysis-prompt.md           # Prompt used for report
 ├── ANALYSIS_REPORT.md           # Comprehensive analysis
 ├── COMPREHENSIVE_REPORT.md      # Component triggering report
 └── scoring-*.log                # Scoring run logs
 ```
+
+With `ensemble.sunstoneMetrics` true, Sunstone-form files are also written under the repository's `evals/` (see
+`test/evals/README.md`, "Sunstone-form results").
 
 ---
 
