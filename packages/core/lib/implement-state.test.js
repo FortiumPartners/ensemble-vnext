@@ -11,6 +11,7 @@ const { reconcile,
   save,
   advance,
   recordResult,
+  markDispatched,
   checkpoint,
 } = require('./implement-state');
 
@@ -684,5 +685,96 @@ describe('load(): falls back to the records ref', () => {
     } finally {
       fs.rmSync(outside, { recursive: true, force: true });
     }
+  });
+});
+
+describe('markDispatched + ledger-measured times', () => {
+  const ledgerFile = () => path.join(tmpDir, '.trd-state', '_dispatch.jsonl');
+  const writeRows = (rows) => {
+    fs.mkdirSync(path.join(tmpDir, '.trd-state'), { recursive: true });
+    fs.writeFileSync(ledgerFile(), rows.map((r) => JSON.stringify(r)).join('\n') + '\n');
+  };
+  const mk = (ids) => ({ tasks: Object.fromEntries(ids.map((i) => [i, { status: 'pending' }])) });
+  const ok = { status: 'success' };
+
+  it('gives two dispatched tasks their own distinct stamps', () => {
+    const state = mk(['A', 'B']);
+    markDispatched(state, ['A', 'B']);
+    const since = state.tasks.A.dispatched_at;
+    const t = (n) => new Date(Date.parse(since) + n * 1000).toISOString();
+    writeRows([
+      { ts: t(1), event: 'start', agent_id: 'a1', label: 'task:A' },
+      { ts: t(5), event: 'stop', agent_id: 'a1', label: 'task:A' },
+      { ts: t(2), event: 'start', agent_id: 'b1', label: 'task:B' },
+      { ts: t(9), event: 'stop', agent_id: 'b1', label: 'task:B' },
+    ]);
+    recordResult(state, 'A', ok, { projectRoot: tmpDir });
+    recordResult(state, 'B', ok, { projectRoot: tmpDir });
+    expect(state.tasks.A.started_at).toBe(t(1));
+    expect(state.tasks.A.completed_at).toBe(t(5));
+    expect(state.tasks.B.started_at).toBe(t(2));
+    expect(state.tasks.B.completed_at).toBe(t(9));
+    expect(state.tasks.A.started_at < state.tasks.A.completed_at).toBe(true);
+  });
+
+  it('yields nulls for a dispatched task with no ledger row', () => {
+    const state = mk(['A']);
+    markDispatched(state, 'A');
+    recordResult(state, 'A', ok, { projectRoot: tmpDir });
+    expect(state.tasks.A.status).toBe('success');
+    expect(state.tasks.A.started_at).toBeNull();
+    expect(state.tasks.A.completed_at).toBeNull();
+  });
+
+  it('ignores a stop row older than dispatched_at', () => {
+    const state = mk(['A']);
+    markDispatched(state, 'A');
+    const old = new Date(Date.parse(state.tasks.A.dispatched_at) - 60000).toISOString();
+    writeRows([
+      { ts: old, event: 'start', agent_id: 'a0', label: 'task:A' },
+      { ts: old, event: 'stop', agent_id: 'a0', label: 'task:A' },
+    ]);
+    recordResult(state, 'A', ok, { projectRoot: tmpDir });
+    expect(state.tasks.A.started_at).toBeNull();
+    expect(state.tasks.A.completed_at).toBeNull();
+  });
+
+  it('records started_at only on a failed result', () => {
+    const state = mk(['A']);
+    markDispatched(state, 'A');
+    const since = state.tasks.A.dispatched_at;
+    const ts = new Date(Date.parse(since) + 1000).toISOString();
+    writeRows([
+      { ts, event: 'start', agent_id: 'a1', label: 'task:A' },
+      { ts, event: 'stop', agent_id: 'a1', label: 'task:A' },
+    ]);
+    recordResult(state, 'A', { status: 'failed', error: 'x' }, { projectRoot: tmpDir });
+    expect(state.tasks.A.started_at).toBe(ts);
+    expect(state.tasks.A.completed_at).toBeNull();
+  });
+
+  it('markDispatched nulls a prior started_at and completed_at', () => {
+    const state = mk(['A']);
+    state.tasks.A.started_at = 'old';
+    state.tasks.A.completed_at = 'old';
+    markDispatched(state, ['A']);
+    expect(state.tasks.A).toMatchObject({
+      status: 'in_progress', cycle_position: 'implement', started_at: null, completed_at: null,
+    });
+    expect(typeof state.tasks.A.dispatched_at).toBe('string');
+  });
+
+  it('keeps a hand-set started_at and stamps completed_at = now without dispatched_at', () => {
+    const state = mk(['A']);
+    state.tasks.A.started_at = '2026-01-01T00:00:00.000Z';
+    recordResult(state, 'A', ok, { projectRoot: tmpDir });
+    expect(state.tasks.A.started_at).toBe('2026-01-01T00:00:00.000Z');
+    expect(Date.now() - Date.parse(state.tasks.A.completed_at)).toBeLessThan(5000);
+  });
+
+  it('loads the pre-change fixture and records a result on it', () => {
+    const state = load(FIXTURE_PATH);
+    const id = Object.keys(state.tasks)[0];
+    expect(() => recordResult(state, id, { status: 'failed', error: 'x' }, { projectRoot: tmpDir })).not.toThrow();
   });
 });

@@ -37,6 +37,7 @@
 
 'use strict';
 
+const fs = require('fs');
 const { resolveProjectRoot } = require('./lib/resolve-project-root');
 const ledger = require('./lib/dispatch-ledger');
 
@@ -55,6 +56,30 @@ function debug(msg) {
 
 function emit() {
   process.stdout.write(JSON.stringify({ continue: true }) + '\n');
+}
+
+const MAX_META_BYTES = 4096;
+
+/** The subagent's .meta.json `description` (the workflow label), or null.
+ *  The path comes from a payload, so: only a .jsonl sibling, and a capped read.
+ *  Never throws. */
+function labelFromMeta(transcriptPath) {
+  try {
+    if (typeof transcriptPath !== 'string' || !transcriptPath.endsWith('.jsonl')) return null;
+    const metaPath = transcriptPath.slice(0, -'.jsonl'.length) + '.meta.json';
+    const fd = fs.openSync(metaPath, 'r');
+    try {
+      const buf = Buffer.alloc(MAX_META_BYTES + 1);
+      const n = fs.readSync(fd, buf, 0, buf.length, 0);
+      if (n > MAX_META_BYTES) return null;
+      const d = JSON.parse(buf.toString('utf8', 0, n)).description;
+      return typeof d === 'string' && d ? d.slice(0, 200) : null;
+    } finally {
+      fs.closeSync(fd);
+    }
+  } catch {
+    return null;
+  }
 }
 
 /** Hook entry point. Returns the row written (or null) for testability. */
@@ -95,25 +120,21 @@ function main(hookData) {
     prompt_id: hookData.prompt_id,
   };
 
-  // Every agent dispatched INSIDE a workflow records agent_type
-  // "workflow-subagent" — measured 2026-08-16 across three real /implement-trd
-  // runs. So the ledger cannot tell a per-task agent from a per-phase gate
-  // agent, which is exactly the question ITR-T002's acceptance criteria ask it
-  // to answer ("measure agent invocations per task from dispatch.jsonl"). The
-  // workflow sets opts.label ("task:MP-001" vs "gate:verify-app"); whether that
-  // reaches a hook is unknown, and guessing a key name would produce a field
-  // that is silently always undefined — the same defect class as a kill switch
-  // no test exercises.
-  //
-  // So: capture any plausible label key that IS present, and record every other
-  // unrecognised scalar under `extra`. The next real run then TELLS us the
-  // payload shape instead of us asserting it. Values are truncated and bulk
-  // keys skipped so a ledger row stays a row.
+  // Agents dispatched inside a workflow carry the workflow's opts.label
+  // ("task:MP-001" vs "gate:verify-app") only in the subagent's sibling
+  // .meta.json `description`, not in the hook payload (measured). Capture any
+  // label key the payload does carry; otherwise, on stop, read the meta file.
+  // Other unrecognised scalars are recorded under `extra`. Values are
+  // truncated and bulk keys skipped so a ledger row stays a row.
   const labelled = hookData.label || hookData.agent_name || hookData.name || hookData.description;
   if (labelled) fields.label = String(labelled).slice(0, 200);
+  else if (kind === 'stop') {
+    const fromMeta = labelFromMeta(hookData.agent_transcript_path);
+    if (fromMeta) fields.label = fromMeta;
+  }
 
-  // `.trd-state/<feature>/dispatch.jsonl` is GIT-TRACKED. Anything that lands in
-  // `extra` gets committed, so this list is a disclosure boundary, not tidiness.
+  // `.trd-state/<feature>/dispatch.jsonl` is gitignored (.gitignore), but it can
+  // still be copied or shared. Anything that lands in `extra` is persisted, so this list is a disclosure boundary, not tidiness.
   //
   // `last_assistant_message` is the dangerous one and it is present on SubagentStop
   // (this module's own probed-payload list says so, and the test fixture carries it).

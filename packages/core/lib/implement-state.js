@@ -248,6 +248,53 @@ function advance(state, taskId) {
 // ---------------------------------------------------------------------------
 
 /**
+ * Measured times for a dispatched task, from the dispatch ledger. Never throws: any failure
+ * (module missing, taskTimes not a function, unreadable ledger) yields nulls. The ledger
+ * module is required lazily because this file is loaded by hooks/status.js.
+ */
+function ledgerTimes(root, taskId, since) {
+  const none = { started_at: null, completed_at: null };
+  try {
+    const ledger = require('../hooks/lib/dispatch-ledger');
+    if (!ledger || typeof ledger.taskTimes !== 'function') return none;
+    const t = ledger.taskTimes(root, taskId, { since });
+    return {
+      started_at: (t && t.started_at) || null,
+      completed_at: (t && t.completed_at) || null,
+    };
+  } catch {
+    return none;
+  }
+}
+
+/**
+ * Mark tasks as dispatched: in_progress at the implement position, `dispatched_at` = now,
+ * and `started_at` / `completed_at` reset to null so a retry never keeps a prior attempt's
+ * times. This is the only writer of `dispatched_at`; recordResult reads the ledger only for
+ * a task carrying it.
+ *
+ * @param {Object} state - The implement.json state object (mutated in place)
+ * @param {string|string[]} ids - Task id or ids
+ * @returns {Object} The updated state
+ */
+function markDispatched(state, ids) {
+  const list = Array.isArray(ids) ? ids : [ids];
+  const now = new Date().toISOString();
+  for (const id of list) {
+    if (!state || !state.tasks || !state.tasks[id]) {
+      throw new Error(`markDispatched(): unknown task "${id}"`);
+    }
+    const task = state.tasks[id];
+    task.status = 'in_progress';
+    task.cycle_position = 'implement';
+    task.dispatched_at = now;
+    task.started_at = null;
+    task.completed_at = null;
+  }
+  return state;
+}
+
+/**
  * Record the outcome of the task's current stage.
  *
  * This function records data; it does not itself decide branch transitions in CYCLE_ORDER
@@ -279,6 +326,13 @@ function recordResult(state, taskId, { status, filesChanged, filesDeleted, error
   }
 
   const task = state.tasks[taskId];
+
+  // Measured times, only for a task markDispatched stamped. Without dispatched_at the
+  // old behaviour holds exactly (inline /task and /amend steps have no ledger row).
+  const measured = task.dispatched_at
+    ? ledgerTimes(opts.projectRoot || process.cwd(), taskId, task.dispatched_at)
+    : null;
+  if (measured) task.started_at = measured.started_at;
 
   if (filesChanged !== undefined) {
     task.files_changed = filesChanged;
@@ -350,7 +404,7 @@ function recordResult(state, taskId, { status, filesChanged, filesDeleted, error
   } else if (status === 'success') {
     task.status = 'success';
     task.current_problem = null;
-    task.completed_at = new Date().toISOString();
+    task.completed_at = measured ? measured.completed_at : new Date().toISOString();
   } else if (status !== undefined) {
     task.status = status;
     if (error !== undefined) {
@@ -490,5 +544,6 @@ module.exports = {
   save,
   advance,
   recordResult,
+  markDispatched,
   checkpoint,
 };

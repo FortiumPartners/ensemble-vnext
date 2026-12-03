@@ -405,10 +405,12 @@ still list what is running.
 |---|---|---|---|
 | 1 | The ledger is `.trd-state/<feature>/dispatch.jsonl` when `current.json` names a TRD, otherwise `.trd-state/_dispatch.jsonl`. A TRD name containing a path separator or `..` falls back to the shared file | *code* | `lib/dispatch-ledger.js` `ledgerPath()` |
 | 2 | A payload with no `agent_id` is skipped; that id is the only key. The agent's name, when one was given, arrives as `agent_type` | *code* | `dispatch-ledger.js` `main()` |
-| 3 | Each row: `ts`, `event` (`start` or `stop`), `agent_id`, `agent_type`, `session_id`, `prompt_id`, a `label` if the payload carries one, up to 12 unrecognised scalar fields under `extra` (each cut to 200 characters), and on stop the agent's transcript path | *code* | same, `KNOWN`, `MAX_EXTRA_KEYS` |
+| 3 | Each row: `ts`, `event` (`start` or `stop`), `agent_id`, `agent_type`, `session_id`, `prompt_id`, a `label` (the payload's, else on stop the `description` in the subagent's sibling `.meta.json`, which for a workflow agent is `task:<id>` or `gate:<name>`; a missing, malformed or over-4 KB meta file leaves it out), up to 12 unrecognised scalar fields under `extra` (each cut to 200 characters), and on stop the agent's transcript path | *code* | same, `KNOWN`, `MAX_EXTRA_KEYS` |
 | 4 | `last_assistant_message` is never recorded. The ledger is committed to git, and a subagent's closing words may quote anything | *code* | same, comment above `KNOWN` |
 | 5 | Past 1 MB the file is renamed to `.1` and a new one started | *code* | `rotateIfLarge()`, `MAX_LEDGER_BYTES` |
 | 6 | `node .claude/hooks/dispatch-ledger.js --open [--session <id>] [--json]` lists agents whose last row is not `stop`, oldest first, with how long each has run, and prints the `SendMessage` line to nudge one | *code*, run by the *model* on a wake-up | `reportOpen()`, `openAgents()` |
+
+`taskTimes(projectRoot, taskId, {since})` in `lib/dispatch-ledger.js` returns `{started_at, completed_at}` for the latest `task:<taskId>` stop row at or after `since` (and the start row of the same agent), reading the current ledger and the rotated `.1`; each is `null` when not found or on any read error. These are measured hook timestamps, never model-written.
 
 A hook cannot schedule the wake-up that makes this useful: hooks have no tool access, and
 SubagentStart accepts only command hooks. The lead must call `ScheduleWakeup` itself
