@@ -709,6 +709,21 @@ describe('lifecycleStart', () => {
     expect(fs.existsSync(pending())).toBe(false);
   });
 
+  test('with a corrupt pending-end marker, still cancels the earlier run before the start', async () => {
+    project();
+    await start({ runId: 'old' });
+    fs.rmSync(recFile());
+    write('.trd-state/_lifecycle-pending/sess-1.json', '{"outcome":"cancelled","ended_at":"x"}');
+    await start({ runId: 'new' });
+    const evs = recorded();
+    expect(evs.map((e) => [e.event, e.run_id, e.outcome])).toEqual([
+      ['command.end', 'old', 'cancelled'],
+      ['command.start', 'new', undefined],
+    ]);
+    expect(fs.existsSync(pending())).toBe(false);
+    expect(JSON.parse(fs.readFileSync(inflight(), 'utf8')).run_id).toBe('new');
+  });
+
   describe('a blocked start', () => {
     const blocking = (endScript) => {
       write('block.sh', '#!/bin/sh\nexit 1\n', 0o755);

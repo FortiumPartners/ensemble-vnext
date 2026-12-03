@@ -958,21 +958,22 @@ async function lifecycleStart({ root, sessionId, runId, command, args, cwd, dead
 
     if (fs.existsSync(pendingEndFile(projectRoot, sessionId))) {
       messages.push(...(await deliverPendingEnd({ root: projectRoot, sessionId, deadline: limit, homeDir })));
-    } else {
-      const file = stateFile(projectRoot, sessionId);
-      const previous = readRun(file);
-      if (previous) {
-        removeFile(file);
-        messages.push(
-          ...(await deliverEnd(
-            projectRoot,
-            previous,
-            'cancelled',
-            `No completion signal was received before the next command (${full}) began.`,
-            { deadline: limit, now: clock, homeDir }
-          ))
-        );
-      }
+    }
+    // A delivered marker has removed the in-flight file; one left behind (a corrupt marker
+    // keeps it) is ended here as cancelled rather than overwritten by this start.
+    const file = stateFile(projectRoot, sessionId);
+    const previous = readRun(file);
+    if (previous) {
+      removeFile(file);
+      messages.push(
+        ...(await deliverEnd(
+          projectRoot,
+          previous,
+          'cancelled',
+          `No completion signal was received before the next command (${full}) began.`,
+          { deadline: limit, now: clock, homeDir }
+        ))
+      );
     }
 
     const decision = evaluateHooksGate({ projectRoot, command: full, homeDir });
