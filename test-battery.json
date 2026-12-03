@@ -28,10 +28,10 @@
   },
   "runs": {
     "unit": {
-      "tree": "644b71c1c3aafcbc645b1c23a60e86701578fc8f+68119606e592",
-      "status": "pass",
+      "tree": "2fdaf6707f2e80ced83702824728c4c4868c82ad+4ca6e6fb3e5d",
+      "status": "fail",
       "command": "npx jest",
-      "durationSeconds": 93,
+      "durationSeconds": 115,
       "failures": [
         "packages/core/lib/design-criteria.test.js > CLI exits 1 with the message on stderr for an over-cap map",
         "packages/core/lib/design-criteria.test.js > comparisonRows on the 12-board fixture keeps the row for a deleted PNG and lists it in missing",
@@ -40,7 +40,7 @@
         "packages/skills/ship-setup/__tests__/skill-md.test.js > template.md and the workflow link cp -RL dereferences both into real files",
         "packages/skills/verification-setup/__tests__/skill-md.test.js > packages/skills/verification-setup/SKILL.md template.md (D5) cp -RL (the scaffolding mechanism) dereferences it into a real file, never a link"
       ],
-      "at": "2026-12-03T12:36:35.094Z"
+      "at": "2026-12-03T12:48:16.169Z"
     },
     "integration": {
       "tree": "644b71c1c3aafcbc645b1c23a60e86701578fc8f+9e6f88835137",
