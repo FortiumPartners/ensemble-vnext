@@ -30,6 +30,14 @@ describe('template settings', () => {
     const s = JSON.parse(fs.readFileSync(path.join(REPO, f), 'utf8'));
     expect(s.ensemble.sunstoneMetrics).toBe(false);
   });
+
+  test.each([
+    'packages/core/templates/claude-directory/settings.json',
+    'packages/full/.claude/settings.json',
+  ])('%s has beads false', (f) => {
+    const s = JSON.parse(fs.readFileSync(path.join(REPO, f), 'utf8'));
+    expect(s.ensemble.beads).toBe(false);
+  });
 });
 
 describe('reader', () => {

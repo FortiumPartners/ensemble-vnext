@@ -859,6 +859,7 @@ module.exports = {
   OFF,
   slugify,
   deriveSlug,
+  phaseTitle,
   pct,
   extractPrdContext,
   extractReqPriorities,

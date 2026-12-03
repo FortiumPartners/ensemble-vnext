@@ -184,6 +184,7 @@
     "openPullRequest": "never",
     "verificationRunLimit": 2,
     "records": "ref",
-    "sunstoneMetrics": false
+    "sunstoneMetrics": false,
+    "beads": false
   }
 }

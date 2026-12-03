@@ -965,3 +965,28 @@ describe('parseTrd — deferred by design', () => {
     expect(p.warnings.join(' ')).toMatch(/Malformed Deferred by design row/);
   });
 });
+
+describe('(Nh) estimate suffixes on Description cells (AC-F5.4)', () => {
+  const withSuffixes = fs.readFileSync(path.join(REPO_ROOT, 'test', 'fixtures', 'beads', 'two-phase-four-task.md'), 'utf8');
+  // The same TRD with every ` (<N>h)` removed from the task table rows.
+  const withoutSuffixes = withSuffixes.replace(/ \(\d+(?:\.\d+)?h\) \|/g, ' |');
+
+  it('the fixture carries a suffix on every task and the stripped copy none', () => {
+    expect(withSuffixes.match(/ \(\d+(?:\.\d+)?h\) \|/g)).toHaveLength(4);
+    expect(withoutSuffixes).not.toMatch(/\(\d+(?:\.\d+)?h\)/);
+  });
+
+  it('parses to the same tasks, phases and fields apart from description', () => {
+    const a = parseTrd(withSuffixes, { path: 'docs/TRD/x.md' });
+    const b = parseTrd(withoutSuffixes, { path: 'docs/TRD/x.md' });
+    expect(a.tasks).toHaveLength(4);
+    expect(a.phases).toEqual(b.phases);
+    expect({ ...a, tasks: undefined }).toEqual({ ...b, tasks: undefined });
+    const strip = (t) => ({ ...t, description: undefined });
+    expect(a.tasks.map(strip)).toEqual(b.tasks.map(strip));
+    a.tasks.forEach((t, i) => {
+      expect(t.description).toMatch(/ \(\d+(?:\.\d+)?h\)$/);
+      expect(t.description.replace(/ \(\d+(?:\.\d+)?h\)$/, '')).toBe(b.tasks[i].description);
+    });
+  });
+});

@@ -14,3 +14,8 @@ the span trace file form (span_start and span_end lines, run-id charset) in
 packages/core/lib/run-trace-writer.js, which packages/core/hooks/lib/command-log.js starts when a
 command run closes. The trace form follows packages/development/lib/run-trace.js; spans are built
 after the fact from measured records rather than opened and closed live.
+
+Also ported: the scaffold-plan form (title prefixes, title clamp, References block, task
+description layout, TRD title and summary readers) in packages/core/lib/beads-plan.js, from
+Sunstone's packages/development/lib/scaffold-planner.js, bead-refs.js, trd-parser.js and
+estimate-actual.js (the hour-estimate pattern).
