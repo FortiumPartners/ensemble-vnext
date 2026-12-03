@@ -1,0 +1,140 @@
+{
+  "version": "4.0.0",
+  "trd_file": "docs/TRD/review-wall-time-cohort.md",
+  "trd_hash": "87a01bcb9dae19148e3fa722f5531d7af3d2d65bd551e151c0f213554d058707",
+  "branch": "feature/100-review-wall-time-cohort",
+  "strategy": "tdd",
+  "phase_cursor": 2,
+  "tasks": {
+    "TRD-001": {
+      "description": "TRD-001",
+      "phase": 1,
+      "status": "success",
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [
+        "test/fixtures/sunstone/reference/development/pr-review-walltime.js",
+        "test/fixtures/sunstone/reference/development/pr-review-metrics.js",
+        "test/fixtures/sunstone/capture/inputs/review-walltime-baseline-2026-11-07.json",
+        "test/fixtures/sunstone/capture/inputs/cohort-new-chosen.json",
+        "test/helpers/sunstone-walltime-reference.js",
+        "test/helpers/sunstone-walltime-reference.test.js",
+        "test/fixtures/sunstone/README.md"
+      ],
+      "commit": null,
+      "dispatched_at": "2026-12-03T16:03:43.735Z",
+      "started_at": "2026-12-03T16:05:21.777Z",
+      "completed_at": "2026-12-03T16:05:55.734Z",
+      "last_advanced": "2026-12-03T16:10:00.508Z"
+    },
+    "TRD-002": {
+      "description": "TRD-002",
+      "phase": 1,
+      "status": "success",
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [
+        "packages/core/scripts/review-walltime.js",
+        "packages/core/scripts/review-walltime.test.js",
+        "NOTICE"
+      ],
+      "commit": null,
+      "dispatched_at": "2026-12-03T16:03:43.735Z",
+      "started_at": "2026-12-03T16:05:55.817Z",
+      "completed_at": "2026-12-03T16:10:00.512Z",
+      "last_advanced": "2026-12-03T16:10:00.509Z"
+    },
+    "TRD-003": {
+      "description": "TRD-003",
+      "phase": 1,
+      "status": "success",
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [
+        "packages/core/scripts/review-cohort.js",
+        "packages/core/scripts/review-cohort.test.js"
+      ],
+      "commit": null,
+      "dispatched_at": "2026-12-03T16:03:43.735Z",
+      "started_at": "2026-12-03T16:10:00.618Z",
+      "completed_at": "2026-12-03T16:12:37.566Z",
+      "last_advanced": "2026-12-03T16:10:00.509Z"
+    },
+    "TRD-004": {
+      "description": "TRD-004",
+      "phase": 1,
+      "status": "success",
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [
+        "docs/guides/review-walltime-baseline-2026-12-03.json",
+        "docs/reference/hooks.md",
+        "packages/core/scripts/review-cohort.test.js"
+      ],
+      "commit": null,
+      "dispatched_at": "2026-12-03T16:03:43.735Z",
+      "started_at": "2026-12-03T16:12:37.642Z",
+      "completed_at": "2026-12-03T16:13:39.549Z",
+      "last_advanced": "2026-12-03T16:10:00.509Z"
+    }
+  },
+  "checkpoints": [
+    {
+      "phase": 1,
+      "commit": "1129f3c0dfa287acec2c54739ae6423be2933846",
+      "review": {
+        "findings": 0
+      },
+      "coverage": {
+        "unit": null,
+        "integration": null,
+        "reason": "Jest run without coverage collection"
+      },
+      "timestamp": "2026-12-03T16:15:54.476Z"
+    }
+  ],
+  "recovery": {
+    "last_healthy_checkpoint": "1129f3c0dfa287acec2c54739ae6423be2933846",
+    "last_checkpoint_timestamp": "2026-12-03T16:15:54.476Z",
+    "interrupted": false,
+    "interrupt_reason": null
+  },
+  "run_started_at": "2026-12-03T16:03:15.127Z",
+  "functional_verification": {
+    "prd_resolved": true,
+    "source_kind": "intended-change",
+    "prd_path": "docs/TRD/review-wall-time-cohort.md § Intended Change",
+    "derive_dispatched": true,
+    "runs": [],
+    "target": {
+      "environment": "local",
+      "source": "trd"
+    },
+    "environments": {
+      "local": {
+        "status": "usable",
+        "reason": "working tree; npx jest, bats, pytest, node CLIs"
+      },
+      "fixtures": {
+        "status": "usable",
+        "reason": "headless claude fixture slots; tooling installed"
+      },
+      "claude-artifacts": {
+        "status": "usable",
+        "reason": "always authorized"
+      },
+      "github-live-test": {
+        "status": "usable",
+        "reason": "gh login present"
+      },
+      "production": {
+        "status": "unusable",
+        "reason": "must not be touched (verification.md §1)"
+      }
+    }
+  }
+}
