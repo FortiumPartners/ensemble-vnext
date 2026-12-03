@@ -1,0 +1,13 @@
+{
+  "feature": "per-task-start-and-end-times",
+  "trd": "docs/TRD/per-task-start-and-end-times.md",
+  "closedAt": "2026-12-03T06:27:29Z",
+  "closedBy": "audit",
+  "note": null,
+  "audit": {
+    "verdict": "VERDICT: proceed with these caveats: no source supplied — fidelity and omission unchecked; two loose tests on the ledger-times change (FIX-002) (see UNTESTED-IN-PRACTICE); end-to-end stamps from a real headless /implement-trd run not yet observed (left to functional verification in the fixtures environment)",
+    "report": ".trd-state/per-task-start-and-end-times/audit-build-report.md",
+    "auditedCommit": "1bdeb1574ce7689c27174eb82f06f56cc06fdedc",
+    "anchorCommit": "fc45c1ad44e9c550c7e7365b3448aa515126359d"
+  }
+}

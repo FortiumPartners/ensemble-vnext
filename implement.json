@@ -107,7 +107,17 @@
     "source_kind": "intended-change",
     "prd_path": "docs/TRD/per-task-start-and-end-times.md § Intended Change",
     "derive_dispatched": true,
-    "runs": [],
+    "runs": [
+      {
+        "n": 1,
+        "command": "/implement-trd",
+        "started_at": "2026-12-03T06:25:16.962Z",
+        "scope": "full",
+        "outcome": "satisfied",
+        "finished_at": "2026-12-03T06:27:09.923Z",
+        "open": []
+      }
+    ],
     "target": {
       "environment": "local",
       "source": "trd"
@@ -134,5 +144,10 @@
         "reason": "must not be touched"
       }
     }
+  },
+  "audit": {
+    "return": "passed, close deferred",
+    "runId": "wf_773e8bbe-642",
+    "calls": 1
   }
 }
