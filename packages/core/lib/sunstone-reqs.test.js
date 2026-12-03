@@ -810,3 +810,19 @@ describe('Step 9.0 / 5.1 wiring, as the command runs it (no model session)', () 
     expect(git(root, ['show', '--name-only', '--format=', 'HEAD']).trim()).toBe('product.txt');
   });
 });
+
+describe('gateLine', () => {
+  const { gateLine, qualityGate } = require('./sunstone-reqs');
+  test('beads form: a null figure renders nothing, a blank strategy stays blank', () => {
+    expect(gateLine({ passed: true, coverage: { unit: 87.5, integration: null }, strategy: 'tdd', missing: '' }))
+      .toBe('Quality gate result: PASS | unit: 87.5% | integration:  | strategy: tdd');
+    expect(gateLine({ passed: false, coverage: {}, missing: '' }))
+      .toBe('Quality gate result: FAIL | unit:  | integration:  | strategy: ');
+  });
+  test('default missing is n/a, and qualityGate output is the same line', () => {
+    expect(gateLine({ passed: true, coverage: {}, strategy: 'tdd' }))
+      .toBe('Quality gate result: PASS | unit: n/a | integration: n/a | strategy: tdd');
+    expect(qualityGate({ phase: 1, coverage: {} }).line)
+      .toBe('Quality gate result: PASS | unit: n/a | integration: n/a | strategy: tdd');
+  });
+});

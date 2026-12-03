@@ -103,6 +103,12 @@ ${JSON.stringify(a.design.boards, null, 2)}
 `
   : ''
 
+// Task estimates exist only in beads mode (D18). The rule itself lives in trd-authoring.md
+// "Task Estimates (beads mode only)", the only file the author reads; this line is its condition.
+// Strictly `=== true`: readArgs also accepts a JSON string, and "true" must not enable the mode.
+// Put in the author prompt only, not in SOURCES, so the grounding stages never see it.
+const BEADS = a.beads === true ? '\nBEADS MODE: on\n' : ''
+
 const SOURCES = `
 SOURCE OF TRUTH for every objective in this TRD:
   - PRD: ${PRD}
@@ -315,7 +321,7 @@ const authored = await agent(
 ${MANDATE}
 ${SOURCES}
 ${SCOPE}
-
+${BEADS}
 EXISTING DESIGN CORPUS (provenance -- inherit from it, do not re-decide):
 ${JSON.stringify(corpus, null, 1)}
 

@@ -22,11 +22,19 @@
  *   --runs N           Override runs_per_variant from spec
  *   --quiet            Suppress progress output
  *   --dry-run          Validate spec without running sessions
+ *   --update-baselines Replace a committed Sunstone baseline deliberately (Sunstone mode only)
  *   --help             Show this help
+ *
+ * Every session records its cost (cost_usd) and turn count (num_turns) from claude's own result line, the model it
+ * reported (model), the skills it passed to the Skill tool (invoked_skills) and its wall-clock duration (duration_ms).
+ * With ensemble.sunstoneMetrics true the run also writes Sunstone's eval files (see test/evals/README.md):
+ * evals/results/<model>-<stamp>.json, evals/baselines/claude/<skill>.json, under evals/limits.json's spend cap,
+ * and exits with Sunstone's codes (0 pass, 1 failed or regressed, 2 a file or usage error, 3 claude missing, 4 incomplete).
  */
 
 const fs = require('fs');
 const path = require('path');
+const crypto = require('crypto');
 const { spawn, spawnSync } = require('child_process');
 const yaml = require('js-yaml');
 
@@ -34,6 +42,10 @@ const yaml = require('js-yaml');
 const DEFAULT_PARALLEL = 2;
 const DEFAULT_TIMEOUT = 600; // 10 minutes default
 const RESULTS_BASE = path.join(__dirname, '..', 'results');
+// run-session.sh runs claude under its own timeout (exit 124). The spawn gets this much longer so that inner timeout fires first
+// and the script can finish metadata.json; node's own timer is only the backstop.
+const SPAWN_GRACE_SEC = 120;
+const REPO_ROOT = path.resolve(__dirname, '..', '..', '..');
 
 /**
  * Parse command line arguments
@@ -51,6 +63,7 @@ function parseArgs(args) {
     runs: null, // Override for runs_per_variant
     quiet: false,
     dryRun: false,
+    updateBaselines: false,
     help: false
   };
 
@@ -94,6 +107,10 @@ function parseArgs(args) {
 
       case '--dry-run':
         result.dryRun = true;
+        break;
+
+      case '--update-baselines':
+        result.updateBaselines = true;
         break;
 
       default:
@@ -226,6 +243,7 @@ function launchSession(variant, basePrompt, outputDir, timeout, options = {}) {
     const variantDir = runIndex > 0 ? `${variant.id}_run${runIndex}` : variant.id;
     const sessionDir = path.join(outputDir, variantDir);
     fs.mkdirSync(sessionDir, { recursive: true });
+    const startedAt = Date.now();
 
     const runSessionPath = path.join(__dirname, 'run-session.sh');
 
@@ -235,7 +253,11 @@ function launchSession(variant, basePrompt, outputDir, timeout, options = {}) {
         variant_id: variant.id,
         session_id: null,
         exit_code: 1,
-        error: `Script not found: ${runSessionPath}`
+        error: `Script not found: ${runSessionPath}`,
+        setup_error: `Script not found: ${runSessionPath}`,
+        cost_usd: null,
+        num_turns: null,
+        duration_ms: Date.now() - startedAt
       });
     }
 
@@ -246,6 +268,10 @@ function launchSession(variant, basePrompt, outputDir, timeout, options = {}) {
     if (suffix) {
       fullPrompt = `${basePrompt}\n\n${suffix}`;
     }
+
+    // Local sessions get an id generated here and passed through, so the session directory <outputDir>/<id> is known even
+    // when the script is killed before it prints the id.
+    const generatedId = options.useRemote ? null : crypto.randomUUID();
 
     // Build arguments for run-session.sh
     const args = [
@@ -266,6 +292,7 @@ function launchSession(variant, basePrompt, outputDir, timeout, options = {}) {
     // - Session logs are NOT committed
     if (!options.useRemote) {
       args.unshift('--local');
+      args.push('--session-id', generatedId);
     }
 
     // Add fixture if specified
@@ -277,7 +304,7 @@ function launchSession(variant, basePrompt, outputDir, timeout, options = {}) {
     args.push(fullPrompt);
 
     const proc = spawn(runSessionPath, args, {
-      timeout: timeout * 1000
+      timeout: (timeout + SPAWN_GRACE_SEC) * 1000
     });
 
     let sessionId = '';
@@ -294,29 +321,73 @@ function launchSession(variant, basePrompt, outputDir, timeout, options = {}) {
     proc.on('close', (code) => {
       // run-session.sh creates its output at $OUTPUT_DIR/$SESSION_ID
       // so the actual session directory is based on the returned sessionId
-      const actualSessionDir = sessionId ? path.join(outputDir, sessionId) : sessionDir;
+      const id = sessionId || generatedId;
+      const actualSessionDir = id ? path.join(outputDir, id) : sessionDir;
+      const { cost_usd, num_turns, model, invoked_skills } = readCostAndTurns(actualSessionDir);
+      // A non-zero exit before claude produced any stream (a bad argument, a missing dependency) never reached the agent.
+      const noStream = code !== 0 && code !== null && code !== 124 && !safeExists(path.join(actualSessionDir, 'session.jsonl'));
+      // run-session.sh does not stop on a fixture it could not clone: it logs this line and runs claude in an empty workspace,
+      // which measures nothing about the skill. That run is a setup failure too, though claude ran (and may have spent).
+      const fixtureFailed = /Failed to clone fixture/.test(stderr);
       resolve({
         variant_id: variant.id,
         run_index: runIndex,
-        session_id: sessionId || null,
+        session_id: id || null,
         session_dir: actualSessionDir,
         exit_code: code,
-        error: code !== 0 ? stderr : null
+        error: code !== 0 ? stderr : null,
+        setup_error: noStream ? (stderr.trim() || `run-session.sh exited ${code} before claude ran`)
+          : fixtureFailed ? `fixture ${options.fixture || ''} could not be cloned; claude ran in an empty workspace` : null,
+        claude_ran: !noStream,
+        cost_usd,
+        num_turns,
+        model,
+        invoked_skills,
+        duration_ms: Date.now() - startedAt
       });
     });
 
     proc.on('error', (err) => {
       // Handle spawn errors (ENOENT, EACCES, etc.)
+      const message = `Spawn error: ${err.message} (code: ${err.code || 'unknown'})`;
       resolve({
         variant_id: variant.id,
         run_index: runIndex,
         session_id: null,
         session_dir: sessionDir,
         exit_code: 1,
-        error: `Spawn error: ${err.message} (code: ${err.code || 'unknown'})`
+        error: message,
+        setup_error: message,
+        cost_usd: null,
+        num_turns: null,
+        duration_ms: Date.now() - startedAt
       });
     });
   });
+}
+
+/** True when `p` exists; never throws. */
+function safeExists(p) {
+  try { return fs.existsSync(p); } catch (e) { return false; }
+}
+
+/**
+ * What run-session.sh recorded in a session's metadata.json from claude's stream: cost and turn count (numbers, or null when
+ * the file or field is missing or not a number; a session whose result line is missing records null, never 0), the model from
+ * `system/init` (a string, else null) and the skills passed to the `Skill` tool (an array of names, else null).
+ */
+function readCostAndTurns(sessionDir) {
+  try {
+    const meta = JSON.parse(fs.readFileSync(path.join(sessionDir, 'metadata.json'), 'utf8'));
+    return {
+      cost_usd: typeof meta.cost_usd === 'number' ? meta.cost_usd : null,
+      num_turns: typeof meta.num_turns === 'number' ? meta.num_turns : null,
+      model: typeof meta.model === 'string' && meta.model ? meta.model : null,
+      invoked_skills: Array.isArray(meta.invoked_skills) ? meta.invoked_skills.filter((x) => typeof x === 'string') : null
+    };
+  } catch (e) {
+    return { cost_usd: null, num_turns: null, model: null, invoked_skills: null };
+  }
 }
 
 /**
@@ -350,27 +421,55 @@ async function launchSessions(spec, outputDir, options = {}) {
     }
   }
 
+  const launch = ({ variant, runIndex }) => {
+    // Per-variant timeout takes precedence over global timeout
+    const variantTimeout = variant.timeout_seconds || globalTimeout;
+
+    // Per-variant fixture_path takes precedence over global fixture path
+    // fixture_path should be used directly - it's already relative to the prepared fixtures base
+    // e.g., "variants/full/python-cli" maps to "/tmp/ensemble-test-fixtures/variants/full/python-cli"
+    // Note: fixtureRepo is only used for GitHub cloning fallback, not for path construction
+    let fixture = globalFixture;
+    if (variant.fixture_path) {
+      fixture = variant.fixture_path;
+    }
+
+    return launchSession(variant, basePrompt, outputDir, variantTimeout, { fixture, runIndex, useRemote: options.useRemote });
+  };
+
+  // Sunstone mode: the spend cap. A session starts only when spent + in-flight reservations + its own reservation fit under the
+  // cap, and the first that does not fit stops every later start (Sunstone's scheduler). A run that never starts has no entry.
+  // Runs start repeat by repeat (every variant's run 0, then run 1, ...), as Sunstone's expandRuns orders them, so a cap reached
+  // part-way leaves the arms evenly short rather than starving the variants listed last (the with-skill arm in a dev-loop spec).
+  if (options.cap) {
+    const { runSuite } = require('./sunstone/limits');
+    const items = queue.map((q, idx) => ({ ...q, idx })).sort((a, b) => a.runIndex - b.runIndex || a.idx - b.idx);
+    const suiteRun = await runSuite(items, {
+      concurrency: parallel,
+      capUsd: options.cap.capUsd,
+      reserve: () => options.cap.reserveUsd,
+      run: async (item) => {
+        const r = await launch(item);
+        // A run that never reached claude (setup failure) cost nothing; any other run without a reported cost is charged its reservation.
+        return { ...r, costUsd: r.setup_error && !r.claude_ran ? 0 : r.cost_usd };
+      }
+    });
+    if (options.onLedger) {
+      options.onLedger({ spent: suiteRun.spent, peakCommitted: suiteRun.peakCommitted, unstarted: suiteRun.unstarted.length });
+    }
+    return suiteRun.done
+      .sort((x, y) => x.item.idx - y.item.idx)
+      .map(({ result }) => {
+        const { costUsd, costEstimated, ...rest } = result;
+        return costEstimated ? { ...rest, cost_estimated: true } : rest;
+      });
+  }
+
   // Process in batches based on parallel limit
   while (queue.length > 0) {
     const batch = queue.splice(0, parallel);
 
-    const batchResults = await Promise.all(
-      batch.map(({ variant, runIndex }) => {
-        // Per-variant timeout takes precedence over global timeout
-        const variantTimeout = variant.timeout_seconds || globalTimeout;
-
-        // Per-variant fixture_path takes precedence over global fixture path
-        // fixture_path should be used directly - it's already relative to the prepared fixtures base
-        // e.g., "variants/full/python-cli" maps to "/tmp/ensemble-test-fixtures/variants/full/python-cli"
-        // Note: fixtureRepo is only used for GitHub cloning fallback, not for path construction
-        let fixture = globalFixture;
-        if (variant.fixture_path) {
-          fixture = variant.fixture_path;
-        }
-
-        return launchSession(variant, basePrompt, outputDir, variantTimeout, { fixture, runIndex, useRemote: options.useRemote });
-      })
-    );
+    const batchResults = await Promise.all(batch.map(launch));
 
     results.push(...batchResults);
   }
@@ -449,7 +548,13 @@ Options:
   --runs N           Override runs_per_variant from spec (useful for quick tests)
   --quiet            Suppress progress output
   --dry-run          Validate spec without running sessions
+  --update-baselines Replace a committed Sunstone baseline deliberately (only with ensemble.sunstoneMetrics on)
   --help             Show this help
+
+Sunstone mode (ensemble.sunstoneMetrics true in <root>/.claude/settings.json):
+  Also writes evals/results/<model>-<stamp>.json and evals/baselines/claude/<skill>.json, under the spend cap in
+  evals/limits.json. Exit codes: 0 pass, 1 failed or regressed, 2 usage or a file not written, 3 claude missing,
+  4 incomplete. Roots: EVALS_REPO_ROOT, EVALS_RESULTS_DIR, EVALS_BASELINES_DIR.
 
 Remote Mode Requirements (--remote):
   - Must run from a git repository that is pushed to GitHub
@@ -509,6 +614,28 @@ function printDryRunReport(spec, outputDir, options) {
 }
 
 /**
+ * Whether Sunstone mode applies to this run, and where its files go. The switch is read from the repository being evaluated
+ * (EVALS_REPO_ROOT, default this repository); everything Sunstone-shaped loads lazily so the setting-off path is unchanged.
+ * Returns `{ on: false }` or `{ on: true, paths }`; a bad EVALS_REPO_ROOT throws.
+ */
+function sunstoneState(env = process.env) {
+  const root = env.EVALS_REPO_ROOT ? path.resolve(env.EVALS_REPO_ROOT) : REPO_ROOT;
+  const { sunstoneEnabled } = require('../../../packages/core/lib/sunstone-mode');
+  if (!sunstoneEnabled(root)) return { on: false };
+  const suite = require('./sunstone/suite');
+  return { on: true, paths: suite.sunstonePaths(env) };
+}
+
+/** True when an executable `claude` is on PATH. */
+function claudeOnPath(env = process.env) {
+  for (const d of (env.PATH || '').split(path.delimiter)) {
+    if (!d) continue;
+    try { fs.accessSync(path.join(d, 'claude'), fs.constants.X_OK); return true; } catch (e) { /* next */ }
+  }
+  return false;
+}
+
+/**
  * Main run function - orchestrates the evaluation
  * @param {string[]} args - Command line arguments
  * @returns {Promise<object>} Result object with exit_code and optional error
@@ -522,10 +649,19 @@ async function run(args) {
     return { exit_code: 0 };
   }
 
+  // Sunstone mode (ensemble.sunstoneMetrics): Sunstone's exit codes and files. Off: today's behaviour.
+  let sm;
+  try {
+    sm = sunstoneState();
+  } catch (err) {
+    return { exit_code: 2, error: `Error: ${err.message}` };
+  }
+  const usageExit = sm.on ? 2 : 1;
+
   // Validate spec path provided
   if (!parsedArgs.specPath) {
     return {
-      exit_code: 1,
+      exit_code: usageExit,
       error: 'Error: spec file argument is required\n\nRun with --help for usage information.'
     };
   }
@@ -537,14 +673,62 @@ async function run(args) {
     validateSpec(spec);
   } catch (err) {
     return {
-      exit_code: 1,
+      exit_code: usageExit,
       error: `Error: ${err.message}`
     };
   }
 
+  // Where the repeat count came from, before --runs overwrites it (afterwards the two cannot be told apart)
+  const repeatsSource = parsedArgs.runs !== null && parsedArgs.runs > 0 ? 'flag' : (spec.runs_per_variant ? 'eval' : 'default');
+
   // Override runs_per_variant if --runs specified
   if (parsedArgs.runs !== null && parsedArgs.runs > 0) {
     spec.runs_per_variant = parsedArgs.runs;
+  }
+
+  // Sunstone preconditions, before any session starts: the spend limits, the arm mapping, claude on PATH.
+  let sunstone = null;
+  let identity = null;
+  if (sm.on && !parsedArgs.dryRun) {
+    const suite = require('./sunstone/suite');
+    const limitsLib = require('./sunstone/limits');
+    if (parsedArgs.remote) {
+      console.error('Sunstone files are not written for --remote runs (the output is a session URL, with no cost or turns)');
+    } else {
+      let limits;
+      try {
+        limits = limitsLib.loadLimits(sm.paths.limitsFile);
+      } catch (err) {
+        return { exit_code: 2, error: `Error: ${err.message}` };
+      }
+      let plan;
+      try {
+        plan = suite.planArms(spec);
+      } catch (err) {
+        return { exit_code: 2, error: `Error: ${err.message}` };
+      }
+      if (!plan.ok) {
+        console.error(plan.reason);
+      } else if (!claudeOnPath()) {
+        return { exit_code: 3, error: 'Error: the claude CLI is not on PATH' };
+      } else {
+        // What would stop the log being built (bar above repeats, a bad skill name, an unhashable packages/) fails now,
+        // before a paid session starts, not after every session has run.
+        try {
+          identity = suite.precheck({
+            spec,
+            specPath: path.resolve(parsedArgs.specPath),
+            root: sm.paths.root,
+            limits,
+            repeats: spec.runs_per_variant || 1,
+            repeatsSource
+          });
+        } catch (err) {
+          return { exit_code: 2, error: `Error: ${err.message}` };
+        }
+        sunstone = { suite, limits, paths: sm.paths, plan, identity };
+      }
+    }
   }
 
   // Create output directory
@@ -556,7 +740,7 @@ async function run(args) {
     outputDir = path.resolve(outputDir);
   } catch (err) {
     return {
-      exit_code: 1,
+      exit_code: usageExit,
       error: `Error creating output directory: ${err.message}`
     };
   }
@@ -580,11 +764,22 @@ async function run(args) {
     parsedArgs
   );
 
-  const sessions = await launchSessions(spec, outputDir, {
+  const timeoutSec = parsedArgs.timeout || spec.execution?.timeout || DEFAULT_TIMEOUT;
+  let ledger = null;
+  const launchOptions = {
     parallel: parsedArgs.parallel,
     timeout: parsedArgs.timeout,
     useRemote: parsedArgs.remote
-  });
+  };
+  if (sunstone) {
+    const capUsd = sunstone.limits.maxUsdPerSuite;
+    launchOptions.cap = { capUsd, reserveUsd: Math.min(sunstone.limits.runReserveUsd, capUsd) };
+    launchOptions.onLedger = (l) => { ledger = l; };
+  }
+  const sessions = await launchSessions(spec, outputDir, launchOptions);
+  if (ledger && ledger.unstarted > 0) {
+    console.error(`Spend cap $${launchOptions.cap.capUsd} reached: ${ledger.unstarted} run(s) never started`);
+  }
 
   // Report results and log failures
   let hasFailures = false;
@@ -616,8 +811,22 @@ async function run(args) {
       run_index: session.run_index || 0,
       session_id: session.session_id,
       status: session.exit_code === 0 ? 'completed' : 'failed',
-      binary_checks: []
+      binary_checks: [],
+      // Always recorded (D2): cost and turns from claude's own result line, null when the session reported none; the model
+      // from system/init and the skills passed to the Skill tool, null when unknown; wall-clock ms around the spawn
+      cost_usd: typeof session.cost_usd === 'number' ? session.cost_usd : null,
+      num_turns: typeof session.num_turns === 'number' ? session.num_turns : null,
+      model: typeof session.model === 'string' ? session.model : null,
+      invoked_skills: Array.isArray(session.invoked_skills) ? session.invoked_skills : null,
+      duration_ms: typeof session.duration_ms === 'number' ? Math.round(session.duration_ms) : null
     };
+
+    // Sunstone mode: what write-log needs to rebuild the suite log from this directory alone
+    if (sunstone) {
+      result.exit_code = session.exit_code === undefined ? null : session.exit_code;
+      if (session.cost_estimated) result.cost_estimated = true;
+      if (session.setup_error) result.setup_error = session.setup_error;
+    }
 
     // Run binary checks on successful sessions with workspaces
     if (session.exit_code === 0 && session.session_dir) {
@@ -649,12 +858,62 @@ async function run(args) {
     binary_checks: binaryChecks.map((c) => ({ name: c.name, weight: c.weight || 0 })),
     variants: sessionResults
   };
+  if (sunstone) {
+    // The timeout the two arms actually ran under: a variant's own timeout_seconds wins over the global one (launchSessions)
+    const armTimeouts = spec.variants
+      .filter((v) => v.id === sunstone.plan.baseline || v.id === sunstone.plan.withSkill)
+      .map((v) => v.timeout_seconds || timeoutSec);
+    metadata.sunstone = {
+      spec_path: path.resolve(parsedArgs.specPath),
+      repeats: spec.runs_per_variant || 1,
+      repeats_source: repeatsSource,
+      parallel: parsedArgs.parallel,
+      timeout_sec: armTimeouts.length ? Math.max(...armTimeouts) : timeoutSec,
+      max_usd: launchOptions.cap.capUsd,
+      peak_committed_usd: ledger ? ledger.peakCommitted : 0,
+      // Hashes and working-tree state as they were when the sessions ran, so a later write-log reports those (D2, AMEND-002)
+      identity: {
+        packageHash: sunstone.identity.packageHash,
+        skillHash: sunstone.identity.skillHash,
+        skillVersion: sunstone.identity.skillVersion,
+        evalVersion: sunstone.identity.evalVersion,
+        workingTree: {
+          workingTreeDiffers: sunstone.identity.evaluatedCopy.workingTreeDiffers,
+          changedFiles: sunstone.identity.evaluatedCopy.changedFiles
+        }
+      }
+    };
+  }
 
   fs.writeFileSync(metadataPath, JSON.stringify(metadata, null, 2));
 
   reportProgress(spec.name, 'Evaluation complete', parsedArgs);
 
-  return { exit_code: 0 };
+  if (!sunstone) {
+    return { exit_code: 0 };
+  }
+
+  // Sunstone files. sessions.json is already written, so our own outputs never depend on this step.
+  try {
+    const sunstoneResults = require('./sunstone/results');
+    const secrets = sunstoneResults.secretValues(process.env, ['ANTHROPIC_API_KEY']);
+    const r = sunstone.suite.produce({
+      spec,
+      specPath: path.resolve(parsedArgs.specPath),
+      sessions: metadata,
+      runDir: outputDir,
+      paths: sunstone.paths,
+      limits: sunstone.limits,
+      secrets,
+      baselines: true,
+      updateBaselines: parsedArgs.updateBaselines,
+      say: (line) => reportProgress(spec.name, line, parsedArgs),
+      warn: (line) => console.error(line)
+    });
+    return { exit_code: r.skip ? 0 : r.exit };
+  } catch (err) {
+    return { exit_code: 2, error: `Error: Sunstone file not written: ${err.message}` };
+  }
 }
 
 // Main entry point when run directly
@@ -682,5 +941,9 @@ module.exports = {
   launchSessions,
   runBinaryChecks,
   reportProgress,
+  readCostAndTurns,
+  sunstoneState,
+  claudeOnPath,
+  SPAWN_GRACE_SEC,
   run
 };

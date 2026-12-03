@@ -54,3 +54,47 @@ ignores all of `test/evals/`, which `.github/workflows/ci.yml`'s jest job inheri
 
 Revisit deliberately — most likely after item 8's keep-or-revert call, when there is a stable loop
 worth measuring.
+
+## Sunstone-form results (`ensemble.sunstoneMetrics`)
+
+With `ensemble.sunstoneMetrics` true in `.claude/settings.json`, `node test/evals/framework/run-eval.js <spec>`
+also writes Sunstone's eval files in Sunstone's exact form (the harness stays dormant otherwise; with the setting
+off the only change is that every session records `cost_usd`, `num_turns`, `model`, `invoked_skills` and `duration_ms`
+in `sessions.json`). Run commands are
+written without `--local`: local execution is the default and `--remote` runs write no Sunstone files.
+
+| File | Where | Committed |
+|------|-------|-----------|
+| suite log `<model>-<stamp>.json` | `evals/results/` | no (gitignored) |
+| per-skill baseline `claude/<skill>.json` | `evals/baselines/` | yes |
+| spend limits, exemptions | `evals/limits.json`, `evals/exemptions.json` | yes |
+
+**Arm mapping.** Sunstone compares a with-skill arm against a baseline arm. Our variants map as follows:
+
+| Our variant | Sunstone arm |
+|-------------|--------------|
+| `baseline`, `without_skill`, or `is_baseline: true` | baseline |
+| `framework`, `with_skill` | with-skill |
+| `full-workflow`, anything else | no Sunstone arm (still run and kept in `sessions.json`) |
+
+A variant can override this with `sunstone_arm: baseline | with-skill | none`. A spec that does not yield exactly one
+baseline and one with-skill variant writes no Sunstone files and says so in one line. A spec may also carry a
+`sunstone:` block: `sunstone.skill` (the skill name, default the spec `name`) and `sunstone.bar` (passes required
+of the repeats). A misspelt key under `sunstone:` is silently ignored.
+
+**Outcomes and judge.** The outcome comes from how the session ended and its binary checks, never from the judge. A
+judge score `(overall - 1) / 4` (clamped to 0-1) is recorded as a graded score on the with-skill arm only.
+
+**Exit codes.** 0 pass; 1 a failed eval or a regression against a committed baseline; 2 usage, a bad spec or a file
+that could not be written; 3 `claude` not on PATH; 4 incomplete or provider-errored. Precedence 2, then 1, then 4.
+Spend is capped by `evals/limits.json` (`maxUsdPerSuite`): the first session that would not fit stops all later starts.
+
+**Command line** (`node test/evals/framework/sunstone-evals.js <verb>`):
+
+- `write-log <run output dir>` rebuilds the suite log from a finished run directory; run it after `judge.js` so
+  judge scores are included. It writes a new stamped file and never touches baselines.
+- `compare [--results FILE] [--baselines DIR] [--skill NAME] [--json]` checks a log against committed baselines. Exit 0, 1, 2 or 4.
+- `coverage [--json] [--strict] [--out FILE]` lists each skill in `packages/skills/framework-skills.txt` as evaluated, exempt or missing; `--strict` exits 1 when any is missing.
+
+`--update-baselines` on `run-eval.js` replaces a committed baseline deliberately. Roots can be redirected with
+`EVALS_REPO_ROOT`, `EVALS_RESULTS_DIR` and `EVALS_BASELINES_DIR`. Tests: `npm run test:evals` (the default `npx jest` still skips `test/evals/`).

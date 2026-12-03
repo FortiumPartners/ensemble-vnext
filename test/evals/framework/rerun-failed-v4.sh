@@ -7,6 +7,11 @@ RESULTS_DIR="$(cd "${1:-test/evals/results/overnight-20260115}" && pwd)"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(cd "$SCRIPT_DIR/../../.." && pwd)"
 
+# smoke_timeout: portable timeout (timeout, else gtimeout, else perl); neither
+# command exists on stock macOS.
+# shellcheck source=../../lib/portable-timeout.sh
+source "${SCRIPT_DIR}/../../lib/portable-timeout.sh"
+
 echo "=== Re-running rate-limited sessions ==="
 echo "Results dir: $RESULTS_DIR"
 echo "Project root: $PROJECT_ROOT"
@@ -22,10 +27,26 @@ while IFS= read -r session_dir; do
     metadata="$session_dir/metadata.json"
     prompt_file="$session_dir/prompt.txt"
 
-    # Skip if has substantial content already (not rate limited)
-    size=$(wc -c < "$session" 2>/dev/null || echo "0")
-    if [ "$size" -gt 200 ]; then
-        continue
+    # Skip a session that finished: its stream (stream-json, one event per line)
+    # holds a result line that is not an error. A rate-limited or killed session
+    # has no result line, or one with is_error:true. (The old test, "200 bytes or
+    # less", stopped working once every stream began with a large system/init line.)
+    # A session.jsonl with no stream-json event at all is a legacy plain-text
+    # transcript (written before run-session.sh used stream-json): keep the old
+    # size test for it, or every finished legacy session is re-run and its
+    # transcript overwritten.
+    if [ -f "$session" ]; then
+        if grep -q '"type":"system"' "$session" 2>/dev/null; then
+            if grep -q '"type":"result"' "$session" 2>/dev/null \
+                && ! grep '"type":"result"' "$session" | tail -1 | grep -q '"is_error":true'; then
+                continue
+            fi
+        else
+            size=$(wc -c < "$session" 2>/dev/null || echo "0")
+            if [ "$size" -gt 200 ]; then
+                continue
+            fi
+        fi
     fi
 
     # Skip if no prompt file
@@ -66,11 +87,12 @@ while IFS= read -r session_dir; do
     # Output goes to the original session file location
     (
         cd "$workspace"
-        echo "$prompt" | timeout "$timeout" claude \
+        echo "$prompt" | smoke_timeout "$timeout" claude \
             --print \
             --dangerously-skip-permissions \
             --setting-sources local \
-            > "$session" 2>&1 || true
+            --output-format stream-json --verbose \
+            > "$session" 2> "$session_dir/stderr.log" || true
     ) &
 
     rerun_count=$((rerun_count + 1))

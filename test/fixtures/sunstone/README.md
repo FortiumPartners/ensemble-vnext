@@ -99,6 +99,20 @@ Outputs: `results/`, `baselines/`, `cache/`. `coverage.json` is `node <sunstone>
   scratchpad clone it was captured with: set it to `<sunstone>/packages/development/lib` first.
 - `verify.json` and `widget-2026-12-02.md`: `trd-cli verify ... --mode checkbox --report-path docs/req-traceability/widget-2026-12-02.md`.
 
+### `beads/` (the scaffold plan)
+
+`cli-plan_scaffold_plan.json`: Sunstone's own capture of `trd-cli scaffold-plan` on a 6-story,
+PR-format TRD, copied byte for byte from a read-only clone at the commit above:
+`<sunstone>/packages/development/tests/fixtures/implement-trd/cli-plan_scaffold_plan.json`
+(976,156 bytes, sha256 `44812d77511918b421f7258d23a21c9785da3b4ef25479fb23add53d9085bc4a`).
+It is the wrapper `{"exitCode":0,"json":{"ok","slug","plan"}}`, pretty-printed (2 spaces) with a
+trailing newline; the plan inside is `{label, epic, stories, tasks, synthesizedTests, deps, warnings}`.
+To regenerate it: `node <sunstone>/packages/development/lib/trd-cli.js scaffold-plan <trd.md>` on
+the TRD that capture used, wrapped as `{exitCode, json}`; the copy here is the one tests read.
+`packages/core/lib/beads-plan.test.js` compares `buildPlan()` output with it through
+`test/helpers/sunstone-form.js`, with `plan.stories[].shippableState` nullable (this project's
+stories are phase-format, so it is `null`; the fixture's PR-format stories carry strings).
+
 ## Not outputs (inputs and helpers)
 
 A test that walks this tree comparing writer output must skip these:
@@ -129,4 +143,7 @@ A test that walks this tree comparing writer output must skip these:
   unchanged, byte for byte) with `reference/lifecycle/js-yaml.LICENSE` beside it: the bundle bundles js-yaml,
   whose MIT licence text is that file. `packages/core/hooks/lifecycle.seam.test.js` pins the bundle by SHA-256.
   The `reference/` directory exists only in this copy, not in `docs/plans/sunstone-metrics/samples/`
+- Vendored references: everything under `reference/evals/` (17 `.js` files: Sunstone `evals/compare.js`,
+  `evals/coverage.js` and the `evals/lib` files they load), at the same commit, unchanged, byte for byte;
+  `test/evals/framework/sunstone-reference.test.js` pins each by SHA-256 and they referee the eval writer
 - By extension: any `.md`, `.diff`, `.txt` (this README, `LICENSE`, `NOTICE`, the traceability report, diffs, text renderings)
