@@ -1,0 +1,9 @@
+{
+  "version": 2,
+  "audit-build": {
+    "path": ".trd-state/pr-cohort-review-metrics/audit-build-report.md",
+    "url": "",
+    "updated_at": "2026-12-03T08:44:53.970Z",
+    "command": "/audit-build"
+  }
+}

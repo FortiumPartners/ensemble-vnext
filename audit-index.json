@@ -1,0 +1,98 @@
+{
+  "requirements": [
+    {
+      "id": "O1",
+      "statement": "`node packages/core/scripts/pr-metrics.js metrics < payload` over Sunstone's synthetic 22-PR cohort (metrics-input-synthetic.json with revertCommitsOnDefaultBranch: 2) prints one compact JSON line plus newline equal to JSON.stringify(captured metrics-output-synthetic.json) + newline, byte for byte, exit 0. Must pass: yes.",
+      "source": "TRD Objectives O1 (source: roadmap item 11 acceptance, 2026-12-02)",
+      "served_by": [
+        "FIX-001"
+      ]
+    },
+    {
+      "id": "O2",
+      "statement": "`pr-metrics.js metrics-compare` prints, byte for byte in compact form, the captured metrics-compare-vs-committed-baseline.json for {baseline: committed review-baseline-2026-10-27.json, current: synthetic cohort with revert 2}, and the captured metrics-compare-thin.json for {baseline: same, current: first 5 synthetic PRs}. Must pass: yes.",
+      "source": "TRD Objectives O2 (roadmap item 11 acceptance)",
+      "served_by": [
+        "FIX-001"
+      ]
+    },
+    {
+      "id": "O2a",
+      "statement": "Port checked over inputs exercising every branch: a second capture from Sunstone's own pr-review-metrics.js (and runbook jq recipes) at c9a147fe over a richer deterministic cohort is committed as fixtures; metrics, metrics-compare, first-review-latency and open-to-merge reproduce every output byte for byte. Must pass: yes.",
+      "source": "TRD Objectives O2a (adversarial review, 2026-12-03: 11 of 14 single-line mutations left the three original captures unchanged)",
+      "served_by": [
+        "FIX-001",
+        "FIX-002"
+      ]
+    },
+    {
+      "id": "O3",
+      "statement": "A cohort under the minimum is reported, never compared: 19 PRs gives cohort.meetsMinPrs false from metrics, and cohortOk false from metrics-compare with an insufficient entry {side, reason: fewer-than-20-prs, prCount: 19, spanDays}, targets [], targetsMet false, met false; a 20-PR cohort spanning under 30 days gives shorter-than-30-days. Must pass: not marked yes.",
+      "source": "TRD Objectives O3 (roadmap item 11 brief and acceptance)",
+      "served_by": [
+        "FIX-001"
+      ]
+    },
+    {
+      "id": "O4",
+      "statement": "Sunstone's two input quirks are reproduced, not fixed, and each is named in the script header: a botLogins key is ignored (only bots is read); a committed baseline's metrics.noise_rate_by_author_response_class is not read (only noise_rate), so its noise-rate target is baseline-value-unavailable. The header carries the Apache-2.0 notice and names the Sunstone files and lines ported, and that they were modified. Must pass: not marked yes.",
+      "source": "TRD Objectives O4 (roadmap item 11 OWNER-CALLs; source spec on keeping Apache-2.0 licence and NOTICE)",
+      "served_by": [
+        "FIX-001"
+      ]
+    },
+    {
+      "id": "O5",
+      "statement": "first-review-latency prints one compact {number:N, hours:H} line per PR with a counted review (bots included, author's own excluded), in input order, nothing for a never-reviewed PR; open-to-merge prints one hours value per merged PR, one per line, sorted ascending numerically. Form taken from Sunstone runbook docs/guides/pr-review-cycle-time-pilot.md section 3.1 and 3.3 at c9a147fe. Must pass: not marked yes.",
+      "source": "TRD Objectives O5 (roadmap item 11 brief, only if Sunstone's jq recipes define a form)",
+      "served_by": [
+        "FIX-002"
+      ]
+    },
+    {
+      "id": "O6",
+      "statement": "pr-metrics.js collect [--since YYYY-MM-DD] [--until YYYY-MM-DD] [--repo owner/name] fetches this repository's merged PRs read-only via the existing gh login and prints the metrics payload; piped into metrics over the last 30 days of this repository it prints ok: true, cohort.prCount equal to the hand-run gh pr list count, and a numeric reverts.revertCommitsOnDefaultBranch. Must pass: not marked yes.",
+      "source": "TRD Objectives O6 (roadmap item 11 brief and How it will be checked)",
+      "served_by": [
+        "FIX-003"
+      ]
+    }
+  ],
+  "tasks": [
+    {
+      "id": "FIX-001",
+      "description": "Port computeMetrics, compareCohorts and helpers, and Sunstone's redact, into packages/core/scripts/pr-metrics.js with metrics and metrics-compare subcommands and Sunstone's CLI exit behaviour (process.exitCode); add Sunstone's committed review baseline as a fixture input; write and run cohort-capture-rich.js against the read-only clone and commit its inputs and captures; update the fixture README and the form test SKIP list; tests in pr-metrics.test.js. Serves O1, O2, O2a, O3, O4. No dependencies.",
+      "touches": [
+        "packages/core/scripts/pr-metrics.js",
+        "packages/core/scripts/pr-metrics.test.js",
+        "test/fixtures/sunstone/capture/cohort-capture-rich.js",
+        "test/fixtures/sunstone/capture/inputs/review-baseline-2026-10-27.json",
+        "test/fixtures/sunstone/README.md",
+        "test/helpers/sunstone-form.test.js"
+      ]
+    },
+    {
+      "id": "FIX-002",
+      "description": "Add the first-review-latency and open-to-merge subcommands in the runbook's form. Serves O5, O2a. Depends on FIX-001.",
+      "touches": [
+        "packages/core/scripts/pr-metrics.js",
+        "packages/core/scripts/pr-metrics.test.js"
+      ]
+    },
+    {
+      "id": "FIX-003",
+      "description": "Add the read-only collect subcommand. Serves O6. Depends on FIX-001.",
+      "touches": [
+        "packages/core/scripts/pr-metrics.js",
+        "packages/core/scripts/pr-metrics.test.js"
+      ]
+    }
+  ],
+  "could_not_verify": [
+    "The live `collect | metrics` run is checked by hand at verification time: Jest never calls the real `gh`.",
+    "That jq and JavaScript print every possible hours value identically: checked [ran] for typical values on jq 1.8.1. They differ in exponent case, which hours from whole-second timestamps never reach. jq 1.6 printed 17 significant digits and could differ."
+  ],
+  "open_questions": [
+    "none"
+  ]
+}
