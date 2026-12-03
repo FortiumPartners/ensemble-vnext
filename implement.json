@@ -1,0 +1,64 @@
+{
+  "version": "4.0.0",
+  "trd_file": "docs/TRD/per-agent-stats-from-subagent-session-files.md",
+  "trd_hash": "6c667989acb7d3a1e135d18bae3a63641fdcee2be71a7dae605342d7972e2d07",
+  "branch": "feature/80-per-agent-stats-from-subagent-session-files",
+  "strategy": "tdd",
+  "phase_cursor": 2,
+  "run_started_at": "2026-12-03T13:46:09.249Z",
+  "tasks": {
+    "TRD-001": {
+      "phase": 1,
+      "status": "success",
+      "cycle_position": "complete",
+      "retry_count": 0,
+      "current_problem": null
+    },
+    "TRD-002": {
+      "phase": 1,
+      "status": "success",
+      "cycle_position": "complete",
+      "retry_count": 0,
+      "current_problem": null
+    },
+    "TRD-003": {
+      "phase": 1,
+      "status": "success",
+      "cycle_position": "complete",
+      "retry_count": 0,
+      "current_problem": null
+    },
+    "TRD-004": {
+      "phase": 1,
+      "status": "success",
+      "cycle_position": "complete",
+      "retry_count": 0,
+      "current_problem": null
+    }
+  },
+  "functional_verification": {
+    "prd_resolved": true,
+    "source_kind": "intended-change",
+    "prd_path": "docs/TRD/per-agent-stats-from-subagent-session-files.md § Intended Change",
+    "derive_dispatched": false
+  },
+  "checkpoints": [
+    {
+      "phase": 1,
+      "commit": "0ec35bf7",
+      "review": null,
+      "coverage": {
+        "unit": null,
+        "integration": null,
+        "reason": "not measured: implementer dispatched as a single agent-implementer agent, no coverage run"
+      },
+      "timestamp": "2026-12-03T13:46:09.250Z"
+    }
+  ],
+  "recovery": {
+    "last_healthy_checkpoint": "0ec35bf7",
+    "last_checkpoint_timestamp": "2026-12-03T13:46:09.250Z",
+    "interrupted": false,
+    "interrupt_reason": null
+  }
+}
