@@ -20,6 +20,7 @@ under the same licence and copyright as above:
   packages/core/lib/sunstone-mode.js
   packages/core/scripts/pr-metrics.js
   packages/core/scripts/review-timing.js
+  packages/core/scripts/review-walltime.js
   packages/core/scripts/run-trace-summary.js
   packages/core/scripts/usage-stats.js
 Each file's header names the Sunstone files it was ported from.

@@ -1,0 +1,1538 @@
+{
+  "schema": "review-walltime-cohort/1",
+  "captured_on": "2026-12-03",
+  "repository": "FortiumPartners/ensemble-vnext",
+  "cohort": {
+    "definition": "End-of-run /code-review runs recorded before the review-run records existed: one row per [review-pending] row of a feature's discovered.jsonl on its records ref, measured to the result row it was answered by.",
+    "measured_between": [
+      "2026-11-12T13:22:39.553Z",
+      "2026-12-03T15:06:33.043Z"
+    ],
+    "note": "A baseline wall time runs from the pending row to the result row, so it includes the main session's few seconds before dispatch and after the result, which a current row (the agent's own span) does not."
+  },
+  "runs": [
+    {
+      "id": "pr122-first-writers-move-to-the-ref-1",
+      "pr": 122,
+      "tier": "high",
+      "round": "first",
+      "origin": "real",
+      "wall_min": 8.095,
+      "chains": 1,
+      "gate_runs": null,
+      "gate_runs_reason": "our records count no local-CI gate runs per review",
+      "source": "refs/ensemble/records/writers-move-to-the-ref:discovered.jsonl, review-pending row 2026-11-12T13:22:39.553Z to result row 2026-11-12T13:30:45.277Z",
+      "notes": "tier from the size of the feature TRD (1-3 tasks low, 4-9 medium, 10+ high): 15 tasks in docs/TRD/writers-move-to-the-ref.md"
+    },
+    {
+      "id": "pr122-re-review-writers-move-to-the-ref-2",
+      "pr": 122,
+      "tier": "high",
+      "round": "re-review",
+      "origin": "real",
+      "wall_min": 7.34,
+      "chains": 1,
+      "gate_runs": null,
+      "gate_runs_reason": "our records count no local-CI gate runs per review",
+      "source": "refs/ensemble/records/writers-move-to-the-ref:discovered.jsonl, review-pending row 2026-11-12T14:06:24.295Z to result row 2026-11-12T14:13:44.701Z",
+      "notes": "tier from the size of the feature TRD (1-3 tasks low, 4-9 medium, 10+ high): 15 tasks in docs/TRD/writers-move-to-the-ref.md"
+    },
+    {
+      "id": "pr124-first-cutover-for-existing-projects-1",
+      "pr": 124,
+      "tier": "medium",
+      "round": "first",
+      "origin": "real",
+      "wall_min": 4.657,
+      "chains": 1,
+      "gate_runs": null,
+      "gate_runs_reason": "our records count no local-CI gate runs per review",
+      "source": "refs/ensemble/records/cutover-for-existing-projects:discovered.jsonl, review-pending row 2026-11-12T15:06:57.043Z to result row 2026-11-12T15:11:36.489Z",
+      "notes": "tier from the size of the feature TRD (1-3 tasks low, 4-9 medium, 10+ high): 4 tasks in docs/TRD/cutover-for-existing-projects.md"
+    },
+    {
+      "id": "pr124-re-review-cutover-for-existing-projects-2",
+      "pr": 124,
+      "tier": "medium",
+      "round": "re-review",
+      "origin": "real",
+      "wall_min": 10.98,
+      "chains": 1,
+      "gate_runs": null,
+      "gate_runs_reason": "our records count no local-CI gate runs per review",
+      "source": "refs/ensemble/records/cutover-for-existing-projects:discovered.jsonl, review-pending row 2026-11-12T15:48:01.248Z to result row 2026-11-12T15:59:00.044Z",
+      "notes": "tier from the size of the feature TRD (1-3 tasks low, 4-9 medium, 10+ high): 4 tasks in docs/TRD/cutover-for-existing-projects.md"
+    },
+    {
+      "id": "pr125-first-block-only-on-material-failures-1",
+      "pr": 125,
+      "tier": "high",
+      "round": "first",
+      "origin": "real",
+      "wall_min": 7.867,
+      "chains": 1,
+      "gate_runs": null,
+      "gate_runs_reason": "our records count no local-CI gate runs per review",
+      "source": "refs/ensemble/records/block-only-on-material-failures:discovered.jsonl, review-pending row 2026-11-12T16:51:53.709Z to result row 2026-11-12T16:59:45.730Z",
+      "notes": "tier from the size of the feature TRD (1-3 tasks low, 4-9 medium, 10+ high): 12 tasks in docs/TRD/block-only-on-material-failures.md"
+    },
+    {
+      "id": "pr125-re-review-block-only-on-material-failures-2",
+      "pr": 125,
+      "tier": "high",
+      "round": "re-review",
+      "origin": "real",
+      "wall_min": 12.706,
+      "chains": 1,
+      "gate_runs": null,
+      "gate_runs_reason": "our records count no local-CI gate runs per review",
+      "source": "refs/ensemble/records/block-only-on-material-failures:discovered.jsonl, review-pending row 2026-11-12T17:10:57.986Z to result row 2026-11-12T17:23:40.338Z",
+      "notes": "tier from the size of the feature TRD (1-3 tasks low, 4-9 medium, 10+ high): 12 tasks in docs/TRD/block-only-on-material-failures.md"
+    },
+    {
+      "id": "pr128-first-custody-test-all-digit-hash-flake-1",
+      "pr": 128,
+      "tier": "low",
+      "round": "first",
+      "origin": "real",
+      "wall_min": 1.535,
+      "chains": 1,
+      "gate_runs": null,
+      "gate_runs_reason": "our records count no local-CI gate runs per review",
+      "source": "refs/ensemble/records/custody-test-all-digit-hash-flake:discovered.jsonl, review-pending row 2026-11-12T18:37:09.464Z to result row 2026-11-12T18:38:41.590Z",
+      "notes": "tier from the size of the feature TRD (1-3 tasks low, 4-9 medium, 10+ high): 2 tasks in docs/TRD/custody-test-all-digit-hash-flake.md"
+    },
+    {
+      "id": "pr130-first-every-waived-failure-filed-as-a-defect-issue-1",
+      "pr": 130,
+      "tier": "medium",
+      "round": "first",
+      "origin": "real",
+      "wall_min": 6.053,
+      "chains": 1,
+      "gate_runs": null,
+      "gate_runs_reason": "our records count no local-CI gate runs per review",
+      "source": "refs/ensemble/records/every-waived-failure-filed-as-a-defect-issue:discovered.jsonl, review-pending row 2026-11-12T18:46:12.325Z to result row 2026-11-12T18:52:15.501Z",
+      "notes": "tier from the size of the feature TRD (1-3 tasks low, 4-9 medium, 10+ high): 8 tasks in docs/TRD/every-waived-failure-filed-as-a-defect-issue.md"
+    },
+    {
+      "id": "pr130-re-review-every-waived-failure-filed-as-a-defect-issue-2",
+      "pr": 130,
+      "tier": "medium",
+      "round": "re-review",
+      "origin": "real",
+      "wall_min": 7.558,
+      "chains": 1,
+      "gate_runs": null,
+      "gate_runs_reason": "our records count no local-CI gate runs per review",
+      "source": "refs/ensemble/records/every-waived-failure-filed-as-a-defect-issue:discovered.jsonl, review-pending row 2026-11-12T20:45:57.909Z to result row 2026-11-12T20:53:31.406Z",
+      "notes": "tier from the size of the feature TRD (1-3 tasks low, 4-9 medium, 10+ high): 8 tasks in docs/TRD/every-waived-failure-filed-as-a-defect-issue.md"
+    },
+    {
+      "id": "pr140-first-refine-recommended-option-1",
+      "pr": 140,
+      "tier": "low",
+      "round": "first",
+      "origin": "real",
+      "wall_min": 2.548,
+      "chains": 1,
+      "gate_runs": null,
+      "gate_runs_reason": "our records count no local-CI gate runs per review",
+      "source": "refs/ensemble/records/refine-recommended-option:discovered.jsonl, review-pending row 2026-11-13T18:11:53.187Z to result row 2026-11-13T18:14:26.048Z",
+      "notes": "tier from the size of the feature TRD (1-3 tasks low, 4-9 medium, 10+ high): 1 tasks in docs/TRD/refine-recommended-option.md"
+    },
+    {
+      "id": "pr141-first-resume-re-proves-a-moved-pr-head-1",
+      "pr": 141,
+      "tier": "medium",
+      "round": "first",
+      "origin": "real",
+      "wall_min": 8.027,
+      "chains": 1,
+      "gate_runs": null,
+      "gate_runs_reason": "our records count no local-CI gate runs per review",
+      "source": "refs/ensemble/records/resume-re-proves-a-moved-pr-head:discovered.jsonl, review-pending row 2026-11-13T18:24:50.465Z to result row 2026-11-13T18:32:52.102Z",
+      "notes": "tier from the size of the feature TRD (1-3 tasks low, 4-9 medium, 10+ high): 7 tasks in docs/TRD/resume-re-proves-a-moved-pr-head.md"
+    },
+    {
+      "id": "pr141-re-review-resume-re-proves-a-moved-pr-head-2",
+      "pr": 141,
+      "tier": "medium",
+      "round": "re-review",
+      "origin": "real",
+      "wall_min": 4.951,
+      "chains": 1,
+      "gate_runs": null,
+      "gate_runs_reason": "our records count no local-CI gate runs per review",
+      "source": "refs/ensemble/records/resume-re-proves-a-moved-pr-head:discovered.jsonl, review-pending row 2026-11-13T18:49:23.270Z to result row 2026-11-13T18:54:20.356Z",
+      "notes": "tier from the size of the feature TRD (1-3 tasks low, 4-9 medium, 10+ high): 7 tasks in docs/TRD/resume-re-proves-a-moved-pr-head.md"
+    },
+    {
+      "id": "pr159-first-fix-design-command-defects-1",
+      "pr": 159,
+      "tier": "medium",
+      "round": "first",
+      "origin": "real",
+      "wall_min": 1.42,
+      "chains": 1,
+      "gate_runs": null,
+      "gate_runs_reason": "our records count no local-CI gate runs per review",
+      "source": "refs/ensemble/records/fix-design-command-defects:discovered.jsonl, review-pending row 2026-11-16T09:33:42.149Z to result row 2026-11-16T09:35:07.342Z",
+      "notes": "tier from the size of the feature TRD (1-3 tasks low, 4-9 medium, 10+ high): 9 tasks in docs/TRD/fix-design-command-defects.md"
+    },
+    {
+      "id": "pr164-first-narrow-reproof-scope-1",
+      "pr": 164,
+      "tier": "high",
+      "round": "first",
+      "origin": "real",
+      "wall_min": 7.783,
+      "chains": 1,
+      "gate_runs": null,
+      "gate_runs_reason": "our records count no local-CI gate runs per review",
+      "source": "refs/ensemble/records/narrow-reproof-scope:discovered.jsonl, review-pending row 2026-11-16T11:37:30.985Z to result row 2026-11-16T11:45:17.991Z",
+      "notes": "tier from the size of the feature TRD (1-3 tasks low, 4-9 medium, 10+ high): 10 tasks in docs/TRD/narrow-reproof-scope.md"
+    },
+    {
+      "id": "pr164-re-review-narrow-reproof-scope-2",
+      "pr": 164,
+      "tier": "high",
+      "round": "re-review",
+      "origin": "real",
+      "wall_min": 2.096,
+      "chains": 1,
+      "gate_runs": null,
+      "gate_runs_reason": "our records count no local-CI gate runs per review",
+      "source": "refs/ensemble/records/narrow-reproof-scope:discovered.jsonl, review-pending row 2026-11-16T12:19:22.425Z to result row 2026-11-16T12:21:28.207Z",
+      "notes": "tier from the size of the feature TRD (1-3 tasks low, 4-9 medium, 10+ high): 10 tasks in docs/TRD/narrow-reproof-scope.md"
+    },
+    {
+      "id": "pr166-first-publish-artifacts-per-kind-1",
+      "pr": 166,
+      "tier": "medium",
+      "round": "first",
+      "origin": "real",
+      "wall_min": 5.382,
+      "chains": 1,
+      "gate_runs": null,
+      "gate_runs_reason": "our records count no local-CI gate runs per review",
+      "source": "refs/ensemble/records/publish-artifacts-per-kind:discovered.jsonl, review-pending row 2026-11-16T20:22:48.393Z to result row 2026-11-16T20:28:11.303Z",
+      "notes": "tier from the size of the feature TRD (1-3 tasks low, 4-9 medium, 10+ high): 8 tasks in docs/TRD/publish-artifacts-per-kind.md"
+    },
+    {
+      "id": "pr165-first-cap-verification-runs-per-feature-1",
+      "pr": 165,
+      "tier": "medium",
+      "round": "first",
+      "origin": "real",
+      "wall_min": 5.87,
+      "chains": 1,
+      "gate_runs": null,
+      "gate_runs_reason": "our records count no local-CI gate runs per review",
+      "source": "refs/ensemble/records/cap-verification-runs-per-feature:discovered.jsonl, review-pending row 2026-11-16T20:26:46.941Z to result row 2026-11-16T20:32:39.166Z",
+      "notes": "tier from the size of the feature TRD (1-3 tasks low, 4-9 medium, 10+ high): 9 tasks in docs/TRD/cap-verification-runs-per-feature.md"
+    },
+    {
+      "id": "pr165-re-review-cap-verification-runs-per-feature-2",
+      "pr": 165,
+      "tier": "medium",
+      "round": "re-review",
+      "origin": "real",
+      "wall_min": 6.322,
+      "chains": 1,
+      "gate_runs": null,
+      "gate_runs_reason": "our records count no local-CI gate runs per review",
+      "source": "refs/ensemble/records/cap-verification-runs-per-feature:discovered.jsonl, review-pending row 2026-11-16T20:47:01.565Z to result row 2026-11-16T20:53:20.882Z",
+      "notes": "tier from the size of the feature TRD (1-3 tasks low, 4-9 medium, 10+ high): 9 tasks in docs/TRD/cap-verification-runs-per-feature.md"
+    },
+    {
+      "id": "pr169-first-core-boards-in-designs-1",
+      "pr": 169,
+      "tier": "high",
+      "round": "first",
+      "origin": "real",
+      "wall_min": 10.687,
+      "chains": 1,
+      "gate_runs": null,
+      "gate_runs_reason": "our records count no local-CI gate runs per review",
+      "source": "refs/ensemble/records/core-boards-in-designs:discovered.jsonl, review-pending row 2026-11-16T20:54:14.264Z to result row 2026-11-16T21:04:55.461Z",
+      "notes": "tier from the size of the feature TRD (1-3 tasks low, 4-9 medium, 10+ high): 12 tasks in docs/TRD/core-boards-in-designs.md"
+    },
+    {
+      "id": "pr166-re-review-publish-artifacts-per-kind-2",
+      "pr": 166,
+      "tier": "medium",
+      "round": "re-review",
+      "origin": "real",
+      "wall_min": 3.822,
+      "chains": 1,
+      "gate_runs": null,
+      "gate_runs_reason": "our records count no local-CI gate runs per review",
+      "source": "refs/ensemble/records/publish-artifacts-per-kind:discovered.jsonl, review-pending row 2026-11-16T20:55:09.513Z to result row 2026-11-16T20:58:58.858Z",
+      "notes": "tier from the size of the feature TRD (1-3 tasks low, 4-9 medium, 10+ high): 8 tasks in docs/TRD/publish-artifacts-per-kind.md"
+    },
+    {
+      "id": "pr171-first-audit-before-functional-verification-1",
+      "pr": 171,
+      "tier": "high",
+      "round": "first",
+      "origin": "real",
+      "wall_min": 6.173,
+      "chains": 1,
+      "gate_runs": null,
+      "gate_runs_reason": "our records count no local-CI gate runs per review",
+      "source": "refs/ensemble/records/audit-before-functional-verification:discovered.jsonl, review-pending row 2026-11-16T21:21:00.563Z to result row 2026-11-16T21:27:10.928Z",
+      "notes": "tier from the size of the feature TRD (1-3 tasks low, 4-9 medium, 10+ high): 13 tasks in docs/TRD/audit-before-functional-verification.md"
+    },
+    {
+      "id": "pr169-re-review-core-boards-in-designs-2",
+      "pr": 169,
+      "tier": "high",
+      "round": "re-review",
+      "origin": "real",
+      "wall_min": 5.232,
+      "chains": 1,
+      "gate_runs": null,
+      "gate_runs_reason": "our records count no local-CI gate runs per review",
+      "source": "refs/ensemble/records/core-boards-in-designs:discovered.jsonl, review-pending row 2026-11-16T21:26:42.287Z to result row 2026-11-16T21:31:56.201Z",
+      "notes": "tier from the size of the feature TRD (1-3 tasks low, 4-9 medium, 10+ high): 12 tasks in docs/TRD/core-boards-in-designs.md"
+    },
+    {
+      "id": "pr171-re-review-audit-before-functional-verification-2",
+      "pr": 171,
+      "tier": "high",
+      "round": "re-review",
+      "origin": "real",
+      "wall_min": 5.192,
+      "chains": 1,
+      "gate_runs": null,
+      "gate_runs_reason": "our records count no local-CI gate runs per review",
+      "source": "refs/ensemble/records/audit-before-functional-verification:discovered.jsonl, review-pending row 2026-11-16T23:16:16.017Z to result row 2026-11-16T23:21:27.550Z",
+      "notes": "tier from the size of the feature TRD (1-3 tasks low, 4-9 medium, 10+ high): 13 tasks in docs/TRD/audit-before-functional-verification.md"
+    },
+    {
+      "id": "pr171-re-review-audit-before-functional-verification-3",
+      "pr": 171,
+      "tier": "high",
+      "round": "re-review",
+      "origin": "real",
+      "wall_min": 3.191,
+      "chains": 1,
+      "gate_runs": null,
+      "gate_runs_reason": "our records count no local-CI gate runs per review",
+      "source": "refs/ensemble/records/audit-before-functional-verification:discovered.jsonl, review-pending row 2026-11-16T23:29:17.034Z to result row 2026-11-16T23:32:28.523Z",
+      "notes": "tier from the size of the feature TRD (1-3 tasks low, 4-9 medium, 10+ high): 13 tasks in docs/TRD/audit-before-functional-verification.md"
+    },
+    {
+      "id": "pr171-re-review-audit-before-functional-verification-4",
+      "pr": 171,
+      "tier": "high",
+      "round": "re-review",
+      "origin": "real",
+      "wall_min": 3.171,
+      "chains": 1,
+      "gate_runs": null,
+      "gate_runs_reason": "our records count no local-CI gate runs per review",
+      "source": "refs/ensemble/records/audit-before-functional-verification:discovered.jsonl, review-pending row 2026-11-17T02:06:54.744Z to result row 2026-11-17T02:10:05.026Z",
+      "notes": "tier from the size of the feature TRD (1-3 tasks low, 4-9 medium, 10+ high): 13 tasks in docs/TRD/audit-before-functional-verification.md"
+    },
+    {
+      "id": "pr174-first-fix-implement-skips-verification-loop-1",
+      "pr": 174,
+      "tier": "medium",
+      "round": "first",
+      "origin": "real",
+      "wall_min": 7.242,
+      "chains": 1,
+      "gate_runs": null,
+      "gate_runs_reason": "our records count no local-CI gate runs per review",
+      "source": "refs/ensemble/records/fix-implement-skips-verification-loop:discovered.jsonl, review-pending row 2026-11-17T16:59:45.805Z to result row 2026-11-17T17:07:00.300Z",
+      "notes": "tier from the size of the feature TRD (1-3 tasks low, 4-9 medium, 10+ high): 7 tasks in docs/TRD/fix-implement-skips-verification-loop.md"
+    },
+    {
+      "id": "pr174-re-review-fix-implement-skips-verification-loop-2",
+      "pr": 174,
+      "tier": "medium",
+      "round": "re-review",
+      "origin": "real",
+      "wall_min": 4.721,
+      "chains": 1,
+      "gate_runs": null,
+      "gate_runs_reason": "our records count no local-CI gate runs per review",
+      "source": "refs/ensemble/records/fix-implement-skips-verification-loop:discovered.jsonl, review-pending row 2026-11-17T17:12:58.976Z to result row 2026-11-17T17:17:42.263Z",
+      "notes": "tier from the size of the feature TRD (1-3 tasks low, 4-9 medium, 10+ high): 7 tasks in docs/TRD/fix-implement-skips-verification-loop.md"
+    },
+    {
+      "id": "pr176-first-fix-plan-sizing-delta-and-claims-1",
+      "pr": 176,
+      "tier": "medium",
+      "round": "first",
+      "origin": "real",
+      "wall_min": 4.417,
+      "chains": 1,
+      "gate_runs": null,
+      "gate_runs_reason": "our records count no local-CI gate runs per review",
+      "source": "refs/ensemble/records/fix-plan-sizing-delta-and-claims:discovered.jsonl, review-pending row 2026-11-17T18:06:37.982Z to result row 2026-11-17T18:11:02.985Z",
+      "notes": "tier from the size of the feature TRD (1-3 tasks low, 4-9 medium, 10+ high): 5 tasks in docs/TRD/fix-plan-sizing-delta-and-claims.md"
+    },
+    {
+      "id": "pr176-re-review-fix-plan-sizing-delta-and-claims-2",
+      "pr": 176,
+      "tier": "medium",
+      "round": "re-review",
+      "origin": "real",
+      "wall_min": 2.72,
+      "chains": 1,
+      "gate_runs": null,
+      "gate_runs_reason": "our records count no local-CI gate runs per review",
+      "source": "refs/ensemble/records/fix-plan-sizing-delta-and-claims:discovered.jsonl, review-pending row 2026-11-17T18:15:08.388Z to result row 2026-11-17T18:17:51.614Z",
+      "notes": "tier from the size of the feature TRD (1-3 tasks low, 4-9 medium, 10+ high): 5 tasks in docs/TRD/fix-plan-sizing-delta-and-claims.md"
+    },
+    {
+      "id": "pr179-first-fix-token-usage-double-count-1",
+      "pr": 179,
+      "tier": "low",
+      "round": "first",
+      "origin": "real",
+      "wall_min": 2.421,
+      "chains": 1,
+      "gate_runs": null,
+      "gate_runs_reason": "our records count no local-CI gate runs per review",
+      "source": "refs/ensemble/records/fix-token-usage-double-count:discovered.jsonl, review-pending row 2026-11-20T18:52:11.888Z to result row 2026-11-20T18:54:37.165Z",
+      "notes": "tier from the size of the feature TRD (1-3 tasks low, 4-9 medium, 10+ high): 2 tasks in docs/TRD/fix-token-usage-double-count.md"
+    },
+    {
+      "id": "pr179-re-review-fix-token-usage-double-count-2",
+      "pr": 179,
+      "tier": "low",
+      "round": "re-review",
+      "origin": "real",
+      "wall_min": 1.656,
+      "chains": 1,
+      "gate_runs": null,
+      "gate_runs_reason": "our records count no local-CI gate runs per review",
+      "source": "refs/ensemble/records/fix-token-usage-double-count:discovered.jsonl, review-pending row 2026-11-20T18:58:03.784Z to result row 2026-11-20T18:59:43.134Z",
+      "notes": "tier from the size of the feature TRD (1-3 tasks low, 4-9 medium, 10+ high): 2 tasks in docs/TRD/fix-token-usage-double-count.md"
+    },
+    {
+      "id": "pr181-first-deterministic-rebase-engine-1",
+      "pr": 181,
+      "tier": "high",
+      "round": "first",
+      "origin": "real",
+      "wall_min": 11.19,
+      "chains": 1,
+      "gate_runs": null,
+      "gate_runs_reason": "our records count no local-CI gate runs per review",
+      "source": "refs/ensemble/records/deterministic-rebase-engine:discovered.jsonl, review-pending row 2026-11-20T21:44:04.597Z to result row 2026-11-20T21:55:15.998Z",
+      "notes": "tier from the size of the feature TRD (1-3 tasks low, 4-9 medium, 10+ high): 11 tasks in docs/TRD/deterministic-rebase-engine.md"
+    },
+    {
+      "id": "pr181-re-review-deterministic-rebase-engine-2",
+      "pr": 181,
+      "tier": "high",
+      "round": "re-review",
+      "origin": "real",
+      "wall_min": 3.489,
+      "chains": 1,
+      "gate_runs": null,
+      "gate_runs_reason": "our records count no local-CI gate runs per review",
+      "source": "refs/ensemble/records/deterministic-rebase-engine:discovered.jsonl, review-pending row 2026-11-20T22:14:37.209Z to result row 2026-11-20T22:18:06.548Z",
+      "notes": "tier from the size of the feature TRD (1-3 tasks low, 4-9 medium, 10+ high): 11 tasks in docs/TRD/deterministic-rebase-engine.md"
+    },
+    {
+      "id": "pr183-first-rebase-prompt-on-the-engine-1",
+      "pr": 183,
+      "tier": "medium",
+      "round": "first",
+      "origin": "real",
+      "wall_min": 9.199,
+      "chains": 1,
+      "gate_runs": null,
+      "gate_runs_reason": "our records count no local-CI gate runs per review",
+      "source": "refs/ensemble/records/rebase-prompt-on-the-engine:discovered.jsonl, review-pending row 2026-11-20T23:31:18.798Z to result row 2026-11-20T23:40:30.730Z",
+      "notes": "tier from the size of the feature TRD (1-3 tasks low, 4-9 medium, 10+ high): 6 tasks in docs/TRD/rebase-prompt-on-the-engine.md"
+    },
+    {
+      "id": "pr183-re-review-rebase-prompt-on-the-engine-2",
+      "pr": 183,
+      "tier": "medium",
+      "round": "re-review",
+      "origin": "real",
+      "wall_min": 3.267,
+      "chains": 1,
+      "gate_runs": null,
+      "gate_runs_reason": "our records count no local-CI gate runs per review",
+      "source": "refs/ensemble/records/rebase-prompt-on-the-engine:discovered.jsonl, review-pending row 2026-11-20T23:50:10.538Z to result row 2026-11-20T23:53:26.558Z",
+      "notes": "tier from the size of the feature TRD (1-3 tasks low, 4-9 medium, 10+ high): 6 tasks in docs/TRD/rebase-prompt-on-the-engine.md"
+    },
+    {
+      "id": "pr185-first-stop-judge-auto-armed-monitor-1",
+      "pr": 185,
+      "tier": "medium",
+      "round": "first",
+      "origin": "real",
+      "wall_min": 4.365,
+      "chains": 1,
+      "gate_runs": null,
+      "gate_runs_reason": "our records count no local-CI gate runs per review",
+      "source": "refs/ensemble/records/stop-judge-auto-armed-monitor:discovered.jsonl, review-pending row 2026-11-21T00:57:38.919Z to result row 2026-11-21T01:02:00.808Z",
+      "notes": "tier from the size of the feature TRD (1-3 tasks low, 4-9 medium, 10+ high): 7 tasks in docs/TRD/stop-judge-auto-armed-monitor.md"
+    },
+    {
+      "id": "pr185-re-review-stop-judge-auto-armed-monitor-2",
+      "pr": 185,
+      "tier": "medium",
+      "round": "re-review",
+      "origin": "real",
+      "wall_min": 1.711,
+      "chains": 1,
+      "gate_runs": null,
+      "gate_runs_reason": "our records count no local-CI gate runs per review",
+      "source": "refs/ensemble/records/stop-judge-auto-armed-monitor:discovered.jsonl, review-pending row 2026-11-21T01:06:19.918Z to result row 2026-11-21T01:08:02.587Z",
+      "notes": "tier from the size of the feature TRD (1-3 tasks low, 4-9 medium, 10+ high): 7 tasks in docs/TRD/stop-judge-auto-armed-monitor.md"
+    },
+    {
+      "id": "pr193-first-conflict-classifier-and-stop-rules-1",
+      "pr": 193,
+      "tier": "low",
+      "round": "first",
+      "origin": "real",
+      "wall_min": 2.249,
+      "chains": 1,
+      "gate_runs": null,
+      "gate_runs_reason": "our records count no local-CI gate runs per review",
+      "source": "refs/ensemble/records/conflict-classifier-and-stop-rules:discovered.jsonl, review-pending row 2026-11-21T20:36:32.913Z to result row 2026-11-21T20:38:47.861Z",
+      "notes": "tier from the size of the feature TRD (1-3 tasks low, 4-9 medium, 10+ high): 2 tasks in docs/TRD/conflict-classifier-and-stop-rules.md"
+    },
+    {
+      "id": "pr207-first-fix-jest-battery-red-on-clean-main-1",
+      "pr": 207,
+      "tier": "medium",
+      "round": "first",
+      "origin": "real",
+      "wall_min": 6.149,
+      "chains": 1,
+      "gate_runs": null,
+      "gate_runs_reason": "our records count no local-CI gate runs per review",
+      "source": "refs/ensemble/records/fix-jest-battery-red-on-clean-main:discovered.jsonl, review-pending row 2026-11-28T18:52:29.841Z to result row 2026-11-28T18:58:38.807Z",
+      "notes": "tier from the size of the feature TRD (1-3 tasks low, 4-9 medium, 10+ high): 4 tasks in docs/TRD/fix-jest-battery-red-on-clean-main.md"
+    },
+    {
+      "id": "pr215-first-fix-dependabot-criticals-1",
+      "pr": 215,
+      "tier": "medium",
+      "round": "first",
+      "origin": "real",
+      "wall_min": 9.75,
+      "chains": 1,
+      "gate_runs": null,
+      "gate_runs_reason": "our records count no local-CI gate runs per review",
+      "source": "refs/ensemble/records/fix-dependabot-criticals:discovered.jsonl, review-pending row 2026-11-28T18:53:47.175Z to result row 2026-11-28T19:03:32.159Z",
+      "notes": "tier from the size of the feature TRD (1-3 tasks low, 4-9 medium, 10+ high): 5 tasks in docs/TRD/fix-dependabot-criticals.md"
+    },
+    {
+      "id": "pr207-re-review-fix-jest-battery-red-on-clean-main-2",
+      "pr": 207,
+      "tier": "medium",
+      "round": "re-review",
+      "origin": "real",
+      "wall_min": 6.366,
+      "chains": 1,
+      "gate_runs": null,
+      "gate_runs_reason": "our records count no local-CI gate runs per review",
+      "source": "refs/ensemble/records/fix-jest-battery-red-on-clean-main:discovered.jsonl, review-pending row 2026-11-28T19:11:20.316Z to result row 2026-11-28T19:17:42.267Z",
+      "notes": "tier from the size of the feature TRD (1-3 tasks low, 4-9 medium, 10+ high): 4 tasks in docs/TRD/fix-jest-battery-red-on-clean-main.md"
+    },
+    {
+      "id": "pr215-re-review-fix-dependabot-criticals-2",
+      "pr": 215,
+      "tier": "medium",
+      "round": "re-review",
+      "origin": "real",
+      "wall_min": 8.519,
+      "chains": 1,
+      "gate_runs": null,
+      "gate_runs_reason": "our records count no local-CI gate runs per review",
+      "source": "refs/ensemble/records/fix-dependabot-criticals:discovered.jsonl, review-pending row 2026-11-28T19:40:35.980Z to result row 2026-11-28T19:49:07.096Z",
+      "notes": "tier from the size of the feature TRD (1-3 tasks low, 4-9 medium, 10+ high): 5 tasks in docs/TRD/fix-dependabot-criticals.md"
+    },
+    {
+      "id": "pr225-first-fix-merge-up-sync-head-1",
+      "pr": 225,
+      "tier": "high",
+      "round": "first",
+      "origin": "real",
+      "wall_min": 8.915,
+      "chains": 1,
+      "gate_runs": null,
+      "gate_runs_reason": "our records count no local-CI gate runs per review",
+      "source": "refs/ensemble/records/fix-merge-up-sync-head:discovered.jsonl, review-pending row 2026-11-28T20:59:04.378Z to result row 2026-11-28T21:07:59.289Z",
+      "notes": "tier from the size of the feature TRD (1-3 tasks low, 4-9 medium, 10+ high): 10 tasks in docs/TRD/fix-merge-up-sync-head.md"
+    },
+    {
+      "id": "pr225-re-review-fix-merge-up-sync-head-2",
+      "pr": 225,
+      "tier": "high",
+      "round": "re-review",
+      "origin": "real",
+      "wall_min": 8.069,
+      "chains": 1,
+      "gate_runs": null,
+      "gate_runs_reason": "our records count no local-CI gate runs per review",
+      "source": "refs/ensemble/records/fix-merge-up-sync-head:discovered.jsonl, review-pending row 2026-11-28T21:34:15.837Z to result row 2026-11-28T21:42:19.991Z",
+      "notes": "tier from the size of the feature TRD (1-3 tasks low, 4-9 medium, 10+ high): 10 tasks in docs/TRD/fix-merge-up-sync-head.md"
+    },
+    {
+      "id": "pr223-first-fix-plan-docs-only-closable-1",
+      "pr": 223,
+      "tier": "medium",
+      "round": "first",
+      "origin": "real",
+      "wall_min": 7.578,
+      "chains": 1,
+      "gate_runs": null,
+      "gate_runs_reason": "our records count no local-CI gate runs per review",
+      "source": "refs/ensemble/records/fix-plan-docs-only-closable:discovered.jsonl, review-pending row 2026-11-28T22:07:49.349Z to result row 2026-11-28T22:15:24.048Z",
+      "notes": "tier from the size of the feature TRD (1-3 tasks low, 4-9 medium, 10+ high): 4 tasks in docs/TRD/fix-plan-docs-only-closable.md"
+    },
+    {
+      "id": "pr223-re-review-fix-plan-docs-only-closable-2",
+      "pr": 223,
+      "tier": "medium",
+      "round": "re-review",
+      "origin": "real",
+      "wall_min": 2.17,
+      "chains": 1,
+      "gate_runs": null,
+      "gate_runs_reason": "our records count no local-CI gate runs per review",
+      "source": "refs/ensemble/records/fix-plan-docs-only-closable:discovered.jsonl, review-pending row 2026-11-28T22:21:09.018Z to result row 2026-11-28T22:23:19.194Z",
+      "notes": "tier from the size of the feature TRD (1-3 tasks low, 4-9 medium, 10+ high): 4 tasks in docs/TRD/fix-plan-docs-only-closable.md"
+    },
+    {
+      "id": "pr225-re-review-fix-merge-up-sync-head-3",
+      "pr": 225,
+      "tier": "high",
+      "round": "re-review",
+      "origin": "real",
+      "wall_min": 5.307,
+      "chains": 1,
+      "gate_runs": null,
+      "gate_runs_reason": "our records count no local-CI gate runs per review",
+      "source": "refs/ensemble/records/fix-merge-up-sync-head:discovered.jsonl, review-pending row 2026-11-28T22:27:05.542Z to result row 2026-11-28T22:32:23.948Z",
+      "notes": "tier from the size of the feature TRD (1-3 tasks low, 4-9 medium, 10+ high): 10 tasks in docs/TRD/fix-merge-up-sync-head.md"
+    },
+    {
+      "id": "pr225-re-review-fix-merge-up-sync-head-4",
+      "pr": 225,
+      "tier": "high",
+      "round": "re-review",
+      "origin": "real",
+      "wall_min": 14.667,
+      "chains": 1,
+      "gate_runs": null,
+      "gate_runs_reason": "our records count no local-CI gate runs per review",
+      "source": "refs/ensemble/records/fix-merge-up-sync-head:discovered.jsonl, review-pending row 2026-11-28T23:08:21.835Z to result row 2026-11-28T23:23:01.882Z",
+      "notes": "tier from the size of the feature TRD (1-3 tasks low, 4-9 medium, 10+ high): 10 tasks in docs/TRD/fix-merge-up-sync-head.md"
+    },
+    {
+      "id": "pr237-first-fix-setup-check-served-checkout-1",
+      "pr": 237,
+      "tier": "medium",
+      "round": "first",
+      "origin": "real",
+      "wall_min": 7.452,
+      "chains": 1,
+      "gate_runs": null,
+      "gate_runs_reason": "our records count no local-CI gate runs per review",
+      "source": "refs/ensemble/records/fix-setup-check-served-checkout:discovered.jsonl, review-pending row 2026-12-03T02:51:09.096Z to result row 2026-12-03T02:58:36.206Z",
+      "notes": "tier from the size of the feature TRD (1-3 tasks low, 4-9 medium, 10+ high): 5 tasks in docs/TRD/fix-setup-check-served-checkout.md"
+    },
+    {
+      "id": "pr237-re-review-fix-setup-check-served-checkout-2",
+      "pr": 237,
+      "tier": "medium",
+      "round": "re-review",
+      "origin": "real",
+      "wall_min": 6.188,
+      "chains": 1,
+      "gate_runs": null,
+      "gate_runs_reason": "our records count no local-CI gate runs per review",
+      "source": "refs/ensemble/records/fix-setup-check-served-checkout:discovered.jsonl, review-pending row 2026-12-03T03:05:57.964Z to result row 2026-12-03T03:12:09.271Z",
+      "notes": "tier from the size of the feature TRD (1-3 tasks low, 4-9 medium, 10+ high): 5 tasks in docs/TRD/fix-setup-check-served-checkout.md"
+    },
+    {
+      "id": "pr240-first-per-task-start-and-end-times-1",
+      "pr": 240,
+      "tier": "medium",
+      "round": "first",
+      "origin": "real",
+      "wall_min": 4.05,
+      "chains": 1,
+      "gate_runs": null,
+      "gate_runs_reason": "our records count no local-CI gate runs per review",
+      "source": "refs/ensemble/records/per-task-start-and-end-times:discovered.jsonl, review-pending row 2026-12-03T06:15:02.187Z to result row 2026-12-03T06:19:05.189Z",
+      "notes": "tier from the size of the feature TRD (1-3 tasks low, 4-9 medium, 10+ high): 4 tasks in docs/TRD/per-task-start-and-end-times.md"
+    },
+    {
+      "id": "pr241-first-phase-coverage-in-the-checkpoint-1",
+      "pr": 241,
+      "tier": "medium",
+      "round": "first",
+      "origin": "real",
+      "wall_min": 2.551,
+      "chains": 1,
+      "gate_runs": null,
+      "gate_runs_reason": "our records count no local-CI gate runs per review",
+      "source": "refs/ensemble/records/phase-coverage-in-the-checkpoint:discovered.jsonl, review-pending row 2026-12-03T06:17:13.899Z to result row 2026-12-03T06:19:46.936Z",
+      "notes": "tier from the size of the feature TRD (1-3 tasks low, 4-9 medium, 10+ high): 4 tasks in docs/TRD/phase-coverage-in-the-checkpoint.md"
+    },
+    {
+      "id": "pr240-re-review-per-task-start-and-end-times-2",
+      "pr": 240,
+      "tier": "medium",
+      "round": "re-review",
+      "origin": "real",
+      "wall_min": 2.437,
+      "chains": 1,
+      "gate_runs": null,
+      "gate_runs_reason": "our records count no local-CI gate runs per review",
+      "source": "refs/ensemble/records/per-task-start-and-end-times:discovered.jsonl, review-pending row 2026-12-03T06:22:22.894Z to result row 2026-12-03T06:24:49.138Z",
+      "notes": "tier from the size of the feature TRD (1-3 tasks low, 4-9 medium, 10+ high): 4 tasks in docs/TRD/per-task-start-and-end-times.md"
+    },
+    {
+      "id": "pr241-re-review-phase-coverage-in-the-checkpoint-2",
+      "pr": 241,
+      "tier": "medium",
+      "round": "re-review",
+      "origin": "real",
+      "wall_min": 1.248,
+      "chains": 1,
+      "gate_runs": null,
+      "gate_runs_reason": "our records count no local-CI gate runs per review",
+      "source": "refs/ensemble/records/phase-coverage-in-the-checkpoint:discovered.jsonl, review-pending row 2026-12-03T06:23:20.146Z to result row 2026-12-03T06:24:35.005Z",
+      "notes": "tier from the size of the feature TRD (1-3 tasks low, 4-9 medium, 10+ high): 4 tasks in docs/TRD/phase-coverage-in-the-checkpoint.md"
+    },
+    {
+      "id": "pr242-first-persistent-command-run-log-1",
+      "pr": 242,
+      "tier": "medium",
+      "round": "first",
+      "origin": "real",
+      "wall_min": 4.836,
+      "chains": 1,
+      "gate_runs": null,
+      "gate_runs_reason": "our records count no local-CI gate runs per review",
+      "source": "refs/ensemble/records/persistent-command-run-log:discovered.jsonl, review-pending row 2026-12-03T06:39:34.718Z to result row 2026-12-03T06:44:24.887Z",
+      "notes": "tier from the size of the feature TRD (1-3 tasks low, 4-9 medium, 10+ high): 5 tasks in docs/TRD/persistent-command-run-log.md"
+    },
+    {
+      "id": "pr242-re-review-persistent-command-run-log-2",
+      "pr": 242,
+      "tier": "medium",
+      "round": "re-review",
+      "origin": "real",
+      "wall_min": 1.834,
+      "chains": 1,
+      "gate_runs": null,
+      "gate_runs_reason": "our records count no local-CI gate runs per review",
+      "source": "refs/ensemble/records/persistent-command-run-log:discovered.jsonl, review-pending row 2026-12-03T06:48:14.784Z to result row 2026-12-03T06:50:04.796Z",
+      "notes": "tier from the size of the feature TRD (1-3 tasks low, 4-9 medium, 10+ high): 5 tasks in docs/TRD/persistent-command-run-log.md"
+    },
+    {
+      "id": "pr243-first-sunstone-mode-switch-and-conformance-kit-1",
+      "pr": 243,
+      "tier": "medium",
+      "round": "first",
+      "origin": "real",
+      "wall_min": null,
+      "wall_min_reason": "no row of discovered.jsonl between this review-pending row and the next resolves a review: the review reported no result",
+      "chains": 1,
+      "gate_runs": null,
+      "gate_runs_reason": "our records count no local-CI gate runs per review",
+      "source": "refs/ensemble/records/sunstone-mode-switch-and-conformance-kit:discovered.jsonl, review-pending row 2026-12-03T07:08:21.368Z, no result row",
+      "notes": "tier from the size of the feature TRD (1-3 tasks low, 4-9 medium, 10+ high): 4 tasks in docs/TRD/sunstone-mode-switch-and-conformance-kit.md"
+    },
+    {
+      "id": "pr247-first-requirement-and-completion-figures-in-sunstone-form-1",
+      "pr": 247,
+      "tier": "medium",
+      "round": "first",
+      "origin": "real",
+      "wall_min": 5.102,
+      "chains": 1,
+      "gate_runs": null,
+      "gate_runs_reason": "our records count no local-CI gate runs per review",
+      "source": "refs/ensemble/records/requirement-and-completion-figures-in-sunstone-form:discovered.jsonl, review-pending row 2026-12-03T08:17:56.303Z to result row 2026-12-03T08:23:02.449Z",
+      "notes": "tier from the size of the feature TRD (1-3 tasks low, 4-9 medium, 10+ high): 7 tasks in docs/TRD/requirement-and-completion-figures-in-sunstone-form.md"
+    },
+    {
+      "id": "pr247-re-review-requirement-and-completion-figures-in-sunstone-form-2",
+      "pr": 247,
+      "tier": "medium",
+      "round": "re-review",
+      "origin": "real",
+      "wall_min": 3.572,
+      "chains": 1,
+      "gate_runs": null,
+      "gate_runs_reason": "our records count no local-CI gate runs per review",
+      "source": "refs/ensemble/records/requirement-and-completion-figures-in-sunstone-form:discovered.jsonl, review-pending row 2026-12-03T08:29:05.998Z to result row 2026-12-03T08:32:40.338Z",
+      "notes": "tier from the size of the feature TRD (1-3 tasks low, 4-9 medium, 10+ high): 7 tasks in docs/TRD/requirement-and-completion-figures-in-sunstone-form.md"
+    },
+    {
+      "id": "pr245-first-pr-cohort-review-metrics-1",
+      "pr": 245,
+      "tier": "low",
+      "round": "first",
+      "origin": "real",
+      "wall_min": 5.69,
+      "chains": 1,
+      "gate_runs": null,
+      "gate_runs_reason": "our records count no local-CI gate runs per review",
+      "source": "refs/ensemble/records/pr-cohort-review-metrics:discovered.jsonl, review-pending row 2026-12-03T08:35:38.707Z to result row 2026-12-03T08:41:20.115Z",
+      "notes": "tier from the size of the feature TRD (1-3 tasks low, 4-9 medium, 10+ high): 3 tasks in docs/TRD/pr-cohort-review-metrics.md"
+    },
+    {
+      "id": "pr246-first-usage-telemetry-in-sunstone-form-1",
+      "pr": 246,
+      "tier": "medium",
+      "round": "first",
+      "origin": "real",
+      "wall_min": null,
+      "wall_min_reason": "no row of discovered.jsonl between this review-pending row and the next resolves a review: the review reported no result",
+      "chains": 1,
+      "gate_runs": null,
+      "gate_runs_reason": "our records count no local-CI gate runs per review",
+      "source": "refs/ensemble/records/usage-telemetry-in-sunstone-form:discovered.jsonl, review-pending row 2026-12-03T08:37:21.791Z, no result row",
+      "notes": "tier from the size of the feature TRD (1-3 tasks low, 4-9 medium, 10+ high): 6 tasks in docs/TRD/usage-telemetry-in-sunstone-form.md"
+    },
+    {
+      "id": "pr246-re-review-usage-telemetry-in-sunstone-form-2",
+      "pr": 246,
+      "tier": "medium",
+      "round": "re-review",
+      "origin": "real",
+      "wall_min": null,
+      "wall_min_reason": "no row of discovered.jsonl between this review-pending row and the next resolves a review: the review reported no result",
+      "chains": 1,
+      "gate_runs": null,
+      "gate_runs_reason": "our records count no local-CI gate runs per review",
+      "source": "refs/ensemble/records/usage-telemetry-in-sunstone-form:discovered.jsonl, review-pending row 2026-12-03T08:47:04.095Z, no result row",
+      "notes": "tier from the size of the feature TRD (1-3 tasks low, 4-9 medium, 10+ high): 6 tasks in docs/TRD/usage-telemetry-in-sunstone-form.md"
+    },
+    {
+      "id": "pr250-first-span-traces-in-sunstone-form-1",
+      "pr": 250,
+      "tier": "medium",
+      "round": "first",
+      "origin": "real",
+      "wall_min": 3.446,
+      "chains": 1,
+      "gate_runs": null,
+      "gate_runs_reason": "our records count no local-CI gate runs per review",
+      "source": "refs/ensemble/records/span-traces-in-sunstone-form:discovered.jsonl, review-pending row 2026-12-03T09:59:45.313Z to result row 2026-12-03T10:03:12.065Z",
+      "notes": "tier from the size of the feature TRD (1-3 tasks low, 4-9 medium, 10+ high): 4 tasks in docs/TRD/span-traces-in-sunstone-form.md"
+    },
+    {
+      "id": "pr251-first-command-lifecycle-events-in-sunstone-form-1",
+      "pr": 251,
+      "tier": "high",
+      "round": "first",
+      "origin": "real",
+      "wall_min": 6.41,
+      "chains": 1,
+      "gate_runs": null,
+      "gate_runs_reason": "our records count no local-CI gate runs per review",
+      "source": "refs/ensemble/records/command-lifecycle-events-in-sunstone-form:discovered.jsonl, review-pending row 2026-12-03T10:51:07.240Z to result row 2026-12-03T10:57:31.819Z",
+      "notes": "tier from the size of the feature TRD (1-3 tasks low, 4-9 medium, 10+ high): 10 tasks in docs/TRD/command-lifecycle-events-in-sunstone-form.md"
+    },
+    {
+      "id": "pr253-first-eval-results-in-sunstone-form-1",
+      "pr": 253,
+      "tier": "high",
+      "round": "first",
+      "origin": "real",
+      "wall_min": 6.123,
+      "chains": 1,
+      "gate_runs": null,
+      "gate_runs_reason": "our records count no local-CI gate runs per review",
+      "source": "refs/ensemble/records/eval-results-in-sunstone-form:discovered.jsonl, review-pending row 2026-12-03T10:51:37.954Z to result row 2026-12-03T10:57:45.318Z",
+      "notes": "tier from the size of the feature TRD (1-3 tasks low, 4-9 medium, 10+ high): 19 tasks in docs/TRD/eval-results-in-sunstone-form.md"
+    },
+    {
+      "id": "pr251-re-review-command-lifecycle-events-in-sunstone-form-2",
+      "pr": 251,
+      "tier": "high",
+      "round": "re-review",
+      "origin": "real",
+      "wall_min": 6.851,
+      "chains": 1,
+      "gate_runs": null,
+      "gate_runs_reason": "our records count no local-CI gate runs per review",
+      "source": "refs/ensemble/records/command-lifecycle-events-in-sunstone-form:discovered.jsonl, review-pending row 2026-12-03T11:07:07.102Z to result row 2026-12-03T11:13:58.179Z",
+      "notes": "tier from the size of the feature TRD (1-3 tasks low, 4-9 medium, 10+ high): 10 tasks in docs/TRD/command-lifecycle-events-in-sunstone-form.md"
+    },
+    {
+      "id": "pr253-re-review-eval-results-in-sunstone-form-2",
+      "pr": 253,
+      "tier": "high",
+      "round": "re-review",
+      "origin": "real",
+      "wall_min": 5.491,
+      "chains": 1,
+      "gate_runs": null,
+      "gate_runs_reason": "our records count no local-CI gate runs per review",
+      "source": "refs/ensemble/records/eval-results-in-sunstone-form:discovered.jsonl, review-pending row 2026-12-03T11:08:52.460Z to result row 2026-12-03T11:14:21.904Z",
+      "notes": "tier from the size of the feature TRD (1-3 tasks low, 4-9 medium, 10+ high): 19 tasks in docs/TRD/eval-results-in-sunstone-form.md"
+    },
+    {
+      "id": "pr254-first-optional-beads-tracking-1",
+      "pr": 254,
+      "tier": "high",
+      "round": "first",
+      "origin": "real",
+      "wall_min": 8.813,
+      "chains": 1,
+      "gate_runs": null,
+      "gate_runs_reason": "our records count no local-CI gate runs per review",
+      "source": "refs/ensemble/records/optional-beads-tracking:discovered.jsonl, review-pending row 2026-12-03T12:55:11.149Z to result row 2026-12-03T13:03:59.943Z",
+      "notes": "tier from the size of the feature TRD (1-3 tasks low, 4-9 medium, 10+ high): 10 tasks in docs/TRD/optional-beads-tracking.md"
+    },
+    {
+      "id": "pr254-re-review-optional-beads-tracking-2",
+      "pr": 254,
+      "tier": "high",
+      "round": "re-review",
+      "origin": "real",
+      "wall_min": 1.8,
+      "chains": 1,
+      "gate_runs": null,
+      "gate_runs_reason": "our records count no local-CI gate runs per review",
+      "source": "refs/ensemble/records/optional-beads-tracking:discovered.jsonl, review-pending row 2026-12-03T13:16:13.102Z to result row 2026-12-03T13:18:01.118Z",
+      "notes": "tier from the size of the feature TRD (1-3 tasks low, 4-9 medium, 10+ high): 10 tasks in docs/TRD/optional-beads-tracking.md"
+    },
+    {
+      "id": "pr255-first-per-agent-stats-from-subagent-session-files-1",
+      "pr": 255,
+      "tier": "medium",
+      "round": "first",
+      "origin": "real",
+      "wall_min": 10.005,
+      "chains": 1,
+      "gate_runs": null,
+      "gate_runs_reason": "our records count no local-CI gate runs per review",
+      "source": "refs/ensemble/records/per-agent-stats-from-subagent-session-files:discovered.jsonl, review-pending row 2026-12-03T13:46:23.822Z to result row 2026-12-03T13:56:24.127Z",
+      "notes": "tier from the size of the feature TRD (1-3 tasks low, 4-9 medium, 10+ high): 4 tasks in docs/TRD/per-agent-stats-from-subagent-session-files.md"
+    },
+    {
+      "id": "pr258-first-review-runs-in-sunstone-form-1",
+      "pr": 258,
+      "tier": "medium",
+      "round": "first",
+      "origin": "real",
+      "wall_min": 6.158,
+      "chains": 1,
+      "gate_runs": null,
+      "gate_runs_reason": "our records count no local-CI gate runs per review",
+      "source": "refs/ensemble/records/review-runs-in-sunstone-form:discovered.jsonl, review-pending row 2026-12-03T15:06:33.043Z to result row 2026-12-03T15:12:42.517Z",
+      "notes": "tier from the size of the feature TRD (1-3 tasks low, 4-9 medium, 10+ high): 5 tasks in docs/TRD/review-runs-in-sunstone-form.md"
+    }
+  ],
+  "unmeasured": [],
+  "excluded": [],
+  "provenance": {
+    "builder": "packages/core/scripts/review-cohort.js baseline",
+    "base": "origin/main",
+    "refs": 60
+  },
+  "metrics": {
+    "runCount": 71,
+    "prCount": 38,
+    "strata": [
+      {
+        "id": "low/first",
+        "tier": "low",
+        "round": "first",
+        "required": false,
+        "runs": 5,
+        "prs": 5,
+        "runsWithoutWall": 0,
+        "medianMin": 2.421,
+        "p75Min": 2.548,
+        "reason": null
+      },
+      {
+        "id": "low/re-review",
+        "tier": "low",
+        "round": "re-review",
+        "required": false,
+        "runs": 1,
+        "prs": 1,
+        "runsWithoutWall": 0,
+        "medianMin": 1.656,
+        "p75Min": 1.656,
+        "reason": null
+      },
+      {
+        "id": "medium/first",
+        "tier": "medium",
+        "round": "first",
+        "required": true,
+        "runs": 21,
+        "prs": 21,
+        "runsWithoutWall": 2,
+        "medianMin": 5.87,
+        "p75Min": 7.452,
+        "reason": null
+      },
+      {
+        "id": "medium/re-review",
+        "tier": "medium",
+        "round": "re-review",
+        "required": false,
+        "runs": 17,
+        "prs": 17,
+        "runsWithoutWall": 1,
+        "medianMin": 3.822,
+        "p75Min": 6.322,
+        "reason": null
+      },
+      {
+        "id": "high/first",
+        "tier": "high",
+        "round": "first",
+        "required": true,
+        "runs": 10,
+        "prs": 10,
+        "runsWithoutWall": 0,
+        "medianMin": 7.981,
+        "p75Min": 8.915,
+        "reason": null
+      },
+      {
+        "id": "high/re-review",
+        "tier": "high",
+        "round": "re-review",
+        "required": true,
+        "runs": 14,
+        "prs": 10,
+        "runsWithoutWall": 0,
+        "medianMin": 5.27,
+        "p75Min": 7.34,
+        "reason": null
+      }
+    ],
+    "tiers": [
+      {
+        "tier": "low",
+        "prs": 5,
+        "gateRunsPerPr": {
+          "prs": 0,
+          "prsWithoutFigure": 5,
+          "total": null,
+          "median": null,
+          "p75": null
+        },
+        "reviewChainsPerPr": {
+          "prs": 5,
+          "prsWithoutFigure": 0,
+          "total": 6,
+          "median": 1,
+          "p75": 1
+        }
+      },
+      {
+        "tier": "medium",
+        "prs": 23,
+        "gateRunsPerPr": {
+          "prs": 0,
+          "prsWithoutFigure": 23,
+          "total": null,
+          "median": null,
+          "p75": null
+        },
+        "reviewChainsPerPr": {
+          "prs": 23,
+          "prsWithoutFigure": 0,
+          "total": 41,
+          "median": 2,
+          "p75": 2
+        }
+      },
+      {
+        "tier": "high",
+        "prs": 10,
+        "gateRunsPerPr": {
+          "prs": 0,
+          "prsWithoutFigure": 10,
+          "total": null,
+          "median": null,
+          "p75": null
+        },
+        "reviewChainsPerPr": {
+          "prs": 10,
+          "prsWithoutFigure": 0,
+          "total": 24,
+          "median": 2,
+          "p75": 2
+        }
+      }
+    ],
+    "perPr": [
+      {
+        "pr": 122,
+        "tier": "high",
+        "runs": [
+          "pr122-first-writers-move-to-the-ref-1",
+          "pr122-re-review-writers-move-to-the-ref-2"
+        ],
+        "reviewChains": 2,
+        "gateRuns": null,
+        "gateRunsReason": "2 of 2 runs without a gate run count (pr122-first-writers-move-to-the-ref-1, pr122-re-review-writers-move-to-the-ref-2)",
+        "wallMinTotal": 15.435
+      },
+      {
+        "pr": 124,
+        "tier": "medium",
+        "runs": [
+          "pr124-first-cutover-for-existing-projects-1",
+          "pr124-re-review-cutover-for-existing-projects-2"
+        ],
+        "reviewChains": 2,
+        "gateRuns": null,
+        "gateRunsReason": "2 of 2 runs without a gate run count (pr124-first-cutover-for-existing-projects-1, pr124-re-review-cutover-for-existing-projects-2)",
+        "wallMinTotal": 15.637
+      },
+      {
+        "pr": 125,
+        "tier": "high",
+        "runs": [
+          "pr125-first-block-only-on-material-failures-1",
+          "pr125-re-review-block-only-on-material-failures-2"
+        ],
+        "reviewChains": 2,
+        "gateRuns": null,
+        "gateRunsReason": "2 of 2 runs without a gate run count (pr125-first-block-only-on-material-failures-1, pr125-re-review-block-only-on-material-failures-2)",
+        "wallMinTotal": 20.573
+      },
+      {
+        "pr": 128,
+        "tier": "low",
+        "runs": [
+          "pr128-first-custody-test-all-digit-hash-flake-1"
+        ],
+        "reviewChains": 1,
+        "gateRuns": null,
+        "gateRunsReason": "1 of 1 runs without a gate run count (pr128-first-custody-test-all-digit-hash-flake-1)",
+        "wallMinTotal": 1.535
+      },
+      {
+        "pr": 130,
+        "tier": "medium",
+        "runs": [
+          "pr130-first-every-waived-failure-filed-as-a-defect-issue-1",
+          "pr130-re-review-every-waived-failure-filed-as-a-defect-issue-2"
+        ],
+        "reviewChains": 2,
+        "gateRuns": null,
+        "gateRunsReason": "2 of 2 runs without a gate run count (pr130-first-every-waived-failure-filed-as-a-defect-issue-1, pr130-re-review-every-waived-failure-filed-as-a-defect-issue-2)",
+        "wallMinTotal": 13.611
+      },
+      {
+        "pr": 140,
+        "tier": "low",
+        "runs": [
+          "pr140-first-refine-recommended-option-1"
+        ],
+        "reviewChains": 1,
+        "gateRuns": null,
+        "gateRunsReason": "1 of 1 runs without a gate run count (pr140-first-refine-recommended-option-1)",
+        "wallMinTotal": 2.548
+      },
+      {
+        "pr": 141,
+        "tier": "medium",
+        "runs": [
+          "pr141-first-resume-re-proves-a-moved-pr-head-1",
+          "pr141-re-review-resume-re-proves-a-moved-pr-head-2"
+        ],
+        "reviewChains": 2,
+        "gateRuns": null,
+        "gateRunsReason": "2 of 2 runs without a gate run count (pr141-first-resume-re-proves-a-moved-pr-head-1, pr141-re-review-resume-re-proves-a-moved-pr-head-2)",
+        "wallMinTotal": 12.978
+      },
+      {
+        "pr": 159,
+        "tier": "medium",
+        "runs": [
+          "pr159-first-fix-design-command-defects-1"
+        ],
+        "reviewChains": 1,
+        "gateRuns": null,
+        "gateRunsReason": "1 of 1 runs without a gate run count (pr159-first-fix-design-command-defects-1)",
+        "wallMinTotal": 1.42
+      },
+      {
+        "pr": 164,
+        "tier": "high",
+        "runs": [
+          "pr164-first-narrow-reproof-scope-1",
+          "pr164-re-review-narrow-reproof-scope-2"
+        ],
+        "reviewChains": 2,
+        "gateRuns": null,
+        "gateRunsReason": "2 of 2 runs without a gate run count (pr164-first-narrow-reproof-scope-1, pr164-re-review-narrow-reproof-scope-2)",
+        "wallMinTotal": 9.879
+      },
+      {
+        "pr": 165,
+        "tier": "medium",
+        "runs": [
+          "pr165-first-cap-verification-runs-per-feature-1",
+          "pr165-re-review-cap-verification-runs-per-feature-2"
+        ],
+        "reviewChains": 2,
+        "gateRuns": null,
+        "gateRunsReason": "2 of 2 runs without a gate run count (pr165-first-cap-verification-runs-per-feature-1, pr165-re-review-cap-verification-runs-per-feature-2)",
+        "wallMinTotal": 12.192
+      },
+      {
+        "pr": 166,
+        "tier": "medium",
+        "runs": [
+          "pr166-first-publish-artifacts-per-kind-1",
+          "pr166-re-review-publish-artifacts-per-kind-2"
+        ],
+        "reviewChains": 2,
+        "gateRuns": null,
+        "gateRunsReason": "2 of 2 runs without a gate run count (pr166-first-publish-artifacts-per-kind-1, pr166-re-review-publish-artifacts-per-kind-2)",
+        "wallMinTotal": 9.204
+      },
+      {
+        "pr": 169,
+        "tier": "high",
+        "runs": [
+          "pr169-first-core-boards-in-designs-1",
+          "pr169-re-review-core-boards-in-designs-2"
+        ],
+        "reviewChains": 2,
+        "gateRuns": null,
+        "gateRunsReason": "2 of 2 runs without a gate run count (pr169-first-core-boards-in-designs-1, pr169-re-review-core-boards-in-designs-2)",
+        "wallMinTotal": 15.919
+      },
+      {
+        "pr": 171,
+        "tier": "high",
+        "runs": [
+          "pr171-first-audit-before-functional-verification-1",
+          "pr171-re-review-audit-before-functional-verification-2",
+          "pr171-re-review-audit-before-functional-verification-3",
+          "pr171-re-review-audit-before-functional-verification-4"
+        ],
+        "reviewChains": 4,
+        "gateRuns": null,
+        "gateRunsReason": "4 of 4 runs without a gate run count (pr171-first-audit-before-functional-verification-1, pr171-re-review-audit-before-functional-verification-2, pr171-re-review-audit-before-functional-verification-3, pr171-re-review-audit-before-functional-verification-4)",
+        "wallMinTotal": 17.727
+      },
+      {
+        "pr": 174,
+        "tier": "medium",
+        "runs": [
+          "pr174-first-fix-implement-skips-verification-loop-1",
+          "pr174-re-review-fix-implement-skips-verification-loop-2"
+        ],
+        "reviewChains": 2,
+        "gateRuns": null,
+        "gateRunsReason": "2 of 2 runs without a gate run count (pr174-first-fix-implement-skips-verification-loop-1, pr174-re-review-fix-implement-skips-verification-loop-2)",
+        "wallMinTotal": 11.963
+      },
+      {
+        "pr": 176,
+        "tier": "medium",
+        "runs": [
+          "pr176-first-fix-plan-sizing-delta-and-claims-1",
+          "pr176-re-review-fix-plan-sizing-delta-and-claims-2"
+        ],
+        "reviewChains": 2,
+        "gateRuns": null,
+        "gateRunsReason": "2 of 2 runs without a gate run count (pr176-first-fix-plan-sizing-delta-and-claims-1, pr176-re-review-fix-plan-sizing-delta-and-claims-2)",
+        "wallMinTotal": 7.137
+      },
+      {
+        "pr": 179,
+        "tier": "low",
+        "runs": [
+          "pr179-first-fix-token-usage-double-count-1",
+          "pr179-re-review-fix-token-usage-double-count-2"
+        ],
+        "reviewChains": 2,
+        "gateRuns": null,
+        "gateRunsReason": "2 of 2 runs without a gate run count (pr179-first-fix-token-usage-double-count-1, pr179-re-review-fix-token-usage-double-count-2)",
+        "wallMinTotal": 4.077
+      },
+      {
+        "pr": 181,
+        "tier": "high",
+        "runs": [
+          "pr181-first-deterministic-rebase-engine-1",
+          "pr181-re-review-deterministic-rebase-engine-2"
+        ],
+        "reviewChains": 2,
+        "gateRuns": null,
+        "gateRunsReason": "2 of 2 runs without a gate run count (pr181-first-deterministic-rebase-engine-1, pr181-re-review-deterministic-rebase-engine-2)",
+        "wallMinTotal": 14.679
+      },
+      {
+        "pr": 183,
+        "tier": "medium",
+        "runs": [
+          "pr183-first-rebase-prompt-on-the-engine-1",
+          "pr183-re-review-rebase-prompt-on-the-engine-2"
+        ],
+        "reviewChains": 2,
+        "gateRuns": null,
+        "gateRunsReason": "2 of 2 runs without a gate run count (pr183-first-rebase-prompt-on-the-engine-1, pr183-re-review-rebase-prompt-on-the-engine-2)",
+        "wallMinTotal": 12.466
+      },
+      {
+        "pr": 185,
+        "tier": "medium",
+        "runs": [
+          "pr185-first-stop-judge-auto-armed-monitor-1",
+          "pr185-re-review-stop-judge-auto-armed-monitor-2"
+        ],
+        "reviewChains": 2,
+        "gateRuns": null,
+        "gateRunsReason": "2 of 2 runs without a gate run count (pr185-first-stop-judge-auto-armed-monitor-1, pr185-re-review-stop-judge-auto-armed-monitor-2)",
+        "wallMinTotal": 6.076
+      },
+      {
+        "pr": 193,
+        "tier": "low",
+        "runs": [
+          "pr193-first-conflict-classifier-and-stop-rules-1"
+        ],
+        "reviewChains": 1,
+        "gateRuns": null,
+        "gateRunsReason": "1 of 1 runs without a gate run count (pr193-first-conflict-classifier-and-stop-rules-1)",
+        "wallMinTotal": 2.249
+      },
+      {
+        "pr": 207,
+        "tier": "medium",
+        "runs": [
+          "pr207-first-fix-jest-battery-red-on-clean-main-1",
+          "pr207-re-review-fix-jest-battery-red-on-clean-main-2"
+        ],
+        "reviewChains": 2,
+        "gateRuns": null,
+        "gateRunsReason": "2 of 2 runs without a gate run count (pr207-first-fix-jest-battery-red-on-clean-main-1, pr207-re-review-fix-jest-battery-red-on-clean-main-2)",
+        "wallMinTotal": 12.515
+      },
+      {
+        "pr": 215,
+        "tier": "medium",
+        "runs": [
+          "pr215-first-fix-dependabot-criticals-1",
+          "pr215-re-review-fix-dependabot-criticals-2"
+        ],
+        "reviewChains": 2,
+        "gateRuns": null,
+        "gateRunsReason": "2 of 2 runs without a gate run count (pr215-first-fix-dependabot-criticals-1, pr215-re-review-fix-dependabot-criticals-2)",
+        "wallMinTotal": 18.269
+      },
+      {
+        "pr": 223,
+        "tier": "medium",
+        "runs": [
+          "pr223-first-fix-plan-docs-only-closable-1",
+          "pr223-re-review-fix-plan-docs-only-closable-2"
+        ],
+        "reviewChains": 2,
+        "gateRuns": null,
+        "gateRunsReason": "2 of 2 runs without a gate run count (pr223-first-fix-plan-docs-only-closable-1, pr223-re-review-fix-plan-docs-only-closable-2)",
+        "wallMinTotal": 9.748
+      },
+      {
+        "pr": 225,
+        "tier": "high",
+        "runs": [
+          "pr225-first-fix-merge-up-sync-head-1",
+          "pr225-re-review-fix-merge-up-sync-head-2",
+          "pr225-re-review-fix-merge-up-sync-head-3",
+          "pr225-re-review-fix-merge-up-sync-head-4"
+        ],
+        "reviewChains": 4,
+        "gateRuns": null,
+        "gateRunsReason": "4 of 4 runs without a gate run count (pr225-first-fix-merge-up-sync-head-1, pr225-re-review-fix-merge-up-sync-head-2, pr225-re-review-fix-merge-up-sync-head-3, pr225-re-review-fix-merge-up-sync-head-4)",
+        "wallMinTotal": 36.958
+      },
+      {
+        "pr": 237,
+        "tier": "medium",
+        "runs": [
+          "pr237-first-fix-setup-check-served-checkout-1",
+          "pr237-re-review-fix-setup-check-served-checkout-2"
+        ],
+        "reviewChains": 2,
+        "gateRuns": null,
+        "gateRunsReason": "2 of 2 runs without a gate run count (pr237-first-fix-setup-check-served-checkout-1, pr237-re-review-fix-setup-check-served-checkout-2)",
+        "wallMinTotal": 13.64
+      },
+      {
+        "pr": 240,
+        "tier": "medium",
+        "runs": [
+          "pr240-first-per-task-start-and-end-times-1",
+          "pr240-re-review-per-task-start-and-end-times-2"
+        ],
+        "reviewChains": 2,
+        "gateRuns": null,
+        "gateRunsReason": "2 of 2 runs without a gate run count (pr240-first-per-task-start-and-end-times-1, pr240-re-review-per-task-start-and-end-times-2)",
+        "wallMinTotal": 6.487
+      },
+      {
+        "pr": 241,
+        "tier": "medium",
+        "runs": [
+          "pr241-first-phase-coverage-in-the-checkpoint-1",
+          "pr241-re-review-phase-coverage-in-the-checkpoint-2"
+        ],
+        "reviewChains": 2,
+        "gateRuns": null,
+        "gateRunsReason": "2 of 2 runs without a gate run count (pr241-first-phase-coverage-in-the-checkpoint-1, pr241-re-review-phase-coverage-in-the-checkpoint-2)",
+        "wallMinTotal": 3.799
+      },
+      {
+        "pr": 242,
+        "tier": "medium",
+        "runs": [
+          "pr242-first-persistent-command-run-log-1",
+          "pr242-re-review-persistent-command-run-log-2"
+        ],
+        "reviewChains": 2,
+        "gateRuns": null,
+        "gateRunsReason": "2 of 2 runs without a gate run count (pr242-first-persistent-command-run-log-1, pr242-re-review-persistent-command-run-log-2)",
+        "wallMinTotal": 6.67
+      },
+      {
+        "pr": 243,
+        "tier": "medium",
+        "runs": [
+          "pr243-first-sunstone-mode-switch-and-conformance-kit-1"
+        ],
+        "reviewChains": 1,
+        "gateRuns": null,
+        "gateRunsReason": "1 of 1 runs without a gate run count (pr243-first-sunstone-mode-switch-and-conformance-kit-1)",
+        "wallMinTotal": null,
+        "wallMinTotalReason": "1 of 1 runs without a wall time (pr243-first-sunstone-mode-switch-and-conformance-kit-1): the PR's total is not stated"
+      },
+      {
+        "pr": 245,
+        "tier": "low",
+        "runs": [
+          "pr245-first-pr-cohort-review-metrics-1"
+        ],
+        "reviewChains": 1,
+        "gateRuns": null,
+        "gateRunsReason": "1 of 1 runs without a gate run count (pr245-first-pr-cohort-review-metrics-1)",
+        "wallMinTotal": 5.69
+      },
+      {
+        "pr": 246,
+        "tier": "medium",
+        "runs": [
+          "pr246-first-usage-telemetry-in-sunstone-form-1",
+          "pr246-re-review-usage-telemetry-in-sunstone-form-2"
+        ],
+        "reviewChains": 2,
+        "gateRuns": null,
+        "gateRunsReason": "2 of 2 runs without a gate run count (pr246-first-usage-telemetry-in-sunstone-form-1, pr246-re-review-usage-telemetry-in-sunstone-form-2)",
+        "wallMinTotal": null,
+        "wallMinTotalReason": "2 of 2 runs without a wall time (pr246-first-usage-telemetry-in-sunstone-form-1, pr246-re-review-usage-telemetry-in-sunstone-form-2): the PR's total is not stated"
+      },
+      {
+        "pr": 247,
+        "tier": "medium",
+        "runs": [
+          "pr247-first-requirement-and-completion-figures-in-sunstone-form-1",
+          "pr247-re-review-requirement-and-completion-figures-in-sunstone-form-2"
+        ],
+        "reviewChains": 2,
+        "gateRuns": null,
+        "gateRunsReason": "2 of 2 runs without a gate run count (pr247-first-requirement-and-completion-figures-in-sunstone-form-1, pr247-re-review-requirement-and-completion-figures-in-sunstone-form-2)",
+        "wallMinTotal": 8.674
+      },
+      {
+        "pr": 250,
+        "tier": "medium",
+        "runs": [
+          "pr250-first-span-traces-in-sunstone-form-1"
+        ],
+        "reviewChains": 1,
+        "gateRuns": null,
+        "gateRunsReason": "1 of 1 runs without a gate run count (pr250-first-span-traces-in-sunstone-form-1)",
+        "wallMinTotal": 3.446
+      },
+      {
+        "pr": 251,
+        "tier": "high",
+        "runs": [
+          "pr251-first-command-lifecycle-events-in-sunstone-form-1",
+          "pr251-re-review-command-lifecycle-events-in-sunstone-form-2"
+        ],
+        "reviewChains": 2,
+        "gateRuns": null,
+        "gateRunsReason": "2 of 2 runs without a gate run count (pr251-first-command-lifecycle-events-in-sunstone-form-1, pr251-re-review-command-lifecycle-events-in-sunstone-form-2)",
+        "wallMinTotal": 13.261
+      },
+      {
+        "pr": 253,
+        "tier": "high",
+        "runs": [
+          "pr253-first-eval-results-in-sunstone-form-1",
+          "pr253-re-review-eval-results-in-sunstone-form-2"
+        ],
+        "reviewChains": 2,
+        "gateRuns": null,
+        "gateRunsReason": "2 of 2 runs without a gate run count (pr253-first-eval-results-in-sunstone-form-1, pr253-re-review-eval-results-in-sunstone-form-2)",
+        "wallMinTotal": 11.614
+      },
+      {
+        "pr": 254,
+        "tier": "high",
+        "runs": [
+          "pr254-first-optional-beads-tracking-1",
+          "pr254-re-review-optional-beads-tracking-2"
+        ],
+        "reviewChains": 2,
+        "gateRuns": null,
+        "gateRunsReason": "2 of 2 runs without a gate run count (pr254-first-optional-beads-tracking-1, pr254-re-review-optional-beads-tracking-2)",
+        "wallMinTotal": 10.613
+      },
+      {
+        "pr": 255,
+        "tier": "medium",
+        "runs": [
+          "pr255-first-per-agent-stats-from-subagent-session-files-1"
+        ],
+        "reviewChains": 1,
+        "gateRuns": null,
+        "gateRunsReason": "1 of 1 runs without a gate run count (pr255-first-per-agent-stats-from-subagent-session-files-1)",
+        "wallMinTotal": 10.005
+      },
+      {
+        "pr": 258,
+        "tier": "medium",
+        "runs": [
+          "pr258-first-review-runs-in-sunstone-form-1"
+        ],
+        "reviewChains": 1,
+        "gateRuns": null,
+        "gateRunsReason": "1 of 1 runs without a gate run count (pr258-first-review-runs-in-sunstone-form-1)",
+        "wallMinTotal": 6.158
+      }
+    ],
+    "excluded": []
+  }
+}

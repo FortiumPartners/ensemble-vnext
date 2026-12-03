@@ -558,6 +558,36 @@ sampler, which this repo does not ship. An existing `final.json` or trace is nev
 running at close has no `stop` row and gets no run, and `.ensemble/pr-review/.gitignore` (`*`) is written
 once. With the setting off, nothing is written and `.ensemble/` is not created.
 
+**Review wall-time cohort.** Two commands turn review runs into a `review-walltime-cohort/1` document, the
+form Sunstone grades its review speed-up in. `node packages/core/scripts/review-cohort.js current|baseline
+[--cwd <root>] [--base <ref>] [--before <ISO>] [--out <file>]` builds the document: `current` from the
+review runs this section writes (`.ensemble/pr-review/run/<runId>/final.json` and its trace), `baseline`
+from our past end-of-run reviews, read from the `[review-pending] /code-review on <sha>` row and the row that
+answered it in each `refs/ensemble/records/<slug>:discovered.jsonl`. `node packages/core/scripts/review-walltime.js
+walltime < payload.json` is the port of Sunstone's `walltime` subcommand (`summarize`, `row`, `compare`) and
+grades two such documents. We have no review tiers, so the tier is read from the size of the feature's TRD at
+the base ref (an owner-call); a PR's rows take its first resolvable tier.
+
+| TRD tasks | Tier |
+|---|---|
+| 1 to 3 | `low` |
+| 4 to 9 | `medium` |
+| 10 or more | `high` |
+
+The round is by order within a PR: its first review is `first`, each later one `re-review`. Left out, and
+named in the document's `excluded` list with the reason: a `/ship-build` findings round (it includes the fix
+step's work, and Sunstone's own baseline leaves fix rounds out too), a review that recorded no head, and a
+review with no merged PR or no TRD to be found from git. A review whose result row is missing is kept with
+`wall_min: null` and its reason, never guessed. `docs/guides/review-walltime-baseline-2026-12-03.json` is the
+baseline of our own 71 past reviews on 38 PRs, built before this feature's own review (`--before
+2026-12-03T16:00:00Z`) from the records refs fetched with `git fetch origin
+'refs/ensemble/records/*:refs/ensemble/records/*'`. A baseline wall time runs from the pending row to the
+result row, so it includes a few seconds of the main session on each side that a current row (the agent's own
+span) does not. Our side can never claim the 5x: Sunstone's `fiveX.claim` is `met` only on a verdict carried
+across heads, and we carry no verdicts, so a comparison grades each stratum's median and p75 against the
+baseline divided by 5 and the claim stays short of `met`. CI holds no records refs, so the committed file is
+checked offline against the pinned Sunstone validator and not rebuilt.
+
 ## 10b. Usage telemetry (`usage-telemetry.js`)
 
 `usage-telemetry.js` (PostToolUse, matcher `Skill|Task|Agent`, 5 s, never blocks, prints nothing,

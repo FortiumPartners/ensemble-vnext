@@ -71,6 +71,14 @@ unchanged. This second capture covers the branches those changes touch.
   (section 3.1 and 3.3 of `docs/guides/pr-review-cycle-time-pilot.md`, with `pilot.jq` taken from
   that file) over the cohort: `first-review-latency.jsonl` and `open-to-merge-hours.txt`. Needs
   `jq` on the PATH, only to refresh those two.
+- Wall-time cohort references, byte for byte at Sunstone commit `c9a147fedb5b1ec25a51e6e3b29930bc99f701ac`,
+  pinned by SHA-256 in `test/helpers/sunstone-walltime-reference.js`:
+  `reference/development/pr-review-walltime.js` (`28d55a49...e5b100`) and `reference/development/pr-review-metrics.js`
+  (`ca70cfef...9771ac`), beside the vendored `pr-review-scope.js` and `pr-review-timing.js` they require;
+  `capture/inputs/review-walltime-baseline-2026-11-07.json` (Sunstone `docs/guides/review-walltime-baseline-2026-11-07.json`,
+  `a509223d...3be80`) and `capture/inputs/cohort-new-chosen.json`
+  (Sunstone `docs/guides/review-speedup-v26-2026-11-11/cohort-new-chosen.json`, `93e8b553...892e1b`), the two inputs
+  `capture/cohort-capture.js` read.
 - `capture/inputs/review-baseline-2026-10-27.json` is Sunstone's committed baseline
   (`docs/guides/review-baseline-2026-10-27.json`), copied byte for byte: the baseline the two
   `out-cohort/metrics-compare-*` captures were computed against.
