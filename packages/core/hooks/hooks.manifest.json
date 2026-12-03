@@ -86,6 +86,16 @@
       "description": "Auto-loads in-flight TRD/PRD state from `.trd-state/current.json` into session context."
     },
     {
+      "file": "command-log.js",
+      "event": "SessionEnd",
+      "matcher": "",
+      "order": 1,
+      "timeout": 5,
+      "registration": "command",
+      "shippable": true,
+      "description": "Closes the open command run in the persistent command log (`.trd-state/_command-log.jsonl`) as cancelled when the session ends; writes one log line, commits nothing."
+    },
+    {
       "file": "runtime-refresh.sh",
       "event": "SessionStart",
       "matcher": "",

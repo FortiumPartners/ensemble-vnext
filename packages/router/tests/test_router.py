@@ -706,6 +706,100 @@ class TestResolveMarkerFields:
         )
 
 
+# === command run log start line ===
+REPO_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(ROUTER_PATH))))
+
+
+def install_command_log(root):
+    """Copy the Node entry and its lib into a tmp project's .claude/hooks/."""
+    import shutil
+
+    src = os.path.join(REPO_ROOT, "packages", "core", "hooks")
+    dst = root / ".claude" / "hooks"
+    dst.mkdir(parents=True, exist_ok=True)
+    shutil.copy(os.path.join(src, "command-log.js"), dst / "command-log.js")
+    shutil.copytree(os.path.join(src, "lib"), dst / "lib", dirs_exist_ok=True)
+
+
+def read_log(root):
+    path = root / ".trd-state" / "_command-log.jsonl"
+    if not path.exists():
+        return []
+    return [json.loads(line) for line in path.read_text().splitlines() if line]
+
+
+class TestCommandLogStart:
+    @pytest.fixture(autouse=True)
+    def _isolate(self, monkeypatch):
+        monkeypatch.delenv("CLAUDE_PROJECT_DIR", raising=False)
+
+    def test_framework_command_writes_one_redacted_start_line(self, scaffolded_project):
+        install_command_log(scaffolded_project)
+        resolve_marker_fields(
+            "/ensemble-vnext:implement-trd --token=sk-abcdefghijklmnop1234",
+            str(scaffolded_project),
+            "sess-1",
+        )
+        lines = read_log(scaffolded_project)
+        assert len(lines) == 1
+        assert lines[0]["event"] == "start"
+        assert lines[0]["command"] == "implement-trd"
+        assert "sk-abcdefghijklmnop1234" not in lines[0]["arguments"]
+
+    def test_state_and_return_identical_with_script_absent(self, tmp_path_factory):
+        results = []
+        for with_script in (True, False):
+            root = tmp_path_factory.mktemp("proj")
+            (root / ".claude" / "rules").mkdir(parents=True)
+            add_framework_command(root, "implement-trd")
+            if with_script:
+                install_command_log(root)
+            ret = resolve_marker_fields("/implement-trd foo", str(root), "sess-1")
+            state = json.loads(
+                (root / ".trd-state" / "_command-runs" / "sess-1.json").read_text()
+            )
+            state.pop("ts")
+            results.append((ret, state))
+        assert results[0] == results[1]
+
+    def test_non_framework_slash_command_writes_no_line(self, scaffolded_project):
+        install_command_log(scaffolded_project)
+        resolve_marker_fields("/code-review", str(scaffolded_project), "sess-1")
+        assert read_log(scaffolded_project) == []
+
+    def test_plain_prompt_writes_no_line(self, scaffolded_project):
+        install_command_log(scaffolded_project)
+        resolve_marker_fields("what next?", str(scaffolded_project), "sess-1")
+        assert read_log(scaffolded_project) == []
+
+    def test_missing_node_leaves_result_unchanged(self, scaffolded_project, monkeypatch):
+        install_command_log(scaffolded_project)
+
+        def boom(*a, **k):
+            raise FileNotFoundError("node")
+
+        monkeypatch.setattr(subprocess, "run", boom)
+        state, command, _f, _m = resolve_marker_fields(
+            "/implement-trd x", str(scaffolded_project), "sess-1"
+        )
+        assert (state, command) == ("active", "/implement-trd")
+
+    def test_hook_stdout_identical_with_and_without_script(self, tmp_path_factory):
+        outs = []
+        for with_script in (True, False):
+            root = tmp_path_factory.mktemp("proj")
+            (root / ".claude" / "rules").mkdir(parents=True)
+            add_framework_command(root, "implement-trd")
+            if with_script:
+                install_command_log(root)
+            payload = json.dumps(
+                {"prompt": "/implement-trd x", "cwd": str(root), "session_id": "s1"}
+            )
+            _code, out = run_hook(payload, {"CLAUDE_PROJECT_DIR": ""})
+            outs.append(out)
+        assert outs[0] == outs[1]
+
+
 # === end-to-end (subprocess) ===
 class TestEndToEnd:
     def test_non_empty_prompt_injects_marker_and_hint(self, tmp_path):

@@ -129,5 +129,6 @@ claude --teleport session_018oKtL6CSbVA9gNttj41T13
 ## Learnings
 
 *Run `/update-project` to capture learnings here. Nothing writes this section
-automatically — there is no `SessionEnd` hook in this framework (see the Architecture
-Invariants in `.claude/rules/constitution.md` for why the session-end hook was retired).*
+automatically — the framework's one `SessionEnd` hook (`command-log.js`) only writes the
+command run log and stages or commits nothing (see the Architecture Invariants in
+`.claude/rules/constitution.md` for why the learning-capture session-end hook was retired).*
