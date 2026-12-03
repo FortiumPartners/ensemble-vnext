@@ -1,0 +1,143 @@
+{
+  "version": "4.0.0",
+  "trd_file": "docs/TRD/span-traces-in-sunstone-form.md",
+  "trd_hash": "1ec9d99513378ef273a880a9fc5fabb0a8b1f1a356b14a36e0326d88662f6763",
+  "branch": "feature/70-span-traces-in-sunstone-form",
+  "strategy": "tdd",
+  "phase_cursor": 2,
+  "tasks": {
+    "TRD-001": {
+      "description": "TRD-001",
+      "phase": 1,
+      "status": "success",
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [
+        "test/fixtures/sunstone/reference/development/run-trace.js",
+        "test/fixtures/sunstone/reference/development/toolchain/run-id.js",
+        "test/fixtures/sunstone/reference/development/toolchain/state-dir.js",
+        "test/fixtures/sunstone/README.md",
+        "packages/core/scripts/run-trace-summary.test.js"
+      ],
+      "commit": null,
+      "dispatched_at": "2026-12-03T09:41:03.834Z",
+      "started_at": "2026-12-03T09:42:58.082Z",
+      "completed_at": "2026-12-03T09:43:29.637Z",
+      "last_advanced": "2026-12-03T09:45:00.914Z"
+    },
+    "TRD-002": {
+      "description": "TRD-002",
+      "phase": 1,
+      "status": "success",
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [
+        "packages/core/scripts/run-trace-summary.js",
+        "packages/core/scripts/run-trace-summary.test.js"
+      ],
+      "commit": null,
+      "dispatched_at": "2026-12-03T09:41:03.834Z",
+      "started_at": "2026-12-03T09:43:29.723Z",
+      "completed_at": "2026-12-03T09:45:00.919Z",
+      "last_advanced": "2026-12-03T09:45:00.916Z"
+    },
+    "TRD-003": {
+      "description": "TRD-003",
+      "phase": 1,
+      "status": "success",
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [
+        "packages/core/lib/run-trace-writer.js",
+        ".claude/lib/run-trace-writer.js",
+        "packages/full/lib/run-trace-writer.js",
+        "packages/core/lib/run-trace-writer.test.js"
+      ],
+      "commit": null,
+      "dispatched_at": "2026-12-03T09:41:03.834Z",
+      "started_at": "2026-12-03T09:43:29.721Z",
+      "completed_at": "2026-12-03T09:45:38.239Z",
+      "last_advanced": "2026-12-03T09:45:00.916Z"
+    },
+    "TRD-004": {
+      "description": "TRD-004",
+      "phase": 1,
+      "status": "success",
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [
+        "packages/core/hooks/lib/command-log.js",
+        ".claude/hooks/lib/command-log.js",
+        "packages/core/hooks/command-log.js",
+        ".claude/hooks/command-log.js",
+        "packages/core/hooks/command-log.test.js",
+        "docs/reference/hooks.md",
+        "NOTICE"
+      ],
+      "commit": null,
+      "dispatched_at": "2026-12-03T09:41:03.834Z",
+      "started_at": "2026-12-03T09:45:38.888Z",
+      "completed_at": "2026-12-03T09:46:38.910Z",
+      "last_advanced": "2026-12-03T09:45:00.916Z"
+    }
+  },
+  "checkpoints": [
+    {
+      "phase": 1,
+      "commit": "5e3717f00ed44b6ad24628059e8ade8499419053",
+      "review": {
+        "findings": 0
+      },
+      "coverage": {
+        "unit": null,
+        "integration": null,
+        "reason": "Jest ran without coverage; BATS reports none"
+      },
+      "timestamp": "2026-12-03T09:59:38.425Z"
+    }
+  ],
+  "recovery": {
+    "last_healthy_checkpoint": "5e3717f00ed44b6ad24628059e8ade8499419053",
+    "last_checkpoint_timestamp": "2026-12-03T09:59:38.425Z",
+    "interrupted": false,
+    "interrupt_reason": null
+  },
+  "run_started_at": "2026-12-03T09:41:40.502Z",
+  "functional_verification": {
+    "prd_resolved": true,
+    "source_kind": "intended-change",
+    "prd_path": "docs/TRD/span-traces-in-sunstone-form.md § Intended Change",
+    "derive_dispatched": true,
+    "runs": [],
+    "target": {
+      "environment": "local",
+      "source": "trd"
+    },
+    "environments": {
+      "local": {
+        "status": "usable",
+        "reason": "working tree; npx jest, bats, pytest installed"
+      },
+      "fixtures": {
+        "status": "usable",
+        "reason": "headless claude CLI and scaffold script installed"
+      },
+      "claude-artifacts": {
+        "status": "usable",
+        "reason": "always authorized"
+      },
+      "github-live-test": {
+        "status": "usable",
+        "reason": "gh logged in"
+      },
+      "production": {
+        "status": "unusable",
+        "reason": "must not be touched"
+      }
+    }
+  }
+}

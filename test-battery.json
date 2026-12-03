@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "baseline": {
+    "base": "94353e449606f711c59069b7de14571d93a1d289",
+    "capturedAt": "2026-12-03T09:59:31.703Z",
+    "suites": {
+      "unit": {
+        "command": "npx jest",
+        "durationSeconds": 112,
+        "failures": [
+          "packages/core/lib/design-criteria.test.js",
+          "packages/skills/design-setup/__tests__/skill-md.test.js",
+          "packages/skills/ship-setup/__tests__/skill-md.test.js",
+          "packages/skills/verification-setup/__tests__/skill-md.test.js"
+        ]
+      },
+      "integration": {
+        "command": "bats",
+        "durationSeconds": 603,
+        "failures": [
+          "generate --check: a retired entry covers a listed path no render ships",
+          "generate --check: exits 0 on the committed files"
+        ]
+      }
+    }
+  },
+  "runs": {
+    "unit": {
+      "tree": "c9e060fcd59550b7c87b67379d36fedb39c4da35+7c171757f01d",
+      "status": "fail",
+      "command": "npx jest",
+      "durationSeconds": 112,
+      "failures": [
+        "packages/core/lib/design-criteria.test.js",
+        "packages/skills/design-setup/__tests__/skill-md.test.js",
+        "packages/skills/ship-setup/__tests__/skill-md.test.js",
+        "packages/skills/verification-setup/__tests__/skill-md.test.js"
+      ],
+      "at": "2026-12-03T09:59:31.551Z"
+    },
+    "integration": {
+      "tree": "c9e060fcd59550b7c87b67379d36fedb39c4da35+7c171757f01d",
+      "status": "fail",
+      "command": "bats (all *.test.sh)",
+      "durationSeconds": 603,
+      "failures": [
+        "generate --check: a retired entry covers a listed path no render ships",
+        "generate --check: exits 0 on the committed files"
+      ],
+      "at": "2026-12-03T09:59:31.641Z"
+    }
+  }
+}
