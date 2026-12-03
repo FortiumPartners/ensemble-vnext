@@ -1,0 +1,113 @@
+{
+  "version": "4.0.0",
+  "trd_file": "docs/TRD/per-task-start-and-end-times.md",
+  "trd_hash": "0f666ec3ceeb0a8c66aceced30b2cad5660cf57bcedbd3b565487b6af3ca464a",
+  "branch": "feature/10-per-task-start-and-end-times",
+  "strategy": "tdd",
+  "phase_cursor": 2,
+  "tasks": {
+    "FIX-001": {
+      "description": "Dispatch ledger label capture and taskTimes lookup",
+      "phase": 1,
+      "status": "success",
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [
+        "packages/core/hooks/dispatch-ledger.js",
+        "packages/core/hooks/lib/dispatch-ledger.js",
+        "packages/core/hooks/dispatch-ledger.test.js",
+        "docs/reference/hooks.md",
+        ".claude/hooks/dispatch-ledger.js",
+        ".claude/hooks/lib/dispatch-ledger.js"
+      ],
+      "commit": null,
+      "started_at": null,
+      "completed_at": "2026-12-03T06:14:04.495Z",
+      "last_advanced": "2026-12-03T06:05:10.938Z"
+    },
+    "FIX-002": {
+      "description": "implement-state markDispatched and ledger-sourced times",
+      "phase": 1,
+      "status": "success",
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [
+        "packages/core/lib/implement-state.js",
+        "packages/core/lib/implement-state.test.js",
+        ".claude/lib/implement-state.js"
+      ],
+      "commit": null,
+      "started_at": null,
+      "completed_at": "2026-12-03T06:14:04.496Z",
+      "last_advanced": "2026-12-03T06:05:10.939Z"
+    },
+    "FIX-003": {
+      "description": "implement-trd.md Steps 4.1/4.4 and schema",
+      "phase": 1,
+      "status": "success",
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [
+        "packages/core/commands/implement-trd.md",
+        ".claude/commands/implement-trd.md"
+      ],
+      "commit": null,
+      "started_at": null,
+      "completed_at": "2026-12-03T06:14:04.496Z",
+      "last_advanced": "2026-12-03T06:05:10.939Z"
+    }
+  },
+  "checkpoints": [
+    {
+      "phase": 1,
+      "commit": "2a9daf21316248ae753faf521d4d6caf5d0e0805",
+      "review": {
+        "findings": 0
+      },
+      "timestamp": "2026-12-03T06:14:56.610Z"
+    }
+  ],
+  "recovery": {
+    "last_healthy_checkpoint": "2a9daf21316248ae753faf521d4d6caf5d0e0805",
+    "last_checkpoint_timestamp": "2026-12-03T06:14:56.610Z",
+    "interrupted": false,
+    "interrupt_reason": null
+  },
+  "run_started_at": "2026-12-03T06:02:59.293Z",
+  "functional_verification": {
+    "prd_resolved": true,
+    "source_kind": "intended-change",
+    "prd_path": "docs/TRD/per-task-start-and-end-times.md § Intended Change",
+    "derive_dispatched": true,
+    "runs": [],
+    "target": {
+      "environment": "local",
+      "source": "trd"
+    },
+    "environments": {
+      "local": {
+        "status": "usable",
+        "reason": "working tree; jest, bats, pytest installed"
+      },
+      "fixtures": {
+        "status": "usable",
+        "reason": "headless claude CLI installed and logged in; scaffold-project.sh present"
+      },
+      "claude-artifacts": {
+        "status": "usable",
+        "reason": "always authorized"
+      },
+      "github-live-test": {
+        "status": "usable",
+        "reason": "gh logged in; not needed by this change"
+      },
+      "production": {
+        "status": "unusable",
+        "reason": "must not be touched"
+      }
+    }
+  }
+}
