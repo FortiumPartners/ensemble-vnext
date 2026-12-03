@@ -411,6 +411,28 @@ describe('implement-phase: gate coverage', () => {
     expect(result.gate.coverage).toEqual({ unit: null, integration: null, reason: 'gate did not report coverage' });
   });
 
+  // Coverage is recorded, never gated on: a passing verify-app keeps the phase 'complete'
+  // whatever coverage it reports (including zero or unmeasured).
+  it('stays complete when verify-app passes with 0% coverage', async () => {
+    const { result } = await run({ status: 'pass', coverage: { unit: 0, integration: 0, reason: null } });
+    expect(result.gate.verifyApp).toBe('pass');
+    expect(result.status).toBe('complete');
+  });
+
+  it('stays complete when verify-app passes with unmeasured coverage', async () => {
+    const { result } = await run({
+      status: 'pass',
+      coverage: { unit: null, integration: null, reason: 'no coverage tool' },
+    });
+    expect(result.gate.verifyApp).toBe('pass');
+    expect(result.status).toBe('complete');
+  });
+
+  it('stays complete when verify-app passes with no coverage field', async () => {
+    const { result } = await run({ status: 'pass' });
+    expect(result.status).toBe('complete');
+  });
+
   it('defaults to nulls with a reason when verify-app is dead', async () => {
     const { result } = await run(undefined);
     expect(result.gate.coverage).toEqual({ unit: null, integration: null, reason: 'gate agent returned nothing' });
