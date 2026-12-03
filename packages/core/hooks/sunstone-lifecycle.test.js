@@ -425,10 +425,10 @@ describe('runShellHandler', () => {
 
   test('a handler that sleeps past the timeout is timed_out and its grandchild is gone', async () => {
     const pidFile = path.join(base, 'grandchild.pid');
-    write('slow.sh', `#!/bin/sh\nsleep 60 &\necho $! > "${pidFile}"\nwait\n`, 0o755);
-    const out = await lc.runShellHandler('slow', handler({ command: './slow.sh' }), event, { projectRoot: root, timeoutMs: 200 });
+    write('slow.sh', `#!/bin/sh\nsleep 60 &\necho $! > "${pidFile}.tmp"\nmv "${pidFile}.tmp" "${pidFile}"\nwait\n`, 0o755);
+    const out = await lc.runShellHandler('slow', handler({ command: './slow.sh' }), event, { projectRoot: root, timeoutMs: 3000 });
     expect(out.status).toBe('timed_out');
-    expect(out.message).toMatch(/^timed out after 200 ms and was terminated/);
+    expect(out.message).toMatch(/^timed out after 3000 ms and was terminated/);
     const pid = parseInt(fs.readFileSync(pidFile, 'utf8'), 10);
     expect(pid).toBeGreaterThan(1);
     let alive = true;
