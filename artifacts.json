@@ -1,0 +1,15 @@
+{
+  "version": 2,
+  "roadmap": {
+    "path": "docs/plans/sunstone-metrics/roadmap.md",
+    "url": "",
+    "updated_at": "2026-12-03T05:49:21.560Z",
+    "command": "/plan-feature"
+  },
+  "workplan-input": {
+    "path": "docs/plans/sunstone-metrics/workplan-input.json",
+    "url": "",
+    "updated_at": "2026-12-03T05:52:17.140Z",
+    "command": "create-workplan"
+  }
+}
