@@ -433,6 +433,15 @@ describe('implement-phase: gate coverage', () => {
     expect(result.status).toBe('complete');
   });
 
+  // The other direction: full coverage never rescues a failing verify-app.
+  it('stays failed when verify-app fails with 100% coverage', async () => {
+    const coverage = { unit: 100, integration: 100, reason: null };
+    const { result } = await run({ status: 'fail', coverage });
+    expect(result.gate.verifyApp).toBe('fail');
+    expect(result.gate.coverage).toEqual(coverage);
+    expect(result.status).toBe('failed');
+  });
+
   it('defaults to nulls with a reason when verify-app is dead', async () => {
     const { result } = await run(undefined);
     expect(result.gate.coverage).toEqual({ unit: null, integration: null, reason: 'gate agent returned nothing' });
