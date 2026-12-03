@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "baseline": null,
+  "runs": {
+    "unit": {
+      "tree": "f671c5b7f13d2d58b2b549f87a77e5156d79685d+72f63da72133",
+      "status": "fail",
+      "command": "npx jest",
+      "durationSeconds": 88,
+      "failures": [
+        "packages/core/lib/design-criteria.test.js > CLI exits 1 with the message on stderr for an over-cap map",
+        "packages/core/lib/design-criteria.test.js > comparisonRows on the 12-board fixture keeps the row for a deleted PNG and lists it in missing",
+        "packages/core/lib/design-criteria.test.js > comparisonRows on the 12-board fixture throws on an over-cap map",
+        "packages/skills/design-setup/__tests__/skill-md.test.js > packages/skills/design-setup/SKILL.md template.md (D5) cp -RL (the scaffolding mechanism) dereferences it into a real file, never a link",
+        "packages/skills/ship-setup/__tests__/skill-md.test.js > template.md and the workflow link cp -RL dereferences both into real files",
+        "packages/skills/verification-setup/__tests__/skill-md.test.js > packages/skills/verification-setup/SKILL.md template.md (D5) cp -RL (the scaffolding mechanism) dereferences it into a real file, never a link"
+      ],
+      "at": "2026-12-03T06:16:42.172Z"
+    }
+  }
+}

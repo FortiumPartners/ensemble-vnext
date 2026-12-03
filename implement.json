@@ -1,0 +1,115 @@
+{
+  "version": "4.0.0",
+  "trd_file": "docs/TRD/phase-coverage-in-the-checkpoint.md",
+  "trd_hash": "754c45ee409b06ccc52230d304e6241f4c7b4d348e15da82da37d28147a90474",
+  "branch": "feature/20-phase-coverage-in-the-checkpoint",
+  "strategy": "tdd",
+  "phase_cursor": 2,
+  "run_started_at": "2026-12-03T06:00:31.734Z",
+  "tasks": {
+    "FIX-001": {
+      "description": "normalizeCoverage + checkpoint stores coverage",
+      "phase": 1,
+      "status": "success",
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [
+        "packages/core/lib/implement-state.js",
+        ".claude/lib/implement-state.js",
+        "packages/core/lib/implement-state.test.js"
+      ],
+      "commit": null,
+      "started_at": "2026-12-03T06:00:47.978Z",
+      "completed_at": "2026-12-03T06:17:05.338Z",
+      "last_advanced": "2026-12-03T06:02:06.410Z"
+    },
+    "FIX-002": {
+      "description": "gate schema + workflow returns gate.coverage",
+      "phase": 1,
+      "status": "success",
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [
+        "packages/core/workflows/implement-phase.js",
+        ".claude/workflows/implement-phase.js",
+        "packages/core/workflows/implement-phase.test.js"
+      ],
+      "commit": null,
+      "started_at": "2026-12-03T06:00:47.979Z",
+      "completed_at": "2026-12-03T06:17:05.339Z",
+      "last_advanced": "2026-12-03T06:02:06.410Z"
+    },
+    "FIX-003": {
+      "description": "implement-trd.md prompt, return shape, checkpoint call, schema doc",
+      "phase": 1,
+      "status": "success",
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [
+        "packages/core/commands/implement-trd.md",
+        ".claude/commands/implement-trd.md"
+      ],
+      "commit": null,
+      "started_at": "2026-12-03T06:00:47.979Z",
+      "completed_at": "2026-12-03T06:17:05.339Z",
+      "last_advanced": "2026-12-03T06:02:06.410Z"
+    }
+  },
+  "checkpoints": [
+    {
+      "phase": 1,
+      "commit": "9e15ef9875ca6f408f60bdff663b31cd708f14b8",
+      "review": {
+        "findings": 0
+      },
+      "coverage": {
+        "unit": 97.05,
+        "integration": null,
+        "reason": "no JS integration coverage tool; unit figure covers implement-state.js only, implement-phase.js not instrumentable by Jest"
+      },
+      "timestamp": "2026-12-03T06:17:05.559Z"
+    }
+  ],
+  "recovery": {
+    "last_healthy_checkpoint": "9e15ef9875ca6f408f60bdff663b31cd708f14b8",
+    "last_checkpoint_timestamp": "2026-12-03T06:17:05.559Z",
+    "interrupted": false,
+    "interrupt_reason": null
+  },
+  "functional_verification": {
+    "prd_resolved": true,
+    "source_kind": "intended-change",
+    "prd_path": "docs/TRD/phase-coverage-in-the-checkpoint.md § Intended Change",
+    "derive_dispatched": true,
+    "runs": [],
+    "target": {
+      "environment": "local",
+      "source": "trd"
+    },
+    "environments": {
+      "local": {
+        "status": "usable",
+        "reason": "working tree; jest, bats, pytest installed"
+      },
+      "fixtures": {
+        "status": "usable",
+        "reason": "headless claude login present; not needed by this TRD"
+      },
+      "claude-artifacts": {
+        "status": "usable",
+        "reason": "always authorized"
+      },
+      "github-live-test": {
+        "status": "usable",
+        "reason": "gh login present; not needed by this TRD"
+      },
+      "production": {
+        "status": "unusable",
+        "reason": "must not be touched"
+      }
+    }
+  }
+}
