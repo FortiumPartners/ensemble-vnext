@@ -255,7 +255,7 @@ function endRun(p, opts = {}) {
     if (!validSession(p.sessionId) || !p.root) return false;
     const ptr = readPointer(p.root, p.sessionId);
     if (!ptr) return false;
-    const status = p.status === 'stuck' ? 'stuck' : 'complete';
+    const status = String(p.status || '').trim().toLowerCase() === 'stuck' ? 'stuck' : 'complete';
     writeEnd(p.root, p.sessionId, ptr, status, (opts.now || Date.now)(), {}, p.summary);
     return true;
   } catch {

@@ -15,6 +15,7 @@
 
 'use strict';
 
+const path = require('path');
 const { resolveProjectRoot } = require('./lib/resolve-project-root');
 const log = require('./lib/command-log');
 
@@ -30,7 +31,13 @@ function parse(raw) {
 /** Run one mode against a parsed stdin payload. Exported for tests. */
 function main(mode, data) {
   if (mode === 'start') {
-    const root = resolveProjectRoot({ cwd: data.cwd || process.cwd() });
+    // The router passes the root it already used for the state file and for
+    // finding this script; prefer it over CLAUDE_PROJECT_DIR so the pointer
+    // lands where the end side (a cwd walk) and the state file look.
+    const root =
+      typeof data.cwd === 'string' && data.cwd
+        ? path.resolve(data.cwd)
+        : resolveProjectRoot({ cwd: process.cwd() });
     log.startRun({ root, sessionId: data.session_id, command: data.command, args: data.arguments, cwd: data.cwd });
   } else if (mode === 'end') {
     const root = resolveProjectRoot({ cwd: process.cwd() });

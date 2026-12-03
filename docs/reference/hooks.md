@@ -50,7 +50,7 @@ survives. What it does is in §6.4.
 
 | Hook | Event (order) | Type | Timeout | Can block? | Reads | Writes | Puts into model context |
 |---|---|---|---|---|---|---|---|
-| `router.py` | UserPromptSubmit (1) | command | 10 s | no | the prompt, `cwd`, `session_id`; `.trd-state/_command-runs/<session>.json`; `current.json`; `<feature>/closed.json` and `implement.json`; on a stale `active` record for a framework-owned command, a tail of `dispatch.jsonl`/`_dispatch.jsonl` | `_command-runs/<session>.json` = `active`, only on a slash-command prompt | the `ENSEMBLE_COMMAND` marker line (the run-state signal the Stop judge reads) on every qualifying prompt; on non-slash prompts only, the orientation hint, plus the in-flight addendum when a feature is unfinished. All three are described in §5 |
+| `router.py` | UserPromptSubmit (1) | command | 10 s | no | the prompt, `cwd`, `session_id`; `.trd-state/_command-runs/<session>.json`; `current.json`; `<feature>/closed.json` and `implement.json`; on a stale `active` record for a framework-owned command, a tail of `dispatch.jsonl`/`_dispatch.jsonl` | `_command-runs/<session>.json` = `active`, only on a slash-command prompt; on a framework-owned one, a `start` line in `.trd-state/_command-log.jsonl` (through `command-log.js start`, §10a) | the `ENSEMBLE_COMMAND` marker line (the run-state signal the Stop judge reads) on every qualifying prompt; on non-slash prompts only, the orientation hint, plus the in-flight addendum when a feature is unfinished. All three are described in §5 |
 | `formatter.sh` | PostToolUse on `Edit\|Write\|MultiEdit` (1) | command | 30 s | no | the hook payload | the edited file, reformatted in place | nothing |
 | `dispatch-ledger.js` | SubagentStart (1) | command | 5 s | no | `current.json` | a `start` row in `.trd-state/<feature>/dispatch.jsonl` | nothing |
 | `status.js` | SubagentStop (1) | command | 5 s | no | every `.trd-state/*/implement.json` | those files: `session_id` cleared, `cycle_position` advanced one step | nothing |
@@ -61,7 +61,7 @@ survives. What it does is in §6.4.
 | `command-log.js` | SessionEnd (1) | command | 5 s | no | `session_id`, `cwd`; `.trd-state/_command-log-open/<session>.json` | one `end` line (`cancelled`, reason `session-end`) in `.trd-state/_command-log.jsonl`; deletes the pointer; commits nothing | nothing |
 | `runtime-refresh.sh` | SessionStart (2) | command | 10 s | no | `~/.claude/plugins/installed_plugins.json`, `ensemble.version` in `.claude/settings.json`, every `implement.json` | the vendored `.claude/` components, through `scaffold-project.sh --refresh` | one line: refreshed, deferred, or failed |
 | `precompact.js` | PreCompact (1) | command | 5 s | no | `current.json`, `implement.json` | appends a checkpoint to `.trd-state/<feature>/session-log.md`; a `_session-log.md` is also written, locally only, to `refs/ensemble/records/_shared` | nothing (PreCompact accepts no context) |
-| `notify-complete.sh` | none: a command runs it | script | none | no | `$CLAUDE_SESSION_ID`, `current.json`, git, tmux | `_command-runs/<session>.json` = `none`; then runs `$NOTIFY_ON_COMPLETE` | nothing |
+| `notify-complete.sh` | none: a command runs it | script | none | no | `$CLAUDE_SESSION_ID`, `current.json`, git, tmux | `_command-runs/<session>.json` = `none`; the open run's `end` line in `.trd-state/_command-log.jsonl` (through `command-log.js end`, §10a); then runs `$NOTIFY_ON_COMPLETE` | nothing |
 
 The order numbers have gaps (Stop has 1 and 4) because retired hooks left them. **Order is the
 order the entries are written in `settings.json`, not a promise that one finishes before the
@@ -464,13 +464,15 @@ no network, no branch commit, every failure swallowed. Design: `docs/TRD/readers
 
 An append-only, local history of framework slash-command runs: `.trd-state/_command-log.jsonl`,
 one JSON object per line, gitignored. `command-log.js` writes it from three places: `router.py`
-runs `command-log.js start` when a slash command opens, `notify-complete.sh` runs it with `end`
+runs `command-log.js start` when one of this framework's own slash commands opens (others are not
+logged), `notify-complete.sh` runs it with `end`
 on a COMMAND COMPLETE or STUCK turn, and the `SessionEnd` hook runs it with no subcommand to
 close whatever run is still open. It prints nothing, always exits 0 and never throws, so a
 logging failure cannot break a command or a session. It commits and stages nothing.
 
-**Line shapes.** A `start` line: `run_id`, `session`, `command`, `arguments`, `ts`. An `end`
-line: `run_id`, `session`, `command` (the command that started the run), `status`
+**Line shapes.** A `start` line: `event` (`start`), `run_id`, `command`, `arguments`,
+`session_id`, `cwd`, `ts`. An `end` line: `event` (`end`), `run_id`, `command` (the command
+that started the run), `session_id`, `status`
 (`complete`, `stuck` or `cancelled`), `duration_ms`, `ts`, plus `summary` (at most 200
 characters, from the banner) on complete and stuck, and `reason` on cancelled: `next-command`
 (a new command opened in the same session while one was open, with `next_command`) or
