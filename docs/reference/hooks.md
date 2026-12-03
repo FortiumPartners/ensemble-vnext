@@ -52,6 +52,7 @@ survives. What it does is in §6.4.
 |---|---|---|---|---|---|---|---|
 | `router.py` | UserPromptSubmit (1) | command | 10 s | no | the prompt, `cwd`, `session_id`; `.trd-state/_command-runs/<session>.json`; `current.json`; `<feature>/closed.json` and `implement.json`; on a stale `active` record for a framework-owned command, a tail of `dispatch.jsonl`/`_dispatch.jsonl` | `_command-runs/<session>.json` = `active`, only on a slash-command prompt; on a framework-owned one, a `start` line in `.trd-state/_command-log.jsonl` (through `command-log.js start`, §10a) | the `ENSEMBLE_COMMAND` marker line (the run-state signal the Stop judge reads) on every qualifying prompt; on non-slash prompts only, the orientation hint, plus the in-flight addendum when a feature is unfinished. All three are described in §5 |
 | `formatter.sh` | PostToolUse on `Edit\|Write\|MultiEdit` (1) | command | 30 s | no | the hook payload | the edited file, reformatted in place | nothing |
+| `usage-telemetry.js` | PostToolUse on `Skill\|Task\|Agent` (2) | command | 5 s | no | the hook payload, `ensemble.sunstoneMetrics` in `.claude/settings.json`, `ENSEMBLE_TELEMETRY`, `.ensemble/telemetry/enabled` | one line in `.ensemble/telemetry/usage.jsonl`, only when a switch is on (§10b) | nothing |
 | `dispatch-ledger.js` | SubagentStart (1) | command | 5 s | no | `current.json` | a `start` row in `.trd-state/<feature>/dispatch.jsonl` | nothing |
 | `status.js` | SubagentStop (1) | command | 5 s | no | every `.trd-state/*/implement.json` | those files: `session_id` cleared, `cycle_position` advanced one step | nothing |
 | `dispatch-ledger.js` | SubagentStop (3) | command | 5 s | no | `current.json` | a `stop` row in `dispatch.jsonl` | nothing |
@@ -492,6 +493,30 @@ not match `^[A-Za-z0-9_.-]+$`, or is `unknown`, is not logged.
 `ENSEMBLE_COMMAND_LOG_MAX_BYTES`), the file is renamed to `.trd-state/_command-log.1.jsonl`,
 replacing any earlier one. One previous generation is kept.
 
+## 10b. Usage telemetry (`usage-telemetry.js`)
+
+`usage-telemetry.js` (PostToolUse, matcher `Skill|Task|Agent`, 5 s, never blocks, prints nothing,
+always exits 0) appends one line per skill or agent use to
+`<project root>/.ensemble/telemetry/usage.jsonl`, in the form Sunstone's `record.js` writes:
+`{"ts","session_id","kind","name"}`, compact, keys in that order. `kind` is `skill` (a `Skill`
+call, from `tool_input.skill`, else `tool_input.name`), `agent` (an `Agent` or `Task` call, from
+`tool_input.subagent_type`) or `command`. `router.py` passes it the first word of a typed
+framework slash command rather than writing JSON itself, so one writer makes every line. A name
+that does not match `^[A-Za-z0-9][A-Za-z0-9_.:-]{0,99}$` writes no line.
+
+**Three switches; any one turns it on.** `ensemble.sunstoneMetrics` is `true` in
+`.claude/settings.json`, or the environment has `ENSEMBLE_TELEMETRY=1` (exactly `1`), or the file
+`.ensemble/telemetry/enabled` exists. With none of them nothing is written and no `.ensemble/`
+directory is created.
+
+**Reading it.** `node packages/core/scripts/usage-stats.js [--dir <project>] [--inventory
+[--repo <root>]] [--json]` summarises the file by kind and name; `--inventory` also lists what this
+repository ships that was never used. It is a port of Sunstone's `ensemble-stats.js`. The vendored
+Sunstone references the tests compare against are in
+`test/fixtures/sunstone/reference/telemetry/` (see that fixtures README).
+
+---
+
 ## 11. Files the hooks touch
 
 | File | Written by | Read by |
@@ -500,6 +525,7 @@ replacing any earlier one. One previous generation is kept.
 | `.trd-state/_command-runs/<session>.json` (gitignored) | `router.py` (`active`), `notify-complete.sh` (`none`) | `router.py` |
 | `.trd-state/_command-log.jsonl` (gitignored) | `command-log.js`: `start` from `router.py`, `end` from `notify-complete.sh`, `end` (cancelled) on the next command or at SessionEnd | nobody; no reader exists yet |
 | `.trd-state/_command-log-open/<session>.json` (gitignored) | `command-log.js` (open-run pointer) | `command-log.js` |
+| `.ensemble/telemetry/usage.jsonl` | `usage-telemetry.js` (also for `router.py`'s command lines), only when recording is on | `usage-stats.js` |
 | `.trd-state/<feature>/implement.json` | `/implement-trd`, `/amend`, `/task` (as `.trd-state/task-<slug>/implement.json`, `"kind": "task"`); `status.js` as a safety net | `session-context.js`, `status.js`, `precompact.js`, `runtime-refresh.sh`, `router.py` |
 | `.trd-state/<feature>/closed.json` | `/close-feature`, `/audit-build` when its audit passes, or `/task` | `session-context.js`, `router.py` |
 | `.trd-state/<feature>/dispatch.jsonl` | `dispatch-ledger.js` | `dispatch-ledger.js --open`, `run-profile.js` |

@@ -25,6 +25,7 @@ ROUTER_PATH = os.path.join(HOOKS_DIR, "router.py")
 sys.path.insert(0, HOOKS_DIR)
 
 from router import (  # noqa: E402
+    record_command_usage,
     ACTIVE_RUN_CEILING_SECONDS,
     Config,
     FRAMEWORK_HINT,
@@ -1321,3 +1322,113 @@ class TestFrameworkHintNamesCloseFeature:
     def test_flow_names_task_for_findings_jobs(self):
         assert "/task" in FRAMEWORK_HINT
         assert "/ship-build" in FRAMEWORK_HINT
+
+
+# === usage telemetry command line ===
+def install_usage_telemetry(root):
+    """Copy usage-telemetry.js and its lib dependency into a tmp project's .claude/."""
+    import shutil
+
+    core = os.path.join(REPO_ROOT, "packages", "core")
+    (root / ".claude" / "hooks").mkdir(parents=True, exist_ok=True)
+    (root / ".claude" / "lib").mkdir(parents=True, exist_ok=True)
+    shutil.copy(
+        os.path.join(core, "hooks", "usage-telemetry.js"),
+        root / ".claude" / "hooks" / "usage-telemetry.js",
+    )
+    shutil.copy(
+        os.path.join(core, "lib", "sunstone-mode.js"),
+        root / ".claude" / "lib" / "sunstone-mode.js",
+    )
+
+
+def read_usage(root):
+    path = root / ".ensemble" / "telemetry" / "usage.jsonl"
+    if not path.exists():
+        return []
+    return [json.loads(line) for line in path.read_text().splitlines() if line]
+
+
+class TestRecordCommandUsage:
+    @pytest.fixture(autouse=True)
+    def _isolate(self, monkeypatch):
+        monkeypatch.delenv("CLAUDE_PROJECT_DIR", raising=False)
+        monkeypatch.setenv("ENSEMBLE_TELEMETRY", "1")
+
+    def run_main(self, root, prompt, session_id="sess-1"):
+        payload = {"prompt": prompt, "cwd": str(root)}
+        if session_id is not None:
+            payload["session_id"] = session_id
+        return run_hook(json.dumps(payload), {"CLAUDE_PROJECT_DIR": ""})
+
+    @pytest.fixture
+    def proj(self, scaffolded_project):
+        add_framework_command(scaffolded_project, "implement-trd")
+        install_usage_telemetry(scaffolded_project)
+        return scaffolded_project
+
+    def test_framework_command_records_one_line_via_main(self, proj):
+        code, _out = self.run_main(proj, "/implement-trd foo --token=secret")
+        assert code == 0
+        lines = read_usage(proj)
+        assert len(lines) == 1
+        assert lines[0]["kind"] == "command"
+        assert lines[0]["name"] == "implement-trd"
+        assert lines[0]["session_id"] == "sess-1"
+        assert "secret" not in json.dumps(lines)
+
+    def test_namespaced_command_keeps_namespace(self, proj):
+        self.run_main(proj, "/ensemble-vnext:implement-trd foo")
+        lines = read_usage(proj)
+        assert [l["name"] for l in lines] == ["ensemble-vnext:implement-trd"]
+
+    def test_non_framework_command_records_nothing(self, proj):
+        self.run_main(proj, "/code-review")
+        assert read_usage(proj) == []
+
+    def test_plain_prompt_records_nothing(self, proj):
+        self.run_main(proj, "what next?")
+        assert read_usage(proj) == []
+
+    def test_missing_session_id_records_empty_session(self, proj):
+        self.run_main(proj, "/implement-trd x", session_id=None)
+        lines = read_usage(proj)
+        assert len(lines) == 1
+        assert lines[0]["session_id"] == ""
+
+    def test_recording_off_writes_nothing(self, proj, monkeypatch):
+        monkeypatch.delenv("ENSEMBLE_TELEMETRY")
+        self.run_main(proj, "/implement-trd x")
+        assert read_usage(proj) == []
+        assert not (proj / ".ensemble").exists()
+
+    def test_marker_fields_and_run_state_identical_with_hook_absent(
+        self, tmp_path_factory
+    ):
+        results = []
+        for with_hook in (True, False):
+            root = tmp_path_factory.mktemp("proj")
+            (root / ".claude" / "rules").mkdir(parents=True)
+            add_framework_command(root, "implement-trd")
+            if with_hook:
+                install_usage_telemetry(root)
+            _code, out = self.run_main(root, "/implement-trd x")
+            state = json.loads(
+                (root / ".trd-state" / "_command-runs" / "sess-1.json").read_text()
+            )
+            state.pop("ts")
+            results.append((out, state))
+        assert results[0] == results[1]
+
+    def test_failing_node_leaves_output_unchanged(self, proj, monkeypatch):
+        before = self.run_main(proj, "/implement-trd x")
+        real_run = subprocess.run
+
+        def boom(*a, **k):
+            raise FileNotFoundError("node")
+
+        monkeypatch.setattr(subprocess, "run", boom)
+        record_command_usage(str(proj), "sess-1", "/implement-trd x")  # must not raise
+        monkeypatch.setattr(subprocess, "run", real_run)
+        after = self.run_main(proj, "/implement-trd x")
+        assert before == after

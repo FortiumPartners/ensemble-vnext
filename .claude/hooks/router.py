@@ -404,6 +404,43 @@ def log_command_start(cwd: str, session_id: str, command: str, prompt: str) -> N
         pass
 
 
+def record_command_usage(cwd: str, raw_session_id: object, prompt: str) -> None:
+    """Hand a typed framework slash command to usage-telemetry.js as a `command` line.
+
+    Node owns the line (name check, on/off decision, append), so the router never
+    writes JSON itself. Only the prompt's first word travels, so arguments never
+    reach the telemetry process. Framework commands only (OQ-1: not every slash
+    command, unlike Sunstone). Skipped when the script is absent; output is
+    captured so the hook's stdout is untouched. Never raises.
+    """
+    try:
+        if not is_slash_command(prompt):
+            return
+        first_word = prompt.split(None, 1)[0]
+        if not _is_framework_owned_command(first_word, cwd):
+            return
+        root = os.path.abspath(cwd) if cwd else os.getcwd()
+        script = os.path.join(root, ".claude", "hooks", "usage-telemetry.js")
+        if not os.path.isfile(script):
+            return
+        payload = {
+            "hook_event_name": "UserPromptSubmit",
+            "cwd": root,
+            "prompt": first_word,
+        }
+        if isinstance(raw_session_id, str):
+            payload["session_id"] = raw_session_id
+        subprocess.run(
+            ["node", script],
+            input=json.dumps(payload),
+            capture_output=True,
+            text=True,
+            timeout=3,
+        )
+    except Exception:
+        pass
+
+
 def _parse_iso_ts(ts: object):
     """Parse an ISO-8601 timestamp, accepting both `Z` and `+00:00` suffixes.
 
@@ -888,6 +925,10 @@ def main() -> None:
             log_debug(config, f"prompt={len(prompt)} chars; skipped (no marker)")
             write_output(build_output(""))
             sys.exit(0)
+
+        # Outside resolve_marker_fields on purpose: that function returns early on
+        # an unusable session id, and a command line is still wanted ("" session).
+        record_command_usage(cwd, raw_session_id, prompt)
 
         state, command, feature, session_marker = resolve_marker_fields(
             prompt, cwd, raw_session_id
