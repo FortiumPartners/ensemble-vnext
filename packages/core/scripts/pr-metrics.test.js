@@ -208,6 +208,12 @@ describe("the runbook's two per-PR figures (FIX-002)", () => {
       expect(lines(r.stdout)).toEqual(['{"number":9,"hours":2}', '{"number":5,"hours":1.5}']);
     });
 
+    it('a PR with no number prints number null, as jq does, rather than dropping the key', () => {
+      const p = pr(undefined, { reviews: [review('bob', 2)] });
+      delete p.number;
+      expect(one(p)).toEqual(['{"number":null,"hours":2}']);
+    });
+
     it('a review before the PR was opened gives negative hours, as the jq recipe does', () => {
       expect(one(pr(7, { reviews: [review('bob', -1)] }))).toEqual(['{"number":7,"hours":-1}']);
     });
@@ -503,6 +509,24 @@ describe('collect (O6), with an injected runner and clock', () => {
       expect(calls).toEqual([]);
       expect(r.stderr.length).toBeGreaterThan(0);
     }
+  });
+
+  it('a --since later than --until exits 2 before any command runs', () => {
+    const { runner, calls } = fake(standard([7]));
+    const r = collect({ ...opts, since: '2026-12-01', until: '2026-11-01' }, { run: runner, now: NOW });
+    expect(r.code).toBe(2);
+    expect(calls).toEqual([]);
+    expect(r.stderr.join('\n')).toMatch(/later than --until/);
+  });
+
+  it('an unrecognised origin URL is shown without its credential', () => {
+    const url = 'https://someone:hunter22secret@git.example.com/a/b/c.git';
+    const { runner } = fake(standard([7], { 'git remote get-url origin': ok(url + '\n') }));
+    const r = collect(opts, { run: runner, now: NOW });
+    expect(JSON.parse(r.stdout)).toEqual({ prs: [PR(7)] });
+    const err = r.stderr.join('\n');
+    expect(err).not.toContain('hunter22secret');
+    expect(err).toContain('https://git.example.com/a/b/c.git');
   });
 
   it('a failing git log omits the revert key with a stderr reason', () => {

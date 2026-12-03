@@ -47,12 +47,15 @@
  * A fifth subcommand, `collect`, fetches the input read-only (written fresh here, following the
  * capture recipe in docs/guides/pr-review-metrics.md sections 2.1, 2.2 and 2.5 at c9a147fe):
  *   collect [--since YYYY-MM-DD] [--until YYYY-MM-DD] [--repo owner/name]
- * It runs `gh pr list`, one `gh pr view` per PR, `git remote get-url origin` and `git log`, and
- * prints `{"prs":[...],"revertCommitsOnDefaultBranch":N}`, which `metrics` reads unchanged. It
+ * It runs `gh repo view` (only when `--repo` is not given), `gh pr list`, one `gh pr view` per PR,
+ * `git remote get-url origin` and `git log`, and prints `{"prs":[...],"revertCommitsOnDefaultBranch":N}`, which `metrics` reads unchanged. It
  * writes no file and no `gh` write verb is used.
  *
- * Output goes through `redact`, as Sunstone's CLI does, so a credential-shaped string in an
- * input field prints as [REDACTED]. This script writes only to stdout; it writes no file, so
+ * The output of `metrics` and `metrics-compare` goes through `redact`, as Sunstone's CLI does, so a
+ * credential-shaped string in an input field prints as [REDACTED]. The other three are not redacted:
+ * `first-review-latency` and `open-to-merge` print only numbers, and `collect` prints the raw
+ * `gh pr view` records (titles and comment bodies included) unchanged, because `metrics` reads them;
+ * treat its output as you would the PRs themselves. This script writes only to stdout; it writes no file, so
  * the `ensemble.sunstoneMetrics` switch (which governs files under `.ensemble/`) is not consulted.
  */
 'use strict';
@@ -656,7 +659,8 @@ function firstReviewLatencyLines(payload) {
     const opened = epochSeconds(pr.createdAt, pr, 'createdAt');
     const submitted = reviews.map((review) => epochSeconds(review.submittedAt, pr, 'submittedAt'));
     if (submitted.length === 0) continue;
-    lines.push(JSON.stringify({ number: pr.number, hours: (Math.min(...submitted) - opened) / 3600 }));
+    // jq's `{number: $n, ...}` always carries the key; a PR with no number prints it as null, not dropped.
+    lines.push(JSON.stringify({ number: pr.number === undefined ? null : pr.number, hours: (Math.min(...submitted) - opened) / 3600 }));
   }
   return lines;
 }
@@ -725,6 +729,7 @@ function collect(opts, deps = {}) {
     since = dayText(start);
   }
   if (!isCalendarDate(since)) return stop(2, `--since must be a calendar date YYYY-MM-DD, got ${shown(since)}`);
+  if (since > until) return stop(2, `--since ${since} is later than --until ${until}`);
   if (options.repo !== undefined && !REPO_PATTERN.test(options.repo)) {
     return stop(2, `--repo must look like owner/name, got ${shown(options.repo)}`);
   }
@@ -782,7 +787,9 @@ function collect(opts, deps = {}) {
   } else {
     const originRepo = repoFromRemote(origin.stdout);
     if (originRepo === null || originRepo.toLowerCase() !== repo.toLowerCase()) {
-      omit(`--repo ${repo} is not the origin remote (${originRepo === null ? shown(origin.stdout.trim()) : originRepo}), so a local revert count would describe another repository`);
+      // An origin URL can carry a credential (`https://user:token@host/...`): drop the user part and redact the rest.
+      const originShown = originRepo === null ? shown(redactString(origin.stdout.trim().replace(/^([a-z][a-z0-9+.-]*:\/\/)[^/@\s]*@/i, '$1'))) : originRepo;
+      omit(`--repo ${repo} is not the origin remote (${originShown}), so a local revert count would describe another repository`);
     } else {
       const log = attempt('git', ['log', '--format=%s', 'origin/HEAD']);
       if (log.failure) omit(`cannot read origin/HEAD (${log.failure})`);
