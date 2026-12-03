@@ -222,3 +222,29 @@ describe('redactText (ported from Sunstone)', () => {
     expect(log.redactText(once)).toBe(once);
   });
 });
+
+describe('gitignore', () => {
+  const repoRoot = path.resolve(__dirname, '../../..');
+  const LINES = ['.trd-state/_command-log*.jsonl', '.trd-state/_command-log-open/'];
+  const linesOf = (file) =>
+    fs.readFileSync(file, 'utf8').split('\n').map((l) => l.trim());
+
+  it('repo-root .gitignore carries both run-log lines', () => {
+    const lines = linesOf(path.join(repoRoot, '.gitignore'));
+    for (const l of LINES) expect(lines).toContain(l);
+  });
+
+  it('the scaffold template carries both run-log lines', () => {
+    const lines = linesOf(path.join(repoRoot, 'packages/core/templates/gitignore-framework.txt'));
+    for (const l of LINES) expect(lines).toContain(l);
+  });
+
+  it.each([
+    '.trd-state/_command-log.jsonl',
+    '.trd-state/_command-log.1.jsonl',
+    '.trd-state/_command-log-open/x.json',
+  ])('git ignores %s', (p) => {
+    const r = spawnSync('git', ['check-ignore', '-q', p], { cwd: repoRoot });
+    expect(r.status).toBe(0);
+  });
+});

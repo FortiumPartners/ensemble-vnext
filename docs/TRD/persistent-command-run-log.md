@@ -17,7 +17,7 @@
 ## Intended Change
 
 Today there is no history of command runs. `router.py` overwrites one state file per session
-(`packages/router/hooks/router.py:243-254`, writer `:552`, slash-command branch `:810-825`) and
+(`packages/router/hooks/router.py:243-254`, writer `:583`, slash-command branch `:841-859`) and
 `notify-complete.sh` overwrites it with `{"state":"none"}` for COMPLETE and STUCK alike
 (`packages/core/hooks/notify-complete.sh:85-130`). After this change, an append-only log
 `.trd-state/_command-log.jsonl` holds one compact JSON line per event:
@@ -137,6 +137,7 @@ None apply — this change has no UI, no design frames, no user flow across scre
 | FIX-002 | router.py writes the start line on a framework-owned slash command, leaving the state file and marker untouched | O1, O4, O7 | FIX-001 | pytest: a framework slash command in a scaffolded tmp project with the entry script present produces one start line whose `command` is the bare name and whose `arguments` are redacted; the state file content and the hook's stdout are identical to a run where the entry script is absent; a non-framework slash command and a plain prompt write no line; a failing or missing `node`/script leaves stdout unchanged; all existing tests pass unedited |
 | FIX-003 | notify-complete.sh writes the end line (complete or stuck, with summary) before its `NOTIFY_ON_COMPLETE` early exit, never changing its exit status | O1, O2, O4, O7 | FIX-001 | BATS in `test/integration/tests/notify-on-complete.test.sh`: after a start, `notify-complete.sh plan complete "s"` leaves an end line with the start's run id and status `complete`; `stuck` gives `stuck`; with `NOTIFY_ON_COMPLETE` set to `exit 7` the script still exits 7 and the line is written; with the entry script removed the script's exit status and state-file write are unchanged; existing cases pass unedited |
 | FIX-004 | Register the SessionEnd hook, regenerate the hook artifacts, gitignore the log, and document it | O3, O6 | FIX-001 | `hooks.manifest.json` has a SessionEnd entry for `command-log.js`; after `generate-hooks-artifacts.sh` the template and repo `settings.json` carry a `SessionEnd` block running `.claude/hooks/command-log.js`, init-project tables list it, and the manifest/generator Jest and BATS tests pass; `.gitignore` and `gitignore-framework.txt` each carry explicit lines for `.trd-state/_command-log*.jsonl` and `.trd-state/_command-log-open/` (grep finds them; `.trd-state/*` already ignores the paths, so `check-ignore` alone proves nothing); `scaffold-project.sh --plugin-dir packages/full <tmp>` produces a project with `.claude/hooks/command-log.js`, `.claude/hooks/lib/command-log.js` and a `SessionEnd` block in its `settings.json`, and `packages/full/hooks/command-log.js` exists; the "hook scripts / event registrations" count in both `init-project.md` copies is updated; the two templates no longer say there is no SessionEnd hook (they say the one SessionEnd hook only writes the run log and commits nothing); `docs/reference/hooks.md` describes the log, its line shapes, the pointer, rotation and the SessionEnd hook |
+| AMEND-001 | [test-gap] No test asserts the repo root .gitignore carries the explicit .trd-state/_command-log*.jsonl and .trd-state/_command-log-open/ lines (FIX-004, objective O6) — promoted from a gap discovery found by audit-build — find and fix every instance of this weakness across the feature's touched files, and list each one fixed (observed: .gitignore:112-113; rebase-engine.test.sh:958-962 covers gitignore-framework.txt only) | amendment — no objective recorded | None | [test-gap] No test asserts the repo root .gitignore carries the explicit .trd-state/_command-log*.jsonl and .trd-state/_command-log-open/ lines (FIX-004, objective O6) no longer holds |
 
 ## Task Grounding
 
@@ -149,7 +150,7 @@ None apply — this change has no UI, no design frames, no user flow across scre
 
 ### FIX-002
 - **Touches:** `packages/router/hooks/router.py`, `packages/router/tests/test_router.py`, `.claude/hooks/router.py`
-- **Reuse:** the framework-command branch in `resolve_marker_fields` (`router.py:810-825`) and `_is_framework_owned_command` (`router.py:347-373`) as the gate; `subprocess` is already imported (`router.py:35`) and used at `:619` [read]
+- **Reuse:** the framework-command branch in `resolve_marker_fields` (`router.py:841-859`) and `_is_framework_owned_command` (`router.py:347-373`) as the gate; `subprocess` is already imported (`router.py:35`) and used at `:650` [read]
 - **Replaces:** nothing; the state-file write and the returned tuple stay byte-identical [read]
 - **Follow:** the module's "never raises, degrade silently" style (`write_command_run_state`); arguments = the prompt after the first token, stripped; script path `<abs cwd>/.claude/hooks/command-log.js`, skipped when absent
 - **Careful:** tests must unset `CLAUDE_PROJECT_DIR` for the subprocess, or the start lands in the real project; the start call must not write to the hook's stdout (the hook's JSON output) — capture its output; timeout 3s keeps it well inside the hook's 10s budget; the log write must happen whether or not the state write succeeded, and must not alter the returned state
@@ -168,9 +169,35 @@ None apply — this change has no UI, no design frames, no user flow across scre
 - **Follow:** manifest entry shape of `session-context.js` (SessionStart); never hand-edit generated blocks
 - **Careful:** tests that count manifest entries or events, or check shipped hashes (`generate-shipped-hashes.sh`), may need their expectations updated — run the full Jest and BATS hook suites; `.trd-state/*` already ignores the files at the repo root, so the explicit lines are for clarity and for the scaffold template
 
+### AMEND-001
+
+- **Touches:** `packages/core/hooks/command-log.test.js`
+- **Follow:** the file's existing `describe` blocks; read the repo-root `.gitignore` and `packages/core/templates/gitignore-framework.txt` from disk, and confirm with `git check-ignore` [read]
+- **Careful:** no `file` was recorded for this discovery, so no `Touches` field is written here — the file-conflict guard in `task-graph.js` cannot protect this task from a concurrent one until an owner fills in `Touches` by hand. Until then this task has no inferred conflict edges and may be scheduled alongside anything.
+
 ## Could Not Verify
 
-- Whether Claude Code fires SessionEnd on every way a session can end (terminal closed, killed process); a run whose session dies without it stays open in the pointer until the next framework command in that same session id, which never comes — its start line then has no end line.
-- A framework command started by the model through the Skill tool (not typed) fires no `UserPromptSubmit`, so it gets no start line and its notify-complete.sh call writes nothing; the state file has the same limit. Chained commands are inside a typed run and are covered by it.
-- A Bash cwd inside a different checkout from the session's project (another worktree) resolves a different root at the end, so the run stays open.
-- Two sessions rotating the log at the same instant can lose the earlier generation; accepted as best effort for a local operational log.
+Updated by the delivered-code audit (2026-12-02). Five of five verifiers reported. Every
+objective (O1-O7) was found built with a test, except one thin proof listed in the audit
+readout; the items below are what the audit did not or could not check.
+
+- **No PRD exists for this change**, so the audit checked the code against this TRD only. Whether
+  the TRD itself captures the roadmap item 3 brief (`docs/plans/sunstone-metrics/roadmap.md`)
+  in full, with nothing dropped, was not checked.
+- **The redaction port's source was not compared.** The Sunstone files it cites
+  (`packages/agent-core/src/lifecycle-hooks/payload.ts:20-162` and
+  `packages/agent-core/tests/lifecycle-hooks/payload.test.ts:200-400` at c9a147fe) live in the
+  external `Sunstone-Partners/ensemble` repository, and no local checkout exists. The port and
+  its Jest cases are present here; that they match the source line for line is unverified.
+- Whether Claude Code fires SessionEnd on every way a session can end (terminal closed, killed
+  process); a run whose session dies without it stays open in the pointer until the next
+  framework command in that same session id, which never comes — its start line then has no
+  end line. Platform behaviour; not testable from this repository.
+- A framework command started by the model through the Skill tool (not typed) fires no
+  `UserPromptSubmit`, so it gets no start line and its notify-complete.sh call writes nothing;
+  the state file has the same limit. Chained commands are inside a typed run and are covered
+  by it. A known limit of the design, not a delivery gap; the audit did not exercise it.
+- A Bash cwd inside a different checkout from the session's project (another worktree)
+  resolves a different root at the end, so the run stays open. Known limit; not exercised.
+- Two sessions rotating the log at the same instant can lose the earlier generation; accepted
+  as best effort for a local operational log. Not exercised.
