@@ -1,0 +1,176 @@
+{
+  "version": "4.0.0",
+  "trd_file": "docs/TRD/optional-beads-tracking.md",
+  "trd_hash": "5211573448330700795214d06b6b25b569cc4bb74a4452283534a68b86f41d2c",
+  "branch": "feature/140-optional-beads-tracking",
+  "strategy": "tdd",
+  "phase_cursor": 2,
+  "tasks": {
+    "BEADS-P001": {
+      "description": "Merge origin/main (at or after 767c59f7) into feature/140-optional-beads-tracking with a merge commit; resolve nothing by dropping this branch's PRD files.",
+      "phase": 1,
+      "status": "success",
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [
+        "packages/core/lib/sunstone-mode.js",
+        "test/fixtures/sunstone/LICENSE",
+        "test/helpers/sunstone-form.js"
+      ],
+      "commit": "78af657e",
+      "started_at": null,
+      "completed_at": null,
+      "dispatched_at": "2026-12-03T11:19:03.579Z"
+    },
+    "BEADS-B001": {
+      "description": "Write packages/core/lib/beads-plan.js (pure): buildPlan, operations, and the ported clampTitle, buildReferencesBlock, extractTitle, extractSummary, with an Apache-2.0 header naming each Sunstone source file and line range; reuse deriveSlug from sunstone-reqs.js. Add the fixture TRD test/fixtures/beads/two-phase-four-task.md (two phases, four tasks, one dependency inside a phase and one across phases, every Description ending (Nh)), copy cli-plan_scaffold_plan.json verbatim from a read-only clone at c9a147fe to test/fixtures/sunstone/beads/, add its recipe to test/fixtures/sunstone/README.md, and add beads-plan.js to the root NOTICE's list of ported code. Mirror to .claude/lib/, symlink from packages/full/lib/.",
+      "phase": 2,
+      "status": "pending",
+      "cycle_position": "implement",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [],
+      "commit": null,
+      "started_at": null,
+      "completed_at": null
+    },
+    "BEADS-B002": {
+      "description": "Add \"beads\": false to ensemble in packages/core/templates/claude-directory/settings.json and packages/full/.claude/settings.json (not this repository's .claude/settings.json, D4), and ensemble.setdefault(\"beads\", False) beside sunstoneMetrics in stamp_ensemble_version() of packages/core/scripts/scaffold-project.sh.",
+      "phase": 2,
+      "status": "pending",
+      "cycle_position": "implement",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [],
+      "commit": null,
+      "started_at": null,
+      "completed_at": null
+    },
+    "BEADS-B003": {
+      "description": "Write packages/core/lib/beads.js: beadsEnabled(root); the br runner and failure log (D10); the version gate (D9); the id map read/write (D11: extract and export featureDir(projectRoot) from ledgerPath() in hooks/lib/dispatch-ledger.js, make ledgerPath() and run-trace-writer.js featureOf() call it, and handle the no-feature case); and the CLI verbs enabled, scaffold (D8, including br init, label backfill, the D16 catch-up and startedAt) and failures. Mirror to .claude/lib/, symlink from packages/full/lib/.",
+      "phase": 3,
+      "status": "pending",
+      "cycle_position": "implement",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [],
+      "commit": null,
+      "started_at": null,
+      "completed_at": null
+    },
+    "BEADS-B004": {
+      "description": "Add the lifecycle verbs claim, settle, phase and close-epic to beads.js (D13–D15, D17). Extract gateLine({passed, coverage, strategy, missing}) from sunstone-reqs.js qualityGate (which keeps passing 'n/a'). Move labelFromMeta from hooks/dispatch-ledger.js into hooks/lib/dispatch-ledger.js, export it and use it from both hooks. Write packages/core/hooks/beads-lifecycle.js (D12), register it in hooks.manifest.json on SubagentStop with the 5 s timeout of its siblings and a description that states the install command, and run generate-hooks-artifacts.sh so the three settings files and both command hook lists pick it up. Add its row to docs/reference/hooks.md, with a short ensemble.beads section there stating the install command. Split from BEADS-B003 for size: scaffold and lifecycle are separately verifiable. Mirror every file to .claude/, symlink new ones from packages/full/.",
+      "phase": 4,
+      "status": "pending",
+      "cycle_position": "implement",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [],
+      "commit": null,
+      "started_at": null,
+      "completed_at": null
+    },
+    "BEADS-B005": {
+      "description": "Estimates in beads mode only (D18): add the §3.5 section to packages/core/contracts/trd-authoring.md; make packages/core/workflows/create-trd.js append BEADS MODE: on to the author prompt only when args.beads === true; in packages/core/commands/create-trd.md, resolve and pass beads to the Workflow call and reword line 84 and the line-837 checklist item so they govern the execution plan and name the beads-mode task-row exception; in packages/core/commands/plan.md, pass beads to 5b's Workflow(create-trd) and add the conditional rule beside 5a's Master Task List template; add the beads-mode sentence to create-trd.md's Fallback. paragraph; reword packages/full/agents-lib/technical-architect.md lines 162 and 186 the same way. Keep .claude/ copies in step; bring .claude/agents/technical-architect.md in step with scaffold-project.sh --refresh, not cp (D18).",
+      "phase": 4,
+      "status": "pending",
+      "cycle_position": "implement",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [],
+      "commit": null,
+      "started_at": null,
+      "completed_at": null
+    },
+    "BEADS-B006": {
+      "description": "Edit packages/core/commands/implement-trd.md per §3.4: new Step 3.1b (scaffold, versionError → STUCK before dispatch, noFeature → one ISSUES line, keep startedAt), the Step 3.5 claim line, Step 4.4's beads-mode save() then settle and FAIL comment over the group's phases, Step 5.1 .beads exclusion, Step 5.2 PASS comment and close, Step 9 epic close, and the readout's ISSUES lines; state that every one of these is skipped when beads.js reports enabled: false. Document beads.json and beads-log.jsonl beside the State File Schema. Keep .claude/commands/implement-trd.md in step.",
+      "phase": 5,
+      "status": "pending",
+      "cycle_position": "implement",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [],
+      "commit": null,
+      "started_at": null,
+      "completed_at": null
+    },
+    "BEADS-T001": {
+      "description": "[LIVE] Headless /plan in a fixtures slot (verification.md \"fixtures\"), twice: once with ensemble.beads: true and once with it false, on the same small change request. Record both written TRDs and the slot settings as evidence under .trd-state/<feature>/evidence/live/BEADS-T001/ and list them in live-manifest.jsonl. Needs no br.",
+      "phase": 6,
+      "status": "pending",
+      "cycle_position": "implement",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [],
+      "commit": null,
+      "started_at": null,
+      "completed_at": null
+    },
+    "BEADS-T002": {
+      "description": "[LIVE] With br 0.6.0 installed: scaffold a fixtures slot, set ensemble.beads: true, copy in test/fixtures/beads/two-phase-four-task.md, run a headless /implement-trd on it, then run it a second time; save br list --all --limit 0 --json and br show for every bead. From a fresh read-only clone of Sunstone at c9a147fe outside this checkout, run estimate-actual.js --issues-json, trd-cli status, and trd-cli workstream-status --issues-json over the saved list, unchanged. Record every output and the clone's commit under .trd-state/<feature>/evidence/live/BEADS-T002/. Cannot run on a machine without br 0.6.0 and a working Rust toolchain (PRD R3: this machine has neither as of 2026-12-02); defer it until one has them.",
+      "phase": 6,
+      "status": "deferred",
+      "cycle_position": "implement",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [],
+      "commit": null,
+      "started_at": null,
+      "completed_at": null
+    }
+  },
+  "checkpoints": [
+    {
+      "phase": 1,
+      "commit": "a9f74f0edcdbbc2637ad7b5c7a5d0cda41d0a14c",
+      "review": null,
+      "coverage": {
+        "unit": null,
+        "integration": null,
+        "reason": "phase 1 changed no code; Jest run without coverage"
+      },
+      "timestamp": "2026-12-03T11:21:12.783Z"
+    }
+  ],
+  "recovery": {
+    "last_healthy_checkpoint": "a9f74f0edcdbbc2637ad7b5c7a5d0cda41d0a14c",
+    "last_checkpoint_timestamp": "2026-12-03T11:21:12.783Z",
+    "interrupted": false,
+    "interrupt_reason": null
+  },
+  "run_started_at": "2026-12-03T11:18:46.743Z",
+  "functional_verification": {
+    "prd_resolved": true,
+    "source_kind": "prd",
+    "prd_path": "docs/PRD/optional-beads-tracking.md",
+    "derive_dispatched": true,
+    "runs": [],
+    "target": {
+      "environment": "local",
+      "source": "trd"
+    },
+    "environments": {
+      "local": {
+        "status": "usable",
+        "reason": "working tree; jest, bats, pytest installed"
+      },
+      "fixtures": {
+        "status": "usable",
+        "reason": "claude CLI headless and scaffold-project.sh present; br absent (only BEADS-T002 needs it, deferred)"
+      },
+      "claude-artifacts": {
+        "status": "usable",
+        "reason": "Artifact tool always authorized"
+      },
+      "github-live-test": {
+        "status": "usable",
+        "reason": "gh installed; not needed by this feature"
+      },
+      "production": {
+        "status": "unusable",
+        "reason": "must not be touched"
+      }
+    }
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "baseline": {
+    "base": "767c59f7d30ad4b189d5962da6dc4f4ddc1b3595",
+    "capturedAt": "2026-12-03T11:21:12.479Z",
+    "suites": {
+      "unit": {
+        "command": "npx jest",
+        "durationSeconds": 112,
+        "failures": [
+          "packages/core/lib/design-criteria.test.js > CLI exits 1 with the message on stderr for an over-cap map",
+          "packages/core/lib/design-criteria.test.js > comparisonRows on the 12-board fixture keeps the row for a deleted PNG and lists it in missing",
+          "packages/core/lib/design-criteria.test.js > comparisonRows on the 12-board fixture throws on an over-cap map",
+          "packages/skills/design-setup/__tests__/skill-md.test.js > packages/skills/design-setup/SKILL.md template.md (D5) cp -RL (the scaffolding mechanism) dereferences it into a real file, never a link",
+          "packages/skills/ship-setup/__tests__/skill-md.test.js > template.md and the workflow link cp -RL dereferences both into real files",
+          "packages/skills/verification-setup/__tests__/skill-md.test.js > packages/skills/verification-setup/SKILL.md template.md (D5) cp -RL (the scaffolding mechanism) dereferences it into a real file, never a link"
+        ]
+      }
+    }
+  },
+  "runs": {
+    "unit": {
+      "tree": "a9f74f0edcdbbc2637ad7b5c7a5d0cda41d0a14c+5ba93c9db0cf",
+      "status": "fail",
+      "command": "npx jest",
+      "durationSeconds": 112,
+      "failures": [
+        "packages/core/lib/design-criteria.test.js > CLI exits 1 with the message on stderr for an over-cap map",
+        "packages/core/lib/design-criteria.test.js > comparisonRows on the 12-board fixture keeps the row for a deleted PNG and lists it in missing",
+        "packages/core/lib/design-criteria.test.js > comparisonRows on the 12-board fixture throws on an over-cap map",
+        "packages/skills/design-setup/__tests__/skill-md.test.js > packages/skills/design-setup/SKILL.md template.md (D5) cp -RL (the scaffolding mechanism) dereferences it into a real file, never a link",
+        "packages/skills/ship-setup/__tests__/skill-md.test.js > template.md and the workflow link cp -RL dereferences both into real files",
+        "packages/skills/verification-setup/__tests__/skill-md.test.js > packages/skills/verification-setup/SKILL.md template.md (D5) cp -RL (the scaffolding mechanism) dereferences it into a real file, never a link"
+      ],
+      "at": "2026-12-03T11:21:12.637Z"
+    }
+  }
+}
