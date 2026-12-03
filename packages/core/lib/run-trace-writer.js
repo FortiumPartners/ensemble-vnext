@@ -19,8 +19,8 @@
  * and writes it to <root>/.ensemble/state/toolchain/trace-<runId>.jsonl.
  *
  * Records read: the run (from the command run log's close), the feature's implement.json
- * (task phase, checkpoint times), the feature and shared dispatch ledgers (with their .1
- * rotations), and the session file (AskUserQuestion waits). Nothing is timed by this module:
+ * (task phase, checkpoint times), every feature's dispatch ledger and the shared one (with their
+ * .1 rotations; rows are filtered to the run's session), and the session file (AskUserQuestion waits). Nothing is timed by this module:
  * a missing end stays missing (span_start only) and a span with no measured start is not written.
  *
  * The run is `{run_id, command, session_id, started_at, ended_at, outcome, transcript_path?,
@@ -243,12 +243,21 @@ function readWaits(file) {
 /** Reads the records for a run. Never throws. */
 function collect(root, run) {
   const out = { ledger: [], implement: null, waits: [] };
+  const state = path.join(root, '.trd-state');
   try {
     const feature = featureOf(root);
-    if (feature) out.implement = readJson(path.join(root, '.trd-state', feature, 'implement.json'));
-    if (feature) out.ledger.push(...readLedgerRows(path.join(root, '.trd-state', feature, 'dispatch.jsonl')));
-    out.ledger.push(...readLedgerRows(path.join(root, '.trd-state', '_dispatch.jsonl')));
+    if (feature) out.implement = readJson(path.join(state, feature, 'implement.json'));
+  } catch { /* no implement.json */ }
+  try {
+    // Every feature's ledger, not only the one current.json names at close time: a command that
+    // moves the pointer mid-run (/create-trd, /plan, /close-feature) dispatched its earlier agents
+    // under the old pointer. buildTrace filters rows to the run's session and window, and each row
+    // lives in one file, so reading more files adds no duplicate.
+    for (const d of fs.readdirSync(state, { withFileTypes: true })) {
+      if (d.isDirectory()) out.ledger.push(...readLedgerRows(path.join(state, d.name, 'dispatch.jsonl')));
+    }
   } catch { /* partial records are fine */ }
+  out.ledger.push(...readLedgerRows(path.join(state, '_dispatch.jsonl')));
   try {
     const sf = findSessionFile(run);
     if (sf) out.waits = readWaits(sf);

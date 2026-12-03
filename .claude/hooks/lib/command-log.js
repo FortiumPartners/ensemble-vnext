@@ -212,11 +212,14 @@ function writeEnd(root, session, ptr, status, now, extra, summary) {
   Object.assign(line, extra);
   appendLine(root, session, line);
   removePointer(root, session);
+  // A pointer with no usable started_at must not throw here: the end line is already written, and
+  // in startRun a throw would also drop the new run's start line. The writer skips such a run.
+  const started = new Date(typeof ptr.started_at === 'number' ? ptr.started_at : NaN);
   return {
     run_id: ptr.run_id,
     command: ptr.command,
     session_id: session,
-    started_at: new Date(ptr.started_at).toISOString(),
+    started_at: Number.isNaN(started.getTime()) ? null : started.toISOString(),
     ended_at: line.ts,
     outcome: status,
   };

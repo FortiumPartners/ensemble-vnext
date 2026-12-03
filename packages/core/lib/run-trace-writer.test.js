@@ -175,6 +175,21 @@ describe('run-trace-writer', () => {
     expect(stuck[1]).toMatchObject({ type: 'span_end', status: 'error', end_ts: RUN.ended_at });
   });
 
+  test("reads a ledger the pointer has moved off, filtered to the run's session", () => {
+    const p = mkProject();
+    process.env.CLAUDE_CONFIG_DIR = p.cfg;
+    const prev = path.join(p.root, '.trd-state', 'prev-feature');
+    fs.mkdirSync(prev);
+    fs.writeFileSync(path.join(prev, 'dispatch.jsonl'), [
+      ledger('start', '10:16:00', 'early1'), ledger('stop', '10:17:00', 'early1'),
+      JSON.stringify({ ts: T('10:16:00'), event: 'start', agent_id: 'x2', session_id: 'other-session' }),
+    ].join('\n') + '\n');
+    writeRunTrace(p.root, RUN);
+    const ids = spansOf(fs.readFileSync(tracePath(p.root), 'utf8')).map((s) => s.attrs.agent_id);
+    expect(ids).toContain('early1');
+    expect(ids).not.toContain('x2');
+  });
+
   test('no session file: every other span is still written', () => {
     const { res, text } = written({ withSession: false });
     expect(res.written).toBe(true);

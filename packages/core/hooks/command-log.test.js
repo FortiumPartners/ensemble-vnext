@@ -323,6 +323,7 @@ describe('span trace launch (ensemble.sunstoneMetrics)', () => {
     const launch = jest.fn();
     for (const on of [false, undefined]) {
       if (on === false) setting(false);
+      else fs.rmSync(path.join(root, '.claude', 'settings.json'), { force: true });
       log.startRun({ root, sessionId: 's1', command: 'plan' }, { launchTrace: launch });
       log.startRun({ root, sessionId: 's1', command: 'amend' }, { launchTrace: launch });
       log.endRun({ root, sessionId: 's1', status: 'complete' }, { launchTrace: launch });
@@ -342,10 +343,26 @@ describe('span trace launch (ensemble.sunstoneMetrics)', () => {
     expect(fs.existsSync(pointerPath('s1'))).toBe(false);
   });
 
+  it('a pointer with no usable started_at still ends the old run and starts the new one', () => {
+    setting(true);
+    const calls = [];
+    const opts = { launchTrace: (r, run) => calls.push(run) };
+    fs.mkdirSync(path.dirname(pointerPath('s1')), { recursive: true });
+    fs.writeFileSync(pointerPath('s1'), JSON.stringify({ run_id: 'old-run', command: 'plan' }));
+    const id = log.startRun({ root, sessionId: 's1', command: 'amend' }, opts);
+    expect(id).toMatch(UUID_V4);
+    expect(lines().map((x) => x.event)).toEqual(['end', 'start']);
+    expect(calls[0]).toMatchObject({ run_id: 'old-run', started_at: null });
+    fs.writeFileSync(pointerPath('s1'), JSON.stringify({ run_id: 'bad', command: 'plan', started_at: 'x' }));
+    expect(log.endRun({ root, sessionId: 's1', status: 'complete' }, opts)).toBe(true);
+  });
+
   it('the default launcher leaves the trace on disk (SessionEnd via the CLI)', async () => {
     setting(true);
-    cli('start', { cwd: root, session_id: 's9', command: 'plan' });
-    const r = cli(null, { hook_event_name: 'SessionEnd', session_id: 's9', cwd: root, transcript_path: path.join(root, 'none.jsonl') });
+    // keep the writer's session-file search inside the temp project, not the real ~/.claude
+    const env = { CLAUDE_CONFIG_DIR: path.join(root, 'claude-config') };
+    cli('start', { cwd: root, session_id: 's9', command: 'plan' }, env);
+    const r = cli(null, { hook_event_name: 'SessionEnd', session_id: 's9', cwd: root, transcript_path: path.join(root, 'none.jsonl') }, env);
     expect(r.status).toBe(0);
     expect(r.stdout).toBe('');
     const runId = lines()[0].run_id;
