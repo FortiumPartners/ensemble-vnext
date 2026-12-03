@@ -41,7 +41,7 @@ const os = require('os');
 const path = require('path');
 const crypto = require('crypto');
 const { sunstoneEnabled, ensureStateDir, appendLine } = require('./sunstone-mode');
-const { measureTranscript, readTranscript, sunstoneFigures, WHY_NO_PATH } = require('./agent-stats');
+const { measureTranscript, readTranscript, sunstoneFigures, WHY_NO_PATH, WHY_UNREADABLE } = require('./agent-stats');
 
 // Sunstone's run-id charset (toolchain/run-id.js).
 const RUN_ID_PATTERN = /^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$/;
@@ -176,10 +176,11 @@ function buildTrace(run, records) {
 
   // Sunstone stamps figures only on agent spans, as {state, last_message_ts, ...figures}; every other
   // span (root, phase, gate, human-wait) ends with attrs {}. An agent span with an end has a stop row,
-  // so it arrived. No measurement (no entry, no path, unreadable) is null figures with a reason.
+  // so it arrived. No measurement (no entry, no path, unreadable) is null figures with a reason; no entry
+  // at all means measuring that agent failed, which is not the same as the ledger naming no path.
   function endAttrs(s) {
     if (s.kind !== 'agent') return {};
-    const st = (rec.agentStats && rec.agentStats[s.agentId]) || {};
+    const st = (rec.agentStats && rec.agentStats[s.agentId]) || { why: WHY_UNREADABLE };
     const m = st.measure || null;
     return {
       state: 'arrived',

@@ -72,9 +72,20 @@ function measureTranscript(text, opts) {
   let model = null;
   let lastTs = null;
   let n = 0;
+  // A forked agent's transcript opens with a `fork-context-ref` line and then repeats the
+  // parent's message that launched the fork (an assistant line with the Agent tool_use).
+  // Lines before the fork's first `user` line are the parent's, not the agent's own work.
+  let inherited = false;
   for (const line of text.split('\n')) {
     n += 1;
-    if (!line || line.indexOf('"assistant"') === -1) continue;
+    if (!line) continue;
+    if (line.indexOf('"fork-context-ref"') !== -1 || (inherited && line.indexOf('"user"') !== -1)) {
+      let r;
+      try { r = JSON.parse(line); } catch { continue; }
+      if (r && r.type === 'fork-context-ref') { inherited = true; continue; }
+      if (r && r.type === 'user') { inherited = false; continue; }
+    }
+    if (inherited || line.indexOf('"assistant"') === -1) continue;
     let d;
     try { d = JSON.parse(line); } catch { continue; }
     if (!d || d.type !== 'assistant') continue;

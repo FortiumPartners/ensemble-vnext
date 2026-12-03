@@ -203,3 +203,32 @@ describe('readTranscript', () => {
     expect(readTranscript(f).ok).toBe(true);
   });
 });
+
+describe('measureTranscript on a forked agent', () => {
+  // Shape of a real fork transcript (Claude Code 2.1.335): a fork-context-ref line, then the
+  // parent's message that launched the fork, then the fork's own work. Text is placeholder.
+  const L = (o) => JSON.stringify(o);
+  const fork = [
+    L({ type: 'fork-context-ref', agentId: 'af0', parentSessionId: 's', parentLastUuid: 'u0', contextLength: 10 }),
+    L({ parentUuid: null, isSidechain: true, agentId: 'af0', type: 'assistant', timestamp: '2026-11-08T16:43:53.191Z', effort: 'max', uuid: 'p1',
+      message: { model: 'claude-opus-5-5', id: 'msg_parent', content: [{ type: 'tool_use', id: 'toolu_parent', name: 'Agent', input: {} }] } }),
+    L({ parentUuid: 'p1', isSidechain: true, agentId: 'af0', type: 'user', timestamp: '2026-11-08T16:43:53.212Z', uuid: 'u1',
+      message: { role: 'user', content: [{ type: 'tool_result', tool_use_id: 'toolu_parent', content: 'placeholder' }] } }),
+    L({ parentUuid: 'u1', isSidechain: true, agentId: 'af0', type: 'assistant', timestamp: '2026-11-08T16:44:00.000Z', effort: 'high', uuid: 'a1',
+      message: { model: 'claude-sonnet-5-5', id: 'msg_own1', content: [{ type: 'tool_use', id: 'toolu_own1', name: 'Bash', input: {} }] } }),
+    L({ parentUuid: 'a1', isSidechain: true, agentId: 'af0', type: 'assistant', timestamp: '2026-11-08T16:44:05.000Z', effort: 'high', uuid: 'a2',
+      message: { model: 'claude-sonnet-5-5', id: 'msg_own2', content: [{ type: 'text', text: 'placeholder mentioning "fork-context-ref"' }] } }),
+  ].join('\n');
+
+  test('the inherited parent message is not counted as the fork\'s work', () => {
+    expect(measureTranscript(fork, {})).toEqual({
+      tool_calls: 1, turns: 2, rate_limits: 0, effort: 'high', model: 'claude-sonnet-5-5',
+      last_message_ts: '2026-11-08T16:44:05.000Z',
+    });
+  });
+
+  test('a fork that never got past the inherited message has no completed call of its own', () => {
+    const m = measureTranscript(fork.split('\n').slice(0, 2).join('\n'), {});
+    expect(m).toMatchObject({ tool_calls: 0, turns: 0, effort: null, model: null, last_message_ts: null });
+  });
+});

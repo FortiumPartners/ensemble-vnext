@@ -104,14 +104,16 @@ function aggregate(rows, by, since, prices) {
 const blankExtra = () => ({ usd: 0, unpriced: 0, durationMs: 0 });
 
 /**
- * The price row for a model: the exact id, or the id followed by -YYYYMMDD. Pure. null = unpriced
- * (including `<synthetic>` and a missing model).
+ * The price row for a model: the exact id, or the id followed by -YYYYMMDD and/or a bracketed
+ * context-window suffix such as `[1m]` (Claude Code writes `claude-opus-5-5[1m]` for a 1M-context
+ * session). Pure. null = unpriced (including `<synthetic>` and a missing model).
  */
 function priceRow(prices, model) {
   const models = prices && prices.models;
   if (!models || typeof model !== 'string' || !model) return null;
   const own = (k) => (Object.prototype.hasOwnProperty.call(models, k) ? models[k] : null);
-  return own(model) || own(model.replace(/-\d{8}$/, ''));
+  const base = model.replace(/\[[^\]]*\]$/, '');
+  return own(model) || own(base) || own(base.replace(/-\d{8}$/, ''));
 }
 
 /**
@@ -169,8 +171,9 @@ function readFile(fp, dir, agentType, since, rows) {
   for (const line of raw.split('\n')) {
     if (!line) continue;
     const at = line.indexOf('"timestamp":"');
-    if (at !== -1) {
-      const t = Date.parse(line.slice(at + 13, at + 37));
+    const close = at === -1 ? -1 : line.indexOf('"', at + 13);
+    if (close !== -1) {
+      const t = Date.parse(line.slice(at + 13, close));
       if (Number.isFinite(t) && t >= since) { if (t < lo) lo = t; if (t > hi) hi = t; }
     }
     if (line.indexOf('"usage"') === -1) continue;   // avoid parsing every row
@@ -239,11 +242,10 @@ const since = Date.now() - DAYS * 86400_000;
 const prices = loadPrices();
 const { rows: allRows, durations, files, skipped } = scanRoot(ROOT, since);
 const { groups, total, extra, totalExtra } = aggregate(allRows, BY, since, prices);
-// Agent time is meaningful per agent type and per project; for model and day a transcript spans several groups.
-if (BY === 'agent' || BY === 'project') {
+// Agent time is reported per agent type only; for model and day a transcript spans several groups.
+if (BY === 'agent') {
   for (const d of durations) {
-    const k = BY === 'agent' ? d.agentType : groupKey('project', { dir: d.dir });
-    if (extra[k]) extra[k].durationMs += d.ms;
+    if (extra[d.agentType]) extra[d.agentType].durationMs += d.ms;
   }
 }
 const round = (x) => Math.round(x * 1e6) / 1e6;

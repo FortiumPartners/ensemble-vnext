@@ -175,6 +175,9 @@ describe('usdOf', () => {
   test('a model id followed by -YYYYMMDD finds its row; an unknown, synthetic or missing model is null, not 0', () => {
     expect(priceRow(PRICES, 'claude-haiku-4-5-20251001')).toBe(PRICES.models['claude-haiku-4-5']);
     expect(usdOf(PRICES, 'claude-haiku-4-5-20251001', u({ in: 1e6 }))).toBe(1);
+    // a bracketed context-window suffix (as written in real subagent transcripts) finds the same row
+    expect(priceRow(PRICES, 'claude-opus-5-5[1m]')).toBe(PRICES.models['claude-opus-5-5']);
+    expect(priceRow(PRICES, 'claude-haiku-4-5-20251001[1m]')).toBe(PRICES.models['claude-haiku-4-5']);
     expect(usdOf(PRICES, 'claude-made-up-9', u({ in: 1e6 }))).toBeNull();
     expect(usdOf(PRICES, '<synthetic>', u({ in: 1e6 }))).toBeNull();
     expect(usdOf(PRICES, undefined, u({ in: 1e6 }))).toBeNull();
