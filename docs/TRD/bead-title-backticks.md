@@ -93,6 +93,6 @@ None.
 
 ## Could Not Verify
 
-- Sunstone's verbatim copy of the task line is taken from the brief; its source was not re-read here.
-- A real `br` store was not used: the check stops at the plan passed to `br create`.
-- If an author puts markup inside the hour figure itself (such as a backtick between the bracket and the number), the raw title no longer reads as an estimate. The TRD format rule asks for a plain `(Nh)`.
+- No PRD was supplied to the build audit (2026-12-03), so the change was checked against this TRD only, not against a product requirement.
+- Sunstone's captured scaffold output in this repo (`test/fixtures/sunstone/beads/cli-plan_scaffold_plan.json`, for example line 475) keeps backticks in task titles. Out of scope: Sunstone's own source was not re-read, so whether it also copies every other kind of markup unchanged is not confirmed.
+- Known limit, not a requirement here: markup inside the hour figure itself (such as a backtick between the bracket and the number) stops the title reading as an estimate. The build audit ran the pattern and confirmed it. The TRD format rule asks for a plain `(Nh)`.
