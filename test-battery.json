@@ -1,0 +1,73 @@
+{
+  "version": 1,
+  "baseline": {
+    "base": "74e84ee9f9c3ded43b012ff04a70098335e59c75",
+    "capturedAt": "2026-12-03T07:08:00.888Z",
+    "suites": {
+      "unit": {
+        "command": "npx jest; bats rebase-engine.test.sh",
+        "durationSeconds": 80,
+        "failures": [
+          "packages/core/lib/__tests__/style-packs.test.js",
+          "packages/core/lib/ci-baseline.test.js",
+          "packages/core/lib/ci-workflow-jest-job.test.js",
+          "packages/core/lib/design-bundle.test.js",
+          "packages/core/lib/design-render-walk.test.js",
+          "packages/core/lib/design-render.test.js",
+          "packages/core/scripts/rebase-engine.test.sh: generate --check: a retired entry covers a listed path no render ships",
+          "packages/core/scripts/rebase-engine.test.sh: generate --check: exits 0 on the committed files",
+          "packages/skills/design-grounding/__tests__/skill-md.test.js",
+          "packages/skills/design-setup/__tests__/skill-md.test.js",
+          "packages/skills/designing-on-canvas/__tests__/skill-md.test.js",
+          "packages/skills/framework-detector/__tests__/detect-framework.test.js",
+          "packages/skills/frontend-design/__tests__/skill-md.test.js",
+          "packages/skills/ship-setup/__tests__/skill-md.test.js",
+          "packages/skills/verification-setup/__tests__/skill-md.test.js",
+          "packages/skills/verify-data-fidelity/__tests__/skill-md.test.js",
+          "packages/skills/verify-design-comparison/__tests__/skill-md.test.js",
+          "packages/skills/verify-design-structure/__tests__/skill-md.test.js",
+          "packages/skills/verify-flow-as-built/__tests__/skill-md.test.js"
+        ]
+      }
+    }
+  },
+  "runs": {
+    "unit": {
+      "tree": "0cea20fd9bb5e5b23b9754d170de4dba11655ca6+69f348814636",
+      "status": "fail",
+      "command": "npx jest; bats scaffold-project.test.sh rebase-engine.test.sh",
+      "durationSeconds": 437,
+      "failures": [
+        "packages/core/lib/__tests__/style-packs.test.js",
+        "packages/core/lib/ci-baseline.test.js",
+        "packages/core/lib/ci-workflow-jest-job.test.js",
+        "packages/core/lib/design-bundle.test.js",
+        "packages/core/lib/design-criteria.test.js",
+        "packages/core/lib/design-render-walk.test.js",
+        "packages/core/lib/design-render.test.js",
+        "packages/core/scripts/rebase-engine.test.sh: generate --check: a retired entry covers a listed path no render ships",
+        "packages/core/scripts/rebase-engine.test.sh: generate --check: exits 0 on the committed files",
+        "packages/skills/design-grounding/__tests__/skill-md.test.js",
+        "packages/skills/design-setup/__tests__/skill-md.test.js",
+        "packages/skills/designing-on-canvas/__tests__/skill-md.test.js",
+        "packages/skills/framework-detector/__tests__/detect-framework.test.js",
+        "packages/skills/frontend-design/__tests__/skill-md.test.js",
+        "packages/skills/ship-setup/__tests__/skill-md.test.js",
+        "packages/skills/verification-setup/__tests__/skill-md.test.js",
+        "packages/skills/verify-data-fidelity/__tests__/skill-md.test.js",
+        "packages/skills/verify-design-comparison/__tests__/skill-md.test.js",
+        "packages/skills/verify-design-structure/__tests__/skill-md.test.js",
+        "packages/skills/verify-flow-as-built/__tests__/skill-md.test.js"
+      ],
+      "at": "2026-12-03T07:08:01.018Z"
+    },
+    "integration": {
+      "tree": "0cea20fd9bb5e5b23b9754d170de4dba11655ca6+69f348814636",
+      "status": "pass",
+      "command": "bats scaffold-project + rebase-engine filters",
+      "durationSeconds": 60,
+      "failures": [],
+      "at": "2026-12-03T06:57:35.971Z"
+    }
+  }
+}

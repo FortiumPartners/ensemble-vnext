@@ -1,0 +1,140 @@
+{
+  "version": "4.0.0",
+  "trd_file": "docs/TRD/sunstone-mode-switch-and-conformance-kit.md",
+  "trd_hash": "04f0724112e845073715190d2434febe177836e535cf284c33e351e6fe8fc190",
+  "branch": "feature/40-sunstone-mode-switch-and-conformance-kit",
+  "strategy": "tdd",
+  "phase_cursor": 2,
+  "tasks": {
+    "FIX-001": {
+      "description": "Add \"sunstoneMetrics\": false to both template settings files and ensemble.setdefault(\"sunstoneMetrics\", False) in stamp_ensemble_version(); add a BATS case to scaffold-project.test.sh beside the verificationRunLimit case (fresh scaffold stamps false; an owner's true survives --refresh; a deleted key comes back false) and one to rebase-engine.test.sh (key absent before a rebase reads false after; an owner's true survives)",
+      "phase": 1,
+      "status": "success",
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [
+        "packages/core/templates/claude-directory/settings.json",
+        "packages/full/.claude/settings.json",
+        "packages/core/scripts/scaffold-project.sh",
+        "packages/core/scripts/scaffold-project.test.sh",
+        "packages/core/scripts/rebase-engine.test.sh"
+      ],
+      "commit": null,
+      "dispatched_at": "2026-12-03T06:51:49.944Z",
+      "started_at": "2026-12-03T06:54:09.284Z",
+      "completed_at": "2026-12-03T06:55:13.353Z",
+      "last_advanced": "2026-12-03T06:55:13.355Z"
+    },
+    "FIX-002": {
+      "description": "Write packages/core/lib/sunstone-mode.js (reader, root resolution, the two gitignore helpers, mkdirp/writeAtomic with modes, CLI); symlink packages/full/lib/sunstone-mode.js; copy to .claude/lib/; Jest tests in packages/core/lib/sunstone-mode.test.js",
+      "phase": 1,
+      "status": "success",
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [
+        "packages/core/lib/sunstone-mode.js",
+        "packages/core/lib/sunstone-mode.test.js",
+        "packages/full/lib/sunstone-mode.js",
+        ".claude/lib/sunstone-mode.js"
+      ],
+      "commit": null,
+      "dispatched_at": "2026-12-03T06:51:49.944Z",
+      "started_at": "2026-12-03T06:55:13.438Z",
+      "completed_at": "2026-12-03T06:56:06.842Z",
+      "last_advanced": "2026-12-03T06:55:13.355Z"
+    },
+    "FIX-003": {
+      "description": "Copy docs/plans/sunstone-metrics/samples/ into test/fixtures/sunstone/, renaming SUNSTONE-LICENSE/SUNSTONE-NOTICE to LICENSE/NOTICE; write test/fixtures/sunstone/README.md (commit, per-directory contents, capture recipe for each, Apache-2.0 provenance); write the root NOTICE attributing Sunstone Partners",
+      "phase": 1,
+      "status": "success",
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [
+        "test/fixtures/sunstone/README.md",
+        "test/fixtures/sunstone/LICENSE",
+        "test/fixtures/sunstone/NOTICE",
+        "NOTICE"
+      ],
+      "commit": null,
+      "dispatched_at": "2026-12-03T06:51:49.944Z",
+      "started_at": "2026-12-03T06:54:10.061Z",
+      "completed_at": "2026-12-03T06:54:37.705Z",
+      "last_advanced": "2026-12-03T06:55:13.355Z"
+    },
+    "FIX-004": {
+      "description": "Write test/helpers/sunstone-form.js (compareForm, expectSameForm) and test/helpers/sunstone-form.test.js",
+      "phase": 1,
+      "status": "success",
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [
+        "test/helpers/sunstone-form.js",
+        "test/helpers/sunstone-form.test.js"
+      ],
+      "commit": null,
+      "dispatched_at": "2026-12-03T06:51:49.944Z",
+      "started_at": "2026-12-03T06:55:13.438Z",
+      "completed_at": "2026-12-03T06:56:38.398Z",
+      "last_advanced": "2026-12-03T06:55:13.355Z"
+    }
+  },
+  "checkpoints": [
+    {
+      "phase": 1,
+      "commit": "87a11c7b485c61790ccee6fc518bb23b08249c05",
+      "review": {
+        "findings": 0
+      },
+      "coverage": {
+        "unit": 86.73,
+        "integration": null,
+        "reason": "integration: BATS reports no coverage figure"
+      },
+      "timestamp": "2026-12-03T07:08:15.448Z"
+    }
+  ],
+  "recovery": {
+    "last_healthy_checkpoint": "87a11c7b485c61790ccee6fc518bb23b08249c05",
+    "interrupted": false,
+    "interrupt_reason": null,
+    "last_checkpoint_timestamp": "2026-12-03T07:08:15.448Z"
+  },
+  "run_started_at": "2026-12-03T06:51:49.944Z",
+  "functional_verification": {
+    "prd_resolved": true,
+    "source_kind": "intended-change",
+    "prd_path": "docs/TRD/sunstone-mode-switch-and-conformance-kit.md § Intended Change",
+    "derive_dispatched": true,
+    "runs": [],
+    "target": {
+      "environment": "local",
+      "source": "trd"
+    },
+    "environments": {
+      "local": {
+        "status": "usable",
+        "reason": "working tree; jest, bats, node installed"
+      },
+      "fixtures": {
+        "status": "usable",
+        "reason": "headless claude sessions available; not needed by this work"
+      },
+      "claude-artifacts": {
+        "status": "usable",
+        "reason": "always authorized"
+      },
+      "github-live-test": {
+        "status": "usable",
+        "reason": "gh logged in; not needed by this work"
+      },
+      "production": {
+        "status": "unusable",
+        "reason": "must not be touched"
+      }
+    }
+  }
+}

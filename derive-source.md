@@ -1,0 +1,25 @@
+## Intended Change
+
+Today [ran]: no `sunstoneMetrics` key exists in either template (`packages/core/templates/claude-directory/settings.json:161-164` and `packages/full/.claude/settings.json:161-164`, byte-identical), none in `stamp_ensemble_version()` (`packages/core/scripts/scaffold-project.sh:1724-1802`), no `sunstone-mode.js`, no `test/fixtures/sunstone/`, no `NOTICE` file anywhere in the repository, and no `.ensemble/` at the repository root.
+
+After:
+
+- Both templates carry `"sunstoneMetrics": false` in the `ensemble` object, after `"records": "ref"`.
+- `stamp_ensemble_version()` adds `ensemble.setdefault("sunstoneMetrics", False)` beside the other backfills. An owner's `true` survives `--refresh`; a deleted key comes back as `false`. A rebase keeps the owner's value through the rebase engine's settings merge (owner values kept, plugin keys added back).
+- `packages/core/lib/sunstone-mode.js` (symlinked from `packages/full/lib/`, byte-identical copy in `.claude/lib/`) exports:
+  - `readSunstoneSetting(settingsPath)`: the raw value, or `undefined` when the file is missing or malformed;
+  - `sunstoneEnabled(projectRoot)`: `true` only when `<root>/.claude/settings.json` has `ensemble.sunstoneMetrics === true`;
+  - `resolveHookProjectRoot({ env, payload, cwd })`: `path.resolve(env.CLAUDE_PROJECT_DIR || payload.cwd || cwd)`, no upward search. This is the hook rule of Sunstone's `telemetry/hooks/record.js:46-49`. It is documented as the hook rule only: Sunstone's review runs (`payload.repoRoot || process.cwd()`, `review-run-cli.js:306`) and traces (root from the caller) resolve differently, and those later items keep their own rule;
+  - writers, each taking `(root, file, ..., { allow })` where `allow` defaults to `sunstoneEnabled(root)`. A later item whose Sunstone writer has its own opt-in passes the combined decision; usage telemetry (item 5) passes the setting OR `ENSEMBLE_TELEMETRY=1` OR `.ensemble/telemetry/enabled`:
+    - `appendLine(root, file, line)`: `mkdirSync(recursive)` then `appendFileSync(line + '\n')`, as `record.js:76-77` and `run-trace.js:122-126`;
+    - `writeText(root, file, text)`: a plain `writeFileSync`, as `lifecycle-claude/src/main.ts:86`;
+    - `writeAtomic(root, file, text, mode)` and `mkdirp(root, dir, mode)`: Sunstone's `realFs` (`review-run-cli.js:161-196`): parent dir 0700, temp file `.<base>.<pid>.<12 hex>.tmp` opened `wx` with `mode`, fsync, rename, temp removed on error; callers pass 0600/0700 where Sunstone does;
+    - `ensureStateDir(root, dir)`: create `dir`, then write `<root>/.ensemble/state/.gitignore` = `*\n` with flag `wx` (never overwrites; errors on the ignore file swallowed), as `toolchain/state-dir.js:25-32`;
+    - `ensureLifecycleStateDir(root)`: create `<root>/.ensemble/lifecycle-state/` and (over)write its `.gitignore` = `*\n`, as `main.ts:81-87`.
+  - Every writer refuses: when `allow` is false (returns `{ written: false, reason: 'sunstoneMetrics is off' }` and touches nothing); when the target, after `path.resolve`, is not under `<root>/.ensemble/` + separator; and when any existing path component from `<root>/.ensemble` to the target is a symlink (Sunstone's `refuseLinks` guard, `review-run-cli.js:161,171`).
+  - a CLI: `node sunstone-mode.js enabled [--root <dir>]` printing `sunstoneMetrics: on` or `sunstoneMetrics: off (<reason>)`.
+  - The file header carries Sunstone's NOTICE text, the licence name and URL (Apache-2.0, https://www.apache.org/licenses/LICENSE-2.0), the Sunstone files it reproduces at c9a147fe, and a statement that they were modified (Apache-2.0 §4(b), §4(d)). It ships into every scaffolded project through `copy_libs`, where `test/fixtures/` does not exist, so the notice must be in the file itself.
+- `test/fixtures/sunstone/` holds a copy of `docs/plans/sunstone-metrics/samples/` (`capture/`, `capture-evals/`, `capture-reqs/`, `conformance-samples/`, `drivers/`), with `LICENSE` and `NOTICE` (Sunstone's, from `SUNSTONE-LICENSE` / `SUNSTONE-NOTICE`) and a `README.md`. The README gives the commit, what each directory holds, the capture recipe for each (taken from the four `formats/` notes), and states that the scripts and fixtures are Sunstone Partners' work under Apache-2.0.
+- A new root `NOTICE` attributes Sunstone Partners (Apache-2.0, https://github.com/Sunstone-Partners/ensemble, commit c9a147fe) for the fixtures, format definitions and code later items port, and points to `test/fixtures/sunstone/LICENSE`.
+- `test/helpers/sunstone-form.js` exports `compareForm(actualText, fixtureText, opts)` → `{ ok, problems[] }` and `expectSameForm(...)` (throws listing problems). `opts.nullable` lists paths whose fixture value may differ between null and a value. Records of mixed type in one file (JSONL lines, or the elements of an array of objects) are matched by their discriminator (`event`, `type` or `kind` value). An actual record passes if it has the same key order as any fixture record of that type, so `command.start`/`command.end` lines in any order pass, and so does a `command.end` with or without `reason`.
+
