@@ -1,0 +1,32 @@
+{
+  "feature": "task-review-run-timing-live-build",
+  "trd": null,
+  "closedAt": "2026-12-03T21:50:26Z",
+  "closedBy": "task",
+  "note": null,
+  "audit": null,
+  "reason": "task-complete",
+  "outputs": [
+    ".trd-state/task-review-run-timing-live-build/report.md",
+    ".trd-state/task-review-run-timing-live-build/report.html",
+    ".trd-state/task-review-run-timing-live-build/evidence/live"
+  ],
+  "followups": [
+    {
+      "summary": "A headless /implement-trd writes no review final.json or trace: the review agent log row has no /code-review label, and review-run-writer.js finds reviews only by that label. Fix, then repeat this check.",
+      "evidence": "evidence/live/review-agent.meta.json has no description; stop row of a3827418ab6f5e5c1 in evidence/live/truncate-text-state/dispatch.jsonl has no label; adding the label in a scratch copy made the writer write final.json and Sunstone timing exit 0"
+    },
+    {
+      "summary": "The traceability report always runs tests with Jest, so it reports a false failure in a project using another test runner.",
+      "evidence": "packages/core/lib/sunstone-reqs.js:407; evidence/live/req-traceability says O3 fail while 14 of 14 tests pass"
+    },
+    {
+      "summary": "The traceability report does not count tests held in a separate task, although req-status does.",
+      "evidence": "evidence/live/req-traceability: O1 and O2 PARTIAL; req-status: 3 of 3 SATISFIED"
+    },
+    {
+      "summary": "final.json baseSha is null when the review range is main...HEAD, because the writer accepts only a commit id.",
+      "evidence": "evidence/live/diagnostic final.json warnings"
+    }
+  ]
+}

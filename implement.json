@@ -1,0 +1,109 @@
+{
+  "version": 1,
+  "kind": "task",
+  "trd_file": null,
+  "brief": null,
+  "phase_cursor": 1,
+  "tasks": {
+    "STEP-001": {
+      "description": "Prepare tools: read-only Sunstone clone at c9a147fe, br 0.6.0, pinned ajv and js-yaml",
+      "status": "success",
+      "started_at": "2026-12-03T21:38:42.619Z",
+      "completed_at": "2026-12-03T21:39:18.155Z",
+      "cycle_position": "implement",
+      "retry_count": 0,
+      "files_changed": [
+        ".trd-state/task-review-run-timing-live-build/evidence/live/scaffold.log"
+      ],
+      "current_problem": null
+    },
+    "STEP-002": {
+      "description": "Scaffold fixture slot 1 with sunstoneMetrics and beads on, and write a light TRD with a headless /plan",
+      "status": "success",
+      "started_at": "2026-12-03T21:39:18.212Z",
+      "completed_at": "2026-12-03T21:48:34.058Z",
+      "cycle_position": "implement",
+      "retry_count": 0,
+      "files_changed": [
+        ".trd-state/task-review-run-timing-live-build/evidence/live/truncate-text-trd.md",
+        ".trd-state/task-review-run-timing-live-build/evidence/live/plan.jsonl"
+      ],
+      "current_problem": null
+    },
+    "STEP-003": {
+      "description": "Run a full headless /implement-trd over the TRD and record whether its pipeline ran",
+      "status": "success",
+      "started_at": "2026-12-03T21:41:24Z",
+      "completed_at": "2026-12-03T21:48:34.437Z",
+      "cycle_position": "implement",
+      "retry_count": 0,
+      "files_changed": [
+        ".trd-state/task-review-run-timing-live-build/evidence/live/implement.jsonl"
+      ],
+      "current_problem": null
+    },
+    "STEP-004": {
+      "description": "Find the review run's final.json and review trace written by the live build",
+      "status": "deferred",
+      "started_at": "2026-12-03T21:48:34.504Z",
+      "completed_at": null,
+      "cycle_position": "implement",
+      "retry_count": 0,
+      "current_problem": "Looked for and not found: the live build wrote no final.json and no review trace. The review ran (agent a3827418ab6f5e5c1) but its ledger stop row has no label, so review-run-writer.js found no review."
+    },
+    "STEP-005": {
+      "description": "Feed them to Sunstone's unchanged pr-review-cli.js timing and compare figures with the session's own review timing",
+      "status": "deferred",
+      "started_at": null,
+      "completed_at": null,
+      "cycle_position": "implement",
+      "retry_count": 0,
+      "current_problem": "Nothing to feed: the live build wrote no final.json or review trace (STEP-004)."
+    },
+    "STEP-006": {
+      "description": "Repeat formats 6 to 9 with the beads store written by the live build",
+      "status": "success",
+      "started_at": "2026-12-03T21:49:07.960Z",
+      "completed_at": "2026-12-03T21:49:58.024Z",
+      "cycle_position": "implement",
+      "retry_count": 0,
+      "files_changed": [
+        ".trd-state/task-review-run-timing-live-build/evidence/live/consumers/estimate-actual.out",
+        ".trd-state/task-review-run-timing-live-build/evidence/live/consumers/status.out"
+      ],
+      "current_problem": null
+    },
+    "STEP-007": {
+      "description": "Write the report",
+      "status": "success",
+      "started_at": "2026-12-03T21:49:58.024Z",
+      "completed_at": "2026-12-03T21:49:58.024Z",
+      "cycle_position": "implement",
+      "retry_count": 0,
+      "files_changed": [
+        ".trd-state/task-review-run-timing-live-build/report.md"
+      ],
+      "current_problem": null
+    }
+  },
+  "checkpoints": [
+    {
+      "phase": 1,
+      "commit": null,
+      "review": null,
+      "coverage": {
+        "unit": null,
+        "integration": null,
+        "reason": "no coverage reported"
+      },
+      "timestamp": "2026-12-03T21:49:58.026Z"
+    }
+  ],
+  "created_at": "2026-12-03T21:38:42.559Z",
+  "recovery": {
+    "last_healthy_checkpoint": null,
+    "last_checkpoint_timestamp": "2026-12-03T21:49:58.026Z",
+    "interrupted": false,
+    "interrupt_reason": null
+  }
+}
