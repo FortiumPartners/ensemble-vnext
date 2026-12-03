@@ -253,3 +253,125 @@ describe('gitignore', () => {
     expect(r.stdout.split('\t')[0]).toMatch(new RegExp(`^\\.gitignore:\\d+:${pattern.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`));
   });
 });
+
+describe('span trace launch (ensemble.sunstoneMetrics)', () => {
+  const setting = (on) => {
+    fs.mkdirSync(path.join(root, '.claude'), { recursive: true });
+    fs.writeFileSync(
+      path.join(root, '.claude', 'settings.json'),
+      JSON.stringify({ ensemble: { sunstoneMetrics: on } })
+    );
+  };
+  const T0 = 1_700_000_000_000;
+  const clock = (t) => ({ now: () => t.v });
+
+  it('endRun launches once per closed run, complete and then stuck, with that run\'s facts', () => {
+    setting(true);
+    const calls = [];
+    const t = { v: T0 };
+    const opts = { ...clock(t), launchTrace: (r, run) => calls.push({ r, run }) };
+    const a = log.startRun({ root, sessionId: 's1', command: 'plan' }, opts);
+    t.v += 2000;
+    log.endRun({ root, sessionId: 's1', status: 'complete' }, opts);
+    const b = log.startRun({ root, sessionId: 's1', command: 'amend' }, opts);
+    t.v += 3000;
+    log.endRun({ root, sessionId: 's1', status: 'stuck' }, opts);
+    expect(calls).toHaveLength(2);
+    expect(calls[0].r).toBe(root);
+    expect(calls[0].run).toMatchObject({
+      run_id: a, command: 'plan', session_id: 's1', outcome: 'complete',
+      started_at: new Date(T0).toISOString(), ended_at: new Date(T0 + 2000).toISOString(),
+    });
+    expect(calls[1].run).toMatchObject({ run_id: b, command: 'amend', outcome: 'stuck' });
+    expect(fs.existsSync(pointerPath('s1'))).toBe(false);
+  });
+
+  it('cancelOpenRun launches once and passes the transcript path on', () => {
+    setting(true);
+    const calls = [];
+    const t = { v: T0 };
+    const opts = { ...clock(t), launchTrace: (r, run) => calls.push(run) };
+    const id = log.startRun({ root, sessionId: 's1', command: 'plan' }, opts);
+    t.v += 500;
+    log.cancelOpenRun({ root, sessionId: 's1', transcriptPath: '/x/s1.jsonl' }, opts);
+    expect(calls).toHaveLength(1);
+    expect(calls[0]).toMatchObject({ run_id: id, outcome: 'cancelled', transcript_path: '/x/s1.jsonl' });
+  });
+
+  it('a startRun that cancels a prior run launches its trace after the new start line and pointer exist', () => {
+    setting(true);
+    const calls = [];
+    const seen = [];
+    const t = { v: T0 };
+    const opts = {
+      ...clock(t),
+      launchTrace: (r, run) => {
+        calls.push(run);
+        seen.push({ lines: lines().map((x) => x.event), pointer: fs.existsSync(pointerPath('s1')) });
+      },
+    };
+    const first = log.startRun({ root, sessionId: 's1', command: 'plan' }, opts);
+    t.v += 1000;
+    const second = log.startRun({ root, sessionId: 's1', command: 'amend' }, opts);
+    expect(calls).toHaveLength(1);
+    expect(calls[0]).toMatchObject({ run_id: first, command: 'plan', outcome: 'cancelled' });
+    expect(seen[0]).toEqual({ lines: ['start', 'end', 'start'], pointer: true });
+    expect(JSON.parse(fs.readFileSync(pointerPath('s1'), 'utf8')).run_id).toBe(second);
+  });
+
+  it('never launches and creates no .ensemble/ with the setting off or absent', () => {
+    const launch = jest.fn();
+    for (const on of [false, undefined]) {
+      if (on === false) setting(false);
+      else fs.rmSync(path.join(root, '.claude', 'settings.json'), { force: true });
+      log.startRun({ root, sessionId: 's1', command: 'plan' }, { launchTrace: launch });
+      log.startRun({ root, sessionId: 's1', command: 'amend' }, { launchTrace: launch });
+      log.endRun({ root, sessionId: 's1', status: 'complete' }, { launchTrace: launch });
+      log.startRun({ root, sessionId: 's1', command: 'plan' }, { launchTrace: launch });
+      log.cancelOpenRun({ root, sessionId: 's1' }, { launchTrace: launch });
+    }
+    expect(launch).not.toHaveBeenCalled();
+    expect(fs.existsSync(path.join(root, '.ensemble'))).toBe(false);
+  });
+
+  it('a launcher that throws still leaves the end line written and the pointer removed', () => {
+    setting(true);
+    const opts = { launchTrace: () => { throw new Error('boom'); } };
+    log.startRun({ root, sessionId: 's1', command: 'plan' }, opts);
+    expect(log.endRun({ root, sessionId: 's1', status: 'complete' }, opts)).toBe(true);
+    expect(lines().map((x) => x.event)).toEqual(['start', 'end']);
+    expect(fs.existsSync(pointerPath('s1'))).toBe(false);
+  });
+
+  it('a pointer with no usable started_at still ends the old run and starts the new one', () => {
+    setting(true);
+    const calls = [];
+    const opts = { launchTrace: (r, run) => calls.push(run) };
+    fs.mkdirSync(path.dirname(pointerPath('s1')), { recursive: true });
+    fs.writeFileSync(pointerPath('s1'), JSON.stringify({ run_id: 'old-run', command: 'plan' }));
+    const id = log.startRun({ root, sessionId: 's1', command: 'amend' }, opts);
+    expect(id).toMatch(UUID_V4);
+    expect(lines().map((x) => x.event)).toEqual(['end', 'start']);
+    expect(calls[0]).toMatchObject({ run_id: 'old-run', started_at: null });
+    fs.writeFileSync(pointerPath('s1'), JSON.stringify({ run_id: 'bad', command: 'plan', started_at: 'x' }));
+    expect(log.endRun({ root, sessionId: 's1', status: 'complete' }, opts)).toBe(true);
+  });
+
+  it('the default launcher leaves the trace on disk (SessionEnd via the CLI)', async () => {
+    setting(true);
+    // keep the writer's session-file search inside the temp project, not the real ~/.claude
+    const env = { CLAUDE_CONFIG_DIR: path.join(root, 'claude-config') };
+    cli('start', { cwd: root, session_id: 's9', command: 'plan' }, env);
+    const r = cli(null, { hook_event_name: 'SessionEnd', session_id: 's9', cwd: root, transcript_path: path.join(root, 'none.jsonl') }, env);
+    expect(r.status).toBe(0);
+    expect(r.stdout).toBe('');
+    const runId = lines()[0].run_id;
+    const trace = path.join(root, '.ensemble', 'state', 'toolchain', `trace-${runId}.jsonl`);
+    const deadline = Date.now() + 5000;
+    while (!fs.existsSync(trace) && Date.now() < deadline) {
+      await new Promise((res) => setTimeout(res, 50));
+    }
+    expect(fs.existsSync(trace)).toBe(true);
+    expect(fs.readFileSync(trace, 'utf8')).toContain('"span_start"');
+  });
+});

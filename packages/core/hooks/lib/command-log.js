@@ -17,6 +17,9 @@
  *   Commit:  c9a147fedb5b1ec25a51e6e3b29930bc99f701ac
  *   License: Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0)
  *   Copyright Sunstone Partners. Ported to JavaScript; behaviour and tables kept.
+ *
+ * On a close, traceClosedRun starts the span-trace writer (packages/core/lib/run-trace-writer.js,
+ * which carries its own Sunstone attribution) when ensemble.sunstoneMetrics is on.
  */
 
 'use strict';
@@ -24,6 +27,7 @@
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const { spawn } = require('child_process');
 
 const DEFAULT_MAX_BYTES = 5 * 1024 * 1024;
 const SUMMARY_MAX = 200;
@@ -208,6 +212,44 @@ function writeEnd(root, session, ptr, status, now, extra, summary) {
   Object.assign(line, extra);
   appendLine(root, session, line);
   removePointer(root, session);
+  // A pointer with no usable started_at must not throw here: the end line is already written, and
+  // in startRun a throw would also drop the new run's start line. The writer skips such a run.
+  const started = new Date(typeof ptr.started_at === 'number' ? ptr.started_at : NaN);
+  return {
+    run_id: ptr.run_id,
+    command: ptr.command,
+    session_id: session,
+    started_at: Number.isNaN(started.getTime()) ? null : started.toISOString(),
+    ended_at: line.ts,
+    outcome: status,
+  };
+}
+
+/**
+ * Start the span-trace writer for a closed run, only when ensemble.sunstoneMetrics is on. The
+ * writer runs detached with no stdio, so a short hook budget (the router's 3 s, SessionEnd's 5 s)
+ * never waits on it. Never throws; called only after the run's end line is written and its
+ * pointer removed.
+ * @param {string} root
+ * @param {object} run the closed run returned by writeEnd (plus transcript_path when known)
+ * @param {{launchTrace?:(root:string, run:object)=>void}} [opts] injectable launcher (tests)
+ */
+function traceClosedRun(root, run, opts = {}) {
+  try {
+    if (!run) return;
+    if (!require('../../lib/sunstone-mode').sunstoneEnabled(root)) return;
+    if (typeof opts.launchTrace === 'function') {
+      opts.launchTrace(root, run);
+      return;
+    }
+    const writer = require.resolve('../../lib/run-trace-writer');
+    spawn(process.execPath, [writer, JSON.stringify({ ...run, root })], {
+      detached: true,
+      stdio: 'ignore',
+    }).unref();
+  } catch {
+    // a missing writer or a failed launch must not break the run log
+  }
 }
 
 /**
@@ -224,7 +266,9 @@ function startRun(p, opts = {}) {
     const command = bareCommand(p.command);
     if (!command) return null;
     const old = readPointer(p.root, p.sessionId);
-    if (old) writeEnd(p.root, p.sessionId, old, 'cancelled', now, { reason: 'next-command', next_command: command });
+    const cancelled = old
+      ? writeEnd(p.root, p.sessionId, old, 'cancelled', now, { reason: 'next-command', next_command: command })
+      : null;
     const runId = crypto.randomUUID();
     appendLine(p.root, p.sessionId, {
       event: 'start',
@@ -238,6 +282,8 @@ function startRun(p, opts = {}) {
     const ptrPath = paths(p.root, p.sessionId).pointer;
     fs.mkdirSync(path.dirname(ptrPath), { recursive: true });
     fs.writeFileSync(ptrPath, JSON.stringify({ run_id: runId, command, started_at: now }));
+    // Only now, with the new run's start line and pointer on disk, launch the old run's trace.
+    traceClosedRun(p.root, cancelled, opts);
     return runId;
   } catch {
     return null;
@@ -256,20 +302,26 @@ function endRun(p, opts = {}) {
     const ptr = readPointer(p.root, p.sessionId);
     if (!ptr) return false;
     const status = String(p.status || '').trim().toLowerCase() === 'stuck' ? 'stuck' : 'complete';
-    writeEnd(p.root, p.sessionId, ptr, status, (opts.now || Date.now)(), {}, p.summary);
+    const run = writeEnd(p.root, p.sessionId, ptr, status, (opts.now || Date.now)(), {}, p.summary);
+    traceClosedRun(p.root, run, opts);
     return true;
   } catch {
     return false;
   }
 }
 
-/** Cancel the open run of a session because the session ended. */
+/**
+ * Cancel the open run of a session because the session ended.
+ * @param {{root:string, sessionId:string, transcriptPath?:string}} p
+ */
 function cancelOpenRun(p, opts = {}) {
   try {
     if (!validSession(p.sessionId) || !p.root) return false;
     const ptr = readPointer(p.root, p.sessionId);
     if (!ptr) return false;
-    writeEnd(p.root, p.sessionId, ptr, 'cancelled', (opts.now || Date.now)(), { reason: 'session-end' });
+    const run = writeEnd(p.root, p.sessionId, ptr, 'cancelled', (opts.now || Date.now)(), { reason: 'session-end' });
+    if (typeof p.transcriptPath === 'string' && p.transcriptPath) run.transcript_path = p.transcriptPath;
+    traceClosedRun(p.root, run, opts);
     return true;
   } catch {
     return false;
