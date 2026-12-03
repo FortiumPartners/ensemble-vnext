@@ -49,6 +49,14 @@ Scripts: `capture/run-capture.js`, `capture/cohort-capture.js`. They need `js-ya
 - `node capture/cohort-capture.js <copy-of-sunstone>/packages/development/lib <sunstone> <tmp>/out-cohort`
   writes the walltime and PR cohort metrics outputs (inputs for the latter are synthetic).
 
+### `capture/out-run/trace-run1.jsonl` (a review run's span trace)
+
+Captured 2026-12-02 with the other `capture/out-run/` files by the same `run-capture.js` run (20 lines, no
+absolute path in it) but not committed then, because Sunstone writes it under `repo/.ensemble/state/toolchain/`,
+whose `.gitignore` of `*` hides it. It is kept here, beside its siblings and not under `repo/.ensemble/state/`.
+Its agent `span_end` lines show Sunstone's attribute order (`state`, `last_message_ts`, then the figures, each
+`<figure>_reason` after its null figure). SHA-256 `010d5a3ca8cc8b30720b816e470bd4d90743cf80a27769e365a49bc5756e7741`.
+
 ### `capture/inputs/` and `capture/out-cohort-rich/` (a richer PR cohort)
 
 Only in this copy; they are not in `docs/plans/sunstone-metrics/samples/`. `capture/out-cohort/`
@@ -111,6 +119,12 @@ A test that walks this tree comparing writer output must skip these:
   `test/helpers/sunstone-run-trace-reference.js` pins each by SHA-256 and loads `run-trace.js` only
   when all three match, so the differential tests (`packages/core/scripts/run-trace-summary.test.js`,
   `packages/core/lib/run-trace-writer.test.js`) refuse to compare against an altered copy;
+  `reference/development/pr-review-run-support.js` (holds `parseAgentStats`) and the seven files it requires,
+  `pr-review-depth.js`, `pr-review-ledger.js`, `pr-review-state.js`, `pr-review-scope.js`,
+  `pr-review-verify-assign.js`, `pr-review-votes.js` and `pr-review-briefs.js` (all Sunstone
+  `packages/development/lib/`, same commit, unchanged, byte for byte); `test/helpers/sunstone-agent-stats-reference.js`
+  pins each by SHA-256 and loads `parseAgentStats` only when all eight match, so
+  `packages/core/lib/agent-stats.test.js` and `packages/core/lib/run-trace-writer.test.js` refuse to compare against an altered copy;
   and `reference/lifecycle/lifecycle.cjs` (Sunstone `packages/lifecycle-claude/bundle/lifecycle.cjs`, same commit,
   unchanged, byte for byte) with `reference/lifecycle/js-yaml.LICENSE` beside it: the bundle bundles js-yaml,
   whose MIT licence text is that file. `packages/core/hooks/lifecycle.seam.test.js` pins the bundle by SHA-256.

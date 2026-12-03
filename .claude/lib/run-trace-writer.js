@@ -14,13 +14,18 @@
  * modified here (spans are built after the fact from measured records instead of opened and
  * closed live; written through the ensemble.sunstoneMetrics switch):
  *   packages/development/lib/run-trace.js   (span_start / span_end line shape, run-id charset)
+ *   packages/development/lib/pr-review-run-support.js:647-716, pr-review-run.js:1011
+ *       (an agent span ends with {state, last_message_ts, ...figures}; see agent-stats.js)
  *
  * run-trace-writer.js - builds one run's span trace from records the framework already measured
  * and writes it to <root>/.ensemble/state/toolchain/trace-<runId>.jsonl.
  *
  * Records read: the run (from the command run log's close), the feature's implement.json
  * (task phase, checkpoint times), every feature's dispatch ledger and the shared one (with their
- * .1 rotations; rows are filtered to the run's session), and the session file (AskUserQuestion waits). Nothing is timed by this module:
+ * .1 rotations; rows are filtered to the run's session), the session file (AskUserQuestion waits)
+ * and, for each agent's last stop row, the subagent transcript it points at (agent_transcript_path;
+ * read once, bounded to the lines at or before that stop row: the figures on the agent span's end,
+ * see agent-stats.js). Nothing is timed by this module:
  * a missing end stays missing (span_start only) and a span with no measured start is not written.
  *
  * The run is `{run_id, command, session_id, started_at, ended_at, outcome, transcript_path?,
@@ -36,6 +41,7 @@ const os = require('os');
 const path = require('path');
 const crypto = require('crypto');
 const { sunstoneEnabled, ensureStateDir, appendLine } = require('./sunstone-mode');
+const { measureTranscript, readTranscript, sunstoneFigures, WHY_NO_PATH } = require('./agent-stats');
 
 // Sunstone's run-id charset (toolchain/run-id.js).
 const RUN_ID_PATTERN = /^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$/;
@@ -52,7 +58,8 @@ const iso = (ms) => new Date(ms).toISOString();
 const str = (v) => String(v);
 
 /**
- * Pure. records: {ledger: rows[], implement: object|null, waits: [{tool_use_id, start, end|null}]}
+ * Pure. records: {ledger: rows[], implement: object|null, waits: [{tool_use_id, start, end|null}],
+ * agentStats: {<agent_id>: {measure: object|null, why?: string}}} (agentStats as `collect` builds it)
  * Ledger rows are filtered to the run's session here.
  * @returns {string[]} JSONL lines (no trailing newline each), in time order
  */
@@ -134,7 +141,7 @@ function buildTrace(run, records) {
     attrs.agent_id = str(it.a.id);
     mk({
       parent, name: it.name, kind: it.kind, start: it.a.start, end: it.a.stop ? Math.max(it.a.stop.ms, it.a.start) : null,
-      attrs, depth: parent.depth + 1,
+      attrs, depth: parent.depth + 1, agentId: it.a.id,
     });
   }
   for (const w of rec.waits || []) {
@@ -163,9 +170,23 @@ function buildTrace(run, records) {
       });
     }
     return JSON.stringify({
-      type: 'span_end', run_id: run.run_id, span_id: s.id, end_ts: iso(s.end), mono_ms: s.end, status: s.status, attrs: {},
+      type: 'span_end', run_id: run.run_id, span_id: s.id, end_ts: iso(s.end), mono_ms: s.end, status: s.status, attrs: endAttrs(s),
     });
   });
+
+  // Sunstone stamps figures only on agent spans, as {state, last_message_ts, ...figures}; every other
+  // span (root, phase, gate, human-wait) ends with attrs {}. An agent span with an end has a stop row,
+  // so it arrived. No measurement (no entry, no path, unreadable) is null figures with a reason.
+  function endAttrs(s) {
+    if (s.kind !== 'agent') return {};
+    const st = (rec.agentStats && rec.agentStats[s.agentId]) || {};
+    const m = st.measure || null;
+    return {
+      state: 'arrived',
+      last_message_ts: m && m.last_message_ts ? m.last_message_ts : iso(s.end),
+      ...sunstoneFigures(m, st.why || WHY_NO_PATH),
+    };
+  }
 }
 
 function readJson(file) {
@@ -183,6 +204,40 @@ function readLedgerRows(file) {
     }
   }
   return rows;
+}
+
+/**
+ * For each agent that started inside the run window and has a stop row, measures the subagent
+ * transcript that agent's LAST stop row names (the row buildTrace pairs), once, over the lines at or
+ * before that row's time. Gate agents are skipped: their spans carry no figures. Never throws.
+ * @returns {Object<string, {measure: object|null, why?: string}>} by agent_id
+ */
+function measureAgents(run, ledger) {
+  const out = Object.create(null);
+  const startMs = toMs(run.started_at);
+  const endMs = toMs(run.ended_at);
+  const agents = new Map();
+  for (const r of ledger) {
+    if (!r || !r.agent_id || r.session_id !== run.session_id) continue;
+    const a = agents.get(r.agent_id) || { start: null, stop: null };
+    const ms = toMs(r.ts);
+    if (Number.isFinite(ms)) {
+      if (r.event === 'start' && (a.start === null || ms < a.start)) a.start = ms;
+      if (r.event === 'stop' && (a.stop === null || ms >= a.stop.ms)) a.stop = { ms, row: r };
+    }
+    agents.set(r.agent_id, a);
+  }
+  for (const [id, a] of agents) {
+    try {
+      if (a.start === null || !a.stop || !(a.start >= startMs) || (Number.isFinite(endMs) && a.start > endMs)) continue;
+      if (/^gate:/.test(a.stop.row.label || '')) continue;
+      const file = a.stop.row.agent_transcript_path;
+      if (typeof file !== 'string' || !file) { out[id] = { measure: null, why: WHY_NO_PATH }; continue; }
+      const t = readTranscript(file);
+      out[id] = t.ok ? { measure: measureTranscript(t.text, { until: a.stop.ms }) } : { measure: null, why: t.reason };
+    } catch { /* leave this agent unmeasured: buildTrace gives it null figures */ }
+  }
+  return out;
 }
 
 /** The feature name current.json's trd names, by the dispatch ledger's own rule; or null. */
@@ -242,7 +297,7 @@ function readWaits(file) {
 
 /** Reads the records for a run. Never throws. */
 function collect(root, run) {
-  const out = { ledger: [], implement: null, waits: [] };
+  const out = { ledger: [], implement: null, waits: [], agentStats: Object.create(null) };
   const state = path.join(root, '.trd-state');
   try {
     const feature = featureOf(root);
@@ -258,6 +313,9 @@ function collect(root, run) {
     }
   } catch { /* partial records are fine */ }
   out.ledger.push(...readLedgerRows(path.join(state, '_dispatch.jsonl')));
+  try {
+    out.agentStats = measureAgents(run, out.ledger);
+  } catch { /* no figures */ }
   try {
     const sf = findSessionFile(run);
     if (sf) out.waits = readWaits(sf);

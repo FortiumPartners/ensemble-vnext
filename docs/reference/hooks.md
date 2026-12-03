@@ -511,6 +511,25 @@ SessionEnd passes the payload's `transcript_path` so the writer can find the ses
 setting off, nothing is launched and `.ensemble/` is not created; a failed launch is swallowed.
 Tests inject `opts.launchTrace(root, run)`.
 
+**Agent figures on the trace.** The writer also reads, for each agent's last `stop` row in the
+dispatch ledger, the subagent transcript named by that row's `agent_transcript_path` (once per
+agent, only for agents that started inside the run, and not for `gate` agents), through
+`agent-stats.js`. Only lines timestamped at or before that stop row count, so a resumed agent's later
+lines never reach an earlier span. A `task` or `subagent` span's `span_end` then carries
+`state: "arrived"`, `last_message_ts`, and `tool_calls`, `turns`, `retries`, `rate_limits`, `effort`,
+`model`, in Sunstone's order, each followed by its `<figure>_reason` when it is `null`. Turns are the
+distinct `message.id`s of real assistant lines (an API message is written as several lines), tool calls
+the distinct `tool_use` ids, rate limits the distinct API-error lines with status 429, and `effort` and
+`model` those of the last real turn. `retries` is always `null` with a reason: nothing counts retries.
+A transcript that is missing, unreadable (it may belong to another OS user), outside a `subagents/`
+directory, not named `agent-<id>.jsonl`, not a regular file or over 64 MiB gives `null` figures with
+the reason `the subagent transcript could not be read`; a stop row with no path gives
+`the dispatch ledger recorded no transcript path for this agent`. Root, phase, gate and human-wait
+spans end with `attrs: {}`, as in Sunstone. Tokens and duration are not stamped on a span (Sunstone's
+parser refuses unknown keys); `node packages/core/scripts/token-usage.js --by agent` reports them.
+Sunstone's own `parseAgentStats`, vendored unmodified under
+`test/fixtures/sunstone/reference/development/`, accepts every payload written.
+
 ## 10b. Usage telemetry (`usage-telemetry.js`)
 
 `usage-telemetry.js` (PostToolUse, matcher `Skill|Task|Agent`, 5 s, never blocks, prints nothing,

@@ -12,6 +12,11 @@ the work is actually released.
 
 ## [Unreleased]
 
+### Added
+
+- **Per-agent figures on span traces, measured from the subagent's own transcript (with `ensemble.sunstoneMetrics` on).** Each `task` and `subagent` span in a run trace now ends with Sunstone's attributes (`state`, `last_message_ts`, then `tool_calls`, `turns`, `retries`, `rate_limits`, `effort`, `model`, each followed by its `<figure>_reason` when it is `null`), counted from the transcript the dispatch ledger's stop row points at (`agent_transcript_path`) and only over lines at or before that stop row. `retries` is always `null` with a reason (nothing counts retries); an unreadable transcript gives `null` figures with a reason, never 0. New `packages/core/lib/agent-stats.js`; Sunstone's own `parseAgentStats` (vendored unmodified under `test/fixtures/sunstone/reference/development/`, pinned by SHA-256) accepts every payload written, and the captured `trace-run1.jsonl` is now committed as a fixture.
+- **`token-usage.js` counts subagent transcripts, groups by agent type, and prints a USD estimate.** It now reads `<session>/subagents/**/agent-*.jsonl` (workflow agents included), gains `--by agent` (the main session as `main`, with each group's measured agent time) and `--root <dir>`, and shows USD per group computed from the new `packages/core/lib/model-prices.json` (each row sourced and dated). The figure is always labelled an estimate of API list price, and a model with no price row is counted as unpriced, never as 0. This replaces the earlier "no pricing" and "subagent turns are not counted" stance.
+
 ## [4.17.14] - 2026-12-02
 
 Two changes since 4.17.13: the functional-verification setup check accepts a product served from its own declared checkout (#237), and in-range security dependency bumps (#234).

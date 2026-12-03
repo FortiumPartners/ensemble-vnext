@@ -23,29 +23,30 @@
  * is mostly cache_read, so a raw total tracks session LENGTH rather than cost. They are
  * reported separately here for that reason, and `output` is what to watch.
  *
- * NO PRICING. This deliberately prints no dollar figure. Rates differ by model and tier,
- * change without notice, and a stale hardcoded rate produces a confident wrong number --
- * worse than none. Multiply by your own current rates.
+ * USD IS AN ESTIMATE. Claude Code reports a dollar figure only for a whole `claude -p` run, so
+ * a figure per group here is computed from packages/core/lib/model-prices.json, a table of the
+ * API list price in which every row carries its source URL and the date it was read. It is
+ * printed and written only beside the word "estimate": on a subscription plan it is what the
+ * same tokens would cost on the API, not a bill. A model with no row in the table is counted
+ * as unpriced and adds nothing; it is never priced at 0 and never guessed.
  *
- * Subagent turns are NOT counted: Claude Code writes them to <session>/subagents/*.jsonl, which
- * this reader does not scan (it reads only the top-level <project>/*.jsonl). Fan-out spend is
- * therefore understated.
+ * SUBAGENTS ARE COUNTED. Claude Code writes each subagent's transcript to
+ * <project>/<session>/subagents/agent-<id>.jsonl (workflow agents one level deeper, under
+ * subagents/workflows/<wf>/), with a sibling agent-<id>.meta.json naming its agentType. Every
+ * message is counted once, by message.id, wherever it was written. `--by agent` groups by agent
+ * type (the main session as `main`, `unknown` when no meta file names one) and shows each group's
+ * measured agent time: the sum, over its agents' transcripts, of first-to-last line.
  *
- *   node token-usage.js [--days N] [--by project|model|day] [--json]
+ *   node token-usage.js [--days N] [--by project|model|day|agent] [--root DIR] [--json]
  */
 
 const fs = require('fs');
 const path = require('path');
 const os = require('os');
 
-const ROOT = path.join(os.homedir(), '.claude', 'projects');
-const argv = process.argv.slice(2);
-const arg = (f, d) => { const i = argv.indexOf(f); return i === -1 ? d : argv[i + 1]; };
-const DAYS = Number(arg('--days', 7));
-const BY = arg('--by', 'project');
-const AS_JSON = argv.includes('--json');
+const PRICES_FILE = path.join(__dirname, '..', 'lib', 'model-prices.json');
+const MAX_FILES = 100000;
 
-const since = Date.now() - DAYS * 86400_000;
 const blank = () => ({ output: 0, input: 0, cacheCreate: 0, cacheRead: 0, msgs: 0 });
 
 /**
@@ -63,9 +64,10 @@ const add = (a, u) => {
 };
 
 /** Which bucket a row belongs to. Pure, so the grouping is testable without a filesystem. */
-function groupKey(by, { dir = '', model = '', ts = 0 }) {
+function groupKey(by, { dir = '', model = '', ts = 0, agentType = '' }) {
   if (by === 'model') return model || 'unknown';
   if (by === 'day') return new Date(ts).toISOString().slice(0, 10);
+  if (by === 'agent') return agentType || 'unknown';
   return dir.replace(/^-Users-[a-z]+-/, '').replace(/-/g, '/');
 }
 
@@ -75,9 +77,11 @@ function groupKey(by, { dir = '', model = '', ts = 0 }) {
  * last one seen wins and it is counted once. A row with no id is always counted. The `since`
  * filter runs first so an out-of-window line never replaces an in-window one.
  */
-function aggregate(rows, by, since) {
+function aggregate(rows, by, since, prices) {
   const groups = {};
   const total = blank();
+  const extra = {};
+  const totalExtra = blankExtra();
   const byId = new Map();
   let anon = 0;
   for (const r of rows || []) {
@@ -89,67 +93,195 @@ function aggregate(rows, by, since) {
     const k = groupKey(by, r);
     add((groups[k] = groups[k] || blank()), r.usage);
     add(total, r.usage);
+    const e = (extra[k] = extra[k] || blankExtra());
+    const usd = usdOf(prices, r.model, r.usage);
+    for (const x of [e, totalExtra]) { if (usd === null) x.unpriced += 1; else x.usd += usd; }
   }
-  return { groups, total };
+  return { groups, total, extra, totalExtra };
 }
 
-module.exports = { aggregate, groupKey, blank, add };
+/** Per-group figures kept apart from the token classes, so blank() and add() keep their shape. */
+const blankExtra = () => ({ usd: 0, unpriced: 0, durationMs: 0 });
+
+/**
+ * The price row for a model: the exact id, or the id followed by -YYYYMMDD. Pure. null = unpriced
+ * (including `<synthetic>` and a missing model).
+ */
+function priceRow(prices, model) {
+  const models = prices && prices.models;
+  if (!models || typeof model !== 'string' || !model) return null;
+  const own = (k) => (Object.prototype.hasOwnProperty.call(models, k) ? models[k] : null);
+  return own(model) || own(model.replace(/-\d{8}$/, ''));
+}
+
+/**
+ * USD estimate of ONE message's usage, or null when its model has no price. The long-context row
+ * applies when input + cache-create + cache-read exceed its threshold; cache writes are split by
+ * `cache_creation.ephemeral_5m/1h` when the block has it, else all counted as 5-minute.
+ */
+function usdOf(prices, model, u) {
+  let r = priceRow(prices, model);
+  if (!r || !u) return null;
+  const inp = u.input_tokens || 0;
+  const cw = u.cache_creation_input_tokens || 0;
+  const cr = u.cache_read_input_tokens || 0;
+  if (r.long_context && inp + cw + cr > r.long_context.threshold_prompt_tokens) r = r.long_context;
+  let w1 = 0;
+  let w5 = cw;
+  const split = u.cache_creation;
+  if (split && typeof split === 'object') {
+    w1 = split.ephemeral_1h_input_tokens || 0;
+    w5 = (split.ephemeral_5m_input_tokens || 0) + Math.max(0, cw - w1 - (split.ephemeral_5m_input_tokens || 0));
+  }
+  return (inp * r.input + w5 * r.cache_write_5m + w1 * r.cache_write_1h + cr * r.cache_read + (u.output_tokens || 0) * r.output) / 1e6;
+}
+
+/** The agent type of a subagent transcript: the sibling meta file's agentType, else `unknown`. */
+function agentTypeOf(file) {
+  try {
+    const meta = JSON.parse(fs.readFileSync(file.replace(/\.jsonl$/, '.meta.json'), 'utf-8'));
+    return typeof meta.agentType === 'string' && meta.agentType ? meta.agentType : 'unknown';
+  } catch { return 'unknown'; }
+}
+
+/** agent-*.jsonl files under dir, recursively (workflow agents live in subagents/workflows/<wf>/). */
+function subagentFiles(dir, out = [], depth = 0) {
+  if (depth > 6 || out.length >= MAX_FILES) return out;
+  let ents;
+  try { ents = fs.readdirSync(dir, { withFileTypes: true }); } catch { return out; }
+  for (const e of ents) {
+    const full = path.join(dir, e.name);
+    if (e.isDirectory()) subagentFiles(full, out, depth + 1);
+    else if (e.isFile() && /^agent-[A-Za-z0-9_-]+\.jsonl$/.test(e.name)) out.push(full);
+  }
+  return out;
+}
+
+/**
+ * Reads one transcript: pushes its usage rows (in window) onto `rows` and returns the span, in ms,
+ * from its first to its last timestamped line in the window (0 when fewer than two).
+ */
+function readFile(fp, dir, agentType, since, rows) {
+  let raw;
+  try { raw = fs.readFileSync(fp, 'utf-8'); } catch { return null; }
+  let lo = Infinity;
+  let hi = -Infinity;
+  for (const line of raw.split('\n')) {
+    if (!line) continue;
+    const at = line.indexOf('"timestamp":"');
+    if (at !== -1) {
+      const t = Date.parse(line.slice(at + 13, at + 37));
+      if (Number.isFinite(t) && t >= since) { if (t < lo) lo = t; if (t > hi) hi = t; }
+    }
+    if (line.indexOf('"usage"') === -1) continue;   // avoid parsing every row
+    let d;
+    try { d = JSON.parse(line); } catch { continue; }
+    const u = (d.message || {}).usage;
+    if (!u) continue;
+    const ts = Date.parse(d.timestamp || '');
+    if (!Number.isFinite(ts) || ts < since) continue;
+    const m = d.message || {};
+    rows.push({ usage: u, id: m.id, dir, model: m.model, ts, agentType });
+  }
+  return hi > lo ? hi - lo : 0;
+}
+
+/**
+ * Scans a projects directory: each project's top-level session files (agent type `main`) and the
+ * subagent transcripts under <session>/subagents/. A file untouched since the window is skipped.
+ * @returns {{rows: object[], durations: {agentType: string, dir: string, ms: number}[], files: number, skipped: number}}
+ */
+function scanRoot(root, since) {
+  const rows = [];
+  const durations = [];
+  let files = 0;
+  let skipped = 0;
+  const one = (fp, dir, agentType) => {
+    try { if (fs.statSync(fp).mtimeMs < since) { skipped++; return; } } catch { return; }   // cheap pre-filter
+    files++;
+    const ms = readFile(fp, dir, agentType, since, rows);
+    if (ms !== null) durations.push({ agentType, dir, ms });
+  };
+  for (const dir of fs.existsSync(root) ? fs.readdirSync(root) : []) {
+    const full = path.join(root, dir);
+    let ents;
+    try { ents = fs.readdirSync(full, { withFileTypes: true }); } catch { continue; }
+    for (const e of ents) {
+      const fp = path.join(full, e.name);
+      if (e.isFile() && e.name.endsWith('.jsonl')) one(fp, dir, 'main');
+      else if (e.isDirectory()) {
+        for (const sf of subagentFiles(path.join(fp, 'subagents'))) one(sf, dir, agentTypeOf(sf));
+      }
+    }
+  }
+  return { rows, durations, files, skipped };
+}
+
+module.exports = { aggregate, groupKey, blank, add, usdOf, priceRow, agentTypeOf, subagentFiles, scanRoot, loadPrices };
 
 // Everything below is the CLI. Guarded so `require()` gets the pure functions only --
 // a top-level `return` here is valid in CommonJS but Babel (and therefore jest) rejects it.
 if (require.main === module) main();
 
-function main() {
-
-const allRows = [];
-let files = 0, skipped = 0;
-
-for (const dir of fs.existsSync(ROOT) ? fs.readdirSync(ROOT) : []) {
-  const full = path.join(ROOT, dir);
-  let entries;
-  try { entries = fs.readdirSync(full).filter((f) => f.endsWith('.jsonl')); } catch { continue; }
-  for (const file of entries) {
-    const fp = path.join(full, file);
-    // Cheap pre-filter: a transcript untouched since the window cannot contain rows in it.
-    try { if (fs.statSync(fp).mtimeMs < since) { skipped++; continue; } } catch { continue; }
-    files++;
-    let raw;
-    try { raw = fs.readFileSync(fp, 'utf-8'); } catch { continue; }
-    for (const line of raw.split('\n')) {
-      if (!line || line.indexOf('"usage"') === -1) continue;   // avoid parsing every row
-      let d;
-      try { d = JSON.parse(line); } catch { continue; }
-      const u = (d.message || {}).usage;
-      if (!u) continue;
-      const ts = Date.parse(d.timestamp || '');
-      if (!Number.isFinite(ts) || ts < since) continue;
-      const m = d.message || {};
-      allRows.push({ usage: u, id: m.id, dir, model: m.model, ts });
-    }
-  }
+function loadPrices(file = PRICES_FILE) {
+  try { return JSON.parse(fs.readFileSync(file, 'utf-8')); } catch { return null; }
 }
 
-const { groups, total } = aggregate(allRows, BY, since);
+function main() {
+const argv = process.argv.slice(2);
+const arg = (f, d) => { const i = argv.indexOf(f); return i === -1 ? d : argv[i + 1]; };
+const DAYS = Number(arg('--days', 7));
+const BY = arg('--by', 'project');
+const ROOT = arg('--root', path.join(os.homedir(), '.claude', 'projects'));
+const AS_JSON = argv.includes('--json');
+const since = Date.now() - DAYS * 86400_000;
+
+const prices = loadPrices();
+const { rows: allRows, durations, files, skipped } = scanRoot(ROOT, since);
+const { groups, total, extra, totalExtra } = aggregate(allRows, BY, since, prices);
+// Agent time is meaningful per agent type and per project; for model and day a transcript spans several groups.
+if (BY === 'agent' || BY === 'project') {
+  for (const d of durations) {
+    const k = BY === 'agent' ? d.agentType : groupKey('project', { dir: d.dir });
+    if (extra[k]) extra[k].durationMs += d.ms;
+  }
+}
+const round = (x) => Math.round(x * 1e6) / 1e6;
+const tablePart = prices ? { source: prices.source, as_of: prices.as_of, note: prices.note } : null;
 
 if (AS_JSON) {
-  console.log(JSON.stringify({ days: DAYS, by: BY, total, groups }, null, 2));
+  const out = {};
+  for (const [k, v] of Object.entries(groups)) {
+    out[k] = { ...v, usdEstimate: round(extra[k].usd), unpriced: extra[k].unpriced };
+    if (BY === 'agent') out[k].durationMs = extra[k].durationMs;
+  }
+  console.log(JSON.stringify({
+    days: DAYS, by: BY, priceTable: tablePart,
+    total: { ...total, usdEstimate: round(totalExtra.usd), unpriced: totalExtra.unpriced }, groups: out,
+  }, null, 2));
   process.exit(0);
 }
 
 const M = (n) => (n / 1e6).toFixed(1) + 'M';
+const est = (x) => `$${x.toFixed(2)} (estimate)`;
+const dur = (ms) => (ms >= 3600e3 ? (ms / 3600e3).toFixed(1) + 'h' : (ms / 60e3).toFixed(1) + 'm');
+const withTime = BY === 'agent';
 const rows = Object.entries(groups).sort((a, b) => b[1].output - a[1].output);
 const w = Math.min(46, Math.max(12, ...rows.map(([k]) => k.length)));
+const U = 20;
 
 console.log(`\nToken usage — last ${DAYS} day(s), grouped by ${BY}`);
-console.log(`${files} transcript(s) in window, ${skipped} skipped as older\n`);
-console.log(`${'GROUP'.padEnd(w)}  ${'OUTPUT'.padStart(8)}  ${'INPUT'.padStart(8)}  ${'CACHE-WR'.padStart(8)}  ${'CACHE-RD'.padStart(9)}  ${'MSGS'.padStart(7)}`);
-console.log('-'.repeat(w + 50));
+console.log(`${files} transcript(s) in window, ${skipped} skipped as older (main sessions and subagents)\n`);
+console.log(`${'GROUP'.padEnd(w)}  ${'OUTPUT'.padStart(8)}  ${'INPUT'.padStart(8)}  ${'CACHE-WR'.padStart(8)}  ${'CACHE-RD'.padStart(9)}  ${'MSGS'.padStart(7)}  ${'USD (estimate)'.padStart(U)}${withTime ? '  ' + 'AGENT TIME'.padStart(10) : ''}`);
+console.log('-'.repeat(w + 50 + U + 2 + (withTime ? 12 : 0)));
 for (const [k, v] of rows) {
-  console.log(`${k.slice(0, w).padEnd(w)}  ${M(v.output).padStart(8)}  ${M(v.input).padStart(8)}  ${M(v.cacheCreate).padStart(8)}  ${M(v.cacheRead).padStart(9)}  ${String(v.msgs).padStart(7)}`);
+  console.log(`${k.slice(0, w).padEnd(w)}  ${M(v.output).padStart(8)}  ${M(v.input).padStart(8)}  ${M(v.cacheCreate).padStart(8)}  ${M(v.cacheRead).padStart(9)}  ${String(v.msgs).padStart(7)}  ${est(extra[k].usd).padStart(U)}${withTime ? '  ' + dur(extra[k].durationMs).padStart(10) : ''}`);
 }
-console.log('-'.repeat(w + 50));
-console.log(`${'TOTAL'.padEnd(w)}  ${M(total.output).padStart(8)}  ${M(total.input).padStart(8)}  ${M(total.cacheCreate).padStart(8)}  ${M(total.cacheRead).padStart(9)}  ${String(total.msgs).padStart(7)}`);
+console.log('-'.repeat(w + 50 + U + 2 + (withTime ? 12 : 0)));
+console.log(`${'TOTAL'.padEnd(w)}  ${M(total.output).padStart(8)}  ${M(total.input).padStart(8)}  ${M(total.cacheCreate).padStart(8)}  ${M(total.cacheRead).padStart(9)}  ${String(total.msgs).padStart(7)}  ${est(totalExtra.usd).padStart(U)}`);
 console.log(`\nOUTPUT is the one to watch — roughly 5x input per token on every published rate card.`);
 console.log(`CACHE-RD is heavily discounted; a big number there means long sessions, not big spend.`);
-console.log(`No dollar figures: rates vary by model and tier and change. Multiply by your own.\n`);
+console.log(`The dollar figures are an estimate of API list price from ${prices ? `model-prices.json (${prices.source}, read ${prices.as_of})` : 'NO PRICE TABLE (model-prices.json unreadable)'}; on a subscription plan they are not what was paid.`);
+if (totalExtra.unpriced) console.log(`${totalExtra.unpriced} message(s) have no price row for their model: counted in the tokens, adding nothing to the estimate.`);
+console.log('');
 }

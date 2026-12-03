@@ -6,8 +6,15 @@ const { spawnSync } = require('child_process');
 const { buildTrace, collect, writeRunTrace } = require('./run-trace-writer');
 const { expectSameForm } = require('../../../test/helpers/sunstone-form');
 const { loadPinnedRunTrace } = require('../../../test/helpers/sunstone-run-trace-reference');
+const { loadPinnedParseAgentStats } = require('../../../test/helpers/sunstone-agent-stats-reference');
 
 const SAMPLE = path.resolve(__dirname, '../../../test/fixtures/sunstone/conformance-samples/trace-run-sample-1.jsonl');
+const CAPTURED_TRACE = path.resolve(__dirname, '../../../test/fixtures/sunstone/capture/out-run/trace-run1.jsonl');
+const SAMPLES = path.resolve(__dirname, '../../../test/fixtures/subagent-transcripts/sess-sample-1/subagents');
+const S1 = path.join(SAMPLES, 'agent-a1111111111111111.jsonl');
+const S3 = path.join(SAMPLES, 'agent-a3333333333333333.jsonl');
+const WF = path.join(SAMPLES, 'workflows/wf-sample/agent-a2222222222222222.jsonl');
+const MISSING = path.join(SAMPLES, 'agent-a9999999999999999.jsonl');
 const SUMMARY = path.resolve(__dirname, '../scripts/run-trace-summary.js');
 const SID = 'sess-1';
 const RUN = {
@@ -38,12 +45,17 @@ function mkProject(opts = {}) {
   }));
   // feature ledger (rotated half in .1, rest in the live file)
   fs.writeFileSync(path.join(st, 'feat', 'dispatch.jsonl.1'), [
-    ledger('start', '10:01:00', 'a1'), ledger('stop', '10:05:00', 'a1', { label: 'task:TRD-001' }), // failed attempt
+    ledger('start', '10:01:00', 'a1'), ledger('stop', '10:05:00', 'a1', { label: 'task:TRD-001', agent_transcript_path: MISSING }), // failed attempt, transcript gone
   ].join('\n') + '\n');
   fs.writeFileSync(path.join(st, 'feat', 'dispatch.jsonl'), [
-    ledger('start', '10:06:00', 'a2'), ledger('stop', '10:12:00', 'a2', { label: 'task:TRD-001' }), // retry
+    ledger('start', '10:06:00', 'a2'), ledger('stop', '10:12:00', 'a2', { label: 'task:TRD-001', agent_transcript_path: S1 }), // retry; every sample line is later than this stop row
     ledger('start', '10:07:00', 'a3'), ledger('stop', '10:11:00', 'a3', { label: 'task:TRD-002' }),
-    ledger('start', '10:13:00', 'g1'), ledger('stop', '10:18:00', 'g1', { label: 'gate:phase-gate' }),
+    ledger('start', '10:13:00', 'g1'), ledger('stop', '10:18:00', 'g1', { label: 'gate:phase-gate', agent_transcript_path: S1 }),
+    // resumed agent: an earlier stop row, then a later one with the transcript having lines after the first
+    ledger('start', '10:50:00', 'b1'), ledger('stop', '10:55:00', 'b1', { agent_transcript_path: WF }),
+    ledger('stop', '11:46:00', 'b1', { agent_transcript_path: S1 }),
+    ledger('start', '10:51:00', 'b2'), JSON.stringify({ ts: '2026-12-03T11:41:51.500Z', event: 'stop', agent_id: 'b2', agent_type: 'backend-implementer', session_id: SID, agent_transcript_path: S3 }),
+    ledger('start', '10:52:00', 'b3'), ledger('stop', '10:53:00', 'b3', { agent_transcript_path: WF }),
     ledger('start', '10:30:00', 'a4'), // phase-2 task, no stop row
     JSON.stringify({ ts: T('10:08:00'), event: 'start', agent_id: 'x1', agent_type: 'other', session_id: 'other-session' }),
     JSON.stringify({ ts: T('10:09:00'), event: 'stop', agent_id: 'x1', agent_type: 'other', session_id: 'other-session', label: 'task:TRD-001' }),
@@ -98,7 +110,8 @@ describe('run-trace-writer', () => {
     expect(res.written).toBe(true);
     expectSameForm(emptyAttrs(text), emptyAttrs(fs.readFileSync(SAMPLE, 'utf8')));
     for (const r of parse(text)) {
-      expect(Object.values(r.attrs).every((v) => typeof v === 'string')).toBe(true);
+      // span_end attrs hold figures (integers, null) on agent spans; span_start attrs are all strings
+      if (r.type === 'span_start') expect(Object.values(r.attrs).every((v) => typeof v === 'string')).toBe(true);
       expect(r.span_id).toMatch(/^[0-9a-f]{12}$/);
     }
     expect(fs.readFileSync(path.join(path.dirname(path.dirname(tracePath(written().root))), '.gitignore'), 'utf8')).toBe('*\n');
@@ -147,6 +160,124 @@ describe('run-trace-writer', () => {
     expect(ids).not.toContain('old1');
     // phase-2 task with no stop row has no label, so no phase: nothing invents a phase 2
     expect(byName('phase').map((s) => s.attrs.phase)).toEqual(['1']);
+  });
+
+  describe('agent figures on span ends', () => {
+    const CANON = ['state', 'last_message_ts', 'tool_calls', 'tool_calls_reason', 'turns', 'turns_reason', 'retries', 'retries_reason',
+      'rate_limits', 'rate_limits_reason', 'effort', 'effort_reason', 'model', 'model_reason'];
+    const UNREADABLE = 'the subagent transcript could not be read';
+    const NOPATH = 'the dispatch ledger recorded no transcript path for this agent';
+    const RETRIES = 'Claude Code records no retry count for a subagent';
+    const NOCALL = 'the subagent made no completed API call';
+    // every measured figure null with one reason, as for a transcript that cannot be used
+    const nulls = (ts, why) => ({
+      state: 'arrived', last_message_ts: ts,
+      tool_calls: null, tool_calls_reason: why, turns: null, turns_reason: why,
+      retries: null, retries_reason: RETRIES, rate_limits: null, rate_limits_reason: why,
+      effort: null, effort_reason: why, model: null, model_reason: why,
+    });
+    const byAgent = (spans, id) => spans.find((s) => s.attrs.agent_id === id);
+
+    test('every agent span end carries Sunstone attrs with literal hand-counted figures', () => {
+      const spans = spansOf(written().text);
+      // a1: its transcript is gone; a3: its stop row names none
+      expect(byAgent(spans, 'a1').end.attrs).toEqual(nulls(T('10:05:00'), UNREADABLE));
+      expect(byAgent(spans, 'a3').end.attrs).toEqual(nulls(T('10:11:00'), NOPATH));
+      expect(byAgent(spans, 's1').end.attrs).toEqual(nulls(T('10:15:00'), NOPATH));
+      // a2: the sample's 38 lines are all later than this stop row (10:12): nothing counted, and
+      // last_message_ts falls back to the stop row's time
+      expect(byAgent(spans, 'a2').end.attrs).toEqual({
+        state: 'arrived', last_message_ts: T('10:12:00'),
+        tool_calls: 0, turns: 0, retries: null, retries_reason: RETRIES, rate_limits: 0,
+        effort: null, effort_reason: NOCALL, model: null, model_reason: NOCALL,
+      });
+      // b1 was resumed: its last stop row (11:46:00) bounds the sample, which has lines up to 11:47:39;
+      // 14 of its 15 messages fall in, each with one tool call
+      expect(byAgent(spans, 'b1').end.attrs).toEqual({
+        state: 'arrived', last_message_ts: '2026-12-03T11:45:53.456Z',
+        tool_calls: 14, turns: 14, retries: null, retries_reason: RETRIES, rate_limits: 0,
+        effort: 'medium', model: 'claude-sonnet-5-5',
+      });
+      // b2: stop row 11:41:51.500 admits the 429 (50.100) and the 403 (51.200), not the second 429 (52.300)
+      expect(byAgent(spans, 'b2').end.attrs).toEqual({
+        state: 'arrived', last_message_ts: '2026-12-03T11:41:51.200Z',
+        tool_calls: 6, turns: 6, retries: null, retries_reason: RETRIES, rate_limits: 1,
+        effort: 'medium', model: 'claude-sonnet-5-5',
+      });
+      // b3: a workflow agent's transcript holding one 429 and no turn
+      expect(byAgent(spans, 'b3').end.attrs).toEqual({
+        state: 'arrived', last_message_ts: '2026-11-29T05:35:55.227Z',
+        tool_calls: 0, turns: 0, retries: null, retries_reason: RETRIES, rate_limits: 1,
+        effort: null, effort_reason: NOCALL, model: null, model_reason: NOCALL,
+      });
+    });
+
+    test("keys are in Sunstone's order, last_message_ts never follows the span end, no reason key", () => {
+      const spans = spansOf(written().text);
+      const agentSpans = spans.filter((s) => s.kind === 'agent' && s.end);
+      expect(agentSpans).toHaveLength(7); // a1 a2 a3 b1 b2 b3 s1
+      for (const s of agentSpans) {
+        const keys = Object.keys(s.end.attrs);
+        expect(keys).toEqual(CANON.filter((k) => keys.includes(k)));
+        expect(Date.parse(s.end.attrs.last_message_ts)).toBeLessThanOrEqual(Date.parse(s.end.end_ts));
+        expect(s.end.attrs).not.toHaveProperty('reason');
+        expect(s.end.status).toBe('ok');
+        expect(s.end.attrs.retries).toBeNull();
+      }
+    });
+
+    test('a span with no stop row has no end; gate, phase, root and wait ends keep attrs {}', () => {
+      const spans = spansOf(written().text);
+      expect(byAgent(spans, 'a4').end).toBeNull();
+      for (const s of spans.filter((x) => x.kind !== 'agent' && x.end)) expect(s.end.attrs).toEqual({});
+      expect(spans.find((s) => s.name === 'gate').end.attrs).toEqual({});
+    });
+
+    test("the figures pass Sunstone's own parseAgentStats unchanged, and an agent end matches the captured form", () => {
+      const parseAgentStats = loadPinnedParseAgentStats();
+      const { text } = written();
+      const spans = spansOf(text);
+      const raw = {};
+      for (const s of spans.filter((x) => x.kind === 'agent' && x.end)) {
+        const { state, last_message_ts, ...figures } = s.end.attrs; // eslint-disable-line no-unused-vars
+        raw[s.attrs.agent_id + '@' + s.span_id] = figures;
+      }
+      const res = parseAgentStats(raw);
+      expect(res.ok).toBe(true);
+      for (const [k, v] of Object.entries(raw)) expect(Object.entries(res.stats.get(k))).toEqual(Object.entries(v));
+
+      // the captured 7c8f722ac433 line: envelope (keys, order, types) identical; attrs compared by shape
+      const captured = fs.readFileSync(CAPTURED_TRACE, 'utf8').trim().split('\n')
+        .find((l) => JSON.parse(l).span_id === '7c8f722ac433' && JSON.parse(l).type === 'span_end');
+      const ours = text.trim().split('\n').find((l) => { const o = JSON.parse(l); return o.type === 'span_end' && o.span_id === byAgent(spans, 'a1').span_id; });
+      const strip = (l) => { const o = JSON.parse(l); return [JSON.stringify({ ...o, attrs: {} }) + '\n', o.attrs]; };
+      const [capEnv, capAttrs] = strip(captured);
+      const [ourEnv, ourAttrs] = strip(ours);
+      expectSameForm(ourEnv, capEnv);
+      for (const [k, v] of Object.entries(ourAttrs)) {
+        expect(typeof v === 'string' || Number.isInteger(v) || v === null).toBe(true);
+        if (k.endsWith('_reason')) expect(typeof v).toBe('string');
+      }
+      expect(Object.keys(capAttrs).slice(0, 2)).toEqual(Object.keys(ourAttrs).slice(0, 2));
+      expect(typeof ourAttrs.last_message_ts).toBe(typeof capAttrs.last_message_ts);
+    });
+
+    test('a transcript is read once per agent, only for the last stop row of an agent in the run', () => {
+      const p = mkProject();
+      process.env.CLAUDE_CONFIG_DIR = p.cfg;
+      const rec = collect(p.root, RUN);
+      expect(Object.keys(rec.agentStats).sort()).toEqual(['a1', 'a2', 'a3', 'b1', 'b2', 'b3', 's1']); // not g1, x1, old1
+      expect(rec.agentStats.b1.measure).toMatchObject({ turns: 14 });
+    });
+
+    test('mirrors: .claude/lib copies are byte-identical, packages/full/lib/agent-stats.js is a symlink', () => {
+      const root = path.resolve(__dirname, '../../..');
+      for (const f of ['run-trace-writer.js', 'agent-stats.js']) {
+        expect(fs.readFileSync(path.join(root, '.claude/lib', f), 'utf8')).toBe(fs.readFileSync(path.join(root, 'packages/core/lib', f), 'utf8'));
+      }
+      expect(fs.readlinkSync(path.join(root, 'packages/full/lib/agent-stats.js'))).toBe('../../core/lib/agent-stats.js');
+      expect(fs.readlinkSync(path.join(root, 'packages/full/lib/run-trace-writer.js'))).toBe('../../core/lib/run-trace-writer.js');
+    });
   });
 
   test('a phase with a stopped task but no in-run checkpoint is unfinished; lines are in time order', () => {
