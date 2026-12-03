@@ -1,0 +1,127 @@
+{
+  "ok": true,
+  "runCount": 6,
+  "prCount": 4,
+  "strata": [
+    {
+      "id": "medium/first",
+      "tier": "medium",
+      "round": "first",
+      "required": true,
+      "runs": 1,
+      "prs": 1,
+      "runsWithoutWall": 0,
+      "medianMin": 66,
+      "p75Min": 66,
+      "reason": null
+    },
+    {
+      "id": "high/first",
+      "tier": "high",
+      "round": "first",
+      "required": true,
+      "runs": 3,
+      "prs": 3,
+      "runsWithoutWall": 0,
+      "medianMin": 55,
+      "p75Min": 82,
+      "reason": null
+    },
+    {
+      "id": "high/re-review",
+      "tier": "high",
+      "round": "re-review",
+      "required": true,
+      "runs": 1,
+      "prs": 1,
+      "runsWithoutWall": 1,
+      "medianMin": 70,
+      "p75Min": 70,
+      "reason": null
+    }
+  ],
+  "tiers": [
+    {
+      "tier": "medium",
+      "prs": 1,
+      "gateRunsPerPr": {
+        "prs": 1,
+        "prsWithoutFigure": 0,
+        "total": 3,
+        "median": 3,
+        "p75": 3
+      },
+      "reviewChainsPerPr": {
+        "prs": 1,
+        "prsWithoutFigure": 0,
+        "total": 1,
+        "median": 1,
+        "p75": 1
+      }
+    },
+    {
+      "tier": "high",
+      "prs": 3,
+      "gateRunsPerPr": {
+        "prs": 3,
+        "prsWithoutFigure": 0,
+        "total": 7,
+        "median": 2,
+        "p75": 4
+      },
+      "reviewChainsPerPr": {
+        "prs": 3,
+        "prsWithoutFigure": 0,
+        "total": 6,
+        "median": 1,
+        "p75": 4
+      }
+    }
+  ],
+  "perPr": [
+    {
+      "pr": 225,
+      "tier": "medium",
+      "runs": [
+        "pr225-first"
+      ],
+      "reviewChains": 1,
+      "gateRuns": 3,
+      "wallMinTotal": 66
+    },
+    {
+      "pr": 228,
+      "tier": "high",
+      "runs": [
+        "pr228-first"
+      ],
+      "reviewChains": 1,
+      "gateRuns": 1,
+      "wallMinTotal": 39
+    },
+    {
+      "pr": 229,
+      "tier": "high",
+      "runs": [
+        "pr229-first"
+      ],
+      "reviewChains": 1,
+      "gateRuns": 2,
+      "wallMinTotal": 55
+    },
+    {
+      "pr": 233,
+      "tier": "high",
+      "runs": [
+        "pr233-first",
+        "pr233-rereview-1",
+        "pr233-rereview-2"
+      ],
+      "reviewChains": 4,
+      "gateRuns": 4,
+      "wallMinTotal": null,
+      "wallMinTotalReason": "1 of 3 runs without a wall time (pr233-rereview-2): the PR's total is not stated"
+    }
+  ],
+  "excluded": []
+}

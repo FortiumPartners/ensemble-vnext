@@ -1,0 +1,31 @@
+{
+  "usage": {
+    "command": [
+      {
+        "name": "create-prd",
+        "count": 1
+      }
+    ],
+    "skill": [
+      {
+        "name": "jest",
+        "count": 1
+      }
+    ],
+    "agent": [
+      {
+        "name": "backend-developer",
+        "count": 2
+      }
+    ]
+  },
+  "zeroUse": {
+    "command": [],
+    "skill": [
+      "pytest"
+    ],
+    "agent": [
+      "frontend-developer"
+    ]
+  }
+}

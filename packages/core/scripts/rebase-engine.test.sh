@@ -701,6 +701,16 @@ del d['permissions']['allow']"
     [ "$(_res "$TEST_DIR/out" "sorted(d['settings']['added'])")" = "['\$schema', 'permissions.allow']" ]
 }
 
+@test "sunstoneMetrics: absent before a rebase reads false after; an owner's true survives" {
+    _make_target
+    _edit "d['ensemble'].pop('sunstoneMetrics', None)"
+    _rebase
+    [ "$(_sget "d['ensemble']['sunstoneMetrics']")" = "False" ]
+    _edit "d['ensemble']['sunstoneMetrics'] = True"
+    _rebase
+    [ "$(_sget "d['ensemble']['sunstoneMetrics']")" = "True" ]
+}
+
 @test "settings conflict: hooks set to a list writes nothing; a valid hooks with a user registration is written" {
     _make_target
     _edit "d['hooks'] = ['not', 'an', 'object']

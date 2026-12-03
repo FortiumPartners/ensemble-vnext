@@ -1,0 +1,1 @@
+{"findings":[{"locationOrLink":"src/a.js:3","severity":"important","failureMode":"the loop reads past the end of the list","disposition":"fix","evidence":"src/a.js line 3 indexes list[list.length]","originalTextOrLink":"src/a.js:3"}],"pathsReviewed":["src/a.js"]}
