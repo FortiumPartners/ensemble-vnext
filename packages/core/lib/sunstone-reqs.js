@@ -13,7 +13,8 @@
  * This file reproduces behaviour of these Sunstone files at commit c9a147fe, and they were
  * modified here (inputs read from this framework's TRD table, implement.json and audit index;
  * the REQ-NNN id filter dropped; self-tested tasks join the test index; the primary-test rule
- * prefers a self-tested task; the declared requirements, Objectives included, are the
+ * prefers a self-tested task; a task with no test of its own counts, as its tests, the tasks that directly
+ * depend on it and touch a test file (requirementStatus only); the declared requirements, Objectives included, are the
  * requirement universe of both outputs; `npx --no-install`, `--` and a timeout on the
  * test run):
  *   packages/development/lib/trd-checks.js                 (pct, requirementStatus)
@@ -345,6 +346,12 @@ function requirementStatus(inputs) {
       if (isTestTask(t.id)) testIds.add(t.id);
       else if (exists.has(`${t.id}-TEST`)) testIds.add(`${t.id}-TEST`);
       else if (isSelfTested(inputs, t.id)) testIds.add(t.id);
+      else {
+        // No test of its own: the tests sit in a task that directly depends on it and touches a test file.
+        for (const d of tasks) {
+          if ((d.dependencies || []).includes(t.id) && touchesOf(inputs, d.id).some((p) => TEST_FILE_RE.test(p))) testIds.add(d.id);
+        }
+      }
     }
     const tests = [...testIds].sort().map((id) => ({ id, state: stateOf(inputs, id) }));
     let status;
