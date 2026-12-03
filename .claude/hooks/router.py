@@ -373,6 +373,37 @@ def _is_framework_owned_command(command: object, cwd: str) -> bool:
     return "notify-complete.sh" in content
 
 
+def log_command_start(cwd: str, session_id: str, command: str, prompt: str) -> None:
+    """Hand a framework command's start to the Node run-log entry on stdin.
+
+    The router does not log itself (see the persistent-command-run-log TRD):
+    `command-log.js` owns redaction, rotation and the open-run pointer. Skipped
+    when the script is absent. Output is captured so the hook's stdout is never
+    touched; the 3s timeout stays inside the hook's 10s budget. Never raises.
+    """
+    try:
+        root = os.path.abspath(cwd) if cwd else os.getcwd()
+        script = os.path.join(root, ".claude", "hooks", "command-log.js")
+        if not os.path.isfile(script):
+            return
+        parts = prompt.strip().split(None, 1)
+        payload = {
+            "cwd": root,
+            "session_id": session_id,
+            "command": command,
+            "arguments": parts[1].strip() if len(parts) > 1 else "",
+        }
+        subprocess.run(
+            ["node", script, "start"],
+            input=json.dumps(payload),
+            capture_output=True,
+            text=True,
+            timeout=3,
+        )
+    except Exception:
+        pass
+
+
 def _parse_iso_ts(ts: object):
     """Parse an ISO-8601 timestamp, accepting both `Z` and `+00:00` suffixes.
 
@@ -820,7 +851,10 @@ def resolve_marker_fields(prompt: str, cwd: str, raw_session_id: object) -> tupl
         if feature:
             state_record["feature"] = feature
         path = command_run_state_path(cwd, session_id)
-        if write_command_run_state(path, state_record):
+        wrote = write_command_run_state(path, state_record)
+        # Logged whether or not the state write succeeded; never alters the result.
+        log_command_start(cwd, session_id, command, prompt)
+        if wrote:
             return "active", command, feature, session_marker
         return "unknown", None, None, session_marker
 

@@ -105,5 +105,12 @@ test/.env
 # (docs/TRD/autonomy-judge-command-scope.md OQ-2), so it must not be tracked.
 .trd-state/_command-runs/
 
+# Persistent command run log (written by command-log.js on router start, command
+# completion and SessionEnd): an append-only local history of framework command
+# runs, rotated at 5 MiB to _command-log.1.jsonl. The open-run pointer dir holds
+# one tiny file per live session. Local operational state, never tracked.
+.trd-state/_command-log*.jsonl
+.trd-state/_command-log-open/
+
 # /audit-docs run working files (per-run assembly and batch results; never committed)
 .trd-state/_docs-audit/work/

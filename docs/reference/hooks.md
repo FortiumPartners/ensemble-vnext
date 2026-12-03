@@ -50,7 +50,7 @@ survives. What it does is in §6.4.
 
 | Hook | Event (order) | Type | Timeout | Can block? | Reads | Writes | Puts into model context |
 |---|---|---|---|---|---|---|---|
-| `router.py` | UserPromptSubmit (1) | command | 10 s | no | the prompt, `cwd`, `session_id`; `.trd-state/_command-runs/<session>.json`; `current.json`; `<feature>/closed.json` and `implement.json`; on a stale `active` record for a framework-owned command, a tail of `dispatch.jsonl`/`_dispatch.jsonl` | `_command-runs/<session>.json` = `active`, only on a slash-command prompt | the `ENSEMBLE_COMMAND` marker line (the run-state signal the Stop judge reads) on every qualifying prompt; on non-slash prompts only, the orientation hint, plus the in-flight addendum when a feature is unfinished. All three are described in §5 |
+| `router.py` | UserPromptSubmit (1) | command | 10 s | no | the prompt, `cwd`, `session_id`; `.trd-state/_command-runs/<session>.json`; `current.json`; `<feature>/closed.json` and `implement.json`; on a stale `active` record for a framework-owned command, a tail of `dispatch.jsonl`/`_dispatch.jsonl` | `_command-runs/<session>.json` = `active`, only on a slash-command prompt; on a framework-owned one, a `start` line in `.trd-state/_command-log.jsonl` (through `command-log.js start`, §10a) | the `ENSEMBLE_COMMAND` marker line (the run-state signal the Stop judge reads) on every qualifying prompt; on non-slash prompts only, the orientation hint, plus the in-flight addendum when a feature is unfinished. All three are described in §5 |
 | `formatter.sh` | PostToolUse on `Edit\|Write\|MultiEdit` (1) | command | 30 s | no | the hook payload | the edited file, reformatted in place | nothing |
 | `dispatch-ledger.js` | SubagentStart (1) | command | 5 s | no | `current.json` | a `start` row in `.trd-state/<feature>/dispatch.jsonl` | nothing |
 | `status.js` | SubagentStop (1) | command | 5 s | no | every `.trd-state/*/implement.json` | those files: `session_id` cleared, `cycle_position` advanced one step | nothing |
@@ -58,9 +58,10 @@ survives. What it does is in §6.4.
 | `discipline-stop` | Stop (1) | **prompt**, `claude-sonnet-5` | 60 s | **yes** | the Stop payload and the conversation, including every `ENSEMBLE_COMMAND` line | nothing | on a block, the reason, which the session must answer |
 | `notify.sh` | Stop (4) | command | 60 s (your command: 30 s) | no | `$NOTIFY_ON_STOP`, the payload | whatever your command does | nothing |
 | `session-context.js` | SessionStart (1) | command | 5 s | no | `current.json`, the state file it names, `<feature>/closed.json` | `export CLAUDE_SESSION_ID=…` into `$CLAUDE_ENV_FILE` | the in-flight feature brief |
+| `command-log.js` | SessionEnd (1) | command | 5 s | no | `session_id`, `cwd`; `.trd-state/_command-log-open/<session>.json` | one `end` line (`cancelled`, reason `session-end`) in `.trd-state/_command-log.jsonl`; deletes the pointer; commits nothing | nothing |
 | `runtime-refresh.sh` | SessionStart (2) | command | 10 s | no | `~/.claude/plugins/installed_plugins.json`, `ensemble.version` in `.claude/settings.json`, every `implement.json` | the vendored `.claude/` components, through `scaffold-project.sh --refresh` | one line: refreshed, deferred, or failed |
 | `precompact.js` | PreCompact (1) | command | 5 s | no | `current.json`, `implement.json` | appends a checkpoint to `.trd-state/<feature>/session-log.md`; a `_session-log.md` is also written, locally only, to `refs/ensemble/records/_shared` | nothing (PreCompact accepts no context) |
-| `notify-complete.sh` | none: a command runs it | script | none | no | `$CLAUDE_SESSION_ID`, `current.json`, git, tmux | `_command-runs/<session>.json` = `none`; then runs `$NOTIFY_ON_COMPLETE` | nothing |
+| `notify-complete.sh` | none: a command runs it | script | none | no | `$CLAUDE_SESSION_ID`, `current.json`, git, tmux | `_command-runs/<session>.json` = `none`; the open run's `end` line in `.trd-state/_command-log.jsonl` (through `command-log.js end`, §10a); then runs `$NOTIFY_ON_COMPLETE` | nothing |
 
 The order numbers have gaps (Stop has 1 and 4) because retired hooks left them. **Order is the
 order the entries are written in `settings.json`, not a promise that one finishes before the
@@ -461,12 +462,44 @@ no network, no branch commit, every failure swallowed. Design: `docs/TRD/readers
 
 ---
 
+## 10a. The command run log (`command-log.js`)
+
+An append-only, local history of framework slash-command runs: `.trd-state/_command-log.jsonl`,
+one JSON object per line, gitignored. `command-log.js` writes it from three places: `router.py`
+runs `command-log.js start` when one of this framework's own slash commands opens (others are not
+logged), `notify-complete.sh` runs it with `end`
+on a COMMAND COMPLETE or STUCK turn, and the `SessionEnd` hook runs it with no subcommand to
+close whatever run is still open. It prints nothing, always exits 0 and never throws, so a
+logging failure cannot break a command or a session. It commits and stages nothing.
+
+**Line shapes.** A `start` line: `event` (`start`), `run_id`, `command`, `arguments`,
+`session_id`, `cwd`, `ts`. An `end` line: `event` (`end`), `run_id`, `command` (the command
+that started the run), `session_id`, `status`
+(`complete`, `stuck` or `cancelled`), `duration_ms`, `ts`, plus `summary` (at most 200
+characters, from the banner) on complete and stuck, and `reason` on cancelled: `next-command`
+(a new command opened in the same session while one was open, with `next_command`) or
+`session-end`. Arguments and summaries pass through a secret redaction (bearer tokens,
+`key=value` secrets, private-key blocks, cloud and Git host tokens), ported from Sunstone
+Partners' lifecycle-hook payload redaction under Apache-2.0; see the header of
+`packages/core/hooks/lib/command-log.js`.
+
+**The open-run pointer.** Start and end are paired by a file, not by scanning the log:
+`.trd-state/_command-log-open/<session>.json` holds `run_id`, `command` and `started_at`. Start
+writes it, end deletes it, and an `end` with no pointer writes nothing. A session id that does
+not match `^[A-Za-z0-9_.-]+$`, or is `unknown`, is not logged.
+
+**Rotation.** Before an append that would take the file past 5 MiB (override with
+`ENSEMBLE_COMMAND_LOG_MAX_BYTES`), the file is renamed to `.trd-state/_command-log.1.jsonl`,
+replacing any earlier one. One previous generation is kept.
+
 ## 11. Files the hooks touch
 
 | File | Written by | Read by |
 |---|---|---|
 | `.trd-state/current.json` | commands (`/create-prd`, `/create-trd`, `/close-feature`, `/task` when no feature is in flight…), never a hook | `session-context.js`, `router.py`, `dispatch-ledger.js`, `precompact.js`, `notify-complete.sh` |
 | `.trd-state/_command-runs/<session>.json` (gitignored) | `router.py` (`active`), `notify-complete.sh` (`none`) | `router.py` |
+| `.trd-state/_command-log.jsonl` (gitignored) | `command-log.js`: `start` from `router.py`, `end` from `notify-complete.sh`, `end` (cancelled) on the next command or at SessionEnd | nobody; no reader exists yet |
+| `.trd-state/_command-log-open/<session>.json` (gitignored) | `command-log.js` (open-run pointer) | `command-log.js` |
 | `.trd-state/<feature>/implement.json` | `/implement-trd`, `/amend`, `/task` (as `.trd-state/task-<slug>/implement.json`, `"kind": "task"`); `status.js` as a safety net | `session-context.js`, `status.js`, `precompact.js`, `runtime-refresh.sh`, `router.py` |
 | `.trd-state/<feature>/closed.json` | `/close-feature`, `/audit-build` when its audit passes, or `/task` | `session-context.js`, `router.py` |
 | `.trd-state/<feature>/dispatch.jsonl` | `dispatch-ledger.js` | `dispatch-ledger.js --open`, `run-profile.js` |

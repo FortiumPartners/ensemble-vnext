@@ -129,6 +129,33 @@ close_command_run_state() {
 
 close_command_run_state
 
+# ---------- Persistent command run log: end line -------------------------------
+#
+# Hands {status, summary} to the command-log.js entry (stdin, never argv, so the
+# summary stays off command lines). The entry reads CLAUDE_SESSION_ID, finds the
+# open run and writes its end line; the command name comes from that open run,
+# not from $1. Runs before the NOTIFY_ON_COMPLETE early-exit for the same reason
+# as the state close above, and must NEVER change this script's exit status.
+log_command_run_end() {
+    local entry
+    entry="$(dirname "$0")/command-log.js"
+    if ! command -v node >/dev/null 2>&1 || [[ ! -f "$entry" ]]; then
+        debug "log_command_run_end: node or $entry unavailable; skipping"
+        return 0
+    fi
+    # Build the JSON with an encoder, never by string concatenation.
+    if command -v jq >/dev/null 2>&1; then
+        jq -cn --arg status "$status" --arg summary "$summary" \
+            '{status: $status, summary: $summary}' 2>/dev/null
+    else
+        LOG_STATUS="$status" LOG_SUMMARY="$summary" node -e \
+            'process.stdout.write(JSON.stringify({status: process.env.LOG_STATUS, summary: process.env.LOG_SUMMARY}))' 2>/dev/null
+    fi | node "$entry" end >/dev/null 2>&1 || true
+    return 0
+}
+
+log_command_run_end
+
 # Silent no-op if env var is unset/empty (the common case)
 if [[ -z "${NOTIFY_ON_COMPLETE:-}" ]]; then
     debug "NOTIFY_ON_COMPLETE unset; silent no-op"
