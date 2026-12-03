@@ -1,0 +1,340 @@
+{
+  "version": "4.0.0",
+  "trd_file": "docs/TRD/eval-results-in-sunstone-form.md",
+  "trd_hash": "fc4642c788399616d58c46b2d9fb966d24558060cc620545eb6740e25977bafb",
+  "branch": "feature/130-eval-results-in-sunstone-form",
+  "strategy": "tdd",
+  "phase_cursor": 4,
+  "tasks": {
+    "EVSN-P001": {
+      "description": "Vendor Sunstone's evals/compare.js, evals/coverage.js and the evals/lib files they load to test/fixtures/sunstone/reference/evals/, unchanged; add a SHA-256 pin test; list them under \"Not outputs\" in test/fixtures/sunstone/README.md; add the ported evals files to the root NOTICE; fix the test:evals script so it finds the eval suites",
+      "phase": 1,
+      "status": "success",
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [],
+      "commit": "cea672cd",
+      "dispatched_at": null,
+      "started_at": null,
+      "completed_at": "2026-12-03T10:51:19.356Z"
+    },
+    "EVSN-B001": {
+      "description": "Capture cost and turns in run-session.sh (stream-json, stderr.log, metadata.json fields), add the portable timeout by moving smoke_timeout out of test/smoke/lib/assert.sh into one shared file that assert.sh and run-session.sh both source (D16), a stub claude for tests, and change rerun-failed-v4.sh's failed-session test from \"200 bytes or less\" to \"no type:\\\"result\\\" line, or one with is_error: true\"",
+      "phase": 1,
+      "status": "success",
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [],
+      "commit": "cea672cd",
+      "dispatched_at": null,
+      "started_at": null,
+      "completed_at": "2026-12-03T10:51:19.356Z"
+    },
+    "EVSN-B002": {
+      "description": "Port hash.js, results.js and compare.js to test/evals/framework/sunstone/ with Apache-2.0 headers naming the Sunstone files ported, with Jest tests",
+      "phase": 1,
+      "status": "success",
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [],
+      "commit": "cea672cd",
+      "dispatched_at": null,
+      "started_at": null,
+      "completed_at": "2026-12-03T10:51:19.356Z"
+    },
+    "EVSN-B003": {
+      "description": "Port arms.js and limits.js (arm stats, reliability, bar scaling, uplift, summarizeEval, limits loader, spend ledger) with Jest tests",
+      "phase": 1,
+      "status": "success",
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [],
+      "commit": "cea672cd",
+      "dispatched_at": null,
+      "started_at": null,
+      "completed_at": "2026-12-03T10:51:19.356Z"
+    },
+    "EVSN-B004": {
+      "description": "Port coverage rules to sunstone/coverage.js over framework-skills.txt and add evals/exemptions.json as {}, with Jest tests",
+      "phase": 1,
+      "status": "success",
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [],
+      "commit": "cea672cd",
+      "dispatched_at": null,
+      "started_at": null,
+      "completed_at": "2026-12-03T10:51:19.356Z"
+    },
+    "EVSN-B005": {
+      "description": "Build sunstone/suite.js (arm mapping, outcomes, graders, judge mapping, records, results, totals, file name) and the CLI sunstone-evals.js with write-log, compare and coverage, with Jest tests",
+      "phase": 2,
+      "status": "success",
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [],
+      "commit": "1c5da428",
+      "dispatched_at": null,
+      "started_at": null,
+      "completed_at": "2026-12-03T10:51:19.356Z"
+    },
+    "EVSN-B006": {
+      "description": "Wire run-eval.js: cost and turns into sessions.json always; in Sunstone mode, duration_ms, the spend cap in launchSessions, the call to suite.js, baseline write rules, --update-baselines and Sunstone exit codes; add evals/results/ to .gitignore and commit evals/limits.json, with Jest tests",
+      "phase": 2,
+      "status": "success",
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [],
+      "commit": "1c5da428",
+      "dispatched_at": null,
+      "started_at": null,
+      "completed_at": "2026-12-03T10:51:19.356Z"
+    },
+    "EVSN-T001": {
+      "description": "Conformance and differential suite: a full run-eval.js run with the stub claude and the setting on in a temp root, its files form-checked against the captures and fed to the vendored Sunstone compare.js and coverage.js",
+      "phase": 3,
+      "status": "success",
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [],
+      "commit": "9ccd5f48",
+      "dispatched_at": null,
+      "started_at": null,
+      "completed_at": "2026-12-03T10:51:19.356Z"
+    },
+    "EVSN-D001": {
+      "description": "Document Sunstone mode in test/evals/README.md, and bring test/evals/framework/README.md (\"Output Files\", \"Local Mode\") in line with the stream-json session.jsonl, stderr.log and the metadata.json fields: what the switch adds, the arm mapping and sunstone_arm, sunstone.skill and sunstone.bar, the three CLI verbs, write-log after judging, EVALS_* overrides, and the command that runs the new tests",
+      "phase": 3,
+      "status": "success",
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [],
+      "commit": "9ccd5f48",
+      "dispatched_at": null,
+      "started_at": null,
+      "completed_at": "2026-12-03T10:51:19.356Z"
+    },
+    "EVSN-T002": {
+      "description": "[LIVE] One real low-cost eval run in a fixtures slot with the setting on: a minimal two-variant spec (baseline and framework, one run each, one binary check, no fixture repository), written into the evidence folder, run with run-eval.js (local is the default; there is no --local flag), EVALS_REPO_ROOT at the slot after copying this repository's packages/ into it (a real directory, not a link) and setting ensemble.sunstoneMetrics: true in the slot's .claude/settings.json, and EVALS_RESULTS_DIR inside the slot",
+      "phase": 3,
+      "status": "deferred",
+      "cycle_position": "implement",
+      "current_problem": "[LIVE], deferred by design",
+      "retry_count": 0,
+      "files_changed": [],
+      "commit": null,
+      "dispatched_at": null,
+      "started_at": null,
+      "completed_at": null
+    },
+    "AMEND-001": {
+      "description": "AMEND-001",
+      "phase": 3,
+      "status": "success",
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [
+        "test/evals/framework/sunstone/suite.js",
+        "test/evals/framework/run-eval.js",
+        "test/evals/framework/sunstone-conformance.test.js",
+        "test/evals/framework/run-eval.sunstone.test.js"
+      ],
+      "commit": "17f9bcf3",
+      "dispatched_at": "2026-12-03T11:02:26.121Z",
+      "started_at": null,
+      "completed_at": null,
+      "last_advanced": "2026-12-03T11:08:30.351Z"
+    },
+    "AMEND-002": {
+      "description": "AMEND-002",
+      "phase": 3,
+      "status": "success",
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [
+        "test/evals/framework/sunstone/suite.js",
+        "test/evals/framework/run-eval.js",
+        "test/evals/framework/sunstone-conformance.test.js",
+        "test/evals/framework/run-eval.sunstone.test.js"
+      ],
+      "commit": "17f9bcf3",
+      "dispatched_at": "2026-12-03T11:02:26.121Z",
+      "started_at": null,
+      "completed_at": null,
+      "last_advanced": "2026-12-03T11:08:30.352Z"
+    },
+    "AMEND-003": {
+      "description": "AMEND-003",
+      "phase": 3,
+      "status": "success",
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [
+        "test/evals/framework/sunstone/suite.js",
+        "test/evals/framework/run-eval.js",
+        "test/evals/framework/sunstone-conformance.test.js",
+        "test/evals/framework/run-eval.sunstone.test.js"
+      ],
+      "commit": "17f9bcf3",
+      "dispatched_at": "2026-12-03T11:02:26.121Z",
+      "started_at": null,
+      "completed_at": null,
+      "last_advanced": "2026-12-03T11:08:30.352Z"
+    },
+    "AMEND-004": {
+      "description": "AMEND-004",
+      "phase": 3,
+      "status": "success",
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [
+        "test/evals/framework/sunstone/suite.js",
+        "test/evals/framework/run-eval.js",
+        "test/evals/framework/sunstone-conformance.test.js",
+        "test/evals/framework/run-eval.sunstone.test.js"
+      ],
+      "commit": "17f9bcf3",
+      "dispatched_at": "2026-12-03T11:02:26.121Z",
+      "started_at": null,
+      "completed_at": null,
+      "last_advanced": "2026-12-03T11:08:30.352Z"
+    },
+    "AMEND-005": {
+      "description": "AMEND-005",
+      "phase": 3,
+      "status": "success",
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [
+        "test/evals/framework/sunstone/suite.js",
+        "test/evals/framework/run-eval.js",
+        "test/evals/framework/sunstone-conformance.test.js",
+        "test/evals/framework/run-eval.sunstone.test.js"
+      ],
+      "commit": "17f9bcf3",
+      "dispatched_at": "2026-12-03T11:02:26.121Z",
+      "started_at": null,
+      "completed_at": null,
+      "last_advanced": "2026-12-03T11:08:30.352Z"
+    },
+    "AMEND-006": {
+      "description": "AMEND-006",
+      "phase": 3,
+      "status": "success",
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [
+        "test/evals/framework/sunstone/suite.js",
+        "test/evals/framework/run-eval.js",
+        "test/evals/framework/sunstone-conformance.test.js",
+        "test/evals/framework/run-eval.sunstone.test.js"
+      ],
+      "commit": "17f9bcf3",
+      "dispatched_at": "2026-12-03T11:02:26.121Z",
+      "started_at": null,
+      "completed_at": null,
+      "last_advanced": "2026-12-03T11:08:30.352Z"
+    },
+    "AMEND-007": {
+      "description": "AMEND-007",
+      "phase": 3,
+      "status": "success",
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [
+        "test/evals/framework/sunstone/suite.js",
+        "test/evals/framework/run-eval.js",
+        "test/evals/framework/sunstone-conformance.test.js",
+        "test/evals/framework/run-eval.sunstone.test.js"
+      ],
+      "commit": "17f9bcf3",
+      "dispatched_at": "2026-12-03T11:02:26.121Z",
+      "started_at": null,
+      "completed_at": null,
+      "last_advanced": "2026-12-03T11:08:30.352Z"
+    },
+    "AMEND-008": {
+      "description": "AMEND-008",
+      "phase": 3,
+      "status": "success",
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [
+        "test/evals/framework/sunstone/suite.js",
+        "test/evals/framework/run-eval.js",
+        "test/evals/framework/sunstone-conformance.test.js",
+        "test/evals/framework/run-eval.sunstone.test.js"
+      ],
+      "commit": "17f9bcf3",
+      "dispatched_at": "2026-12-03T11:02:26.121Z",
+      "started_at": null,
+      "completed_at": null,
+      "last_advanced": "2026-12-03T11:08:30.352Z"
+    }
+  },
+  "checkpoints": [
+    {
+      "phase": 1,
+      "commit": "cea672cd",
+      "review": null,
+      "coverage": {
+        "unit": null,
+        "integration": null,
+        "reason": "not reported by the build agent"
+      },
+      "timestamp": "2026-12-03T10:51:19.356Z"
+    },
+    {
+      "phase": 2,
+      "commit": "1c5da428",
+      "review": null,
+      "coverage": {
+        "unit": null,
+        "integration": null,
+        "reason": "not reported by the build agent"
+      },
+      "timestamp": "2026-12-03T10:51:19.356Z"
+    },
+    {
+      "phase": 3,
+      "commit": "9ccd5f48",
+      "review": null,
+      "coverage": {
+        "unit": null,
+        "integration": null,
+        "reason": "not reported by the build agent"
+      },
+      "timestamp": "2026-12-03T10:51:19.356Z"
+    }
+  ],
+  "recovery": {
+    "last_healthy_checkpoint": "9ccd5f48",
+    "last_checkpoint_timestamp": "2026-12-03T10:51:19.356Z",
+    "interrupted": false,
+    "interrupt_reason": null
+  },
+  "run_started_at": "2026-12-03T10:00:00Z",
+  "functional_verification": {
+    "prd_resolved": true,
+    "source_kind": "prd",
+    "prd_path": "docs/plan/eval-results-in-sunstone-form.investigation.md",
+    "derive_dispatched": true
+  }
+}

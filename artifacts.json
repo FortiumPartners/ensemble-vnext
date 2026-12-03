@@ -1,0 +1,15 @@
+{
+  "version": 2,
+  "trd": {
+    "path": "docs/TRD/eval-results-in-sunstone-form.md",
+    "url": "",
+    "updated_at": "2026-12-03T10:18:10.589Z",
+    "command": "/plan"
+  },
+  "success-definition": {
+    "path": ".trd-state/eval-results-in-sunstone-form/success-definition.md",
+    "url": "",
+    "updated_at": "2026-12-03T10:53:53.180Z",
+    "command": "/implement-trd"
+  }
+}

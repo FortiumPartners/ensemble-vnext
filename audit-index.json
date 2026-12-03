@@ -1,0 +1,264 @@
+{
+  "requirements": [
+    {
+      "id": "O1",
+      "source": "TRD Objectives (source: investigation doc, PRD O1)",
+      "statement": "Every eval session records total_cost_usd and num_turns from claude's result, whatever the setting; a missing result line records both as null, never 0.",
+      "served_by": [
+        "EVSN-B001",
+        "EVSN-B006",
+        "EVSN-T002"
+      ]
+    },
+    {
+      "id": "O2",
+      "source": "TRD Objectives",
+      "statement": "With ensemble.sunstoneMetrics true, an eval run writes Sunstone's suite log at evals/results/<modelTag>-<stamp>.json in Sunstone's name rule, key order, arm stats, k-of-n reliability, uplift and per-run records with outcomes pass/fail/timed_out/incomplete.",
+      "served_by": [
+        "EVSN-B002",
+        "EVSN-B003",
+        "EVSN-B005",
+        "EVSN-B006",
+        "EVSN-T002"
+      ]
+    },
+    {
+      "id": "O3",
+      "source": "TRD Objectives",
+      "statement": "With the setting on, the run honours a spend cap from evals/limits.json: no new session starts once spent + reserved + its reservation would exceed maxUsdPerSuite; suite log reports maxUsd, totalCostUsd, peakCommittedUsd.",
+      "served_by": [
+        "EVSN-B003",
+        "EVSN-B006"
+      ]
+    },
+    {
+      "id": "O4",
+      "source": "TRD Objectives",
+      "statement": "With the setting on, a finished eval writes evals/baselines/claude/<skill>.json; a regression check exits 0, 1, 2 or 4 with precedence 2 > 1 > 4; run-eval.js alone adds exit 3 (claude CLI missing).",
+      "served_by": [
+        "EVSN-B002",
+        "EVSN-B005",
+        "EVSN-B006"
+      ]
+    },
+    {
+      "id": "O5",
+      "source": "TRD Objectives",
+      "statement": "A coverage report over packages/skills/framework-skills.txt gives each skill evaluated, exempt (non-blank reason in evals/exemptions.json) or missing, in Sunstone's --json shape and text form, with Sunstone's exit codes.",
+      "served_by": [
+        "EVSN-B004",
+        "EVSN-B005"
+      ]
+    },
+    {
+      "id": "O6",
+      "source": "TRD Objectives and §3.2 arm mapping",
+      "statement": "Our variants map onto Sunstone's two arms by the rule in TRD §3.2; a variant with no Sunstone arm is left out of every Sunstone file but stays in sessions.json.",
+      "served_by": [
+        "EVSN-B005",
+        "EVSN-D001"
+      ]
+    },
+    {
+      "id": "O7",
+      "source": "TRD Objectives",
+      "statement": "Conformance: suite log, baseline and coverage files from a stub-claude run match captured Sunstone files in form (expectSameForm), and vendored unchanged Sunstone compare.js and coverage.js accept our files with the same exit codes case by case.",
+      "served_by": [
+        "EVSN-T001"
+      ]
+    },
+    {
+      "id": "O8",
+      "source": "TRD Objectives",
+      "statement": "With the setting off, nothing is written under evals/, and existing outputs are unchanged apart from O1's two added per-session fields and session.jsonl/stderr.log change.",
+      "served_by": [
+        "EVSN-B006"
+      ]
+    },
+    {
+      "id": "AC-P001",
+      "source": "TRD §4.2 acceptance criteria",
+      "statement": "Every vendored file's SHA-256 matches the pin test, which fails on one changed byte; the two vendored entry files load from a Jest test; npm run test:evals runs run-eval, judge and aggregate tests and they pass; default npx jest still collects nothing under test/evals/.",
+      "served_by": [
+        "EVSN-P001"
+      ]
+    },
+    {
+      "id": "AC-B001",
+      "source": "TRD §4.2 acceptance criteria",
+      "statement": "Stub claude emitting total_cost_usd 0.0123 and num_turns 3 yields exactly those in metadata.json (2-space pretty); no result line gives null not 0; last of two result lines used; stderr goes to stderr.log; timeout gives exit 124 without timeout/gtimeout on PATH; exit 7 preserved; --remote args unchanged; existing run-session BATS cases pass; smoke_timeout defined in exactly one file and still callable from assert.sh.",
+      "served_by": [
+        "EVSN-B001"
+      ]
+    },
+    {
+      "id": "AC-B002",
+      "source": "TRD §4.3 acceptance criteria",
+      "statement": "validateBaseline accepts the captured ensemble-create-prd baseline and toBaselineSummary re-serializes it byte for byte; validateResult accepts captured records and rejects missing keys; compareSummaries gives ok, regression and not-comparable; compare loop over captured log and baseline exits 0; precedence 2 > 1 > 4 holds; trailing-newline rules hold for log (none) and baseline (one), written via temp file and rename.",
+      "served_by": [
+        "EVSN-B002"
+      ]
+    },
+    {
+      "id": "AC-B003",
+      "source": "TRD §4.3 acceptance criteria",
+      "statement": "summarizeEval reproduces captured arm stats, reliable true, uplift 1, bar 2 scaled; reliability boundary cases true/false/null; bar 4 default at 5 repeats and 3 scaled at 3 repeats; uplift null on 0-run arm or provider error; limits loader rejects negative cap; ledger refuses starts past cap by more than 1e-9, stops later starts after first refusal, and peak equals max committed.",
+      "served_by": [
+        "EVSN-B003"
+      ]
+    },
+    {
+      "id": "AC-B004",
+      "source": "TRD §4.3 acceptance criteria",
+      "statement": "Over the real repo: 16 rows all missing, counts {evaluated 0, exempt 0, missing 16, total 16}, exit 0 and 1 with --strict; temp-tree case yields one row per status in skill order; stale exemption, duplicate key, exemption for evaluated skill and invalid name each exit 2.",
+      "served_by": [
+        "EVSN-B004"
+      ]
+    },
+    {
+      "id": "AC-B005",
+      "source": "TRD §4.3 acceptance criteria",
+      "statement": "Dev-loop spec maps baseline and framework to the two arms and leaves full-workflow out of every Sunstone object; sunstone_arm overrides id; two baseline variants write nothing and print one stderr line; each §3.3 outcome row is produced from staged session dirs; a run the cap never started has no record and counts in notRun; judge score clamps and affects only with-skill records and never outcome; key order matches §3.3-3.5; file name matches rule.",
+      "served_by": [
+        "EVSN-B005"
+      ]
+    },
+    {
+      "id": "AC-B006",
+      "source": "TRD §4.3 acceptance criteria",
+      "statement": "run-eval.js exported signatures unchanged; launchSession grace 120 s and generated --session-id in local mode; timed-out stub gives timed_out record with matching session_id and no process left; with setting on, sessions.json carries D2 fields and sunstone object, --runs 1 gives repeats 1 and repeatsSource flag; with setting off, no evals/ dir is created, each variant gains exactly cost_usd and num_turns, exit code unchanged.",
+      "served_by": [
+        "EVSN-B006"
+      ]
+    },
+    {
+      "id": "AC-T001",
+      "source": "TRD §4.4 acceptance criteria",
+      "statement": "expectSameForm passes for our suite log, baseline and coverage output against the captured Sunstone fixtures; vendored compare.js main exits with the same code as our compare on four cases (ok 0, regression 1, malformed baseline 2, and one more case).",
+      "served_by": [
+        "EVSN-T001"
+      ]
+    },
+    {
+      "id": "AC-D001",
+      "source": "TRD §4.4 acceptance criteria",
+      "statement": "test/evals/README.md states the §3.2 arm table, every spec key and CLI verb, and npm run test:evals; no other doc claims eval cost is unrecorded.",
+      "served_by": [
+        "EVSN-D001"
+      ]
+    },
+    {
+      "id": "AC-T002",
+      "source": "TRD §4.4 acceptance criteria (LIVE, deferred)",
+      "statement": "Evidence under .trd-state/eval-results-in-sunstone-form/evidence/live/EVSN-T002/ holds the spec, both sessions' metadata.json with numeric cost_usd and num_turns, sessions.json, and a suite log whose two records carry numeric costUsd and a reported model; artifacts listed in live-manifest.jsonl.",
+      "served_by": [
+        "EVSN-T002"
+      ]
+    }
+  ],
+  "tasks": [
+    {
+      "id": "EVSN-P001",
+      "description": "Vendor Sunstone's evals/compare.js, coverage.js and lib files unchanged to test/fixtures/sunstone/reference/evals/, add SHA-256 pin test, list under Not outputs, add to root NOTICE, fix test:evals script.",
+      "touches": [
+        "test/fixtures/sunstone/reference/evals/compare.js",
+        "test/fixtures/sunstone/reference/evals/coverage.js",
+        "test/fixtures/sunstone/reference/evals/lib/{results,env,hash,exec,compare,coverage,eval-def,graders,fixture,setup}.js",
+        "test/fixtures/sunstone/reference/evals/lib/runners/{index,claude,pi,provider-error,judge}.js",
+        "new pin test under test/evals/framework/",
+        "test/fixtures/sunstone/README.md",
+        "NOTICE",
+        "package.json (test:evals script)"
+      ]
+    },
+    {
+      "id": "EVSN-B001",
+      "description": "Capture cost and turns in run-session.sh (stream-json, stderr.log, metadata.json fields); move smoke_timeout into one shared file sourced by assert.sh and run-session.sh; stub claude for tests; change rerun-failed-v4.sh failed-session test.",
+      "touches": [
+        "test/evals/framework/run-session.sh",
+        "test/evals/framework/run-session.test.sh",
+        "test/evals/framework/rerun-failed-v4.sh (failed-session test only)",
+        "test/smoke/lib/assert.sh",
+        "a new shared smoke_timeout file, and a new stub claude (location not named by the TRD)"
+      ]
+    },
+    {
+      "id": "EVSN-B002",
+      "description": "Port hash.js, results.js and compare.js to test/evals/framework/sunstone/ with Apache-2.0 headers and Jest tests.",
+      "touches": [
+        "test/evals/framework/sunstone/hash.js (new)",
+        "test/evals/framework/sunstone/results.js (new)",
+        "test/evals/framework/sunstone/compare.js (new)",
+        "their *.test.js files (new)"
+      ]
+    },
+    {
+      "id": "EVSN-B003",
+      "description": "Port arms.js and limits.js (arm stats, reliability, bar scaling, uplift, summarizeEval, limits loader, spend ledger) with Jest tests.",
+      "touches": [
+        "test/evals/framework/sunstone/arms.js (new)",
+        "test/evals/framework/sunstone/limits.js (new)",
+        "their *.test.js files (new)"
+      ]
+    },
+    {
+      "id": "EVSN-B004",
+      "description": "Port coverage rules to sunstone/coverage.js over framework-skills.txt; add evals/exemptions.json as {} with Jest tests.",
+      "touches": [
+        "test/evals/framework/sunstone/coverage.js (new)",
+        "test/evals/framework/sunstone/coverage.test.js (new)",
+        "evals/exemptions.json (new, {})"
+      ]
+    },
+    {
+      "id": "EVSN-B005",
+      "description": "Build sunstone/suite.js (arm mapping, outcomes, graders, judge mapping, records, results, totals, file name) and CLI sunstone-evals.js with write-log, compare and coverage, with Jest tests.",
+      "touches": [
+        "test/evals/framework/sunstone/suite.js (new)",
+        "test/evals/framework/sunstone-evals.js (new)",
+        "test/evals/framework/sunstone/suite.test.js (new)",
+        "test/evals/framework/sunstone-evals.test.js (new)"
+      ]
+    },
+    {
+      "id": "EVSN-B006",
+      "description": "Wire run-eval.js: cost and turns into sessions.json always; in Sunstone mode duration_ms, spend cap in launchSessions, suite.js call, baseline write rules, --update-baselines, Sunstone exit codes; .gitignore evals/results/; commit evals/limits.json.",
+      "touches": [
+        "test/evals/framework/run-eval.js",
+        "test/evals/framework/run-eval.sunstone.test.js (new, real-filesystem cases)",
+        ".gitignore",
+        "evals/limits.json (new)"
+      ]
+    },
+    {
+      "id": "EVSN-T001",
+      "description": "Conformance and differential suite: full run-eval.js run with stub claude and setting on in a temp root, form-checked against captures and fed to vendored Sunstone compare.js and coverage.js.",
+      "touches": [
+        "a new Jest file under test/evals/framework/ (e.g. sunstone-conformance.test.js); reads only: test/helpers/sunstone-form.js, test/fixtures/sunstone/capture-evals/out/**, vendored test/fixtures/sunstone/reference/evals/**"
+      ]
+    },
+    {
+      "id": "EVSN-D001",
+      "description": "Document Sunstone mode in test/evals/README.md and bring test/evals/framework/README.md (Output Files, Local Mode) in line with stream-json session.jsonl, stderr.log and metadata.json fields.",
+      "touches": [
+        "test/evals/README.md (edit in place)",
+        "test/evals/framework/README.md (Output Files ~line 346, Local Mode)"
+      ]
+    },
+    {
+      "id": "EVSN-T002",
+      "description": "[LIVE, deferred by design] One real low-cost eval run in a fixtures slot with the setting on, two variants, one run each, one binary check; evidence written to the evidence folder.",
+      "touches": []
+    }
+  ],
+  "open_questions": [
+    "OQ-1: Should Sunstone mode pass claude --max-budget-usd <runReserveUsd>? Assumed no; cap gates starts only. Matters: one runaway session could exceed maxUsdPerSuite.",
+    "OQ-2: Should run-eval.js print Sunstone's text report in Sunstone mode? Assumed no (NG2, stdout only).",
+    "OQ-3: Does O8's fence allow session.jsonl to change from text to claude's JSON stream and stderr to move to stderr.log with the switch off? Assumed yes.",
+    "OQ-4: Is packages/ (not packages/full, whose hash throws) the right packageHash source, and packages/skills/<skill>/ the right skillHash source? Assumed yes (D17).",
+    "OQ-5: In Sunstone mode should a usage or spec error exit 2 rather than 1? Assumed yes (D13), only with the setting on.",
+    "OQ-6: Should the eval suites join CI? Assumed no (NG7).",
+    "OQ-7: With no runs_per_variant and no --runs, should Sunstone mode run limits.repeats (5) per arm? Assumed no (D20); repeatsSource default.",
+    "OQ-8: write-log writes a second, newer log for the same run; compare reads the newest. Assumed wanted; alternative is overwriting the first log."
+  ]
+}
