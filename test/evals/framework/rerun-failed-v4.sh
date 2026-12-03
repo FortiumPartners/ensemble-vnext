@@ -7,6 +7,11 @@ RESULTS_DIR="$(cd "${1:-test/evals/results/overnight-20260115}" && pwd)"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(cd "$SCRIPT_DIR/../../.." && pwd)"
 
+# smoke_timeout: portable timeout (timeout, else gtimeout, else perl); neither
+# command exists on stock macOS.
+# shellcheck source=../../lib/portable-timeout.sh
+source "${SCRIPT_DIR}/../../lib/portable-timeout.sh"
+
 echo "=== Re-running rate-limited sessions ==="
 echo "Results dir: $RESULTS_DIR"
 echo "Project root: $PROJECT_ROOT"
@@ -69,7 +74,7 @@ while IFS= read -r session_dir; do
     # Output goes to the original session file location
     (
         cd "$workspace"
-        echo "$prompt" | timeout "$timeout" claude \
+        echo "$prompt" | smoke_timeout "$timeout" claude \
             --print \
             --dangerously-skip-permissions \
             --setting-sources local \

@@ -428,9 +428,11 @@ async function launchSessions(spec, outputDir, options = {}) {
 
   // Sunstone mode: the spend cap. A session starts only when spent + in-flight reservations + its own reservation fit under the
   // cap, and the first that does not fit stops every later start (Sunstone's scheduler). A run that never starts has no entry.
+  // Runs start repeat by repeat (every variant's run 0, then run 1, ...), as Sunstone's expandRuns orders them, so a cap reached
+  // part-way leaves the arms evenly short rather than starving the variants listed last (the with-skill arm in a dev-loop spec).
   if (options.cap) {
     const { runSuite } = require('./sunstone/limits');
-    const items = queue.map((q, idx) => ({ ...q, idx }));
+    const items = queue.map((q, idx) => ({ ...q, idx })).sort((a, b) => a.runIndex - b.runIndex || a.idx - b.idx);
     const suiteRun = await runSuite(items, {
       concurrency: parallel,
       capUsd: options.cap.capUsd,
@@ -698,7 +700,21 @@ async function run(args) {
       } else if (!claudeOnPath()) {
         return { exit_code: 3, error: 'Error: the claude CLI is not on PATH' };
       } else {
-        sunstone = { suite, limits, paths: sm.paths };
+        // What would stop the log being built (bar above repeats, a bad skill name, an unhashable packages/) fails now,
+        // before a paid session starts, not after every session has run.
+        try {
+          suite.precheck({
+            spec,
+            specPath: path.resolve(parsedArgs.specPath),
+            root: sm.paths.root,
+            limits,
+            repeats: spec.runs_per_variant || 1,
+            repeatsSource
+          });
+        } catch (err) {
+          return { exit_code: 2, error: `Error: ${err.message}` };
+        }
+        sunstone = { suite, limits, paths: sm.paths, plan };
       }
     }
   }
@@ -749,6 +765,9 @@ async function run(args) {
     launchOptions.onLedger = (l) => { ledger = l; };
   }
   const sessions = await launchSessions(spec, outputDir, launchOptions);
+  if (ledger && ledger.unstarted > 0) {
+    console.error(`Spend cap $${launchOptions.cap.capUsd} reached: ${ledger.unstarted} run(s) never started`);
+  }
 
   // Report results and log failures
   let hasFailures = false;
@@ -825,12 +844,16 @@ async function run(args) {
     variants: sessionResults
   };
   if (sunstone) {
+    // The timeout the two arms actually ran under: a variant's own timeout_seconds wins over the global one (launchSessions)
+    const armTimeouts = spec.variants
+      .filter((v) => v.id === sunstone.plan.baseline || v.id === sunstone.plan.withSkill)
+      .map((v) => v.timeout_seconds || timeoutSec);
     metadata.sunstone = {
       spec_path: path.resolve(parsedArgs.specPath),
       repeats: spec.runs_per_variant || 1,
       repeats_source: repeatsSource,
       parallel: parsedArgs.parallel,
-      timeout_sec: timeoutSec,
+      timeout_sec: armTimeouts.length ? Math.max(...armTimeouts) : timeoutSec,
       max_usd: launchOptions.cap.capUsd,
       peak_committed_usd: ledger ? ledger.peakCommitted : 0
     };

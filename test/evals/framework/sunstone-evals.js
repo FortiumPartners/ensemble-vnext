@@ -80,6 +80,9 @@ function writeLog(argv, env, io) {
   try {
     const specPath = sessions.sunstone.spec_path;
     const spec = yaml.load(fs.readFileSync(specPath, 'utf8'));
+    // run-eval.js's validateSpec gives a variant with only a `name` that name as its id, and sessions.json records it so;
+    // do the same here or such a variant maps to no runs.
+    if (spec && Array.isArray(spec.variants)) for (const v of spec.variants) if (v && !v.id && v.name) v.id = v.name;
     const limits = limitsLib.loadLimits(paths.limitsFile);
     const secrets = results.secretValues(env, ['ANTHROPIC_API_KEY']);
     suite.produce({ spec, specPath, sessions, runDir, paths, limits, secrets, baselines: false, say: io.out, warn: io.err });

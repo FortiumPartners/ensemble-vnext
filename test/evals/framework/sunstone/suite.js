@@ -234,6 +234,33 @@ function identityFor(root, spec, specPath) {
 
 const mean = (xs) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null);
 
+/** A spec's `sunstone.bar`, when set, must be a positive integer; throws SuiteError. */
+function validateBar(spec) {
+  const sb = spec.sunstone && typeof spec.sunstone === 'object' ? spec.sunstone : {};
+  if (sb.bar !== undefined && !(Number.isInteger(sb.bar) && sb.bar >= 1)) throw new SuiteError(`spec "${spec.name}": sunstone.bar must be a positive integer`);
+  return sb.bar;
+}
+
+/** Repeats and bar for a spec run `repeats` times (`repeatsSource` 'flag' | 'eval' | 'default'); throws SuiteError when the bar cannot be met. */
+function repeatsPlanFor(spec, { repeats, repeatsSource }, limits) {
+  const bar = validateBar(spec);
+  try {
+    return arms.resolveRepeats(
+      { id: spec.name, repeats: repeatsSource === 'eval' ? repeats : undefined, bar },
+      { flagRepeats: repeatsSource === 'flag' ? repeats : undefined, limits, defaultRepeats: 1 },
+    );
+  } catch (e) { throw new SuiteError(e.message); }
+}
+
+/**
+ * Everything about a spec that would stop the log from being built, checked before any session starts so a paid run never ends
+ * in "file not written": the bar against the repeats, the skill name, and the hashes of `packages/` and the skill. Throws SuiteError.
+ */
+function precheck({ spec, specPath, root, limits, repeats, repeatsSource }) {
+  repeatsPlanFor(spec, { repeats, repeatsSource }, limits);
+  identityFor(root, spec, specPath);
+}
+
 /** One run-level object (section 3.4) in Sunstone's key order, from one `sessions.json` entry. */
 function buildRun({ entry, arm, spec, ident, runDir, secrets, reserveUsd }) {
   const sessionDir = entry.session_id ? path.join(runDir, entry.session_id) : null;
@@ -288,19 +315,11 @@ function buildSuite({ spec, specPath, sessions, runDir, root, limits, secrets = 
   if (!plan.ok) return { skip: plan.reason };
   const meta = sessions.sunstone;
   if (!meta || typeof meta !== 'object') throw new SuiteError('sessions.json has no "sunstone" object: the run was made with ensemble.sunstoneMetrics off');
-  const sb = spec.sunstone && typeof spec.sunstone === 'object' ? spec.sunstone : {};
-  if (sb.bar !== undefined && !(Number.isInteger(sb.bar) && sb.bar >= 1)) throw new SuiteError(`spec "${spec.name}": sunstone.bar must be a positive integer`);
+  validateBar(spec);
   const ident = identityFor(root, spec, specPath);
   const capUsd = typeof meta.max_usd === 'number' ? meta.max_usd : limits.maxUsdPerSuite;
   const reserveUsd = Math.min(limits.runReserveUsd, capUsd);
-
-  let repeatsPlan;
-  try {
-    repeatsPlan = arms.resolveRepeats(
-      { id: ident.evalId, repeats: meta.repeats_source === 'eval' ? meta.repeats : undefined, bar: sb.bar },
-      { flagRepeats: meta.repeats_source === 'flag' ? meta.repeats : undefined, limits, defaultRepeats: 1 },
-    );
-  } catch (e) { throw new SuiteError(e.message); }
+  const repeatsPlan = repeatsPlanFor(spec, { repeats: meta.repeats, repeatsSource: meta.repeats_source }, limits);
 
   const runsByArm = { [WITH]: [], [BASE]: [] };
   const variants = Array.isArray(sessions.variants) ? sessions.variants : [];
@@ -423,4 +442,5 @@ function produce({ spec, specPath, sessions, runDir, paths, limits, secrets = []
 module.exports = {
   SuiteError, REPO_ROOT, WITH, BASE, sunstonePaths, armOf, planArms, parseStream, firstStderrLine, judgeGraders, decideOutcome,
   workingTree, identityFor, buildRun, logFileName, buildSuite, applyBaselines, exitCodeFor, produce, isUnder,
+  validateBar, repeatsPlanFor, precheck,
 };
