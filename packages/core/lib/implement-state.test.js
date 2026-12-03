@@ -12,6 +12,7 @@ const { reconcile,
   advance,
   recordResult,
   checkpoint,
+  normalizeCoverage,
 } = require('./implement-state');
 
 const FIXTURE_PATH = path.join(__dirname, '__fixtures__/implement-trd-rework/implement.json');
@@ -397,6 +398,55 @@ describe('checkpoint()', () => {
     const state = {};
     expect(() => checkpoint(state, 1)).not.toThrow();
     expect(state.checkpoints[0].commit).toBeNull();
+  });
+});
+
+describe('checkpoint() coverage', () => {
+  const cov = (c) => {
+    const state = {};
+    checkpoint(state, 1, c === undefined ? {} : { coverage: c });
+    return state.checkpoints[0].coverage;
+  };
+
+  it('stores reported numbers as given', () => {
+    expect(cov({ unit: 87.5, integration: 62, reason: null })).toEqual({ unit: 87.5, integration: 62, reason: null });
+  });
+  it('keeps the reason given with null values', () => {
+    expect(cov({ unit: null, integration: null, reason: 'no coverage tool' })).toEqual({
+      unit: null, integration: null, reason: 'no coverage tool',
+    });
+  });
+  it('records nulls and the default reason when coverage is absent', () => {
+    expect(cov(undefined)).toEqual({ unit: null, integration: null, reason: 'no coverage reported' });
+  });
+  it('treats an empty reason as missing', () => {
+    expect(cov({ unit: null, integration: 40, reason: '' })).toEqual({
+      unit: null, integration: 40, reason: 'no coverage reported',
+    });
+  });
+  it('keeps 0 and nulls out-of-range or non-numeric values with a reason', () => {
+    expect(cov({ unit: 0, integration: 0 })).toEqual({ unit: 0, integration: 0, reason: null });
+    for (const bad of [-1, 101, '87%', NaN, Infinity]) {
+      const c = cov({ unit: bad, integration: 50 });
+      expect(c.unit).toBeNull();
+      expect(c.reason).toBeTruthy();
+    }
+  });
+  it('keeps a given reason when both values are numbers', () => {
+    expect(normalizeCoverage({ unit: 1, integration: 2, reason: 'note' }).reason).toBe('note');
+  });
+  it('does not throw on malformed coverage', () => {
+    expect(() => cov('oops')).not.toThrow();
+    expect(cov(null).unit).toBeNull();
+  });
+  it('leaves old checkpoints untouched and loads pre-change state', () => {
+    const file = path.join(__dirname, '__fixtures__', 'implement-trd-rework', 'implement.json');
+    const state = load(file);
+    const before = JSON.stringify(state.checkpoints || []);
+    checkpoint(state, 9, { commit: 'x', coverage: { unit: 70, integration: 55 } });
+    const cps = state.checkpoints;
+    expect(JSON.stringify(cps.slice(0, -1))).toBe(before);
+    expect(cps[cps.length - 1].coverage).toEqual({ unit: 70, integration: 55, reason: null });
   });
 });
 

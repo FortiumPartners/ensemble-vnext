@@ -365,12 +365,39 @@ function recordResult(state, taskId, { status, filesChanged, filesDeleted, error
 // checkpoint — phase-level durable marker
 // ---------------------------------------------------------------------------
 
+const NO_COVERAGE_REASON = 'no coverage reported';
+
+/**
+ * Normalise a phase gate's coverage report to `{unit, integration, reason}`.
+ *
+ * A value that is not a finite number from 0 to 100 becomes `null`; 0 is a real value and is
+ * kept. Values are stored as reported (no rounding). One `reason` covers both values: a null
+ * value always carries a non-empty reason (default "no coverage reported"); when both are
+ * numbers a reason is kept only if the gate gave a non-empty one, else `null`. Never throws.
+ *
+ * @example
+ * normalizeCoverage({ unit: 87.5, integration: 62 }); // { unit: 87.5, integration: 62, reason: null }
+ * normalizeCoverage(undefined); // { unit: null, integration: null, reason: 'no coverage reported' }
+ *
+ * @param {*} raw - The coverage object the gate reported (any shape)
+ * @returns {{unit: number|null, integration: number|null, reason: string|null}}
+ */
+function normalizeCoverage(raw) {
+  const src = raw && typeof raw === 'object' ? raw : {};
+  const num = (v) => (typeof v === 'number' && Number.isFinite(v) && v >= 0 && v <= 100 ? v : null);
+  const unit = num(src.unit);
+  const integration = num(src.integration);
+  const given = typeof src.reason === 'string' && src.reason !== '' ? src.reason : null;
+  const reason = unit === null || integration === null ? given || NO_COVERAGE_REASON : given;
+  return { unit, integration, reason };
+}
+
 /**
  * Record a phase checkpoint and update the recovery marker.
  *
  * Follows the `checkpoints[]` / `recovery` shape documented in
- * `packages/core/commands/implement-trd.md` "### State File Schema" (`:590-646`): appends
- * `{phase, commit, review, timestamp}` to `state.checkpoints`, and sets
+ * `packages/core/commands/implement-trd.md` "### State File Schema" (`:1541`): appends
+ * `{phase, commit, review, coverage, timestamp}` to `state.checkpoints`, and sets
  * `state.recovery.last_healthy_checkpoint` / `last_checkpoint_timestamp` from it, clearing
  * `interrupted`. §3.3 does not fully specify this function's body (only the interface line);
  * this is the minimal shape consistent with the existing schema doc, called out per ITR-B003's
@@ -378,10 +405,11 @@ function recordResult(state, taskId, { status, filesChanged, filesDeleted, error
  *
  * @param {Object} state - The implement.json state object (mutated in place)
  * @param {number} phase - The phase number being checkpointed
- * @param {{commit?: string, review?: Object}} details
+ * @param {{commit?: string, review?: Object, coverage?: Object}} details - `coverage` is
+ *   normalised by {@link normalizeCoverage}; a missing one is stored as nulls, never thrown on
  * @returns {Object} The updated state
  */
-function checkpoint(state, phase, { commit, review } = {}) {
+function checkpoint(state, phase, { commit, review, coverage } = {}) {
   if (!state) {
     throw new Error('checkpoint(): state is required');
   }
@@ -391,7 +419,7 @@ function checkpoint(state, phase, { commit, review } = {}) {
   if (!Array.isArray(state.checkpoints)) {
     state.checkpoints = [];
   }
-  state.checkpoints.push({ phase, commit: commit || null, review: review || null, timestamp });
+  state.checkpoints.push({ phase, commit: commit || null, review: review || null, coverage: normalizeCoverage(coverage), timestamp });
 
   state.recovery = {
     ...(state.recovery || {}),
@@ -491,4 +519,5 @@ module.exports = {
   advance,
   recordResult,
   checkpoint,
+  normalizeCoverage,
 };
