@@ -174,10 +174,13 @@ function firstStderrLine(sessionDir, secrets) {
  */
 function judgeGraders(sessionDir, spec) {
   const out = [];
+  // judge.js writes one file per rubric, so two metrics sharing a rubric (dev-loop-fastapi lists code-quality.md twice) are one score.
+  const seen = new Set();
   for (const m of spec.metrics || []) {
     if (!m || typeof m.rubric !== 'string' || m.rubric === '') continue;
     const name = m.rubric.replace(/\.md$/, '');
-    if (!/^[A-Za-z0-9._-]+$/.test(name)) continue;
+    if (!/^[A-Za-z0-9._-]+$/.test(name) || seen.has(name)) continue;
+    seen.add(name);
     let doc;
     try { doc = JSON.parse(fs.readFileSync(path.join(sessionDir, 'scores', `${name}.json`), 'utf8')); } catch { continue; }
     const overall = doc && doc.scores && doc.scores.overall;

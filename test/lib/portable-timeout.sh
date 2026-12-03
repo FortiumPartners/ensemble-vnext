@@ -30,12 +30,15 @@ smoke_timeout() {
             my $pid = fork();
             if (!defined $pid) { exit 127; }
             if ($pid == 0) { exec @ARGV or exit 127; }
-            local $SIG{ALRM} = sub { kill "TERM", $pid; sleep 1; kill "KILL", $pid; };
+            my $fired = 0;
+            local $SIG{ALRM} = sub { $fired = 1; kill "TERM", $pid; sleep 1; kill "KILL", $pid; };
             alarm($secs);
             waitpid($pid, 0);
             alarm(0);
             my $rc = $?;
-            exit(($rc & 127) ? 124 : ($rc >> 8));
+            # 124 whenever the alarm fired, as GNU timeout does, even if the
+            # child caught TERM and exited with a status of its own.
+            exit(($fired || ($rc & 127)) ? 124 : ($rc >> 8));
         ' "$secs" "$@"
         return $?
     fi

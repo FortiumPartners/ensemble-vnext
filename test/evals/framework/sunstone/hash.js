@@ -169,7 +169,7 @@ function skillVersion(skillDir) {
 function packagesHash(root) {
   const dir = path.join(root, 'packages');
   requireDir(dir, 'package directory');
-  const r = spawnSync('git', ['-C', root, 'ls-files', '-co', '--exclude-standard', '-z', '--', 'packages'], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+  const r = spawnSync('git', ['-c', 'core.fsmonitor=', '-c', 'core.hooksPath=/dev/null', '-C', root, 'ls-files', '-co', '--exclude-standard', '-z', '--', 'packages'], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
   if (r.status === 0 && r.stdout) {
     const prefix = 'packages/';
     const include = new Set(r.stdout.split('\0').filter((p) => p.startsWith(prefix)).map((p) => p.slice(prefix.length)));

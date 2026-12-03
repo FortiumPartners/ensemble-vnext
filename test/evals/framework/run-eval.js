@@ -323,8 +323,11 @@ function launchSession(variant, basePrompt, outputDir, timeout, options = {}) {
       const id = sessionId || generatedId;
       const actualSessionDir = id ? path.join(outputDir, id) : sessionDir;
       const { cost_usd, num_turns } = readCostAndTurns(actualSessionDir);
-      // A non-zero exit before claude produced any stream (a failed fixture clone, a missing dependency) never reached the agent.
+      // A non-zero exit before claude produced any stream (a bad argument, a missing dependency) never reached the agent.
       const noStream = code !== 0 && code !== null && code !== 124 && !safeExists(path.join(actualSessionDir, 'session.jsonl'));
+      // run-session.sh does not stop on a fixture it could not clone: it logs this line and runs claude in an empty workspace,
+      // which measures nothing about the skill. That run is a setup failure too, though claude ran (and may have spent).
+      const fixtureFailed = /Failed to clone fixture/.test(stderr);
       resolve({
         variant_id: variant.id,
         run_index: runIndex,
@@ -332,7 +335,9 @@ function launchSession(variant, basePrompt, outputDir, timeout, options = {}) {
         session_dir: actualSessionDir,
         exit_code: code,
         error: code !== 0 ? stderr : null,
-        setup_error: noStream ? (stderr.trim() || `run-session.sh exited ${code} before claude ran`) : null,
+        setup_error: noStream ? (stderr.trim() || `run-session.sh exited ${code} before claude ran`)
+          : fixtureFailed ? `fixture ${options.fixture || ''} could not be cloned; claude ran in an empty workspace` : null,
+        claude_ran: !noStream,
         cost_usd,
         num_turns,
         duration_ms: Date.now() - startedAt
@@ -440,7 +445,7 @@ async function launchSessions(spec, outputDir, options = {}) {
       run: async (item) => {
         const r = await launch(item);
         // A run that never reached claude (setup failure) cost nothing; any other run without a reported cost is charged its reservation.
-        return { ...r, costUsd: r.setup_error ? 0 : r.cost_usd };
+        return { ...r, costUsd: r.setup_error && !r.claude_ran ? 0 : r.cost_usd };
       }
     });
     if (options.onLedger) {
