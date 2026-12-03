@@ -16,12 +16,12 @@
   },
   "runs": {
     "unit": {
-      "tree": "5266e0b9cbc83efee3fd5df42aece715d90b40f8+0ba3ff22b5f9",
+      "tree": "b9405decad1b9de60fc1c7f8d0947f7d95f650c1+850e080c6f57",
       "status": "pass",
-      "command": "npx jest packages/core/hooks",
-      "durationSeconds": 60,
+      "command": "npx jest packages/core/hooks test/helpers",
+      "durationSeconds": 7,
       "failures": [],
-      "at": "2026-12-03T10:48:54.290Z"
+      "at": "2026-12-03T10:50:48.865Z"
     },
     "integration": {
       "tree": "5266e0b9cbc83efee3fd5df42aece715d90b40f8+0ba3ff22b5f9",
