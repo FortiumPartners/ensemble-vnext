@@ -19,7 +19,7 @@ const path = require('path');
 const { spawnSync } = require('child_process');
 const { parseTrd } = require('../lib/trd-parser');
 const { loadReviewTiming } = require('./review-timing');
-const { SCHEMA, TIERS, ROUNDS, computeWalltimeCohort, rowFromTiming } = require('./review-walltime');
+const { SCHEMA, TIERS, ROUNDS, MINIMUMS, computeWalltimeCohort, rowFromTiming } = require('./review-walltime');
 
 const RECORDS_PREFIX = 'refs/ensemble/records/';
 const RUN_DIR = path.join('.ensemble', 'pr-review', 'run');
@@ -158,7 +158,8 @@ function repositoryOf(root) {
 }
 
 function document(root, kind, rows, starts, excluded, provenance, extra) {
-  const measured = rows.filter((r) => r.wall_min !== null);
+  // Counted as computeWalltimeCohort counts: a wall time under the floor is listed there, never counted.
+  const measured = rows.filter((r) => r.wall_min !== null && r.wall_min >= MINIMUMS.wallMin);
   const unmeasured = [];
   for (const tier of TIERS) {
     for (const round of ROUNDS) {
@@ -187,6 +188,10 @@ function document(root, kind, rows, starts, excluded, provenance, extra) {
   const { ok, ...metrics } = checked;
   return { ok: true, doc: { ...doc, metrics } };
 }
+
+/** A base that names no commit leaves the first-parent line empty, and every review would read as on no merged PR. */
+const badBase = (ctx, reviews) => reviews.length > 0 && ctx.line.length === 0
+  ? { ok: false, reason: `--base ${JSON.stringify(ctx.base)} names no commit in ${ctx.root}` } : null;
 
 const startedBefore = (ms, before) => before === undefined || before === null || ms < Date.parse(before);
 /** An unparseable --before would drop every run (any time < NaN is false) and print an empty cohort; refuse it. */
@@ -235,6 +240,8 @@ function baselineCohort(root, opts = {}) {
       });
     });
   }
+  const noBase = badBase(ctx, reviews);
+  if (noBase) return noBase;
   const runs = assemble(ctx, reviews, excluded);
   return document(root, 'baseline', runs.map((r) => r.row), runs.map((r) => r.start), excluded, { builder: 'packages/core/scripts/review-cohort.js baseline', base, refs: refs.length }, {
     today: opts.today,
@@ -259,9 +266,12 @@ function currentCohort(root, opts = {}) {
   let ids = [];
   try { ids = fs.readdirSync(runDir).sort(); } catch { /* no runs */ }
   for (const runId of ids) {
-    const final = readJson(path.join(runDir, runId, 'final.json'));
-    if (!final) continue;
+    let isDir = false;
+    try { isDir = fs.statSync(path.join(runDir, runId)).isDirectory(); } catch { /* vanished */ }
+    if (!isDir) continue;
     const label = `review run ${runId}`;
+    const final = readJson(path.join(runDir, runId, 'final.json'));
+    if (!final) { excluded.push({ what: label, reason: 'the run has no readable final.json, so its head cannot be read' }); continue; }
     let traceText;
     try { traceText = fs.readFileSync(path.join(root, TRACE_DIR, `trace-${runId}.jsonl`), 'utf8'); } catch {
       excluded.push({ what: label, reason: 'the run has no trace file, so its wall time cannot be read' });
@@ -286,6 +296,8 @@ function currentCohort(root, opts = {}) {
       },
     });
   }
+  const noBase = badBase(ctx, reviews);
+  if (noBase) return noBase;
   const runs = assemble(ctx, reviews, excluded);
   return document(root, 'current', runs.map((r) => r.row), runs.map((r) => r.start), excluded, { builder: 'packages/core/scripts/review-cohort.js current', base, runDir: RUN_DIR }, {
     today: opts.today,
@@ -317,8 +329,12 @@ function main(argv, out = process.stdout) {
     return 1;
   }
   const text = `${JSON.stringify(result.doc, null, 2)}\n`;
-  if (opts.out) fs.writeFileSync(opts.out, text);
-  else out.write(text);
+  if (opts.out) {
+    try { fs.writeFileSync(opts.out, text); } catch (error) {
+      out.write(`${JSON.stringify({ error: `cannot write --out ${JSON.stringify(opts.out)}: ${error.message}` })}\n`);
+      return 1;
+    }
+  } else out.write(text);
   return 0;
 }
 
