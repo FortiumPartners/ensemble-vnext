@@ -1,0 +1,127 @@
+{
+  "version": "4.0.0",
+  "trd_file": "docs/TRD/persistent-command-run-log.md",
+  "trd_hash": "bb0b87d8a0996d834215b6b9e35b9cc807215b3a275c30e77ca99210cc2ad802",
+  "branch": "feature/30-persistent-command-run-log",
+  "strategy": "tdd",
+  "phase_cursor": 2,
+  "tasks": {
+    "FIX-001": {
+      "status": "success",
+      "phase": 1,
+      "cycle_position": "complete",
+      "retry_count": 0,
+      "files_changed": [
+        "packages/core/hooks/lib/command-log.js",
+        "packages/core/hooks/command-log.js",
+        "packages/core/hooks/command-log.test.js",
+        ".claude/hooks/lib/command-log.js",
+        ".claude/hooks/command-log.js"
+      ],
+      "current_problem": null,
+      "completed_at": "2026-12-03T06:31:56.219Z"
+    },
+    "FIX-002": {
+      "status": "success",
+      "phase": 1,
+      "cycle_position": "complete",
+      "retry_count": 0,
+      "files_changed": [
+        "packages/router/hooks/router.py",
+        ".claude/hooks/router.py",
+        "packages/router/tests/test_router.py"
+      ],
+      "current_problem": null,
+      "completed_at": "2026-12-03T06:31:56.219Z"
+    },
+    "FIX-003": {
+      "status": "success",
+      "phase": 1,
+      "cycle_position": "complete",
+      "retry_count": 0,
+      "files_changed": [
+        "packages/core/hooks/notify-complete.sh",
+        ".claude/hooks/notify-complete.sh",
+        "test/integration/tests/notify-on-complete.test.sh"
+      ],
+      "current_problem": null,
+      "completed_at": "2026-12-03T06:31:56.219Z"
+    },
+    "FIX-004": {
+      "status": "success",
+      "phase": 1,
+      "cycle_position": "complete",
+      "retry_count": 0,
+      "files_changed": [
+        "packages/core/hooks/hooks.manifest.json",
+        "packages/core/templates/claude-directory/settings.json",
+        "packages/full/.claude/settings.json",
+        ".claude/settings.json",
+        "packages/core/commands/init-project.md",
+        ".claude/commands/init-project.md",
+        "packages/full/commands/plugin-only/init-project.md",
+        "packages/core/commands/rebase-project.md",
+        ".claude/commands/rebase-project.md",
+        "packages/full/commands/plugin-only/rebase-project.md",
+        "packages/full/hooks/command-log.js",
+        ".gitignore",
+        "packages/core/templates/gitignore-framework.txt",
+        "docs/reference/hooks.md",
+        "packages/core/templates/constitution.md.template",
+        "packages/core/templates/CLAUDE.md.template"
+      ],
+      "current_problem": null,
+      "completed_at": "2026-12-03T06:31:56.219Z"
+    }
+  },
+  "checkpoints": [
+    {
+      "phase": 1,
+      "commit": "4599482f36790164fcc0e43c3f71fbe0caeb7832",
+      "review": {
+        "findings": 0
+      },
+      "timestamp": "2026-12-03T06:39:27.934Z"
+    }
+  ],
+  "recovery": {
+    "interrupted": false,
+    "last_healthy_checkpoint": "4599482f36790164fcc0e43c3f71fbe0caeb7832",
+    "last_checkpoint_timestamp": "2026-12-03T06:39:27.934Z",
+    "interrupt_reason": null
+  },
+  "run_started_at": "2026-12-03T06:20:53.712Z",
+  "functional_verification": {
+    "prd_resolved": true,
+    "source_kind": "intended-change",
+    "prd_path": "docs/TRD/persistent-command-run-log.md § Intended Change",
+    "derive_dispatched": true,
+    "runs": [],
+    "target": {
+      "environment": "fixtures",
+      "source": "trd"
+    },
+    "environments": {
+      "local": {
+        "status": "usable",
+        "reason": "working tree; jest, bats, pytest installed"
+      },
+      "fixtures": {
+        "status": "usable",
+        "reason": "claude CLI installed and logged in; scaffold-project.sh present"
+      },
+      "claude-artifacts": {
+        "status": "usable",
+        "reason": "always authorized"
+      },
+      "github-live-test": {
+        "status": "usable",
+        "reason": "gh logged in; not needed by this feature"
+      },
+      "production": {
+        "status": "unusable",
+        "reason": "must not be touched"
+      }
+    }
+  }
+}

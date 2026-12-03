@@ -1,0 +1,30 @@
+# Functional Success Definition: persistent-command-run-log
+
+**Source**: .trd-state/persistent-command-run-log/derive-source.md §Intended Change
+**Source kind**: intended-change
+**Derived**: 2026-12-02T00:00:00Z
+**Criteria**: 11
+
+Line numbers in `Cites` refer to `.trd-state/persistent-command-run-log/derive-source.md`.
+No criterion carries a `Parts` count: no statement below enumerates one.
+
+| ID | Functional statement | Cites | Evidence that would prove it | Derivation | Tier 1 | Parts | Must pass |
+|----|----------------------|-------|------------------------------|------------|--------|-------|-----------|
+| FS-1 | A framework slash command run to completion (e.g. `/plan <x>` run headless in a scaffolded fixture, ending in `notify-complete.sh plan complete "..."`) leaves exactly one `start` line and one `end` line for that run in `.trd-state/_command-log.jsonl`; both carry the same `run_id`, which is a v4 UUID; the `end` line has `"status":"complete"` and an integer `duration_ms` | lines 9-14 (start/end shapes, `<v4 uuid>`, `<same>`, `duration_ms:<int>`); line 20-21 ("leaves two lines with one run id and an integer duration") | Copy of the fixture's `_command-log.jsonl` after the run, plus a `jq` transcript showing the two lines' `event`, `run_id` (matching the v4 pattern, equal on both), `status` and `duration_ms` type `number` with no fractional part | [read] | locator | | O1 |
+| FS-2 | The `start` line is one compact JSON line carrying `event:"start"`, `run_id`, `command`, `arguments`, `session_id`, `cwd` (an absolute path) and `ts` (an ISO timestamp in `toISOString` form) | lines 9-11 | The `start` line from the log, and a `jq` transcript listing its keys and showing `cwd` begins with `/` and `ts` matches `YYYY-MM-DDTHH:MM:SS.sssZ` | [read] | locator | | |
+| FS-3 | A `start` line is written only for a framework-owned slash command (the same test that opens the per-session state file); a slash command that is not framework-owned writes no `start` line | lines 9-10 | Log contents (or its absence) after the router hook is fed a non-framework slash-command prompt, alongside the log after a framework one | [read] | locator | | |
+| FS-4 | The `command` field is the bare name: the leading `/` and any plugin namespace are removed, so `/ensemble-vnext:plan` is logged as `plan` | lines 17-18 | `start` line written for a `/ensemble-vnext:plan` prompt, showing `"command":"plan"` | [read] | locator | | |
+| FS-5 | `notify-complete.sh plan stuck "..."` closes the open run with an `end` line whose `status` is `stuck` | line 13 (`complete\|stuck\|cancelled`); line 21 | Log after invoking `notify-complete.sh plan stuck "..."` on an open run, showing the `end` line with `"status":"stuck"` and the run's `run_id` | [read] | locator | | |
+| FS-6 | When `notify-complete.sh` is given a summary, the `end` line carries a `summary` field of at most 200 characters; when no summary is given, the field is absent | line 14 | Two `end` lines: one from a call with a summary longer than 200 characters (`jq '.summary \| length'` ≤ 200), one from a call with no summary (no `summary` key) | [read] | locator | | |
+| FS-7 | The `arguments` value on `start` lines and the `summary` value on `end` lines are written in redacted form: a credential-looking value supplied in either does not appear verbatim in the log | lines 11, 14 (`<redacted>`); domain-derived: "redacted" can only mean sensitive content is removed before writing, and an append-only log that kept a credential verbatim would keep it permanently | Log after a run whose arguments and summary contain a token-shaped string, plus a `grep -c` of that literal string against the log returning 0 | domain-derived | locator | | |
+| FS-8 | Starting a second framework command in the same session while the first run is open closes the first run with an `end` line carrying `status:"cancelled"`, `reason:"next-command"`, `next_command:"<second command's name>"`, and the first run's own `command` name and `run_id` | lines 13 (`command` is the name of the run that started), 15, 22 | Log after two framework slash-command prompts in one session with no completion between them, showing the first run's `end` line with those fields, followed by the second run's `start` line | [read] | locator | | |
+| FS-9 | A SessionEnd payload for a session with an open run closes that run with an `end` line carrying `status:"cancelled"` and `reason:"session-end"` | lines 15, 22-23 | Log after the session-end hook is fed a SessionEnd payload for a session with an open run, showing that run's `end` line | [read] | locator | | |
+| FS-10 | The log is append-only: each event adds one line and earlier lines are left unchanged | lines 6-7 ("an append-only log ... holds one compact JSON line per event") | Line count and checksum of the log's first N lines before and after a further run, showing N unchanged lines plus the new ones | [read] | locator | | |
+| FS-11 | The per-session state file behaves as before the change: `router.py` still writes it for a framework slash command, and `notify-complete.sh` still overwrites it with `{"state":"none"}` for both COMPLETE and STUCK; `pytest packages/router/tests` and the existing notify-on-complete BATS cases pass with no edits to their existing assertions | lines 3-6 (current state-file behaviour, which the change adds a log beside rather than replaces); lines 22-24 | `pytest packages/router/tests` and the notify-on-complete BATS run outputs (pass counts, exit 0), plus `git diff` of those test files showing no changed existing assertion; the state file's content after a framework command and after `notify-complete.sh ... stuck` | [read] | locator | | O4 |
+
+Notes on coverage:
+
+- O4 also names the `ENSEMBLE_COMMAND` marker the Stop judge reads. The source does not
+  mention that marker by name; FS-11 covers it only to the extent that the unchanged
+  `pytest packages/router/tests` suite asserts it. No separate criterion was written for it,
+  because nothing in the source states it.
