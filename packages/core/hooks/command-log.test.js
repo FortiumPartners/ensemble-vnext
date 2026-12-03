@@ -239,12 +239,17 @@ describe('gitignore', () => {
     for (const l of LINES) expect(lines).toContain(l);
   });
 
+  // `.trd-state/*` already ignores these paths, so a bare check-ignore proves
+  // nothing; -v names the matching pattern, which must be one of the run-log lines.
   it.each([
-    '.trd-state/_command-log.jsonl',
-    '.trd-state/_command-log.1.jsonl',
-    '.trd-state/_command-log-open/x.json',
-  ])('git ignores %s', (p) => {
-    const r = spawnSync('git', ['check-ignore', '-q', p], { cwd: repoRoot });
+    ['.trd-state/_command-log.jsonl', LINES[0]],
+    ['.trd-state/_command-log.1.jsonl', LINES[0]],
+    ['.trd-state/_command-log-open/x.json', LINES[1]],
+  ])('git ignores %s via its run-log line', (p, pattern) => {
+    const env = { ...process.env };
+    for (const k of ['GIT_DIR', 'GIT_WORK_TREE', 'GIT_INDEX_FILE']) delete env[k];
+    const r = spawnSync('git', ['check-ignore', '-v', p], { cwd: repoRoot, env, encoding: 'utf8' });
     expect(r.status).toBe(0);
+    expect(r.stdout.split('\t')[0]).toMatch(new RegExp(`^\\.gitignore:\\d+:${pattern.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`));
   });
 });
