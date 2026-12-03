@@ -160,7 +160,17 @@
     "source_kind": "intended-change",
     "prd_path": "docs/TRD/usage-telemetry-in-sunstone-form.md § Intended Change",
     "derive_dispatched": true,
-    "runs": [],
+    "runs": [
+      {
+        "n": 1,
+        "command": "/implement-trd",
+        "started_at": "2026-12-03T08:49:57.824Z",
+        "scope": "full",
+        "outcome": "satisfied",
+        "finished_at": "2026-12-03T08:54:34.251Z",
+        "open": []
+      }
+    ],
     "target": {
       "environment": "local",
       "source": "trd"
@@ -188,5 +198,10 @@
       }
     }
   },
-  "run_started_at": "2026-12-03T08:04:57.088Z"
+  "run_started_at": "2026-12-03T08:04:57.088Z",
+  "audit": {
+    "return": "passed, close deferred",
+    "runId": "wf_53002ba6-e69",
+    "calls": 1
+  }
 }
