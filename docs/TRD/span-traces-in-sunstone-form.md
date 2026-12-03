@@ -183,12 +183,21 @@ none
 
 ### TRD-004
 - **Touches:** `packages/core/hooks/lib/command-log.js`, `.claude/hooks/lib/command-log.js`, `packages/core/hooks/command-log.js`, `.claude/hooks/command-log.js`, `packages/core/hooks/command-log.test.js`, `docs/reference/hooks.md`, `NOTICE`
-- **Reuse:** `writeEnd` (`packages/core/hooks/lib/command-log.js:195-211`) already has `ptr.run_id`, `ptr.command`, `ptr.started_at`, the session, the status and `now` [read]; the hook entry's SessionEnd branch already parses the payload [read]
+- **Reuse:** `writeEnd` (`packages/core/hooks/lib/command-log.js:199-226`, as delivered; `:195-211` before this change) already has `ptr.run_id`, `ptr.command`, `ptr.started_at`, the session, the status and `now` [read]; the hook entry's SessionEnd branch already parses the payload [read]
 - **Replaces:** nothing [ran]
 - **Follow:** the hook lib reaches the shared lib by relative path, as `usage-telemetry.js` does with `require('../lib/sunstone-mode')` and `implement-state.js` with `require('../hooks/lib/dispatch-ledger')`; from `hooks/lib/` the paths are `../../lib/sunstone-mode` and `../../lib/run-trace-writer`. Require them lazily inside a try, so a missing file never breaks the run log [read]
 - **Careful:** the router runs `command-log.js start` with `capture_output=True` and a 3 s timeout (`packages/router/hooks/router.py`, `log_command_start`). A child that inherited stdout or stderr would hold those pipes open and stall the router, so the launch must use `stdio: 'ignore'`, `detached: true` and `unref()`. Write the `end` line and remove the pointer before the trace is launched; in `startRun`, write the new `start` line and pointer before launching the old run's trace [read]
 
 ## Could Not Verify
 
-- No live `/implement-trd` session has been traced yet; the fixture run is built from the record
-  shapes read in code and from one real session file (this session's), not from a live run end to end.
+State after `/audit-build` (2026-12-03, 5 of 5 verifiers reporting; the four tasks' tests rerun
+and passing, 83 of 83):
+
+- **Not checked by this audit — out of scope for a local-only audit:** no live `/implement-trd`
+  session has been traced end to end. The fixture run in `run-trace-writer.test.js` is built from the
+  record shapes read in code and from one real session file, so a trace written at the close of a
+  real run (with real ledger, checkpoint and session-file records) remains unproven. The Verification
+  Environment lists it as not checkable in the local environment.
+- **Could not be resolved — no PRD:** this TRD has no source PRD (a small change decided in session),
+  so the audit checked only that the delivered code matches the TRD's tasks and objectives. Whether the
+  objectives capture what was wanted, and whether anything was left out, was not checked.
