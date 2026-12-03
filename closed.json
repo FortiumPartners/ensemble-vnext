@@ -1,0 +1,13 @@
+{
+  "feature": "requirement-and-completion-figures-in-sunstone-form",
+  "trd": "docs/TRD/requirement-and-completion-figures-in-sunstone-form.md",
+  "closedAt": "2026-12-03T08:56:17Z",
+  "closedBy": "audit",
+  "note": null,
+  "audit": {
+    "verdict": "VERDICT: proceed with these caveats: no source supplied — fidelity and omission unchecked; the chain-level verdicts COMPLETE and NO_CHAIN are built but no test asserts them (O2); whether /implement-trd really writes and commits the reports during a run (O6) is shown only by prose checks; FIX-005 excludes only the report file names, not every file in those two folders as the task text says, and the owner should confirm this",
+    "report": ".trd-state/requirement-and-completion-figures-in-sunstone-form/audit-build-report.md",
+    "auditedCommit": "6976777459099cf4ced4319dbc1f402b836cd6ba",
+    "anchorCommit": "65d58c7af16978f6b8722bd8a2e0ba0c7c49c32b"
+  }
+}

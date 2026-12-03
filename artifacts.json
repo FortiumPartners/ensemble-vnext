@@ -11,5 +11,11 @@
     "url": "",
     "updated_at": "2026-12-03T08:33:01.138Z",
     "command": "/audit-build"
+  },
+  "verification-report": {
+    "path": ".trd-state/requirement-and-completion-figures-in-sunstone-form/verification-report.md",
+    "url": "",
+    "updated_at": "2026-12-03T08:56:29.034Z",
+    "command": "/implement-trd"
   }
 }

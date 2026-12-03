@@ -1,0 +1,415 @@
+{
+  "iteration": 3,
+  "criteria": [
+    {
+      "id": "FS-1",
+      "status": "met",
+      "tier1": "pass",
+      "artifact": ".trd-state/requirement-and-completion-figures-in-sunstone-form/evidence/sunstone-reqs/FS-1.txt",
+      "reason": "req-status printed one newline-terminated JSON line, exit 0; over the widget fixture it is byte-identical to the Sunstone capture req-status.real.json.",
+      "cause": null,
+      "provenAt": 1,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null
+    },
+    {
+      "id": "FS-2",
+      "status": "met",
+      "tier1": "pass",
+      "artifact": ".trd-state/requirement-and-completion-figures-in-sunstone-form/evidence/sunstone-reqs/FS-2.txt",
+      "reason": "success->closed, in_progress->in_progress, pending/failed/blocked/absent->open over a fixture with one task in each status.",
+      "cause": null,
+      "provenAt": 1,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null
+    },
+    {
+      "id": "FS-3",
+      "status": "met",
+      "tier1": "pass",
+      "artifact": ".trd-state/requirement-and-completion-figures-in-sunstone-form/evidence/sunstone-reqs/FS-3.txt",
+      "reason": "Over an all-success TRD every requirement has acsProven [], evidence closed-only, and beadsConsulted is false.",
+      "cause": null,
+      "provenAt": 1,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null
+    },
+    {
+      "id": "FS-4",
+      "status": "met",
+      "tier1": "pass",
+      "artifact": ".trd-state/requirement-and-completion-figures-in-sunstone-form/evidence/sunstone-reqs/FS-4.txt",
+      "reason": "Requirements are O1-O3 (Objectives text, acs []), REQ-001/REQ-002 (PRD titles and AC ids) and zz-9 (Serves-only id), in JS default sort order.",
+      "cause": null,
+      "provenAt": 1,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null
+    },
+    {
+      "id": "FS-5",
+      "status": "met",
+      "tier1": "pass",
+      "artifact": ".trd-state/requirement-and-completion-figures-in-sunstone-form/evidence/sunstone-reqs/FS-5.txt",
+      "reason": "Setting false and absent each print the off error line, exit 1; setting on with no implement.json prints an error line, exit 1.",
+      "cause": null,
+      "provenAt": 1,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null
+    },
+    {
+      "id": "FS-6",
+      "status": "met",
+      "tier1": "pass",
+      "artifact": ".trd-state/requirement-and-completion-figures-in-sunstone-form/evidence/sunstone-reqs/FS-6.txt",
+      "reason": "write printed written:true with both paths, verdict, completionVerdict, gapCount; both files exist under docs/req-traceability/ and docs/reports/.",
+      "cause": null,
+      "provenAt": 1,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null
+    },
+    {
+      "id": "FS-7",
+      "status": "met",
+      "tier1": "pass",
+      "artifact": ".trd-state/requirement-and-completion-figures-in-sunstone-form/evidence/sunstone-reqs/FS-7.txt",
+      "reason": "Traceability report for the widget fixture is line-identical to the committed Sunstone capture apart from Generated:; Mode: checkbox shown.",
+      "cause": null,
+      "provenAt": 1,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null
+    },
+    {
+      "id": "FS-8",
+      "status": "met",
+      "tier1": "pass",
+      "artifact": ".trd-state/requirement-and-completion-figures-in-sunstone-form/evidence/sunstone-reqs/FS-8-iter2-both-reports.txt",
+      "reason": "Fixture with O3 served by no task: the traceability row reads O3 NOT PLANNED and the completion report's Requirement Coverage row reads O3 | - | (none) | NOT PLANNED; neither says ORPHAN or NOT_PLANNED.",
+      "cause": null,
+      "provenAt": 2,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null
+    },
+    {
+      "id": "FS-9",
+      "status": "met",
+      "tier1": "pass",
+      "artifact": ".trd-state/requirement-and-completion-figures-in-sunstone-form/evidence/sunstone-reqs/FS-9.txt",
+      "reason": "With --suite-result NONE on an all-success fixture: the FAIL (none) line, one TEST-SUITE-FAILURE gap, verdict INCOMPLETE.",
+      "cause": null,
+      "provenAt": 1,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null
+    },
+    {
+      "id": "FS-10",
+      "status": "met",
+      "tier1": "pass",
+      "artifact": ".trd-state/requirement-and-completion-figures-in-sunstone-form/evidence/sunstone-reqs/FS-10.txt",
+      "reason": "PASS run: gapCount 0 and VERDICT COMPLETE (0 gaps); FAIL run: gapCount 7, 7 gap bullets, INCOMPLETE (7 gaps found).",
+      "cause": null,
+      "provenAt": 1,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null
+    },
+    {
+      "id": "FS-11",
+      "status": "met",
+      "tier1": "pass",
+      "artifact": ".trd-state/requirement-and-completion-figures-in-sunstone-form/evidence/sunstone-reqs/FS-11.txt",
+      "reason": "PARSE-FAILURE recorded for an unparseable TRD, a TRD with no task rows, and a Malformed table row warning.",
+      "cause": null,
+      "provenAt": 1,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null
+    },
+    {
+      "id": "FS-12",
+      "status": "met",
+      "tier1": "pass",
+      "artifact": ".trd-state/requirement-and-completion-figures-in-sunstone-form/evidence/sunstone-reqs/FS-12.txt",
+      "reason": "Source PRD None: no coverage section; unresolvable PRD: one REQ-UNSATISFIED gap; no MoSCoW: REQ-PRIORITY-UNPARSED; with MoSCoW: Must shown.",
+      "cause": null,
+      "provenAt": 1,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null
+    },
+    {
+      "id": "FS-13",
+      "status": "met",
+      "tier1": "pass",
+      "artifact": ".trd-state/requirement-and-completion-figures-in-sunstone-form/evidence/sunstone-reqs/FS-13.txt",
+      "reason": "Tracking mode: checkbox and Evidence cells of the form implement.json status -> <status>.",
+      "cause": null,
+      "provenAt": 1,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null
+    },
+    {
+      "id": "FS-14",
+      "status": "met",
+      "tier1": "pass",
+      "artifact": ".trd-state/requirement-and-completion-figures-in-sunstone-form/evidence/sunstone-reqs/FS-14.txt",
+      "reason": "Setting absent and false: written:false line, exit 0, no report directories created.",
+      "cause": null,
+      "provenAt": 1,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null
+    },
+    {
+      "id": "FS-15",
+      "status": "met",
+      "tier1": "pass",
+      "artifact": ".trd-state/requirement-and-completion-figures-in-sunstone-form/evidence/sunstone-reqs/FS-15.txt",
+      "reason": "No --suite-result exits 2; missing implement.json and each of the three symlinks exit 1 with nothing written, including at the symlink target.",
+      "cause": null,
+      "provenAt": 1,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null
+    },
+    {
+      "id": "FS-16",
+      "status": "met",
+      "tier1": "pass",
+      "artifact": ".trd-state/requirement-and-completion-figures-in-sunstone-form/evidence/sunstone-reqs/FS-16-iter2-gate-transcripts.txt",
+      "reason": "Gate printed enabled:true with passed, line and commit in all four cases: passing+green gives a commit message; passing+skipped, passing+baseline and failing+green each give commit:null.",
+      "cause": null,
+      "provenAt": 2,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null
+    },
+    {
+      "id": "FS-17",
+      "status": "met",
+      "tier1": "pass",
+      "artifact": ".trd-state/requirement-and-completion-figures-in-sunstone-form/evidence/sunstone-reqs/FS-17.txt",
+      "reason": "tdd below floor fails; characterization/flexible pass; default tdd; null figure n/a and not compared; unreadable floor not compared; 87.5 -> 87.5%.",
+      "cause": null,
+      "provenAt": 1,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null
+    },
+    {
+      "id": "FS-18",
+      "status": "met",
+      "tier1": "pass",
+      "artifact": ".trd-state/requirement-and-completion-figures-in-sunstone-form/evidence/sunstone-reqs/FS-18.txt",
+      "reason": "gate with the setting absent prints {\"enabled\":false}.",
+      "cause": null,
+      "provenAt": 1,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null
+    },
+    {
+      "id": "FS-19",
+      "status": "met",
+      "tier1": "pass",
+      "artifact": ".trd-state/requirement-and-completion-figures-in-sunstone-form/evidence/sunstone-reqs/FS-19.txt",
+      "reason": "quality_gate stored only for a non-blank string; other values give today's record; 94/94 tests pass.",
+      "cause": null,
+      "provenAt": 1,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null
+    },
+    {
+      "id": "FS-20",
+      "status": "met",
+      "tier1": "pass",
+      "artifact": ".trd-state/requirement-and-completion-figures-in-sunstone-form/evidence/sunstone-reqs/iter2-fs20-steps-5.1-5.2-both-copies.txt",
+      "reason": "Both copies (identical sha256) of Step 5.1 run gate once with gate.coverage, the Step 1.1 floors, the strategy and the battery result, and use the gate commit only on enabled:true with a non-null commit, else the existing checkpoint line; Step 5.2 passes the gate line as qualityGate only when the setting is on. No live run captured; the criterion asks for one only where possible.",
+      "cause": null,
+      "provenAt": 2,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null
+    },
+    {
+      "id": "FS-21",
+      "status": "met",
+      "tier1": "pass",
+      "artifact": ".trd-state/requirement-and-completion-figures-in-sunstone-form/evidence/sunstone-reqs/iter2-fs21-step-9-both-copies.txt",
+      "reason": "Both copies of Step 9.0: write --run-tests only when the held-back close will be attempted, before the push, suite result PASS/FAIL/NONE from the resolved battery, pathspec commit as docs(<feature>): requirement traceability and completion reports, nothing written with the setting off, and a failure is one ISSUES line that never changes the close or the banner.",
+      "cause": null,
+      "provenAt": 2,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null
+    },
+    {
+      "id": "FS-22",
+      "status": "met",
+      "tier1": "pass",
+      "artifact": ".trd-state/requirement-and-completion-figures-in-sunstone-form/evidence/sunstone-reqs/FS-22-iter3.txt",
+      "reason": "Fresh classify() over the current code, both copies: docs/reports/hand-written.md and docs/req-traceability/foo.md return generated:true, docs/guides/g.md generated:false; the review set filters out every generated entry (!f.generated), so /audit-docs reviews neither directory. docs-audit-assemble.test.js 72/72 pass.",
+      "cause": null,
+      "provenAt": 3,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null,
+      "kind": null,
+      "settled": null,
+      "verificationDigest": null,
+      "causeKey": null,
+      "awaiting": null
+    },
+    {
+      "id": "FS-23",
+      "status": "met",
+      "tier1": "pass",
+      "artifact": ".trd-state/requirement-and-completion-figures-in-sunstone-form/evidence/sunstone-reqs/FS-23.txt",
+      "reason": "Symlink present, copies cmp-identical, Apache-2.0 notice naming ported files at c9a147fe and stating modification; implement-trd.md copies identical.",
+      "cause": null,
+      "provenAt": 1,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null
+    },
+    {
+      "id": "FS-24",
+      "status": "met",
+      "tier1": "pass",
+      "artifact": ".trd-state/requirement-and-completion-figures-in-sunstone-form/evidence/sunstone-reqs/FS-24-iter2-run-tests-both-cases.txt",
+      "reason": "Self-tested T-1 is its own primary test and jest ran over a.test.js only; T-2, whose primary test T-2-TEST declares no matching file, reports no_test_files_declared. Spawn is npx --no-install jest (--listTests, then --silent) -- <files>, each with a 10-minute timeout, filtered by the stated regex.",
+      "cause": null,
+      "provenAt": 2,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null
+    },
+    {
+      "id": "FS-25",
+      "status": "met",
+      "tier1": "pass",
+      "artifact": ".trd-state/requirement-and-completion-figures-in-sunstone-form/evidence/sunstone-reqs/FS-25.txt",
+      "reason": "Self-tested task is its own test and sits in both indexes; paired -TEST used; neither gives no tests; py/go test patterns count.",
+      "cause": null,
+      "provenAt": 1,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null
+    },
+    {
+      "id": "FS-26",
+      "status": "met",
+      "tier1": "pass",
+      "artifact": ".trd-state/requirement-and-completion-figures-in-sunstone-form/evidence/sunstone-reqs/FS-26.txt",
+      "reason": "Slug derived correctly; default state dir used; local-date default (code uses local date getters); PRD resolved from root and from the TRD directory, printed root-relative.",
+      "cause": null,
+      "provenAt": 1,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null
+    },
+    {
+      "id": "FS-27",
+      "status": "met",
+      "tier1": "pass",
+      "artifact": ".trd-state/requirement-and-completion-figures-in-sunstone-form/evidence/sunstone-reqs/FS-27.txt",
+      "reason": "Only the declared-requirement to existing-task link is applied; UNDECLARED not added; link to a nonexistent task ignored.",
+      "cause": null,
+      "provenAt": 1,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null
+    },
+    {
+      "id": "FS-28",
+      "status": "met",
+      "tier1": "pass",
+      "artifact": ".trd-state/requirement-and-completion-figures-in-sunstone-form/evidence/sunstone-reqs/FS-28.txt",
+      "reason": "Named phases give their names, an unnamed heading an empty-string title, and no headings a single Implementation phase.",
+      "cause": null,
+      "provenAt": 1,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null
+    }
+  ],
+  "gapsClosed": [
+    0,
+    1,
+    1
+  ],
+  "outcome": null,
+  "causes": [
+    {
+      "key": "completion-report-omits-objectives",
+      "representative": "FS-8",
+      "members": [
+        "FS-8"
+      ],
+      "status": "closed",
+      "closedAt": 2
+    }
+  ],
+  "exercised": [
+    {
+      "iteration": 1,
+      "ids": [
+        "FS-1",
+        "FS-2",
+        "FS-3",
+        "FS-4",
+        "FS-5",
+        "FS-6",
+        "FS-7",
+        "FS-8",
+        "FS-9",
+        "FS-10",
+        "FS-11",
+        "FS-12",
+        "FS-13",
+        "FS-14",
+        "FS-15",
+        "FS-16",
+        "FS-17",
+        "FS-18",
+        "FS-19",
+        "FS-20",
+        "FS-21",
+        "FS-22",
+        "FS-23",
+        "FS-24",
+        "FS-25",
+        "FS-26",
+        "FS-27",
+        "FS-28"
+      ]
+    },
+    {
+      "iteration": 2,
+      "ids": [
+        "FS-8",
+        "FS-16",
+        "FS-20",
+        "FS-21",
+        "FS-22",
+        "FS-24"
+      ]
+    },
+    {
+      "iteration": 3,
+      "ids": [
+        "FS-22"
+      ]
+    }
+  ]
+}
