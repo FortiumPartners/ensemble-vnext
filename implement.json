@@ -1,0 +1,160 @@
+{
+  "version": "4.0.0",
+  "trd_file": "docs/TRD/review-runs-in-sunstone-form.md",
+  "trd_hash": "4d29bf4bc1596d4bc27a8d78b058e4abea5f5cf33a89e6ff574ffcf626050dd3",
+  "branch": "feature/90-review-runs-in-sunstone-form",
+  "strategy": "tdd",
+  "phase_cursor": 2,
+  "tasks": {
+    "TRD-001": {
+      "description": "TRD-001",
+      "phase": 1,
+      "status": "success",
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [
+        "test/fixtures/sunstone/reference/development/pr-review-timing.js",
+        "test/fixtures/sunstone/reference/development/pr-review-load.js",
+        "test/helpers/sunstone-review-timing-reference.js",
+        "test/helpers/sunstone-review-timing-reference.test.js",
+        "test/fixtures/sunstone/README.md"
+      ],
+      "commit": null,
+      "dispatched_at": "2026-12-03T14:52:46.425Z",
+      "started_at": null,
+      "completed_at": null,
+      "last_advanced": "2026-12-03T15:03:03.540Z"
+    },
+    "TRD-002": {
+      "description": "TRD-002",
+      "phase": 1,
+      "status": "success",
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [
+        "packages/core/scripts/review-timing.js",
+        "packages/core/scripts/review-timing.test.js"
+      ],
+      "commit": null,
+      "dispatched_at": "2026-12-03T14:52:46.425Z",
+      "started_at": null,
+      "completed_at": null,
+      "last_advanced": "2026-12-03T15:03:03.540Z"
+    },
+    "TRD-003": {
+      "description": "TRD-003",
+      "phase": 1,
+      "status": "success",
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [
+        "packages/core/lib/ship-sequencer.js",
+        "packages/core/lib/ship-sequencer.test.js",
+        ".claude/lib/ship-sequencer.js"
+      ],
+      "commit": null,
+      "dispatched_at": "2026-12-03T14:52:46.425Z",
+      "started_at": null,
+      "completed_at": null,
+      "last_advanced": "2026-12-03T15:03:03.540Z"
+    },
+    "TRD-004": {
+      "description": "TRD-004",
+      "phase": 1,
+      "status": "success",
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [
+        "packages/core/lib/review-run-writer.js",
+        "packages/core/lib/review-run-writer.test.js",
+        ".claude/lib/review-run-writer.js",
+        "packages/full/lib/review-run-writer.js",
+        "packages/core/lib/sunstone-mode.js",
+        "packages/core/lib/sunstone-mode.test.js",
+        ".claude/lib/sunstone-mode.js"
+      ],
+      "commit": null,
+      "dispatched_at": "2026-12-03T14:52:46.425Z",
+      "started_at": null,
+      "completed_at": null,
+      "last_advanced": "2026-12-03T15:03:03.540Z"
+    },
+    "TRD-005": {
+      "description": "TRD-005",
+      "phase": 1,
+      "status": "success",
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [
+        "packages/core/lib/run-trace-writer.js",
+        "packages/core/lib/run-trace-writer.test.js",
+        ".claude/lib/run-trace-writer.js",
+        "docs/reference/hooks.md",
+        "NOTICE"
+      ],
+      "commit": null,
+      "dispatched_at": "2026-12-03T14:52:46.425Z",
+      "started_at": null,
+      "completed_at": null,
+      "last_advanced": "2026-12-03T15:03:03.540Z"
+    }
+  },
+  "checkpoints": [
+    {
+      "phase": 1,
+      "commit": "29907cbe743e78d7ecfc1dc120cc6775a7d4b03c",
+      "review": null,
+      "coverage": {
+        "unit": null,
+        "integration": null,
+        "reason": "coverage not measured by the phase gate"
+      },
+      "timestamp": "2026-12-03T15:06:26.372Z"
+    }
+  ],
+  "recovery": {
+    "last_healthy_checkpoint": "29907cbe743e78d7ecfc1dc120cc6775a7d4b03c",
+    "last_checkpoint_timestamp": "2026-12-03T15:06:26.372Z",
+    "interrupted": false,
+    "interrupt_reason": null
+  },
+  "functional_verification": {
+    "prd_resolved": true,
+    "source_kind": "intended-change",
+    "prd_path": "docs/TRD/review-runs-in-sunstone-form.md § Intended Change",
+    "derive_dispatched": true,
+    "runs": [],
+    "target": {
+      "environment": "local",
+      "source": "trd"
+    },
+    "environments": {
+      "local": {
+        "status": "usable",
+        "reason": "working tree; jest/bats installed"
+      },
+      "fixtures": {
+        "status": "usable",
+        "reason": "claude CLI headless installed"
+      },
+      "claude-artifacts": {
+        "status": "usable",
+        "reason": "always authorized"
+      },
+      "github-live-test": {
+        "status": "usable",
+        "reason": "gh login present"
+      },
+      "production": {
+        "status": "unusable",
+        "reason": "must not be touched"
+      }
+    }
+  },
+  "run_started_at": "2026-12-03T14:52:39.836Z"
+}
