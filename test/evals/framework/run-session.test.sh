@@ -308,7 +308,8 @@ run_stub_session() {
     stub_setup
     STUB_STDERR="rate limit hit" run_stub_session s5
     grep -q "rate limit hit" "$OUT/s5/stderr.log"
-    ! grep -q "rate limit hit" "$OUT/s5/session.jsonl"
+    run grep -q "rate limit hit" "$OUT/s5/session.jsonl"
+    [ "$status" -ne 0 ]
     run jq -c . "$OUT/s5/session.jsonl"
     [ "$status" -eq 0 ]
 }
