@@ -1,0 +1,15 @@
+{
+  "version": 2,
+  "fix-brief": {
+    "path": "docs/plans/fix-beads-review-findings/brief.md",
+    "url": "",
+    "updated_at": "2026-12-03T14:23:55.142Z",
+    "command": "/plan-fix"
+  },
+  "workplan-input": {
+    "path": "docs/plans/fix-beads-review-findings/workplan-input.json",
+    "url": "",
+    "updated_at": "2026-12-03T14:24:51.558Z",
+    "command": "create-workplan"
+  }
+}
