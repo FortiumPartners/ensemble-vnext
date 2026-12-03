@@ -5,5 +5,17 @@
     "url": "",
     "updated_at": "2026-12-03T07:14:15.370Z",
     "command": "/audit-build"
+  },
+  "success-definition": {
+    "path": ".trd-state/sunstone-mode-switch-and-conformance-kit/success-definition.md",
+    "url": "",
+    "updated_at": "2026-12-03T07:14:48.285Z",
+    "command": "/implement-trd"
+  },
+  "verification-report": {
+    "path": ".trd-state/sunstone-mode-switch-and-conformance-kit/verification-report.md",
+    "url": "",
+    "updated_at": "2026-12-03T07:28:48.821Z",
+    "command": "/implement-trd"
   }
 }

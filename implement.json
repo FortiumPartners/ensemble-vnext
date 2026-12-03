@@ -109,7 +109,17 @@
     "source_kind": "intended-change",
     "prd_path": "docs/TRD/sunstone-mode-switch-and-conformance-kit.md § Intended Change",
     "derive_dispatched": true,
-    "runs": [],
+    "runs": [
+      {
+        "n": 1,
+        "command": "/implement-trd",
+        "started_at": "2026-12-03T07:15:26.049Z",
+        "scope": "full",
+        "outcome": "satisfied",
+        "finished_at": "2026-12-03T07:28:02.355Z",
+        "open": []
+      }
+    ],
     "target": {
       "environment": "local",
       "source": "trd"
@@ -135,11 +145,18 @@
         "status": "unusable",
         "reason": "must not be touched"
       }
-    }
+    },
+    "outcome": "satisfied"
   },
   "audit": {
     "runId": "wf_c5d32d5e-38b",
-    "status": "running",
-    "startedAt": "2026-12-03T07:11:52.561Z"
-  }
+    "status": "passed",
+    "startedAt": "2026-12-03T07:11:52.561Z",
+    "result": "passed, close deferred",
+    "report": ".trd-state/sunstone-mode-switch-and-conformance-kit/audit-build-report.md",
+    "finishedAt": "2026-12-03T07:14:22.007Z",
+    "return": "closed; PR opened: https://github.com/FortiumPartners/ensemble-vnext/pull/243",
+    "calls": 1
+  },
+  "status": "complete"
 }

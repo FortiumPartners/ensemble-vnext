@@ -1,0 +1,14 @@
+{
+  "feature": "sunstone-mode-switch-and-conformance-kit",
+  "trd": "docs/TRD/sunstone-mode-switch-and-conformance-kit.md",
+  "closedAt": "2026-12-03T07:28:35Z",
+  "closedBy": "audit",
+  "note": null,
+  "audit": {
+    "verdict": "VERDICT: proceed with these caveats: no source supplied — fidelity and omission unchecked (this TRD has no PRD; it was planned from item 4 of docs/plans/sunstone-metrics/roadmap.md, so the code was checked only against the TRD); the requirement that a full Jest and BATS run leaves no `.ensemble/` folder at the repository root (O6) holds today, but nothing repeats that check",
+    "report": ".trd-state/sunstone-mode-switch-and-conformance-kit/audit-build-report.md",
+    "auditedCommit": "ee02e9daeab356b96dbf735c136c0cc858a9044a",
+    "anchorCommit": "f74f6dbfdbff54b078205efd3401071687b6ac50",
+    "caveats": []
+  }
+}
