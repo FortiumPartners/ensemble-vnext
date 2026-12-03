@@ -621,6 +621,16 @@ function completionReport(inputs, { date, trdPath, suite } = {}) {
             status: !gated ? 'informational only' : closed.length > 0 ? 'SATISFIED' : 'UNSATISFIED',
           };
         });
+        // Our extension: the other declared requirements (the TRD's Objectives and Serves ids)
+        // follow the PRD's rows, sorted as the traceability report sorts them. They carry no
+        // MoSCoW priority, so they are never a gap; one no task serves reads NOT PLANNED, as its
+        // traceability row does.
+        const listed = new Set(priorities.map((r) => r.id));
+        for (const id of Object.keys(declared).sort()) {
+          if (listed.has(id)) continue;
+          const by = tasks.filter((t) => serves.get(t.id).has(id)).map((t) => t.id);
+          coverage.push({ id, priority: '-', by, status: by.length === 0 ? 'NOT PLANNED' : 'informational only' });
+        }
         if (priorities.length === 0 || priorities.every((r) => r.priority === null)) {
           gaps['REQ-PRIORITY-UNPARSED'].push(`${inputs.prdPath}: ${priorities.length} REQ(s), none with a MoSCoW priority (no REQ priority classifiable)`);
         }

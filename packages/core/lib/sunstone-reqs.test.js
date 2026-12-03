@@ -495,6 +495,23 @@ describe('completionReport', () => {
     expect(r.markdown).toContain('| REQ-003 | Could | (none) | informational only |');
   });
 
+  test('an objective no task serves reads NOT PLANNED in the completion report as in the traceability report, and is no gap', () => {
+    const root = prioritisedWidget(ALL_CLOSED);
+    const trd = path.join(root, 'docs', 'TRD', 'widget.md');
+    fs.writeFileSync(trd, fs.readFileSync(trd, 'utf8').replace(
+      '| REQ-002 | Delete widgets | docs/PRD/widget.md | yes |',
+      '| REQ-002 | Delete widgets | docs/PRD/widget.md | yes |\n| O3 | Export widgets | x | |'));
+    const inputs = inputsOf(root);
+    const r = report(inputs, { result: 'PASS', command: 'x' });
+    expect(r.markdown).toContain('| O3 | - | (none) | NOT PLANNED |');
+    expect(r.markdown).toContain('| REQ-003 | Could | (none) | informational only |');
+    expect(r.markdown.indexOf('| REQ-003 |')).toBeLessThan(r.markdown.indexOf('| O3 |'));
+    expect(r.gapCount).toBe(0);
+    expect(r.verdict).toBe('COMPLETE');
+    expect(reqs.renderVerifyReport(reqs.buildChain(inputs), { slug: 'widget', modeEffective: 'checkbox', prdPath: inputs.prdPath }))
+      .toContain('| O3 | NOT PLANNED |');
+  });
+
   test('a Must requirement with no closed serving task is REQ-UNSATISFIED', () => {
     const root = prioritisedWidget({ ...ALL_CLOSED, 'TRD-001': 'pending', 'TRD-001-TEST': 'pending' });
     const md = report(inputsOf(root), { result: 'PASS', command: 'x' }).markdown;

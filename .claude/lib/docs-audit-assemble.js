@@ -36,12 +36,12 @@ const DEFAULT_THRESHOLDS = Object.freeze({ high: 70, medium: 40 });
 const BATCH_CAP = 200;
 const MARKER_PATH = '.trd-state/_docs-audit/last-run.json';
 const CONTRACT_PATH = '.claude/contracts/docs-audit.md';
-// Written by the completion-figures step (sunstone-reqs.js write), never by hand: /audit-docs must
-// not review or edit them. Only that step's file names: a hand-written doc in docs/reports/ is
-// still reviewed.
+// The output directories of the completion-figures step (sunstone-reqs.js write): /audit-docs
+// reviews and edits nothing under them. The whole directory, not only that step's file names,
+// as the TRD (requirement-and-completion-figures-in-sunstone-form, O7) states.
 const GENERATED_REPORTS = Object.freeze([
-  /^docs\/req-traceability\/[^/]+-\d{4}-\d{2}-\d{2}\.md$/,
-  /^docs\/reports\/[^/]+-completion-\d{4}-\d{2}-\d{2}\.md$/,
+  /^docs\/req-traceability\//,
+  /^docs\/reports\//,
 ]);
 const GENERATED_INDEXES = Object.freeze(['docs/PRD/INDEX.md', 'docs/TRD/INDEX.md']);
 const MAP_HEADING = 'Where this lives in the code';
