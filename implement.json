@@ -89,6 +89,36 @@
       "started_at": "2026-12-03T08:17:43.756Z",
       "completed_at": "2026-12-03T08:23:29.410Z",
       "last_advanced": "2026-12-03T08:17:12.849Z"
+    },
+    "AMEND-001": {
+      "description": "AMEND-001",
+      "phase": 1,
+      "status": "success",
+      "cycle_position": "complete",
+      "retry_count": 0,
+      "files_changed": [
+        "packages/core/hooks/usage-telemetry.test.js"
+      ],
+      "dispatched_at": "2026-12-03T08:45:27.333Z",
+      "started_at": "2026-12-03T08:46:00.536Z",
+      "completed_at": "2026-12-03T08:46:20.572Z",
+      "last_advanced": "2026-12-03T08:46:39.510Z",
+      "current_problem": null
+    },
+    "AMEND-002": {
+      "description": "AMEND-002",
+      "phase": 1,
+      "status": "success",
+      "cycle_position": "complete",
+      "retry_count": 0,
+      "files_changed": [
+        "packages/router/tests/test_router.py"
+      ],
+      "dispatched_at": "2026-12-03T08:45:27.333Z",
+      "started_at": "2026-12-03T08:46:01.295Z",
+      "completed_at": "2026-12-03T08:46:17.973Z",
+      "last_advanced": "2026-12-03T08:46:39.511Z",
+      "current_problem": null
     }
   },
   "checkpoints": [
@@ -104,11 +134,24 @@
         "reason": "Jest, pytest and BATS here report no coverage percentage"
       },
       "timestamp": "2026-12-03T08:37:16.456Z"
+    },
+    {
+      "phase": 1,
+      "commit": "974d7333caec226de9ec378e2e49aa5bec8b813a",
+      "review": {
+        "findings": 0
+      },
+      "coverage": {
+        "unit": null,
+        "integration": null,
+        "reason": "no coverage reported"
+      },
+      "timestamp": "2026-12-03T08:47:01.479Z"
     }
   ],
   "recovery": {
-    "last_healthy_checkpoint": "ab214ffbba68b63d5c78a54b5144517df5082e74",
-    "last_checkpoint_timestamp": "2026-12-03T08:37:16.456Z",
+    "last_healthy_checkpoint": "974d7333caec226de9ec378e2e49aa5bec8b813a",
+    "last_checkpoint_timestamp": "2026-12-03T08:47:01.479Z",
     "interrupted": false,
     "interrupt_reason": null
   },

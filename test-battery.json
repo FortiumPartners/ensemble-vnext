@@ -3,17 +3,12 @@
   "baseline": null,
   "runs": {
     "unit": {
-      "tree": "9905ef788e45009c210f64fd23189593c023ec22+082029007cf6",
-      "status": "fail",
-      "command": "npx jest",
-      "durationSeconds": 30,
-      "failures": [
-        "design-criteria.test.js",
-        "design-setup skill-md.test.js",
-        "ship-setup skill-md.test.js",
-        "verification-setup skill-md.test.js"
-      ],
-      "at": "2026-12-03T08:29:17.066Z"
+      "tree": "557e590ca7510c1c1de76f101183173cb12e86f9+1fd5bd3d915e",
+      "status": "pass",
+      "command": "pytest -q packages/router/tests",
+      "durationSeconds": 5,
+      "failures": [],
+      "at": "2026-12-03T08:46:34.965Z"
     },
     "integration": {
       "tree": "9905ef788e45009c210f64fd23189593c023ec22+082029007cf6",

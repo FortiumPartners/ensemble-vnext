@@ -1,0 +1,200 @@
+{
+  "tasks": [
+    {
+      "id": "FIX-001",
+      "description": "Usage telemetry hook usage-telemetry.js (port of Sunstone record.js extract and line writer), registered on PostToolUse Skill|Task|Agent through the manifest; regenerate hook artifacts; vendor Sunstone record.js and ensemble-stats.js as pinned test references. Dependencies: none. Serves O1, O2.",
+      "touches": [
+        "packages/core/hooks/usage-telemetry.js",
+        "packages/core/hooks/usage-telemetry.test.js",
+        ".claude/hooks/usage-telemetry.js",
+        "packages/full/hooks/usage-telemetry.js",
+        "packages/core/hooks/hooks.manifest.json",
+        ".claude/settings.json",
+        "packages/core/templates/claude-directory/settings.json",
+        "packages/full/.claude/settings.json",
+        "packages/core/commands/init-project.md",
+        ".claude/commands/init-project.md",
+        "packages/full/commands/plugin-only/init-project.md",
+        "packages/core/commands/rebase-project.md",
+        ".claude/commands/rebase-project.md",
+        "packages/full/commands/plugin-only/rebase-project.md",
+        "test/fixtures/sunstone/reference/telemetry/record.js",
+        "test/fixtures/sunstone/reference/telemetry/ensemble-stats.js"
+      ]
+    },
+    {
+      "id": "FIX-002",
+      "description": "router.py records a command use for a typed framework slash command through usage-telemetry.js. Dependencies: FIX-001. Serves O1, O3.",
+      "touches": [
+        "packages/router/hooks/router.py",
+        ".claude/hooks/router.py",
+        "packages/router/tests/test_router.py"
+      ]
+    },
+    {
+      "id": "FIX-003",
+      "description": "packages/core/scripts/usage-stats.js: port of Sunstone ensemble-stats.js, with the zero-use inventory read from this repository. Dependencies: FIX-001. Serves O4, O5.",
+      "touches": [
+        "packages/core/scripts/usage-stats.js",
+        "packages/core/scripts/usage-stats.test.js"
+      ]
+    },
+    {
+      "id": "FIX-004",
+      "description": "Documentation: docs/reference/hooks.md gains the hook; the fixtures README lists the two vendored references under Not outputs; the rebase-engine guard counts move by one new registration. Dependencies: FIX-001, FIX-002, FIX-003. Serves O1.",
+      "touches": [
+        "docs/reference/hooks.md",
+        "test/fixtures/sunstone/README.md",
+        "packages/core/scripts/rebase-engine.test.sh"
+      ]
+    }
+  ],
+  "requirements": [
+    {
+      "id": "O1",
+      "source": "TRD Objectives table, O1 (Must pass: yes)",
+      "statement": "When recording is on, each use appends exactly one line to <project root>/.ensemble/telemetry/usage.jsonl in Sunstone record.js form: compact JSON.stringify({ts, session_id, kind, name}) in that key order, newline after each line; ts from new Date().toISOString(); session_id is the payload string cut to 100 characters, or \"\" when not a string (never null); kind skill (PostToolUse Skill, tool_input.skill else tool_input.name), agent (PostToolUse Agent or Task, tool_input.subagent_type), or command (typed framework slash command); name verbatim and matching ^[A-Za-z0-9][A-Za-z0-9_.:-]{0,99}$, else no line.",
+      "served_by": [
+        "FIX-001",
+        "FIX-002"
+      ]
+    },
+    {
+      "id": "O2",
+      "source": "TRD Objectives table, O2 (Must pass: yes)",
+      "statement": "Recording is on when ensemble.sunstoneMetrics is true, OR env ENSEMBLE_TELEMETRY is exactly 1, OR <project root>/.ensemble/telemetry/enabled exists. With none of the three, nothing is written and no .ensemble/ directory is created.",
+      "served_by": [
+        "FIX-001"
+      ]
+    },
+    {
+      "id": "O3",
+      "source": "TRD Objectives table, O3 (Must pass: blank)",
+      "statement": "command lines come only from router.py's framework-command check; a non-framework slash command or plain prompt writes no line; a missing or unsafe session id still records (session_id \"\" or raw id cut to 100). Router output (run-state marker, run-state file, command run log) is unchanged, and a telemetry failure never blocks the prompt.",
+      "served_by": [
+        "FIX-002"
+      ]
+    },
+    {
+      "id": "O4",
+      "source": "TRD Objectives table, O4 (Must pass: yes)",
+      "statement": "usage-stats.js prints what Sunstone ensemble-stats.js prints (same arguments --dir, --inventory, --repo, --json; same text table and JSON shape, counting, normalisation and ordering). The zero-use inventory comes from this repo's commands, agents and framework-skills.txt. Over Sunstone's captured usage.jsonl with a matching-name inventory, text and JSON output equal Sunstone's captured ensemble-stats-inventory.txt and .json byte for byte.",
+      "served_by": [
+        "FIX-003"
+      ]
+    },
+    {
+      "id": "O5",
+      "source": "TRD Objectives table, O5 (Must pass: blank)",
+      "statement": "Sunstone's own ensemble-stats.js, run unchanged over a usage.jsonl our hooks wrote, reports the same per-kind counts as usage-stats.js over that file.",
+      "served_by": [
+        "FIX-003"
+      ]
+    },
+    {
+      "id": "R-FIX001-a",
+      "source": "TRD Master Task List, FIX-001 acceptance (a)",
+      "statement": "Jest: for each of the three kinds, the hook on the documented payload with recording on appends exactly one line equal field for field (ts masked) to the line vendored record.js writes; the file passes expectSameForm against conformance-samples/usage.jsonl.",
+      "served_by": [
+        "FIX-001"
+      ]
+    },
+    {
+      "id": "R-FIX001-b",
+      "source": "TRD Master Task List, FIX-001 acceptance (b)",
+      "statement": "150-char session id cut to 100; missing or non-string id gives \"\"; name failing the regex, non-matching tool, or malformed stdin writes nothing; stdout empty and exit 0 in every case.",
+      "served_by": [
+        "FIX-001"
+      ]
+    },
+    {
+      "id": "R-FIX001-c",
+      "source": "TRD Master Task List, FIX-001 acceptance (c)",
+      "statement": "Each of the three switches alone turns recording on; with none (setting absent, false, or string \"true\"; ENSEMBLE_TELEMETRY 0 or true) nothing is written and no .ensemble/ directory exists.",
+      "served_by": [
+        "FIX-001"
+      ]
+    },
+    {
+      "id": "R-FIX001-d",
+      "source": "TRD Master Task List, FIX-001 acceptance (d)",
+      "statement": "Vendored references' SHA-256 equal the recorded values.",
+      "served_by": [
+        "FIX-001"
+      ]
+    },
+    {
+      "id": "R-FIX001-e",
+      "source": "TRD Master Task List, FIX-001 acceptance (e)",
+      "statement": "generate-hooks-artifacts.sh --check exits 0; .claude/settings.json has a PostToolUse group with matcher Skill|Task|Agent running usage-telemetry.js; .claude/hooks/usage-telemetry.js is byte-identical to the package copy.",
+      "served_by": [
+        "FIX-001"
+      ]
+    },
+    {
+      "id": "R-FIX001-f",
+      "source": "TRD Master Task List, FIX-001 acceptance (f)",
+      "statement": "In a tmp project with only the vendored hook and sunstone-mode.js, running it as the generated command does appends a line with ENSEMBLE_TELEMETRY=1; with sunstone-mode.js removed it exits 0 and writes nothing; git ls-files -s shows mode 100755 for both hook copies.",
+      "served_by": [
+        "FIX-001"
+      ]
+    },
+    {
+      "id": "R-FIX002",
+      "source": "TRD Master Task List, FIX-002 acceptance",
+      "statement": "pytest in tmp scaffolded project with hook installed and ENSEMBLE_TELEMETRY=1: framework /implement-trd foo writes kind command name implement-trd; /ensemble-vnext:implement-trd writes name ensemble-vnext:implement-trd; /code-review and plain prompt write none; session id None writes session_id \"\"; marker fields and run-state file identical with hook present and absent; recording off writes nothing; failing node leaves router output unchanged; .claude/hooks/router.py byte-identical to package copy.",
+      "served_by": [
+        "FIX-002"
+      ]
+    },
+    {
+      "id": "R-FIX003-a",
+      "source": "TRD Master Task List, FIX-003 acceptance (a)",
+      "statement": "Over fixture usage.jsonl with a tmp repo holding create-prd, jest/pytest, backend-developer/frontend-developer, --inventory --repo prints exactly ensemble-stats-inventory.txt, and with --json exactly ensemble-stats-inventory.json (byte comparison).",
+      "served_by": [
+        "FIX-003"
+      ]
+    },
+    {
+      "id": "R-FIX003-b",
+      "source": "TRD Master Task List, FIX-003 acceptance (b)",
+      "statement": "Over a usage.jsonl written by usage-telemetry.js (three kinds, repeated name, namespaced name), vendored ensemble-stats.js --json and usage-stats.js --json give equal usage.",
+      "served_by": [
+        "FIX-003"
+      ]
+    },
+    {
+      "id": "R-FIX003-c",
+      "source": "TRD Master Task List, FIX-003 acceptance (c)",
+      "statement": "--inventory against this repo with empty usage reports 28 zero-use commands, 13 zero-use agents, and one zero-use skill per name in framework-skills.txt (counts read from disk, each asserted non-zero).",
+      "served_by": [
+        "FIX-003"
+      ]
+    },
+    {
+      "id": "R-FIX003-d",
+      "source": "TRD Master Task List, FIX-003 acceptance (d)",
+      "statement": "Unknown argument exits 1 with usage-stats: Unknown argument: X on stderr; repo with no packages/ exits 1.",
+      "served_by": [
+        "FIX-003"
+      ]
+    },
+    {
+      "id": "R-FIX004",
+      "source": "TRD Master Task List, FIX-004 acceptance",
+      "statement": "docs/reference/hooks.md names usage-telemetry.js, its event and matcher, the three switches and the file it writes; fixtures README names both references; bats packages/core/scripts/rebase-engine.test.sh has no new failure (the two shipped-hashes cases failing on main excepted).",
+      "served_by": [
+        "FIX-004"
+      ]
+    }
+  ],
+  "open_questions": [
+    "OQ-1 (owner-only): Should command lines also be written for slash commands this framework does not own (Sunstone records every slash command)? Assumed: No, the brief names router.py's framework-command branch."
+  ],
+  "could_not_verify": [
+    "A live Claude Code session firing the new PostToolUse hook: the tests drive the hook with the documented payload shape (Sunstone's own capture recipe does the same), not a real session.",
+    "/init-project and /rebase-project are plugin-only (scaffold-project.sh:632-636 does not vendor them), so in a scaffolded project the router's framework-command check never finds their files and they are never recorded, while the inventory, read from packages/core/commands/, still lists them: they always appear as zero-use there. In this repository they record normally.",
+    "CI (.github/workflows/ci.yml) runs Jest and BATS but not pytest, so the router criteria (FIX-002) are enforced locally only.",
+    "Whether Claude Code delivers a PostToolUse event for Agent when the agent runs in the background: assumed to fire on dispatch (one line per use), unverified here."
+  ]
+}
