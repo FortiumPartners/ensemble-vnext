@@ -89,7 +89,17 @@
     "source_kind": "intended-change",
     "prd_path": "docs/TRD/pr-cohort-review-metrics.md § Intended Change",
     "derive_dispatched": true,
-    "runs": [],
+    "runs": [
+      {
+        "n": 1,
+        "command": "/implement-trd",
+        "started_at": "2026-12-03T08:45:14.908Z",
+        "scope": "full",
+        "outcome": "satisfied",
+        "finished_at": "2026-12-03T08:53:39.405Z",
+        "open": []
+      }
+    ],
     "target": {
       "environment": "local",
       "source": "trd"
@@ -117,5 +127,10 @@
       }
     }
   },
-  "run_started_at": "2026-12-03T08:09:09.568Z"
+  "run_started_at": "2026-12-03T08:09:09.568Z",
+  "audit": {
+    "return": "passed, close deferred",
+    "runId": "wf_3132594e-d56",
+    "calls": 1
+  }
 }

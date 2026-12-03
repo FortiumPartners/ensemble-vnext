@@ -1,0 +1,13 @@
+{
+  "feature": "pr-cohort-review-metrics",
+  "trd": "docs/TRD/pr-cohort-review-metrics.md",
+  "closedAt": "2026-12-03T08:54:02Z",
+  "closedBy": "audit",
+  "note": null,
+  "audit": {
+    "verdict": "VERDICT: proceed with these caveats: no source supplied — fidelity and omission unchecked; the live, read-only `collect | metrics` run against this repository (O6) has not been run by anyone yet; Sunstone line citations were spot-checked in the read-only clone, not all of them.",
+    "report": ".trd-state/pr-cohort-review-metrics/audit-build-report.md",
+    "auditedCommit": "86090d8b6ab6bde3df66df85b0dbc524db8297d4",
+    "anchorCommit": "77b8172dfbf473ed7ddb3617cf6abe4e12ff90c6"
+  }
+}

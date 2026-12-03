@@ -5,5 +5,17 @@
     "url": "",
     "updated_at": "2026-12-03T08:44:53.970Z",
     "command": "/audit-build"
+  },
+  "success-definition": {
+    "path": ".trd-state/pr-cohort-review-metrics/success-definition.md",
+    "url": "",
+    "updated_at": "2026-12-03T08:45:00.684Z",
+    "command": "/implement-trd"
+  },
+  "verification-report": {
+    "path": ".trd-state/pr-cohort-review-metrics/verification-report.md",
+    "url": "",
+    "updated_at": "2026-12-03T08:54:10.700Z",
+    "command": "/implement-trd"
   }
 }
