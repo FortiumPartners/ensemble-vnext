@@ -313,8 +313,9 @@ describe('hook main()', () => {
     expect(lib.readRows(projectRoot)).toEqual([]);
   });
 
-  test('does not throw on an empty payload', () => {
-    expect(() => hook.main({})).not.toThrow();
+  test('does not throw on an empty payload, and writes no row', () => {
+    expect(hook.main({})).toBeNull();
+    expect(lib.readRows(projectRoot)).toEqual([]);
   });
 });
 
@@ -474,6 +475,32 @@ describe('taskTimes', () => {
 
   test('read error returns nulls', () => {
     expect(lib.taskTimes(null, 'T1')).toEqual(NULLS);
+  });
+
+  test('missing task id returns nulls even when a labelled row exists', () => {
+    row('stop', 'a', '2026-01-01T00:05:00.000Z', 'task:T1');
+    expect(lib.taskTimes(projectRoot, '')).toEqual(NULLS);
+    expect(lib.taskTimes(projectRoot, undefined)).toEqual(NULLS);
+  });
+
+  test('no ledger file at all returns nulls', () => {
+    expect(lib.taskTimes(projectRoot, 'T1')).toEqual(NULLS);
+  });
+
+  test('a start before since is ignored: started_at null, completed_at kept', () => {
+    row('start', 'a', '2026-01-01T00:00:00.000Z');
+    row('stop', 'a', '2026-01-01T02:00:00.000Z', 'task:T1');
+    expect(lib.taskTimes(projectRoot, 'T1', { since: '2026-01-01T01:00:00.000Z' })).toEqual({
+      started_at: null,
+      completed_at: '2026-01-01T02:00:00.000Z',
+    });
+  });
+
+  test('a row with a non-string ts is skipped', () => {
+    const f = lib.ledgerPath(projectRoot);
+    fs.mkdirSync(path.dirname(f), { recursive: true });
+    fs.writeFileSync(f, JSON.stringify({ ts: 5, event: 'stop', agent_id: 'a', label: 'task:T1' }) + '\n');
+    expect(lib.taskTimes(projectRoot, 'T1')).toEqual(NULLS);
   });
 
   test('openAgents still reads only the current file', () => {

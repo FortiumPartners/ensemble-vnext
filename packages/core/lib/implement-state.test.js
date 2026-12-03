@@ -772,9 +772,90 @@ describe('markDispatched + ledger-measured times', () => {
     expect(Date.now() - Date.parse(state.tasks.A.completed_at)).toBeLessThan(5000);
   });
 
-  it('loads the pre-change fixture and records a result on it', () => {
+  it('loads the pre-change fixture and records a success without any ledger lookup', () => {
     const state = load(FIXTURE_PATH);
     const id = Object.keys(state.tasks)[0];
-    expect(() => recordResult(state, id, { status: 'failed', error: 'x' }, { projectRoot: tmpDir })).not.toThrow();
+    expect(state.tasks[id].dispatched_at).toBeUndefined();
+    state.tasks[id].status = 'in_progress';
+    state.tasks[id].started_at = '2026-01-01T00:00:00.000Z';
+    const before = Date.now();
+    const taskTimes = jest.fn(() => ({ started_at: 'LEDGER', completed_at: 'LEDGER' }));
+    let rr;
+    jest.isolateModules(() => {
+      jest.doMock('../hooks/lib/dispatch-ledger', () => ({ taskTimes }));
+      rr = require('./implement-state').recordResult;
+    });
+    jest.dontMock('../hooks/lib/dispatch-ledger');
+    rr(state, id, { status: 'success' }, { projectRoot: tmpDir });
+    expect(taskTimes).not.toHaveBeenCalled();
+    expect(state.tasks[id].status).toBe('success');
+    expect(state.tasks[id].started_at).toBe('2026-01-01T00:00:00.000Z');
+    const c = state.tasks[id].completed_at;
+    expect(new Date(c).toISOString()).toBe(c);
+    expect(Date.parse(c)).toBeGreaterThanOrEqual(before);
+    expect(Date.parse(c)).toBeLessThanOrEqual(Date.now());
+  });
+
+  it('records a failed result on the pre-change fixture: retry_count up, no completed_at', () => {
+    const state = load(FIXTURE_PATH);
+    const id = Object.keys(state.tasks)[0];
+    const prev = state.tasks[id].retry_count || 0;
+    recordResult(state, id, { status: 'failed', error: 'x' }, { projectRoot: tmpDir });
+    expect(state.tasks[id].status).toBe('failed');
+    expect(state.tasks[id].retry_count).toBe(prev + 1);
+    expect(state.tasks[id].current_problem).toBeTruthy();
+  });
+});
+
+describe('ledgerTimes degrade-to-nulls guard', () => {
+  const LEDGER = '../hooks/lib/dispatch-ledger';
+  afterEach(() => {
+    jest.dontMock(LEDGER);
+    jest.resetModules();
+  });
+
+  function runWith(mockFactory) {
+    let out;
+    jest.isolateModules(() => {
+      if (mockFactory) jest.doMock(LEDGER, mockFactory, { virtual: false });
+      const { markDispatched: md, recordResult: rr } = require('./implement-state');
+      const state = { tasks: { A: { status: 'pending' } } };
+      md(state, 'A');
+      expect(() => rr(state, 'A', { status: 'success' }, { projectRoot: tmpDir })).not.toThrow();
+      out = state.tasks.A;
+    });
+    return out;
+  }
+
+  function expectNulls(t) {
+    expect(t.status).toBe('success');
+    expect(t.started_at).toBeNull();
+    expect(t.completed_at).toBeNull();
+  }
+
+  it('(a) ledger module fails to load', () => {
+    expectNulls(runWith(() => { throw new Error('Cannot find module'); }));
+  });
+
+  it('(b) taskTimes is not a function', () => {
+    expectNulls(runWith(() => ({ taskTimes: 'nope' })));
+  });
+
+  it('(b2) ledger module exports nothing usable', () => {
+    expectNulls(runWith(() => null));
+  });
+
+  it('(c) taskTimes throws', () => {
+    const taskTimes = jest.fn(() => { throw new Error('boom'); });
+    expectNulls(runWith(() => ({ taskTimes })));
+    expect(taskTimes).toHaveBeenCalledTimes(1);
+  });
+
+  it('passes the task id and dispatched_at to taskTimes and uses its values', () => {
+    const taskTimes = jest.fn(() => ({ started_at: 'S', completed_at: 'C' }));
+    const t = runWith(() => ({ taskTimes }));
+    expect(taskTimes).toHaveBeenCalledWith(tmpDir, 'A', { since: t.dispatched_at });
+    expect(t.started_at).toBe('S');
+    expect(t.completed_at).toBe('C');
   });
 });
