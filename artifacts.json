@@ -5,5 +5,11 @@
     "url": "",
     "updated_at": "2026-12-03T06:02:06.147Z",
     "command": "/create-prd"
+  },
+  "audit-prd": {
+    "path": ".trd-state/optional-beads-tracking/audit-prd-report.md",
+    "url": "",
+    "updated_at": "2026-12-03T06:08:32.155Z",
+    "command": "/audit-prd"
   }
 }
