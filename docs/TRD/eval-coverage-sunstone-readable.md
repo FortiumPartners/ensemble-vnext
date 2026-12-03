@@ -82,7 +82,8 @@ None apply — a command-line file writer: no screens, design frames, data views
 - **Careful:** do not ignore `evals/baselines/`, `evals/limits.json` or `evals/exemptions.json` (committed) [read]
 
 ## Could Not Verify
-- The tests run under `npm run test:evals`; the default Jest run and CI skip `test/evals/`.
-- No listed skill has an eval today, so the evaluated path is proven on a staged root only.
-- The reviewer would call this a `change` rather than a `defect`; kept as defect because the brief reports it as one and the reproduction stands.
-- A generated eval.json is accepted by Sunstone's loader but not runnable there: its fixture holds no starting files.
+- Fidelity to product requirements was not checked: no PRD exists for this fix, so the audit compared the code with this TRD only.
+- Not run in CI: the new tests run under `npm run test:evals` (371 of 371 passed at the audit), but the default Jest run and CI skip `test/evals/`. Out of scope here (see "not absorbed").
+- No listed skill has an eval today (0 evaluated, 16 missing), so the evaluated path is proven on a staged root only.
+- Not checked: whether Sunstone can run a generated eval. By design its fixture holds no starting files, so only its loader was exercised.
+- Not checked: whether this is better labelled a `change` than a `defect`. That is a judgement; it stays `defect` because the brief reports it as one and the reproduction stands.
