@@ -16,20 +16,20 @@
   },
   "runs": {
     "unit": {
-      "tree": "b9405decad1b9de60fc1c7f8d0947f7d95f650c1+850e080c6f57",
+      "tree": "0e2891da827f5b87ff2c794ae4403666ccc622cf+4de0063e7cd0",
       "status": "pass",
-      "command": "npx jest packages/core/hooks test/helpers",
-      "durationSeconds": 7,
+      "command": "npx jest packages/core/hooks",
+      "durationSeconds": 10,
       "failures": [],
-      "at": "2026-12-03T10:50:48.865Z"
+      "at": "2026-12-03T11:06:10.968Z"
     },
     "integration": {
-      "tree": "5266e0b9cbc83efee3fd5df42aece715d90b40f8+0ba3ff22b5f9",
+      "tree": "0e2891da827f5b87ff2c794ae4403666ccc622cf+4de0063e7cd0",
       "status": "pass",
-      "command": "bats test/integration/tests/notify-on-complete.test.sh",
-      "durationSeconds": 60,
+      "command": "bats test/integration/tests/runtime-integrity.test.sh",
+      "durationSeconds": 2,
       "failures": [],
-      "at": "2026-12-03T10:48:54.402Z"
+      "at": "2026-12-03T11:06:11.061Z"
     }
   }
 }

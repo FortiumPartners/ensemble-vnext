@@ -4,7 +4,7 @@
   "trd_hash": "64ba71d23d24f182245bb345495d5e78b207f9256c13b55e8b693e6be947b6d7",
   "branch": "feature/60-command-lifecycle-events-in-sunstone-form",
   "strategy": "tdd",
-  "phase_cursor": 4,
+  "phase_cursor": 5,
   "tasks": {
     "LCE-B001": {
       "description": "LCE-B001",
@@ -126,6 +126,54 @@
       "retry_count": 0,
       "files_changed": [],
       "commit": null
+    },
+    "AMEND-001": {
+      "description": "AMEND-001",
+      "phase": 4,
+      "status": "success",
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [
+        "test/integration/tests/runtime-integrity.test.sh"
+      ],
+      "commit": null,
+      "dispatched_at": "2026-12-03T11:03:14.779Z",
+      "started_at": "2026-12-03T11:03:36.712Z",
+      "completed_at": "2026-12-03T11:03:55.301Z",
+      "last_advanced": "2026-12-03T11:03:56.424Z"
+    },
+    "AMEND-002": {
+      "description": "AMEND-002",
+      "phase": 4,
+      "status": "success",
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [
+        "packages/core/hooks/lifecycle-timeouts.test.js"
+      ],
+      "commit": null,
+      "dispatched_at": "2026-12-03T11:03:14.779Z",
+      "started_at": "2026-12-03T11:03:37.720Z",
+      "completed_at": "2026-12-03T11:03:56.585Z",
+      "last_advanced": "2026-12-03T11:03:56.425Z"
+    },
+    "AMEND-003": {
+      "description": "AMEND-003",
+      "phase": 4,
+      "status": "success",
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [
+        "packages/core/hooks/sunstone-lifecycle.test.js"
+      ],
+      "commit": null,
+      "dispatched_at": "2026-12-03T11:03:14.779Z",
+      "started_at": "2026-12-03T11:03:37.690Z",
+      "completed_at": "2026-12-03T11:05:02.266Z",
+      "last_advanced": "2026-12-03T11:03:56.425Z"
     }
   },
   "checkpoints": [
@@ -167,11 +215,24 @@
         "reason": "no coverage run reported by the gate"
       },
       "timestamp": "2026-12-03T10:51:04.481Z"
+    },
+    {
+      "phase": 4,
+      "commit": "3d20100420ef97f8b788ea51acd45ea3c1345849",
+      "review": {
+        "findings": 0
+      },
+      "coverage": {
+        "unit": null,
+        "integration": null,
+        "reason": "phase gate collected pass/fail only"
+      },
+      "timestamp": "2026-12-03T11:07:00.966Z"
     }
   ],
   "recovery": {
-    "last_healthy_checkpoint": "116700f5cd3f1466f6df6902ea5c77c4e4beccdc",
-    "last_checkpoint_timestamp": "2026-12-03T10:51:04.481Z",
+    "last_healthy_checkpoint": "3d20100420ef97f8b788ea51acd45ea3c1345849",
+    "last_checkpoint_timestamp": "2026-12-03T11:07:00.966Z",
     "interrupted": false,
     "interrupt_reason": null
   },

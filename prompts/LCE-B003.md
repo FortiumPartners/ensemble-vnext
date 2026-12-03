@@ -5,7 +5,7 @@ Read packages/core/contracts/task-delegation.md first: it is the binding per-tas
 <trd_path>docs/TRD/command-lifecycle-events-in-sunstone-form.md</trd_path>
 <strategy>tdd — write the failing test yourself, in this same task, before the fix (no separate RED stage runs).</strategy>
 <coverage>unit >= 60%, integration >= 50% (constitution.md Quality Gates)</coverage>
-<completed_tasks>LCE-B001, LCE-B003, LCE-P001, LCE-B002</completed_tasks>
+<completed_tasks>LCE-B001, LCE-B003, LCE-P001, LCE-B002, LCE-T001, LCE-D001</completed_tasks>
 
 <objective>
 Master Task List row (description and acceptance criteria are binding):
@@ -63,14 +63,13 @@ Rejected outright and not carried as a decision: a new event file or history log
 <unverified_claims>
 ## Could Not Verify
 
-Updated by `/audit-trd` on 2026-12-03 (5 of 5 verifiers reported; source: `docs/plan/command-lifecycle-events-in-sunstone-form.investigation.md`). Four earlier rows are removed because this document's own grounding settled them with runs: the `Stop` hook `systemMessage` display and the `UserPromptSubmit` block (LCE-D001 grounding, a headless `--print` session; a `SessionEnd` `systemMessage` did not appear, recorded there), `ci-baseline.js` reaching a scaffolded project's `.claude/lib/` (LCE-T002 grounding, a scaffold with an absolute `--plugin-dir`; `packages/full/lib/ci-baseline.js` is a symlink into `packages/core/lib/`), and `parseYaml` on every hooks-file example in Sunstone's guide (LCE-B001 grounding). The rows below were not checked by this audit: each needs a live session, a second platform or the owner, which a document audit does not run.
+Updated by `/audit-build` on 2026-12-03 against the delivered code at `0e2891da` (5 of 5 verifiers reported; source: `docs/plan/command-lifecycle-events-in-sunstone-form.investigation.md`; 19 requirements and 7 tasks indexed). One earlier row is removed because this audit confirmed it: the port of Sunstone's trust store matches Sunstone's own code, since `packages/core/hooks/lifecycle.seam.test.js` test (b) makes the vendored Sunstone bundle deliver on a store our `recordTrust` wrote, and it passes. Gaps this audit found are in its report, not here. The rows below stay open: each needs the deferred live run, a second platform or the owner.
 
-| Claim | How I'd check it |
-|-------|------------------|
-| `CLAUDE_SESSION_ID` is present in the Bash tool's environment when `notify-complete.sh` runs, and equals the `session_id` in the `Stop` payload that follows (the pending-end marker is written under the first and read under the second; the run log already relies on the first, per its TRD) | LCE-T002 recording carries a `command.end` |
-| The shell runner's group kill reaches handler grandchildren on macOS and on the Linux CI runner alike | LCE-B001 criterion (e) on both |
-| Sunstone's `trust-store.ts` digest and store details beyond lines 63-345 read here (the `relativeWithin` and `hashFile` helpers) port without behaviour change | LCE-T001 criterion (b): the bundle delivers on a store our `recordTrust` wrote |
-| `.claude/rules/constitution.md:139` ("There is no `SessionEnd` hook anywhere in the framework as of 4.1.0") is stale: `command-log.js` has run on `SessionEnd` since the run log (#242), and this feature gives it more work. The file is owner-governed, so no task here edits it; correcting it is the owner's call | the owner reads lines 139-144 and edits them; the shipped templates are corrected by LCE-D001 |
+| Claim | Why this audit could not settle it | How I'd check it |
+|-------|------------------------------------|------------------|
+| `CLAUDE_SESSION_ID` is present in the Bash tool's environment when `notify-complete.sh` runs, and equals the `session_id` in the `Stop` payload that follows (the pending-end marker is written under the first and read under the second; the run log already relies on the first, per its TRD). The same live run is the only proof that Claude Code shows the `Stop` hook's `systemMessage` and the refusal notice | Needs a real headless session. LCE-T002 is deferred (`implement.json`: `deferred`, OQ-1), and the Jest suites set the variable by hand and feed a written `Stop` payload | LCE-T002 recording carries a `command.end` |
+| The shell runner's group kill reaches handler grandchildren on macOS and on the Linux CI runner alike | Passes on macOS. No CI run exists for this branch, so Linux is unproven. The macOS test is also timing-sensitive: in 1 of 3 runs alongside the seam suite it failed with ENOENT on the pid file, because the 200 ms timeout killed the handler before it wrote the grandchild's pid. Run alone it passed 3 of 3. The failure says nothing about the kill itself | LCE-B001 criterion (e) on both platforms, with the test waiting for the pid file to exist before the timeout can fire |
+| `.claude/rules/constitution.md:139` ("There is no `SessionEnd` hook anywhere in the framework as of 4.1.0") is stale. Confirmed by this audit: `command-log.js` has been registered on `SessionEnd` since the run log (#242, `packages/core/hooks/hooks.manifest.json:98-103`), and this feature gives it more work. The shipped templates are already corrected (`packages/core/templates/constitution.md.template:170-171`, `packages/core/templates/CLAUDE.md.template:132`, LCE-D001) | The file is owner-governed, so no task edits it. The owner has to make that edit | the owner reads lines 139-144 and edits them |
 
 </unverified_claims>
 
