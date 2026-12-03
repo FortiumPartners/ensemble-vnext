@@ -376,6 +376,37 @@ describe('parseTrd — column schemas and phase-heading formats', () => {
     expect(result.tasks[0].description).toBe('Just a title, no description column');
   });
 
+  describe('rawDescription keeps the cell markup that description strips', () => {
+    const tableWith = (header, row) => `# TRD
+
+## 4. Master Task List
+
+### 4.2 Phase 1: Only Phase
+
+${header}
+|${header.split('|').slice(1, -1).map(() => '---').join('|')}|
+${row}
+`;
+
+    it('with a Description column alone', () => {
+      const t = parseTrd(tableWith('| Task ID | Description | Dependencies |', '| EX-B001 | Add `f(x)` and **export** it (1h) | None |')).tasks[0];
+      expect(t.rawDescription).toBe('Add `f(x)` and **export** it (1h)');
+      expect(t.description).toBe('Add f(x) and export it (1h)');
+    });
+
+    it('with a title column alone', () => {
+      const t = parseTrd(tableWith('| Task ID | Task | Dependencies |', '| EX-B001 | Add `f(x)` and **export** it | None |')).tasks[0];
+      expect(t.rawDescription).toBe('Add `f(x)` and **export** it');
+      expect(t.description).toBe('Add f(x) and export it');
+    });
+
+    it('with both columns, joined as "title: description"', () => {
+      const t = parseTrd(tableWith('| Task ID | Task | Description | Dependencies |', '| EX-B001 | **Add** `f` | Export `f` from `a.js` | None |')).tasks[0];
+      expect(t.rawDescription).toBe('**Add** `f`: Export `f` from `a.js`');
+      expect(t.description).toBe('Add f: Export f from a.js');
+    });
+  });
+
   it('stops a phase span at the next heading of level <= the phase heading, even when it is not itself a Phase heading', () => {
     const twoPhasesWithInterloper = `# TRD
 
@@ -982,11 +1013,13 @@ describe('(Nh) estimate suffixes on Description cells (AC-F5.4)', () => {
     expect(a.tasks).toHaveLength(4);
     expect(a.phases).toEqual(b.phases);
     expect({ ...a, tasks: undefined }).toEqual({ ...b, tasks: undefined });
-    const strip = (t) => ({ ...t, description: undefined });
+    const strip = (t) => ({ ...t, description: undefined, rawDescription: undefined });
     expect(a.tasks.map(strip)).toEqual(b.tasks.map(strip));
     a.tasks.forEach((t, i) => {
       expect(t.description).toMatch(/ \(\d+(?:\.\d+)?h\)$/);
       expect(t.description.replace(/ \(\d+(?:\.\d+)?h\)$/, '')).toBe(b.tasks[i].description);
+      expect(t.rawDescription).toMatch(/ \(\d+(?:\.\d+)?h\)$/);
+      expect(t.rawDescription.replace(/ \(\d+(?:\.\d+)?h\)$/, '')).toBe(b.tasks[i].rawDescription);
     });
   });
 });

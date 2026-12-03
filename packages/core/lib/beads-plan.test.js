@@ -245,6 +245,13 @@ describe('warnings (AC-F2.6, PRD R5)', () => {
     expect(p.warnings.filter((w) => w.includes('FX-B999'))).toHaveLength(1);
   });
 
+  test('a task title keeps the description exactly as the TRD cell has it, backticks included', () => {
+    const cell = 'Add `truncate(text, max)` to `src/text.js` and export it (1h)';
+    const { plan: p } = plan(trdWith([['FX-B001', cell]]));
+    expect(p.tasks[0].title).toBe(`[trd:${SLUG}:task:FX-B001] - [ ] **FX-B001**: ${cell}`);
+    expect(p.warnings).toEqual([]);
+  });
+
   test('a description with two hour figures gives a warning naming the task', () => {
     const { plan: p } = plan(trdWith([['FX-B001', 'Rework the (2h) spike first (3h)']]));
     expect(p.warnings).toHaveLength(1);

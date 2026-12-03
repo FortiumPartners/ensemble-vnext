@@ -244,7 +244,7 @@ function buildPlan({ parsed, markdown, trdPath, prdPath }) {
   const known = new Set(tasks.map((t) => t.id));
   const planTasks = tasks.map((task) => {
     const prefix = taskPrefix(slug, task.id);
-    const text = `- [ ] **${task.id}**: ${String(task.description || '').replace(/\s+/g, ' ').trim()}`;
+    const text = `- [ ] **${task.id}**: ${String(task.rawDescription ?? task.description ?? '').replace(/\s+/g, ' ').trim()}`;
     const entryTitle = clampTitle(prefix, text);
     const clamped = entryTitle !== `${prefix} ${text}`;
     const description = taskDescription(task, ctx);
