@@ -13,6 +13,7 @@ const REF = path.join(fx.REPO, 'test', 'fixtures', 'sunstone', 'reference', 'eva
 const CAP = path.join(fx.REPO, 'test', 'fixtures', 'sunstone', 'capture-evals', 'out');
 const vendoredCompare = require(path.join(REF, 'compare.js'));
 const vendoredCoverage = require(path.join(REF, 'lib', 'coverage.js'));
+const vendoredCoverageCli = require(path.join(REF, 'coverage.js'));
 const limits = limitsLib.loadLimits(path.join(fx.REPO, 'evals', 'limits.json'));
 
 const read = (...p) => fs.readFileSync(path.join(CAP, ...p), 'utf8');
@@ -176,3 +177,80 @@ describe('differential against the vendored coverage rules', () => {
   });
 });
 
+describe('the vendored Sunstone computeCoverage on a staged tree (AMEND-003)', () => {
+  /**
+   * One tree both implementations can read: our layout (packages/skills/framework-skills.txt, test/evals/specs/*.yaml) and
+   * Sunstone's (packages/<pkg>/skills/<skill>/SKILL.md, evals/skills/<skill>/eval.json with a fixture/), sharing
+   * evals/exemptions.json. alpha has an eval, beta has nothing, gamma is exempt.
+   */
+  function stageBoth(exemptions = { gamma: 'adapter, nothing to eval' }) {
+    const root = fx.makeRoot({ skill: 'alpha' });
+    fs.writeFileSync(path.join(root, 'packages', 'skills', 'framework-skills.txt'), 'alpha check\nbeta check\ngamma support\n');
+    fs.mkdirSync(path.join(root, 'test', 'evals', 'specs'), { recursive: true });
+    fx.writeSpec(path.join(root, 'test', 'evals', 'specs'), fx.devLoopSpec({ name: 'alpha' }), 'alpha.yaml');
+    for (const name of ['alpha', 'beta', 'gamma']) {
+      fs.mkdirSync(path.join(root, 'packages', 'dev', 'skills', name), { recursive: true });
+      fs.writeFileSync(path.join(root, 'packages', 'dev', 'skills', name, 'SKILL.md'), `---\nname: ${name}\n---\n`);
+    }
+    fs.writeFileSync(path.join(root, 'packages', 'dev', 'package.json'), '{"name":"dev"}');
+    const evalDir = path.join(root, 'evals', 'skills', 'alpha');
+    fs.mkdirSync(path.join(evalDir, 'fixture'), { recursive: true });
+    fs.writeFileSync(path.join(evalDir, 'fixture', 'a.txt'), 'a\n');
+    fs.writeFileSync(path.join(evalDir, 'eval.json'), JSON.stringify({ prompt: 'do the thing', skill: 'alpha', checks: [{ type: 'fileExists', path: 'a.txt' }] }));
+    fs.writeFileSync(path.join(root, 'evals', 'exemptions.json'), JSON.stringify(exemptions));
+    return root;
+  }
+  const sunstoneOpts = (root) => ({ repoRoot: root, skillsDir: path.join(root, 'evals', 'skills'), exemptionsFile: path.join(root, 'evals', 'exemptions.json') });
+  const statuses = (cov) => Object.fromEntries(cov.rows.map((r) => [r.skill, r.status]));
+  /** Sunstone's own coverage main (exit code) with its console output swallowed. */
+  const vendoredExit = (root, argv) => {
+    const log = jest.spyOn(console, 'log').mockImplementation(() => {});
+    const er = jest.spyOn(console, 'error').mockImplementation(() => {});
+    try { return vendoredCoverageCli.main(argv, sunstoneOpts(root)); } finally { log.mockRestore(); er.mockRestore(); }
+  };
+  const oursExit = (root, argv) => cli.main(['coverage', ...argv], { EVALS_REPO_ROOT: root }, io());
+
+  test('every skill gets the same status from the vendored computeCoverage as from ours', () => {
+    const root = stageBoth();
+    const theirs = vendoredCoverage.computeCoverage(sunstoneOpts(root));
+    const ours = require('./sunstone/coverage').computeCoverage({ repoRoot: root });
+    expect(statuses(theirs)).toEqual({ alpha: 'evaluated', beta: 'missing', gamma: 'exempt' });
+    expect(statuses(ours)).toEqual(statuses(theirs));
+    expect(ours.counts).toEqual(theirs.counts);
+    expect(ours.errors).toEqual(theirs.errors);
+  });
+
+  test.each([
+    ['report only', []],
+    ['--strict', ['--strict']],
+  ])('the exit code of ours matches the vendored one with a missing skill (%s)', (_n, argv) => {
+    const root = stageBoth();
+    expect(oursExit(root, argv)).toBe(vendoredExit(root, argv));
+    expect(oursExit(root, argv)).toBe(argv.length ? 1 : 0);
+  });
+
+  test('with nothing missing both exit 0 under --strict', () => {
+    const root = stageBoth({ gamma: 'adapter', beta: 'also exempt' });
+    expect(statuses(vendoredCoverage.computeCoverage(sunstoneOpts(root)))).toEqual({ alpha: 'evaluated', beta: 'exempt', gamma: 'exempt' });
+    expect(oursExit(root, ['--strict'])).toBe(0);
+    expect(vendoredExit(root, ['--strict'])).toBe(0);
+  });
+
+  test('a stale exemption is an error in both and exit 2 outranks --strict', () => {
+    const root = stageBoth({ gamma: 'adapter', ghost: 'no such skill' });
+    const theirs = vendoredCoverage.computeCoverage(sunstoneOpts(root));
+    const ours = require('./sunstone/coverage').computeCoverage({ repoRoot: root });
+    expect(theirs.errors).toHaveLength(1);
+    expect(ours.errors).toHaveLength(1); // same finding; the wording differs ("not a listed skill" against "no such shipped skill")
+    expect(ours.errors[0]).toMatch(/stale exemption "ghost"/);
+    expect(theirs.errors[0]).toMatch(/stale exemption "ghost"/);
+    expect(oursExit(root, ['--strict'])).toBe(2);
+    expect(vendoredExit(root, ['--strict'])).toBe(2);
+  });
+
+  test('a blank exemption reason is missing in both', () => {
+    const root = stageBoth({ gamma: '   ' });
+    expect(statuses(vendoredCoverage.computeCoverage(sunstoneOpts(root))).gamma).toBe('missing');
+    expect(statuses(require('./sunstone/coverage').computeCoverage({ repoRoot: root })).gamma).toBe('missing');
+  });
+});

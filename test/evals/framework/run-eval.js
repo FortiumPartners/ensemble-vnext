@@ -677,6 +677,7 @@ async function run(args) {
 
   // Sunstone preconditions, before any session starts: the spend limits, the arm mapping, claude on PATH.
   let sunstone = null;
+  let identity = null;
   if (sm.on && !parsedArgs.dryRun) {
     const suite = require('./sunstone/suite');
     const limitsLib = require('./sunstone/limits');
@@ -703,7 +704,7 @@ async function run(args) {
         // What would stop the log being built (bar above repeats, a bad skill name, an unhashable packages/) fails now,
         // before a paid session starts, not after every session has run.
         try {
-          suite.precheck({
+          identity = suite.precheck({
             spec,
             specPath: path.resolve(parsedArgs.specPath),
             root: sm.paths.root,
@@ -714,7 +715,7 @@ async function run(args) {
         } catch (err) {
           return { exit_code: 2, error: `Error: ${err.message}` };
         }
-        sunstone = { suite, limits, paths: sm.paths, plan };
+        sunstone = { suite, limits, paths: sm.paths, plan, identity };
       }
     }
   }
@@ -855,7 +856,18 @@ async function run(args) {
       parallel: parsedArgs.parallel,
       timeout_sec: armTimeouts.length ? Math.max(...armTimeouts) : timeoutSec,
       max_usd: launchOptions.cap.capUsd,
-      peak_committed_usd: ledger ? ledger.peakCommitted : 0
+      peak_committed_usd: ledger ? ledger.peakCommitted : 0,
+      // Hashes and working-tree state as they were when the sessions ran, so a later write-log reports those (D2, AMEND-002)
+      identity: {
+        packageHash: sunstone.identity.packageHash,
+        skillHash: sunstone.identity.skillHash,
+        skillVersion: sunstone.identity.skillVersion,
+        evalVersion: sunstone.identity.evalVersion,
+        workingTree: {
+          workingTreeDiffers: sunstone.identity.evaluatedCopy.workingTreeDiffers,
+          changedFiles: sunstone.identity.evaluatedCopy.changedFiles
+        }
+      }
     };
   }
 

@@ -89,6 +89,36 @@ describe('write-log', () => {
   });
 });
 
+describe('write-log identity (AMEND-002)', () => {
+  const stored = { packageHash: 'a'.repeat(64), skillHash: 'b'.repeat(64), skillVersion: '0.1.0', evalVersion: 'c'.repeat(16), workingTree: { workingTreeDiffers: true, changedFiles: ['packages/x'] } };
+  const logOf = (s) => {
+    const dir = path.join(s.outDir, 'results');
+    return JSON.parse(fs.readFileSync(path.join(dir, fs.readdirSync(dir)[0]), 'utf8'));
+  };
+
+  test('reuses the identity stored at run time, not the spec and tree as they are at rebuild', () => {
+    const s = stagedRun();
+    const sessions = JSON.parse(fs.readFileSync(path.join(s.runDir, 'sessions.json'), 'utf8'));
+    sessions.sunstone.identity = stored;
+    fs.writeFileSync(path.join(s.runDir, 'sessions.json'), JSON.stringify(sessions));
+    // edit the spec and the skill after the run
+    fs.writeFileSync(s.specPath, `${fs.readFileSync(s.specPath, 'utf8')}\n# edited after the run\n`);
+    fs.appendFileSync(path.join(s.root, 'packages', 'skills', 'demo-skill', 'SKILL.md'), 'changed\n');
+    expect(run(['write-log', s.runDir], s.env).code).toBe(0);
+    const log = logOf(s);
+    expect(log.records[0]).toMatchObject({ evalVersion: stored.evalVersion, skillHash: stored.skillHash });
+    expect(log.results[0].evaluatedCopy).toMatchObject({ packageHash: stored.packageHash, skillHash: stored.skillHash, workingTreeDiffers: true, changedFiles: ['packages/x'] });
+  });
+
+  test('falls back to recomputing when the run stored none', () => {
+    const s = stagedRun();
+    expect(run(['write-log', s.runDir], s.env).code).toBe(0);
+    const log = logOf(s);
+    expect(log.records[0].evalVersion).not.toBe(stored.evalVersion);
+    expect(log.records[0].skillHash).toMatch(/^[0-9a-f]{64}$/);
+  });
+});
+
 describe('compare', () => {
   test('--json over the captured log and baseline equals the captured compare.json in form', () => {
     const r = run(['compare', '--results', LOG, '--baselines', path.join(CAP, 'baselines'), '--json'], { EVALS_REPO_ROOT: fx.makeRoot() });

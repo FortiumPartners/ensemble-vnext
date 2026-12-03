@@ -82,6 +82,54 @@ describe('outcomes (section 3.3)', () => {
   test('non-zero with a result line is a fail', () => {
     expect(outcomeOf({ exit_code: 2, binary_checks: [] }).outcome).toBe('fail');
   });
+  describe('a provider error on the result line (AMEND-001, D22)', () => {
+    const errLine = (extra) => JSON.stringify({ type: 'result', is_error: true, total_cost_usd: 0, num_turns: 1, ...extra });
+    const withErr = (extra, code = 1) => {
+      const entries = [withS({ exit_code: code, binary_checks: [] }), base()];
+      const runDir = fx.tmp('evsn-run-');
+      const spec = fx.devLoopSpec();
+      const specPath = fx.writeSpec(runDir, spec);
+      for (const e of entries) fx.stageSession(runDir, e.session_id, {});
+      fs.writeFileSync(path.join(runDir, 'framework-0', 'session.jsonl'), `${fx.initLine()}\n${errLine(extra)}\n`);
+      const sessions = fx.sessionsDoc(spec, entries, { spec_path: specPath });
+      return suite.buildSuite({ spec, specPath, sessions, runDir, root: fx.makeRoot(), limits });
+    };
+    test.each([['API Error: 429 rate limit exceeded'], ['API Error: 529 overloaded_error'], ['402: credit balance is too low'], ['Failed to authenticate. API Error: 401']])(
+      'is_error with "%s" is incomplete, counted in providerErrors',
+      (text) => {
+        const b = withErr({ result: text });
+        const r = withRecord(b);
+        expect(r.outcome).toBe('incomplete');
+        expect(r.incompleteReason).toBe(`provider error: ${text}`);
+        expect(b.log.results[0].providerErrors).toBe(1);
+        expect(b.log.results[0].runs.find((x) => x.arm === 'with-skill').pass).toBeNull();
+      },
+    );
+    test('an error subtype without is_error counts too', () => {
+      expect(withRecord(withErr({ is_error: false, subtype: 'error_during_x', result: 'API Error: 503' })).outcome).toBe('incomplete');
+    });
+    test('exit 0 with such a result line is incomplete too', () => {
+      expect(withRecord(withErr({ result: 'API Error: 429' }, 0)).outcome).toBe('incomplete');
+    });
+    test('a request the provider rejected (400, prompt too long) stays a fail', () => {
+      expect(withRecord(withErr({ result: 'API Error: 400 invalid_request_error: prompt is too long' })).outcome).toBe('fail');
+    });
+    test('error text Sunstone cannot place stays a fail', () => {
+      expect(withRecord(withErr({ result: 'something odd happened' })).outcome).toBe('fail');
+    });
+    test('a deliberate stop (max_turns, budget) is never a provider error', () => {
+      expect(withRecord(withErr({ subtype: 'error_max_turns', result: 'API Error: 429' })).outcome).toBe('fail');
+      expect(withRecord(withErr({ subtype: 'error_max_budget_usd', result: 'rate limit' })).outcome).toBe('fail');
+    });
+    test('a timeout wins over the result line', () => {
+      expect(withRecord(withErr({ result: 'API Error: 429' }, 124)).outcome).toBe('timed_out');
+    });
+    test('the reason is redacted and cut like Sunstone', () => {
+      const r = withRecord(withErr({ result: `API Error: 429 ${'x'.repeat(500)}` }));
+      expect(r.incompleteReason.length).toBe('provider error: '.length + 160);
+    });
+  });
+
   test('a setup failure is incomplete with "setup failed"', () => {
     const o = outcomeOf({ exit_code: 1, session_id: null, setup_error: 'Spawn error: ENOENT', binary_checks: [] });
     expect(o.outcome).toBe('incomplete');

@@ -15,7 +15,8 @@
  * stream scan, the record and suite-log shapes and the baseline write rules are Sunstone's,
  * the arm mapping, outcome mapping and judge mapping are ours):
  *   evals/run.js                  (suite log assembly and write, baseline write rules, exit codes)
- *   evals/lib/runners/claude.js   (createStreamScanner, summarizeTranscript)
+ *   evals/lib/runners/claude.js   (createStreamScanner, summarizeTranscript, providerErrorOf)
+ *   evals/lib/runners/provider-error.js (via ./provider-error.js)
  *   evals/lib/results.js          (evaluatedCopy)
  */
 'use strict';
@@ -34,6 +35,7 @@ const results = require('./results');
 const hash = require('./hash');
 const arms = require('./arms');
 const { specSkill, isSkillName } = require('./coverage');
+const { isProviderErrorText } = require('./provider-error');
 
 const REPO_ROOT = path.resolve(__dirname, '..', '..', '..', '..');
 const WITH = 'with-skill';
@@ -101,6 +103,17 @@ function planArms(spec) {
 // Reading a session
 // ---------------------------------------------------------------------------------------------------------------
 
+// A result that stopped the agent on purpose (turn or budget limit, or the run crashing mid-work) is an agent outcome, never a provider error.
+const AGENT_STOP_SUBTYPE_RE = /max_turns|max_budget|during_execution/;
+
+/** Sunstone's providerErrorOf, on the last `result` line: the raw error text when it failed with provider-error text, else null (D22). */
+function providerErrorTextOf(last) {
+  if (!last || typeof last.result !== 'string') return null;
+  const failed = last.is_error === true || (typeof last.subtype === 'string' && last.subtype.startsWith('error'));
+  if (!failed || AGENT_STOP_SUBTYPE_RE.test(String(last.subtype || ''))) return null;
+  return isProviderErrorText(last.result) ? last.result : null;
+}
+
 /**
  * What claude's stream-json reports (Sunstone's createStreamScanner and summarizeTranscript): the model and skills from the
  * `system/init` event, the names passed to the `Skill` tool, and whether a `result` line exists. `{ present: false }` when
@@ -118,6 +131,7 @@ function parseStream(file) {
   const plugins = [];
   const invoked = [];
   let hasResult = false;
+  let lastResult = null;
   for (const line of text.split('\n')) {
     if (!line.startsWith('{')) continue;
     let o;
@@ -129,7 +143,7 @@ function parseStream(file) {
       if (Array.isArray(o.plugins)) for (const p of o.plugins) if (p && typeof p.path === 'string' && p.path !== 'builtin') plugins.push({ name: p.name, path: p.path });
       continue;
     }
-    if (o.type === 'result') hasResult = true;
+    if (o.type === 'result') { hasResult = true; lastResult = o; }
     const content = o.message && Array.isArray(o.message.content) ? o.message.content : [];
     for (const b of content) {
       if (b && b.type === 'tool_use' && b.name === 'Skill' && b.input) {
@@ -140,7 +154,7 @@ function parseStream(file) {
   }
   const invokedSkills = [...new Set(invoked)].sort();
   return {
-    present: true, model, hasResult, plugins, invokedSkills,
+    present: true, model, hasResult, providerErrorText: providerErrorTextOf(lastResult), plugins, invokedSkills,
     loadedSkills: [...new Set([...(startupSkills || []), ...invokedSkills])].sort(),
     loadedSource: startupSkills ? 'startup-event' : 'transcript-scan',
   };
@@ -184,6 +198,9 @@ function decideOutcome(entry, spec, stream, sessionDir, secrets) {
   const code = entry.exit_code === undefined ? (entry.status === 'completed' ? 0 : 1) : entry.exit_code;
   if (entry.setup_error) return { outcome: 'incomplete', incompleteReason: `setup failed: ${results.shortReason(entry.setup_error, secrets)}` };
   if (code === 124 || code === null) return { outcome: 'timed_out' };
+  if (stream.present && stream.providerErrorText !== null && stream.providerErrorText !== undefined) {
+    return { outcome: 'incomplete', incompleteReason: `provider error: ${results.shortReason(stream.providerErrorText, secrets) || 'API error'}` };
+  }
   if (code !== 0) {
     if (stream.present && stream.hasResult) return { outcome: 'fail' };
     const why = firstStderrLine(sessionDir, secrets) || `claude exited with code ${code}`;
@@ -209,10 +226,26 @@ function workingTree(root) {
   return { workingTreeDiffers: files.length > 0, changedFiles: files.slice(0, 20) };
 }
 
-/** `{ evalId, skill, skillVersion, skillHash, packageHash, evalVersion, evaluatedCopy }` for a spec (D17). */
-function identityFor(root, spec, specPath) {
+/** True when `s` is a stored identity (AMEND-002): the hashes, version and working-tree state captured when the run started. */
+function isStoredIdentity(s) {
+  return !!s && typeof s === 'object' && typeof s.packageHash === 'string' && typeof s.skillHash === 'string' && typeof s.evalVersion === 'string'
+    && !!s.workingTree && Array.isArray(s.workingTree.changedFiles);
+}
+
+/**
+ * `{ evalId, skill, skillVersion, skillHash, packageHash, evalVersion, evaluatedCopy }` for a spec (D17). With `stored` (the
+ * identity `run-eval.js` saved in `sessions.json` when the sessions ran, D2), the hashes and working-tree state come from it, not
+ * from the tree and spec as they are now; absent, they are computed now.
+ */
+function identityFor(root, spec, specPath, stored) {
   const skill = specSkill(spec);
   if (!isSkillName(skill)) throw new SuiteError(`spec "${spec.name}": skill name "${String(skill).slice(0, 60)}" is not valid (letters, digits, ".", "_" and "-" only); set sunstone.skill`);
+  if (isStoredIdentity(stored)) {
+    const { packageHash, skillHash, evalVersion, workingTree: wt } = stored;
+    const skillVersion = typeof stored.skillVersion === 'string' ? stored.skillVersion : null;
+    const copy = { packagePath: 'packages', packageHash, skillHash, skillVersion, workingTreeDiffers: wt.workingTreeDiffers === undefined ? null : wt.workingTreeDiffers, changedFiles: wt.changedFiles.slice(0, 20) };
+    return { evalId: spec.name, skill, skillVersion, skillHash, packageHash, evalVersion, evaluatedCopy: copy };
+  }
   let packageHash;
   try { packageHash = hash.packagesHash(root); } catch (e) { throw new SuiteError(`cannot hash packages/ under ${root}: ${e.message}`); }
   let skillHash = packageHash;
@@ -254,11 +287,11 @@ function repeatsPlanFor(spec, { repeats, repeatsSource }, limits) {
 
 /**
  * Everything about a spec that would stop the log from being built, checked before any session starts so a paid run never ends
- * in "file not written": the bar against the repeats, the skill name, and the hashes of `packages/` and the skill. Throws SuiteError.
+ * in "file not written": the bar against the repeats, the skill name, and the hashes of `packages/` and the skill. Returns the identity it computed, which `run-eval.js` stores in `sessions.json` (AMEND-002). Throws SuiteError.
  */
 function precheck({ spec, specPath, root, limits, repeats, repeatsSource }) {
   repeatsPlanFor(spec, { repeats, repeatsSource }, limits);
-  identityFor(root, spec, specPath);
+  return identityFor(root, spec, specPath);
 }
 
 /** One run-level object (section 3.4) in Sunstone's key order, from one `sessions.json` entry. */
@@ -316,7 +349,7 @@ function buildSuite({ spec, specPath, sessions, runDir, root, limits, secrets = 
   const meta = sessions.sunstone;
   if (!meta || typeof meta !== 'object') throw new SuiteError('sessions.json has no "sunstone" object: the run was made with ensemble.sunstoneMetrics off');
   validateBar(spec);
-  const ident = identityFor(root, spec, specPath);
+  const ident = identityFor(root, spec, specPath, meta.identity);
   const capUsd = typeof meta.max_usd === 'number' ? meta.max_usd : limits.maxUsdPerSuite;
   const reserveUsd = Math.min(limits.runReserveUsd, capUsd);
   const repeatsPlan = repeatsPlanFor(spec, { repeats: meta.repeats, repeatsSource: meta.repeats_source }, limits);
@@ -441,6 +474,6 @@ function produce({ spec, specPath, sessions, runDir, paths, limits, secrets = []
 
 module.exports = {
   SuiteError, REPO_ROOT, WITH, BASE, sunstonePaths, armOf, planArms, parseStream, firstStderrLine, judgeGraders, decideOutcome,
-  workingTree, identityFor, buildRun, logFileName, buildSuite, applyBaselines, exitCodeFor, produce, isUnder,
+  workingTree, isStoredIdentity, identityFor, buildRun, logFileName, buildSuite, applyBaselines, exitCodeFor, produce, isUnder,
   validateBar, repeatsPlanFor, precheck,
 };

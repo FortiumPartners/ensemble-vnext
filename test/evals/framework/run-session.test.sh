@@ -169,6 +169,30 @@ teardown() {
     [[ "$output" == *"local"* ]] || [[ "$output" == *"--print"* ]]
 }
 
+@test "remote mode runs exactly: script -q -c 'timeout N claude --remote \"<prompt>\"' <output>/session.jsonl" {
+    # A fake `script` first on PATH records its argv and exits; neither a real script nor a real claude is started.
+    local bin="$TEST_TMPDIR/bin"
+    mkdir -p "$bin"
+    cat > "$bin/script" <<'FAKE'
+#!/bin/bash
+printf '%s\n' "$@" > "$RECORD"
+FAKE
+    cat > "$bin/claude" <<'FAKE'
+#!/bin/bash
+echo started > "$RECORD.claude"
+FAKE
+    chmod +x "$bin/script" "$bin/claude"
+    RECORD="$TEST_TMPDIR/argv" PATH="$bin:$PATH" run "$RUN_SESSION" --output-dir "$TEST_TMPDIR/out" --timeout 17 "hello world"
+    [ "$status" -eq 0 ]
+    [ ! -e "$TEST_TMPDIR/argv.claude" ]
+    local id="${lines[-1]}"
+    [ "$(sed -n 1p "$TEST_TMPDIR/argv")" = "-q" ]
+    [ "$(sed -n 2p "$TEST_TMPDIR/argv")" = "-c" ]
+    [ "$(sed -n 3p "$TEST_TMPDIR/argv")" = 'timeout 17 claude --remote "hello world"' ]
+    [ "$(sed -n 4p "$TEST_TMPDIR/argv")" = "$TEST_TMPDIR/out/$id/session.jsonl" ]
+    [ "$(wc -l < "$TEST_TMPDIR/argv" | tr -d ' ')" -eq 4 ]
+}
+
 # =============================================================================
 # Timeout Tests
 # =============================================================================
