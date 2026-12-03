@@ -28,7 +28,7 @@
   },
   "runs": {
     "unit": {
-      "tree": "a9f74f0edcdbbc2637ad7b5c7a5d0cda41d0a14c+02dbb3608945",
+      "tree": "5cb1f335242157fbad0d584b015d77c48cd75e2b+dd88b8794df7",
       "status": "fail",
       "command": "npx jest",
       "durationSeconds": 115,
@@ -40,7 +40,7 @@
         "packages/skills/ship-setup/__tests__/skill-md.test.js > template.md and the workflow link cp -RL dereferences both into real files",
         "packages/skills/verification-setup/__tests__/skill-md.test.js > packages/skills/verification-setup/SKILL.md template.md (D5) cp -RL (the scaffolding mechanism) dereferences it into a real file, never a link"
       ],
-      "at": "2026-12-03T11:40:48.897Z"
+      "at": "2026-12-03T12:04:32.012Z"
     },
     "integration": {
       "tree": "a9f74f0edcdbbc2637ad7b5c7a5d0cda41d0a14c+02dbb3608945",
