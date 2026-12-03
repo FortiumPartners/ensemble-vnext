@@ -11,5 +11,17 @@
     "url": "",
     "updated_at": "2026-12-03T20:41:37.314Z",
     "command": "/audit-build"
+  },
+  "success-definition": {
+    "path": ".trd-state/headless-implement-trd-runs-pipeline/success-definition.md",
+    "url": "",
+    "updated_at": "2026-12-03T20:42:07.944Z",
+    "command": "/implement-trd"
+  },
+  "verification-report": {
+    "path": ".trd-state/headless-implement-trd-runs-pipeline/verification-report.md",
+    "url": "",
+    "updated_at": "2026-12-03T20:54:16.407Z",
+    "command": "/implement-trd"
   }
 }

@@ -1,0 +1,13 @@
+{
+  "feature": "headless-implement-trd-runs-pipeline",
+  "trd": "docs/TRD/headless-implement-trd-runs-pipeline.md",
+  "closedAt": "2026-12-03T20:54:11Z",
+  "closedBy": "audit",
+  "note": null,
+  "audit": {
+    "verdict": "VERDICT: proceed with these caveats: no source supplied — fidelity and omission unchecked (there is no PRD for this fix); no test checks the text in the implement-trd command that calls the start script (FIX-002); no test checks the exit code of the session-log check (FIX-003); the main goal, that a headless run follows its own pipeline (O1), was not proved by this audit because two live runs were still running",
+    "report": ".trd-state/headless-implement-trd-runs-pipeline/audit-build-report.md",
+    "auditedCommit": "64985b9b26edcca61aa68862dafc0269a7fb3540",
+    "anchorCommit": "3c753b055023e62b6a79af54b16ac83ed45a19c3"
+  }
+}
