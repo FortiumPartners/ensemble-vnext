@@ -5,5 +5,11 @@
     "url": "",
     "updated_at": "2026-12-03T20:20:12.390Z",
     "command": "/plan"
+  },
+  "audit-build": {
+    "path": ".trd-state/headless-implement-trd-runs-pipeline/audit-build-report.md",
+    "url": "",
+    "updated_at": "2026-12-03T20:41:37.314Z",
+    "command": "/audit-build"
   }
 }
