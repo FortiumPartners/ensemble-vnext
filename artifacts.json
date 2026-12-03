@@ -23,5 +23,11 @@
     "url": "",
     "updated_at": "2026-12-03T11:17:23.768Z",
     "command": "/audit-trd"
+  },
+  "audit-build": {
+    "path": ".trd-state/optional-beads-tracking/audit-build-report.md",
+    "url": "",
+    "updated_at": "2026-12-03T13:18:10.206Z",
+    "command": "/audit-build"
   }
 }
