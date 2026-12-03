@@ -1,0 +1,119 @@
+{
+  "requirements": [
+    {
+      "id": "O1",
+      "source": "TRD Objectives table, row O1",
+      "statement": "With ensemble.sunstoneMetrics on, every kind: agent span in a run trace that has an end (task and subagent spans from dispatch-ledger stop rows; gate spans keep Sunstone's gate form with no figures) ends with Sunstone's attributes in Sunstone's order: state, last_message_ts, then tool_calls, turns, retries, rate_limits, effort, model, each followed by its <figure>_reason when, and only when, the figure is null. Must pass: yes.",
+      "served_by": [
+        "TRD-001",
+        "TRD-003"
+      ]
+    },
+    {
+      "id": "O2",
+      "source": "TRD Objectives table, row O2",
+      "statement": "Figures are measured from the agent's own subagent transcript (agent_transcript_path on its ledger stop row), counting only lines timestamped at or before that stop row's time, so last_message_ts never falls after the span's end: tool calls, turns (assistant API messages), model and effort that actually ran, and rate limits (API error messages with status 429). retries is always null with a reason. A figure that cannot be measured is null with a one-line reason of 1 to 300 characters, never 0 and never a guess. Must pass: yes.",
+      "served_by": [
+        "TRD-002",
+        "TRD-003"
+      ]
+    },
+    {
+      "id": "O3",
+      "source": "TRD Objectives table, row O3",
+      "statement": "Sunstone's own parseAgentStats (pr-review-run-support.js at c9a147fe, vendored unmodified) accepts every figures payload we write and returns it unchanged, key for key and in the same order. Must pass: yes.",
+      "served_by": [
+        "TRD-001",
+        "TRD-002",
+        "TRD-003"
+      ]
+    },
+    {
+      "id": "O4",
+      "source": "TRD Objectives table, row O4",
+      "statement": "node packages/core/scripts/token-usage.js counts subagent transcripts (<session>/subagents/**/agent-*.jsonl, workflow agents included) in its totals, and --by agent groups tokens by agent type (the main session as main), with each group's measured agent time. Must pass: yes.",
+      "served_by": [
+        "TRD-004"
+      ]
+    },
+    {
+      "id": "O5",
+      "source": "TRD Objectives table, row O5",
+      "statement": "token-usage.js shows a USD figure per group computed from packages/core/lib/model-prices.json, a price table where every row carries its source URL and the date it was read. A USD figure is never printed or written except beside the word estimate. Must pass: yes.",
+      "served_by": [
+        "TRD-004"
+      ]
+    },
+    {
+      "id": "O6",
+      "source": "TRD Objectives table, row O6",
+      "statement": "With ensemble.sunstoneMetrics off, no trace is written, exactly as before; nothing Sunstone reads from the omp harness's proc:// job status is imitated. Must pass: blank in the source table (not marked yes).",
+      "served_by": [
+        "TRD-003"
+      ]
+    }
+  ],
+  "tasks": [
+    {
+      "id": "TRD-001",
+      "description": "Vendor Sunstone's pr-review-run-support.js and the seven files it requires byte for byte under test/fixtures/sunstone/reference/development/; add test/helpers/sunstone-agent-stats-reference.js (loadPinnedParseAgentStats, eight SHA-256 pins checked before require); commit captured trace-run1.jsonl under test/fixtures/sunstone/capture/out-run/; list both in the fixture README. Serves O3, O1. Dependencies: none.",
+      "touches": [
+        "test/fixtures/sunstone/reference/development/pr-review-run-support.js",
+        "test/fixtures/sunstone/reference/development/pr-review-depth.js",
+        "test/fixtures/sunstone/reference/development/pr-review-ledger.js",
+        "test/fixtures/sunstone/reference/development/pr-review-state.js",
+        "test/fixtures/sunstone/reference/development/pr-review-scope.js",
+        "test/fixtures/sunstone/reference/development/pr-review-verify-assign.js",
+        "test/fixtures/sunstone/reference/development/pr-review-votes.js",
+        "test/fixtures/sunstone/reference/development/pr-review-briefs.js",
+        "test/helpers/sunstone-agent-stats-reference.js",
+        "test/helpers/sunstone-agent-stats-reference.test.js",
+        "test/fixtures/sunstone/capture/out-run/trace-run1.jsonl",
+        "test/fixtures/sunstone/README.md"
+      ]
+    },
+    {
+      "id": "TRD-002",
+      "description": "New packages/core/lib/agent-stats.js (byte copy in .claude/lib/, symlink in packages/full/lib/): measureTranscript(text, {until}), readTranscript(file) with path validation, sunstoneFigures(measure, why) returning six figures with reasons in STAT_FIGURES order. Apache-2.0 header and NOTICE entry. Committed trimmed sample transcripts under test/fixtures/subagent-transcripts/. Serves O2, O3. Dependencies: TRD-001.",
+      "touches": [
+        "packages/core/lib/agent-stats.js",
+        "packages/core/lib/agent-stats.test.js",
+        ".claude/lib/agent-stats.js",
+        "packages/full/lib/agent-stats.js",
+        "test/fixtures/subagent-transcripts/",
+        "NOTICE"
+      ]
+    },
+    {
+      "id": "TRD-003",
+      "description": "Extend packages/core/lib/run-trace-writer.js (byte copy in .claude/lib/): collect reads each stop row's transcript through agent-stats.js into records.agentStats; buildTrace ends task and subagent spans with state arrived, last_message_ts and sunstoneFigures; other spans keep attrs {}. Update header, run-trace-writer.test.js, docs/reference/hooks.md section 10a and NOTICE. Serves O1, O2, O6, O3. Dependencies: TRD-002.",
+      "touches": [
+        "packages/core/lib/run-trace-writer.js",
+        ".claude/lib/run-trace-writer.js",
+        "packages/core/lib/run-trace-writer.test.js",
+        "docs/reference/hooks.md",
+        "NOTICE"
+      ]
+    },
+    {
+      "id": "TRD-004",
+      "description": "New packages/core/lib/model-prices.json (rows with source and as_of, symlinked from packages/full/lib/) and extend packages/core/scripts/token-usage.js: scan subagent transcripts recursively, tag rows by project and agent type, add --by agent with durationMs, compute USD estimate per row from the price table, unpriced rows counted never priced at 0, --root option, replace NO PRICING header and footer text. Serves O4, O5. Dependencies: none.",
+      "touches": [
+        "packages/core/lib/model-prices.json",
+        "packages/full/lib/model-prices.json",
+        "packages/core/scripts/token-usage.js",
+        "packages/core/scripts/token-usage.test.js",
+        "CHANGELOG.md"
+      ]
+    }
+  ],
+  "could_not_verify": [
+    "The figure rules are drawn from transcripts written by Claude Code 2.1.335 on this machine; a later Claude Code that renames effort, isApiErrorMessage or apiErrorStatus would turn those figures into nulls with a reason (the safe direction), and nothing here detects it.",
+    "Whether a 429 that Claude Code retried internally appears in the subagent transcript at all, or only the final failure does: the 188 measured 429 lines are all final failures (weekly limit), so rate_limits may undercount transient 429s.",
+    "The USD estimate ignores fast mode, US-only inference (1.1x), Batch and partner-platform prices; for a subscription plan it is not what was paid."
+  ],
+  "open_questions": [
+    "Open Questions section (heading at TRD line 176) reads only: none. No rows to capture.",
+    "O6 has an empty Must pass cell in the Objectives table; recorded as blank rather than yes."
+  ]
+}

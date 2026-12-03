@@ -1,0 +1,2 @@
+{"ts":"2026-12-03T13:46:23.822Z","kind":"risk","foundBy":"code-review","phase":1,"summary":"[review-pending] /code-review on 0ec35bf78401f78eeb0580fbdc96852dd5efd102","blocksFeature":false}
+{"ts":"2026-12-03T13:56:24.127Z","resolves":"2026-12-03T13:46:23.822Z","resolvesSummary":"[review-pending] /code-review on 0ec35bf78401f78eeb0580fbdc96852dd5efd102","summary":"review returned: 5 findings, 4 applied by the review, the fork-inheritance one confirmed on a real fork transcript and fixed by the orchestrator"}

@@ -40,7 +40,7 @@
     "prd_resolved": true,
     "source_kind": "intended-change",
     "prd_path": "docs/TRD/per-agent-stats-from-subagent-session-files.md § Intended Change",
-    "derive_dispatched": false
+    "derive_dispatched": true
   },
   "checkpoints": [
     {
