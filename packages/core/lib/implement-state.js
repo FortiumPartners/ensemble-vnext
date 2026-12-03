@@ -459,11 +459,13 @@ function normalizeCoverage(raw) {
  *
  * @param {Object} state - The implement.json state object (mutated in place)
  * @param {number} phase - The phase number being checkpointed
- * @param {{commit?: string, review?: Object, coverage?: Object}} details - `coverage` is
- *   normalised by {@link normalizeCoverage}; a missing one is stored as nulls, never thrown on
+ * @param {{commit?: string, review?: Object, coverage?: Object, qualityGate?: string}} details -
+ *   `coverage` is normalised by {@link normalizeCoverage}; a missing one is stored as nulls,
+ *   never thrown on. `qualityGate` is stored as `quality_gate` (after `coverage`) only when it
+ *   is a non-blank string; otherwise the record keeps its original keys
  * @returns {Object} The updated state
  */
-function checkpoint(state, phase, { commit, review, coverage } = {}) {
+function checkpoint(state, phase, { commit, review, coverage, qualityGate } = {}) {
   if (!state) {
     throw new Error('checkpoint(): state is required');
   }
@@ -473,7 +475,12 @@ function checkpoint(state, phase, { commit, review, coverage } = {}) {
   if (!Array.isArray(state.checkpoints)) {
     state.checkpoints = [];
   }
-  state.checkpoints.push({ phase, commit: commit || null, review: review || null, coverage: normalizeCoverage(coverage), timestamp });
+  const record = { phase, commit: commit || null, review: review || null, coverage: normalizeCoverage(coverage) };
+  if (typeof qualityGate === 'string' && qualityGate.trim() !== '') {
+    record.quality_gate = qualityGate;
+  }
+  record.timestamp = timestamp;
+  state.checkpoints.push(record);
 
   state.recovery = {
     ...(state.recovery || {}),

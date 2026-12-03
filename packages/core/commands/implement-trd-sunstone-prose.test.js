@@ -1,0 +1,46 @@
+'use strict';
+
+/** Text and wiring checks for FIX-004: /implement-trd calls the Sunstone gate and report writer. */
+const fs = require('fs');
+const path = require('path');
+
+const root = path.join(__dirname, '..', '..', '..');
+const raw = fs.readFileSync(path.join(__dirname, 'implement-trd.md'), 'utf8');
+const s51 = raw.slice(raw.indexOf('### 5.1 Git Checkpoint'), raw.indexOf('### 5.2')).replace(/\s+/g, ' ');
+const s52 = raw.slice(raw.indexOf('### 5.2 Update State'), raw.indexOf('### 5.3')).replace(/\s+/g, ' ');
+const s90 = raw.slice(raw.indexOf('### 9.0 Final push'), raw.indexOf('**The held-back close.**')).replace(/\s+/g, ' ');
+
+describe('implement-trd Sunstone wiring (FIX-004)', () => {
+  test('the off-path commit line is unchanged', () => {
+    expect(raw).toContain('git commit -m "chore(phase {N}): checkpoint (battery {green|red|skipped}; verify-app {status})"');
+  });
+
+  test('5.1 names the gate and the rule that only enabled true with a non-null commit changes the message', () => {
+    expect(s51).toContain('sunstone-reqs.js gate');
+    expect(s51).toMatch(/only `enabled: true` with a non-null `commit` changes the message/i);
+  });
+
+  test('5.2 passes the quality gate line to checkpoint', () => {
+    expect(s52).toContain('qualityGate');
+  });
+
+  test('9.0 writes the reports with --run-tests and --suite-result before the push', () => {
+    expect(s90).toContain('sunstone-reqs.js write');
+    expect(s90).toContain('--run-tests');
+    expect(s90).toContain('--suite-result');
+    expect(s90.indexOf('sunstone-reqs.js write')).toBeLessThan(s90.indexOf('git push -u origin'));
+    expect(s90).toMatch(/never a `\.trd-state\/` path/);
+  });
+
+  test('the .claude copies are byte-identical to packages/core', () => {
+    const same = (a, b) => expect(fs.readFileSync(path.join(root, a)).equals(fs.readFileSync(path.join(root, b)))).toBe(true);
+    same('.claude/commands/implement-trd.md', 'packages/core/commands/implement-trd.md');
+    same('.claude/lib/sunstone-reqs.js', 'packages/core/lib/sunstone-reqs.js');
+  });
+
+  test('packages/full/lib/sunstone-reqs.js is a symlink to the core file', () => {
+    const p = path.join(root, 'packages/full/lib/sunstone-reqs.js');
+    expect(fs.lstatSync(p).isSymbolicLink()).toBe(true);
+    expect(fs.readlinkSync(p)).toBe('../../core/lib/sunstone-reqs.js');
+  });
+});

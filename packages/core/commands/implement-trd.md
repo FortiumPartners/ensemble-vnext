@@ -1447,6 +1447,15 @@ After a phase's `Workflow` call returns `status: "complete"` and the resolved ba
 
 ### 5.1 Git Checkpoint — product code only
 
+**Sunstone quality gate (only with `ensemble.sunstoneMetrics` on).** Before the commit, run
+`node .claude/lib/sunstone-reqs.js gate --phase "$N" --coverage "$COVERAGE_JSON" --strategy <strategy> --unit-floor <Step 1.1 unit floor> --int-floor <Step 1.1 integration floor> --battery <green|skipped|baseline>`
+(strategy as §1.4 resolved it, `tdd` by default; floors as Step 1.1 read them; `--battery` is the
+Step 4 result). It prints one JSON line. Only `enabled: true` with a non-null `commit` changes the
+message: use that `commit` string as the commit message instead of the line below, and keep the
+printed `line` for 5.2 as `qualityGate`. `enabled: false` (the setting is off), a null `commit`
+(gate failed, or battery not green) or a gate call that errors leaves the commit message below
+exactly as it is; an error is one ISSUES line and never blocks the checkpoint.
+
 ```bash
 git add -A -- . ':(exclude).trd-state'
 git diff --cached --quiet || git commit -m "chore(phase {N}): checkpoint (battery {green|red|skipped}; verify-app {status})"
@@ -1472,10 +1481,13 @@ node -e '
   const { load, checkpoint, save } = require("./.claude/lib/implement-state");
   const parse = (s) => { if (!s) return undefined; try { return JSON.parse(s); } catch (e) { return undefined; } };
   const state = load(process.argv[1]);
-  checkpoint(state, Number(process.argv[2]), { commit: process.argv[3], review: parse(process.argv[4]), coverage: parse(process.argv[5]) });
+  checkpoint(state, Number(process.argv[2]), { commit: process.argv[3], review: parse(process.argv[4]), coverage: parse(process.argv[5]), qualityGate: process.argv[6] });
   save(process.argv[1], state);
-' ".trd-state/<trd-name>/implement.json" "$N" "$COMMIT_SHA" "$REVIEW_JSON" "$COVERAGE_JSON"
+' ".trd-state/<trd-name>/implement.json" "$N" "$COMMIT_SHA" "$REVIEW_JSON" "$COVERAGE_JSON" "$QUALITY_GATE_LINE"
 ```
+
+`$QUALITY_GATE_LINE` is the gate's printed `line` from 5.1 when the setting is on, and empty
+otherwise; an empty one leaves the checkpoint record without a `quality_gate` field.
 
 `$COVERAGE_JSON` is the JSON of the workflow's `gate.coverage` (`$REVIEW_JSON` likewise of
 `gate.review`). An empty or unparsable argument never aborts the checkpoint: a bad coverage
@@ -2493,6 +2505,22 @@ The records are not pushed here: every `record-ref.js write` (Step 5.3 and the f
 pushes the feature's records ref itself. This push is the branch's product code only.
 
 Under `--shipping` (§3.7) skip this push entirely and go on to the readout (or the RETURN line). The RETURN line still waits for §7.2's review result and its pathspec commit.
+
+**Sunstone completion reports (only with `ensemble.sunstoneMetrics` on, not under `--chained`).**
+Before the push, and only when the held-back close below will be attempted (`audit.return` is
+`passed, close deferred` and one of its two conditions holds), write and commit the two reports:
+
+```bash
+node .claude/lib/sunstone-reqs.js write --trd <trd> --run-tests --suite-result <PASS|FAIL|NONE> --suite-command "<battery command>" --state-dir .trd-state/<feature>
+```
+
+`--suite-result` is `PASS` when the last phase gate's battery was green, `FAIL` when red, `NONE`
+when it was skipped. The command prints JSON; with the setting off it writes nothing
+(`written: false`). When it wrote, commit only the two `docs/` files it names, by pathspec, never
+a `.trd-state/` path: `git add -- <traceability> <completion>` then
+`git commit -m "docs: requirement traceability and completion reports"`. A failed `write` or
+commit is one ISSUES line and never changes the close or the banner. Reports go before the push so
+the close anchors after the report commit.
 
 ```bash
 git push -u origin {branch_name}
