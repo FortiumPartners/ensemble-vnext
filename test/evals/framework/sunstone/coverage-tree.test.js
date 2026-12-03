@@ -193,6 +193,19 @@ describe('refusals leave existing content unchanged (exit 2)', () => {
     unchanged(root, () => run(root, ['--dir', path.join(root, rel)]));
   });
 
+  test.each([['packages', 'new'], ['packages', 'a/b'], ['evals/skills', 'new']])('--dir through a link outside the repository into %s (%s) is refused', (rel, tail) => {
+    const root = rootWith(['alpha']);
+    fs.mkdirSync(path.join(root, rel), { recursive: true });
+    const link = path.join(fx.tmp('evsn-ct-link-'), 'link');
+    fs.symlinkSync(path.join(root, rel), link);
+    unchanged(root, () => run(root, ['--dir', path.join(link, tail)]));
+  });
+
+  test('--dir that differs from packages/ only in case is refused', () => {
+    const root = rootWith(['alpha']);
+    unchanged(root, () => run(root, ['--dir', path.join(root, 'Packages', 'new')]));
+  });
+
   test('--dir above the repository root is refused', () => {
     const root = rootWith(['alpha']);
     unchanged(root, () => run(root, ['--dir', path.dirname(root)]));
@@ -301,6 +314,7 @@ describe('what a spec turns into', () => {
     expect(readme('alpha')).toMatch(/variants\/full\/x/);
     expect(readme('alpha')).not.toMatch(/variants\/baseline\/x/);
     expect(readme('beta')).toMatch(/inline/);
+    expect(readme('alpha')).toMatch(/^Spec: test\/evals\/specs\/alpha\.yaml$/m);
   });
 });
 
@@ -361,15 +375,32 @@ describe('a skill that stops being evaluated, and leftovers', () => {
     const skills = path.join(root, 'evals', 'skills');
     const left = path.join(skills, 'alpha' + '.ensemble-tmp-123');
     fs.mkdirSync(left);
-    fs.writeFileSync(path.join(left, tree.MARKER), '{"files":{}}');
+    fs.writeFileSync(path.join(left, tree.MARKER), tree.markerText(new Map([['eval.json', Buffer.from('{"cut": "short"}')]])));
     fs.writeFileSync(path.join(left, 'eval.json'), '{}');
+    const cutMarker = path.join(skills, 'y.ensemble-tmp-8');
+    fs.mkdirSync(cutMarker);
+    fs.writeFileSync(path.join(cutMarker, tree.MARKER), '{"fil');
     const stranger = path.join(skills, 'x.ensemble-tmp-9');
     fs.mkdirSync(stranger);
     fs.writeFileSync(path.join(stranger, 'keep'), 'k');
     expect(run(root).code).toBe(0);
     expect(fs.existsSync(left)).toBe(false);
     expect(fs.existsSync(path.join(stranger, 'keep'))).toBe(true);
+    expect(fs.existsSync(cutMarker)).toBe(true);
     expect(statuses(sunstoneOf(root))).toEqual([['alpha', 'evaluated']]);
   });
 
+  test.each([
+    ['a marked leftover holding a file it does not list', (d) => { fs.writeFileSync(path.join(d, tree.MARKER), '{"files":{}}'); fs.writeFileSync(path.join(d, 'mine.txt'), 'x'); }],
+    ['an unmarked folder named like a leftover that holds an eval.json', (d) => fs.writeFileSync(path.join(d, 'eval.json'), '{}')],
+  ])('%s: exit 2, nothing changed', (_n, fill) => {
+    const root = rootWith(['alpha']);
+    addSpec(root, 'alpha');
+    const d = path.join(root, 'evals', 'skills', 'x.ensemble-tmp-9');
+    fs.mkdirSync(d, { recursive: true });
+    fill(d);
+    const a = snapshot(root);
+    expect(run(root).code).toBe(2);
+    expect(snapshot(root)).toEqual(a);
+  });
 });
