@@ -388,3 +388,74 @@ describe('every record must appear in a wave', () => {
     expect(result.status).toBe('complete');
   });
 });
+
+describe('implement-phase: gate coverage', () => {
+  const run = (verify) =>
+    runWorkflow(SOURCE, {
+      agent: makeAgentStub((prompt, opts) => {
+        if (opts.label === 'gate:verify-app') return verify;
+        return happyPlan()(prompt, opts);
+      }),
+      parallel: makeParallelStub(),
+      args: baseArgs(),
+    });
+
+  it('returns the coverage the verify-app agent reported', async () => {
+    const coverage = { unit: 80, integration: 55, reason: null };
+    const { result } = await run({ status: 'pass', coverage });
+    expect(result.gate.coverage).toEqual(coverage);
+  });
+
+  it('defaults to nulls with a reason when verify-app reports no coverage', async () => {
+    const { result } = await run({ status: 'pass' });
+    expect(result.gate.coverage).toEqual({ unit: null, integration: null, reason: 'gate did not report coverage' });
+  });
+
+  // Coverage is recorded, never gated on: a passing verify-app keeps the phase 'complete'
+  // whatever coverage it reports (including zero or unmeasured).
+  it('stays complete when verify-app passes with 0% coverage', async () => {
+    const { result } = await run({ status: 'pass', coverage: { unit: 0, integration: 0, reason: null } });
+    expect(result.gate.verifyApp).toBe('pass');
+    expect(result.status).toBe('complete');
+  });
+
+  it('stays complete when verify-app passes with unmeasured coverage', async () => {
+    const { result } = await run({
+      status: 'pass',
+      coverage: { unit: null, integration: null, reason: 'no coverage tool' },
+    });
+    expect(result.gate.verifyApp).toBe('pass');
+    expect(result.status).toBe('complete');
+  });
+
+  it('stays complete when verify-app passes with no coverage field', async () => {
+    const { result } = await run({ status: 'pass' });
+    expect(result.status).toBe('complete');
+  });
+
+  // The other direction: full coverage never rescues a failing verify-app.
+  it('stays failed when verify-app fails with 100% coverage', async () => {
+    const coverage = { unit: 100, integration: 100, reason: null };
+    const { result } = await run({ status: 'fail', coverage });
+    expect(result.gate.verifyApp).toBe('fail');
+    expect(result.gate.coverage).toEqual(coverage);
+    expect(result.status).toBe('failed');
+  });
+
+  it('defaults to nulls with a reason when verify-app is dead', async () => {
+    const { result } = await run(undefined);
+    expect(result.gate.coverage).toEqual({ unit: null, integration: null, reason: 'gate agent returned nothing' });
+  });
+
+  it('requires coverage in the gate schema and allows null values', async () => {
+    const agent = makeAgentStub(happyPlan());
+    await runWorkflow(SOURCE, { agent, parallel: makeParallelStub(), args: baseArgs() });
+    const call = agent.calls.find((c) => c.opts.label === 'gate:verify-app');
+    const schema = call.opts.schema;
+    expect(schema.required).toEqual(expect.arrayContaining(['coverage']));
+    const cov = schema.properties.coverage;
+    expect(cov.required).toEqual(['unit', 'integration', 'reason']);
+    expect(cov.properties.unit.type).toEqual(['number', 'null']);
+    expect(cov.properties.integration.type).toEqual(['number', 'null']);
+  });
+});

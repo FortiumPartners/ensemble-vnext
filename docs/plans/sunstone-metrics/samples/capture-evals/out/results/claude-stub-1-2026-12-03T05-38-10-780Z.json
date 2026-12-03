@@ -1,0 +1,440 @@
+{
+  "requestedModel": "claude-stub-1",
+  "model": "claude-stub-1",
+  "runtime": "claude",
+  "startedAt": "2026-12-03T05:38:10.780Z",
+  "maxUsd": 50,
+  "cache": {
+    "reused": 0,
+    "executed": 4,
+    "stored": 4,
+    "enabled": true
+  },
+  "replay": null,
+  "timeoutSec": 900,
+  "concurrency": 1,
+  "totalCostUsd": 0.0376,
+  "peakCommittedUsd": 5.5233,
+  "env": {
+    "allowlisted": [
+      "PATH",
+      "LANG",
+      "TERM",
+      "TMPDIR",
+      "HOME",
+      "ANTHROPIC_API_KEY"
+    ],
+    "homeMode": "passthrough"
+  },
+  "passed": 1,
+  "failed": 0,
+  "incomplete": 0,
+  "providerErrored": 0,
+  "total": 1,
+  "results": [
+    {
+      "id": "ensemble-create-prd",
+      "type": "agent",
+      "skill": "ensemble-create-prd",
+      "runtime": "claude",
+      "arms": true,
+      "outcome": "pass",
+      "pass": true,
+      "verdict": "pass",
+      "repeats": 2,
+      "repeatsSource": "flag",
+      "bar": 2,
+      "barSource": "scaled",
+      "reliable": true,
+      "invocationMode": "plain",
+      "withSkill": {
+        "passes": 2,
+        "runs": 2,
+        "timedOut": 0,
+        "unverifiable": 0,
+        "providerErrors": 0,
+        "setupFailures": 0,
+        "notRun": 0
+      },
+      "baseline": {
+        "passes": 0,
+        "runs": 2,
+        "timedOut": 0,
+        "unverifiable": 0,
+        "providerErrors": 0,
+        "setupFailures": 0,
+        "notRun": 0
+      },
+      "providerErrors": 0,
+      "setupFailures": 0,
+      "uplift": 1,
+      "withSkillAdds": [],
+      "upliftLabel": "package-level (skills share a package)",
+      "expectInvoked": null,
+      "invokedRuns": 2,
+      "invokedAsExpected": null,
+      "evaluatedCopy": {
+        "packagePath": "packages/product",
+        "packageHash": "c789547cc9885b6ba1b235d33400dcece13300707b69c56f1d8951f160546005",
+        "skillHash": "28ad39346ead122285785d3236d7a7a2e8ce02b1ada10a1fc7683c5ae959fa34",
+        "skillVersion": "2.7.0",
+        "workingTreeDiffers": false,
+        "changedFiles": []
+      },
+      "judgedScore": 0.8,
+      "judgeModel": "claude-judge-stub",
+      "costUsd": 0.037599999999999995,
+      "graders": [],
+      "runs": [
+        {
+          "id": "ensemble-create-prd",
+          "type": "agent",
+          "skill": "ensemble-create-prd",
+          "runtime": "claude",
+          "invoked": true,
+          "loadedSkills": [
+            "ensemble-product:ensemble-create-prd"
+          ],
+          "invokedSkills": [
+            "ensemble-product:ensemble-create-prd"
+          ],
+          "loadedPlugins": [
+            {
+              "name": "ensemble-product",
+              "path": "<repo>/packages/product"
+            }
+          ],
+          "loadedSource": "startup-event",
+          "turns": 3,
+          "claudeExitCode": 0,
+          "timedOut": false,
+          "pass": true,
+          "outcome": "pass",
+          "verdict": "pass",
+          "judgedScore": 0.8,
+          "judgeModel": "claude-judge-stub",
+          "graders": [
+            {
+              "type": "fileExists",
+              "pass": true,
+              "detail": "/private/tmp/claude-501/-Users-james-dev-fortium-ensemble-vnext/4b3e761d-350e-4fe8-a284-b3531d78f123/scratchpad/capture-evals/out/work/ensemble-eval-SjGsjc/project/SUMMARY.md"
+            },
+            {
+              "type": "judge",
+              "pass": true,
+              "judged": true,
+              "score": 0.8,
+              "judgeModel": "claude-judge-stub",
+              "costUsd": 0.002,
+              "detail": "judged 0.8 by claude-judge-stub: stub judge"
+            }
+          ],
+          "costUsd": 0.0143,
+          "durationMs": 17,
+          "evalId": "ensemble-create-prd",
+          "arm": "with-skill",
+          "run": 1,
+          "model": "claude-stub-1",
+          "invocationMode": "plain"
+        },
+        {
+          "id": "ensemble-create-prd",
+          "type": "agent",
+          "skill": "ensemble-create-prd",
+          "runtime": "claude",
+          "invoked": true,
+          "loadedSkills": [
+            "ensemble-product:ensemble-create-prd"
+          ],
+          "invokedSkills": [
+            "ensemble-product:ensemble-create-prd"
+          ],
+          "loadedPlugins": [
+            {
+              "name": "ensemble-product",
+              "path": "<repo>/packages/product"
+            }
+          ],
+          "loadedSource": "startup-event",
+          "turns": 3,
+          "claudeExitCode": 0,
+          "timedOut": false,
+          "pass": true,
+          "outcome": "pass",
+          "verdict": "pass",
+          "judgedScore": 0.8,
+          "judgeModel": "claude-judge-stub",
+          "graders": [
+            {
+              "type": "fileExists",
+              "pass": true,
+              "detail": "/private/tmp/claude-501/-Users-james-dev-fortium-ensemble-vnext/4b3e761d-350e-4fe8-a284-b3531d78f123/scratchpad/capture-evals/out/work/ensemble-eval-N9YXgb/project/SUMMARY.md"
+            },
+            {
+              "type": "judge",
+              "pass": true,
+              "judged": true,
+              "score": 0.8,
+              "judgeModel": "claude-judge-stub",
+              "costUsd": 0.002,
+              "detail": "judged 0.8 by claude-judge-stub: stub judge"
+            }
+          ],
+          "costUsd": 0.0143,
+          "durationMs": 24,
+          "evalId": "ensemble-create-prd",
+          "arm": "with-skill",
+          "run": 2,
+          "model": "claude-stub-1",
+          "invocationMode": "plain"
+        },
+        {
+          "id": "ensemble-create-prd",
+          "type": "agent",
+          "skill": "ensemble-create-prd",
+          "runtime": "claude",
+          "invoked": false,
+          "loadedSkills": [
+            "verify"
+          ],
+          "invokedSkills": [],
+          "loadedPlugins": [],
+          "loadedSource": "startup-event",
+          "turns": 2,
+          "claudeExitCode": 0,
+          "timedOut": false,
+          "pass": false,
+          "outcome": "fail",
+          "verdict": "fail",
+          "judgedScore": null,
+          "judgeModel": null,
+          "graders": [
+            {
+              "type": "fileExists",
+              "pass": false,
+              "detail": "/private/tmp/claude-501/-Users-james-dev-fortium-ensemble-vnext/4b3e761d-350e-4fe8-a284-b3531d78f123/scratchpad/capture-evals/out/work/ensemble-eval-SPoU6z/project/SUMMARY.md"
+            }
+          ],
+          "costUsd": 0.0045,
+          "durationMs": 189,
+          "evalId": "ensemble-create-prd",
+          "arm": "baseline",
+          "run": 1,
+          "model": "claude-stub-1",
+          "invocationMode": "plain"
+        },
+        {
+          "id": "ensemble-create-prd",
+          "type": "agent",
+          "skill": "ensemble-create-prd",
+          "runtime": "claude",
+          "invoked": false,
+          "loadedSkills": [
+            "verify"
+          ],
+          "invokedSkills": [],
+          "loadedPlugins": [],
+          "loadedSource": "startup-event",
+          "turns": 2,
+          "claudeExitCode": 0,
+          "timedOut": false,
+          "pass": false,
+          "outcome": "fail",
+          "verdict": "fail",
+          "judgedScore": null,
+          "judgeModel": null,
+          "graders": [
+            {
+              "type": "fileExists",
+              "pass": false,
+              "detail": "/private/tmp/claude-501/-Users-james-dev-fortium-ensemble-vnext/4b3e761d-350e-4fe8-a284-b3531d78f123/scratchpad/capture-evals/out/work/ensemble-eval-hiuzzH/project/SUMMARY.md"
+            }
+          ],
+          "costUsd": 0.0045,
+          "durationMs": 9,
+          "evalId": "ensemble-create-prd",
+          "arm": "baseline",
+          "run": 2,
+          "model": "claude-stub-1",
+          "invocationMode": "plain"
+        }
+      ]
+    }
+  ],
+  "records": [
+    {
+      "evalId": "ensemble-create-prd",
+      "skill": "ensemble-create-prd",
+      "skillVersion": "2.7.0",
+      "skillHash": "28ad39346ead122285785d3236d7a7a2e8ce02b1ada10a1fc7683c5ae959fa34",
+      "evalVersion": "f541ac6aad77abb2546da805cdce809164035f00709db0c86bf1add2d80fee2d",
+      "runtime": "claude",
+      "model": "claude-stub-1",
+      "arm": "with-skill",
+      "invocationMode": "plain",
+      "run": 1,
+      "outcome": "pass",
+      "invoked": true,
+      "costUsd": 0.0143,
+      "durationMs": 17,
+      "graders": [
+        {
+          "type": "fileExists",
+          "pass": true,
+          "detail": "/private/tmp/claude-501/-Users-james-dev-fortium-ensemble-vnext/4b3e761d-350e-4fe8-a284-b3531d78f123/scratchpad/capture-evals/out/work/ensemble-eval-SjGsjc/project/SUMMARY.md"
+        },
+        {
+          "type": "judge",
+          "pass": true,
+          "judged": true,
+          "score": 0.8,
+          "detail": "judged 0.8 by claude-judge-stub: stub judge"
+        }
+      ],
+      "judgeModel": "claude-judge-stub",
+      "replay": {
+        "evalId": "ensemble-create-prd",
+        "skill": "ensemble-create-prd",
+        "runtime": "claude",
+        "model": "claude-stub-1",
+        "arm": "with-skill",
+        "run": 1,
+        "requestedModel": "claude-stub-1",
+        "settings": {
+          "maxTurns": null,
+          "allowedTools": [],
+          "timeoutSec": 900,
+          "runUsd": 5
+        },
+        "command": "node evals/run.js --scenario 'ensemble-create-prd' --runtime 'claude' --model 'claude-stub-1' --arm 'with-skill' --run-index '1' --repeats '2' --timeout '900' --run-usd '5' --judge-model 'claude-judge-stub' --judge-usd '0.5' --refresh"
+      }
+    },
+    {
+      "evalId": "ensemble-create-prd",
+      "skill": "ensemble-create-prd",
+      "skillVersion": "2.7.0",
+      "skillHash": "28ad39346ead122285785d3236d7a7a2e8ce02b1ada10a1fc7683c5ae959fa34",
+      "evalVersion": "f541ac6aad77abb2546da805cdce809164035f00709db0c86bf1add2d80fee2d",
+      "runtime": "claude",
+      "model": "claude-stub-1",
+      "arm": "with-skill",
+      "invocationMode": "plain",
+      "run": 2,
+      "outcome": "pass",
+      "invoked": true,
+      "costUsd": 0.0143,
+      "durationMs": 24,
+      "graders": [
+        {
+          "type": "fileExists",
+          "pass": true,
+          "detail": "/private/tmp/claude-501/-Users-james-dev-fortium-ensemble-vnext/4b3e761d-350e-4fe8-a284-b3531d78f123/scratchpad/capture-evals/out/work/ensemble-eval-N9YXgb/project/SUMMARY.md"
+        },
+        {
+          "type": "judge",
+          "pass": true,
+          "judged": true,
+          "score": 0.8,
+          "detail": "judged 0.8 by claude-judge-stub: stub judge"
+        }
+      ],
+      "judgeModel": "claude-judge-stub",
+      "replay": {
+        "evalId": "ensemble-create-prd",
+        "skill": "ensemble-create-prd",
+        "runtime": "claude",
+        "model": "claude-stub-1",
+        "arm": "with-skill",
+        "run": 2,
+        "requestedModel": "claude-stub-1",
+        "settings": {
+          "maxTurns": null,
+          "allowedTools": [],
+          "timeoutSec": 900,
+          "runUsd": 5
+        },
+        "command": "node evals/run.js --scenario 'ensemble-create-prd' --runtime 'claude' --model 'claude-stub-1' --arm 'with-skill' --run-index '2' --repeats '2' --timeout '900' --run-usd '5' --judge-model 'claude-judge-stub' --judge-usd '0.5' --refresh"
+      }
+    },
+    {
+      "evalId": "ensemble-create-prd",
+      "skill": "ensemble-create-prd",
+      "skillVersion": "2.7.0",
+      "skillHash": "28ad39346ead122285785d3236d7a7a2e8ce02b1ada10a1fc7683c5ae959fa34",
+      "evalVersion": "f541ac6aad77abb2546da805cdce809164035f00709db0c86bf1add2d80fee2d",
+      "runtime": "claude",
+      "model": "claude-stub-1",
+      "arm": "baseline",
+      "invocationMode": "plain",
+      "run": 1,
+      "outcome": "fail",
+      "invoked": false,
+      "costUsd": 0.0045,
+      "durationMs": 189,
+      "graders": [
+        {
+          "type": "fileExists",
+          "pass": false,
+          "detail": "/private/tmp/claude-501/-Users-james-dev-fortium-ensemble-vnext/4b3e761d-350e-4fe8-a284-b3531d78f123/scratchpad/capture-evals/out/work/ensemble-eval-SPoU6z/project/SUMMARY.md"
+        }
+      ],
+      "judgeModel": null,
+      "replay": {
+        "evalId": "ensemble-create-prd",
+        "skill": "ensemble-create-prd",
+        "runtime": "claude",
+        "model": "claude-stub-1",
+        "arm": "baseline",
+        "run": 1,
+        "requestedModel": "claude-stub-1",
+        "settings": {
+          "maxTurns": null,
+          "allowedTools": [],
+          "timeoutSec": 900,
+          "runUsd": 5
+        },
+        "command": "node evals/run.js --scenario 'ensemble-create-prd' --runtime 'claude' --model 'claude-stub-1' --arm 'baseline' --run-index '1' --repeats '2' --timeout '900' --run-usd '5' --judge-model 'claude-judge-stub' --judge-usd '0.5' --refresh"
+      }
+    },
+    {
+      "evalId": "ensemble-create-prd",
+      "skill": "ensemble-create-prd",
+      "skillVersion": "2.7.0",
+      "skillHash": "28ad39346ead122285785d3236d7a7a2e8ce02b1ada10a1fc7683c5ae959fa34",
+      "evalVersion": "f541ac6aad77abb2546da805cdce809164035f00709db0c86bf1add2d80fee2d",
+      "runtime": "claude",
+      "model": "claude-stub-1",
+      "arm": "baseline",
+      "invocationMode": "plain",
+      "run": 2,
+      "outcome": "fail",
+      "invoked": false,
+      "costUsd": 0.0045,
+      "durationMs": 9,
+      "graders": [
+        {
+          "type": "fileExists",
+          "pass": false,
+          "detail": "/private/tmp/claude-501/-Users-james-dev-fortium-ensemble-vnext/4b3e761d-350e-4fe8-a284-b3531d78f123/scratchpad/capture-evals/out/work/ensemble-eval-hiuzzH/project/SUMMARY.md"
+        }
+      ],
+      "judgeModel": null,
+      "replay": {
+        "evalId": "ensemble-create-prd",
+        "skill": "ensemble-create-prd",
+        "runtime": "claude",
+        "model": "claude-stub-1",
+        "arm": "baseline",
+        "run": 2,
+        "requestedModel": "claude-stub-1",
+        "settings": {
+          "maxTurns": null,
+          "allowedTools": [],
+          "timeoutSec": 900,
+          "runUsd": 5
+        },
+        "command": "node evals/run.js --scenario 'ensemble-create-prd' --runtime 'claude' --model 'claude-stub-1' --arm 'baseline' --run-index '2' --repeats '2' --timeout '900' --run-usd '5' --judge-model 'claude-judge-stub' --judge-usd '0.5' --refresh"
+      }
+    }
+  ]
+}

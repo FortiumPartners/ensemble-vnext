@@ -1248,8 +1248,10 @@ acceptance criterion of every task in phase N:
 </phase_verification>
 <instructions>
 Run the full test suite against files changed since the last checkpoint (git diff
-{last_checkpoint_commit_or_merge_base}). Report pass/fail counts and unit/integration
-coverage %. Read .claude/rules/constitution.md's verification_level; if any task in this
+{last_checkpoint_commit_or_merge_base}). Report pass/fail counts. Return
+coverage: {unit, integration, reason} — each value a percentage from 0 to 100 exactly as the
+test runner reported it, or null with a reason when the project reports none. Never return 0
+for a figure you do not have. Read .claude/rules/constitution.md's verification_level; if any task in this
 phase carries [LIVE] or the level is live-required/e2e-required, start the service and
 verify against a running instance — do not approve on mocked tests alone.
 Return status "pass" only when every acceptance criterion above is met.
@@ -1307,7 +1309,7 @@ the context cold.
 ### 4.4 Interpret the phase result
 
 `Workflow` returns `{ phase, tasks: [{id, status, filesChanged, filesDeleted?, error?}], gate:
-{verifyApp, simplify, review: {findings}}, status: "complete"|"failed" }`.
+{verifyApp, simplify, review: {findings}, coverage: {unit, integration, reason}}, status: "complete"|"failed" }`.
 
 For every task in the result: `implement-state.recordResult(state, id, {status, filesChanged,
 filesDeleted, error})`.
@@ -1460,12 +1462,19 @@ does push, but only the feature's records ref, never the branch.)
 
 ```bash
 node -e '
-  const { checkpoint, save } = require("./.claude/lib/implement-state");
-  const state = require(process.argv[1]);
-  checkpoint(state, Number(process.argv[2]), { commit: process.argv[3], review: JSON.parse(process.argv[4]) });
+  const { load, checkpoint, save } = require("./.claude/lib/implement-state");
+  const parse = (s) => { if (!s) return undefined; try { return JSON.parse(s); } catch (e) { return undefined; } };
+  const state = load(process.argv[1]);
+  checkpoint(state, Number(process.argv[2]), { commit: process.argv[3], review: parse(process.argv[4]), coverage: parse(process.argv[5]) });
   save(process.argv[1], state);
-' ".trd-state/<trd-name>/implement.json" "$N" "$COMMIT_SHA" "$REVIEW_JSON"
+' ".trd-state/<trd-name>/implement.json" "$N" "$COMMIT_SHA" "$REVIEW_JSON" "$COVERAGE_JSON"
 ```
+
+`$COVERAGE_JSON` is the JSON of the workflow's `gate.coverage` (`$REVIEW_JSON` likewise of
+`gate.review`). An empty or unparsable argument never aborts the checkpoint: a bad coverage
+argument leaves `checkpoint()` to record nulls with its default reason, a bad review one is
+stored as `null`. The state file is read with `load()`, not `require()`, because `require`
+treats a path starting `.trd-state/` as a package name and fails.
 
 Advance `phase_cursor`.
 
@@ -1562,6 +1571,7 @@ the durable companion to `implement.json` — state records *what* happened, the
       "phase": 1,
       "commit": "sha",
       "review": { "findings": 0 },
+      "coverage": { "unit": 87.5, "integration": 62, "reason": null },
       "timestamp": "ISO8601"
     }
   ],
@@ -1598,6 +1608,8 @@ the durable companion to `implement.json` — state records *what* happened, the
   }
 }
 ```
+
+**On `checkpoints[].coverage`:** the unit and integration percentages the phase gate reported, as the test runner printed them; a figure the project does not report is `null` with a `reason`. Checkpoints written before this field existed either lack it or carry an ad-hoc `{unit, integration}` with no `reason`, written as a fraction from 0 to 1 (`0.959` meant 95.9%) and with `0` standing for "not measured"; a reader must not treat those as percentages (no `reason` key marks them).
 
 **On `functional_verification` (present whenever verification runs — i.e. absent
 `--no-verify` — FV-B005):**

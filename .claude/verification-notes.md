@@ -1814,3 +1814,8 @@ Reuse them; do not delete and recreate them. To pick up framework changes, re-ru
 
 - [ran] One slot, run in order: `/plan --implement <README edit>` (about 7.5 min; chains build, audit, a test-adding reconcile, verification, close), then `/audit-build` (about 6 min, re-opens and re-closes), then `/close-feature` (11s, "already closed"). Scaffold with an absolute `--plugin-dir`, then `git init` the slot (the scaffold does not). The pipeline's close nulls `.trd-state/current.json`, so evidence that /plan wrote the pointer must come from the transcript (the write call and a subagent's mid-run `cat`), not from the end state.
 - [ran] A fixture slot nested inside this checkout lets fixture audit verifiers read the ENCLOSING repo (a re-audit rejected a finding about objective "O3" sourced from it). Read-only here (no Edit/Write outside the slot), but expect such rejected findings.
+
+## Exercising phase-coverage-in-the-checkpoint (iteration 1)
+
+- [ran] All 7 criteria are provable with no model session: one node driver (`.trd-state/phase-coverage-in-the-checkpoint/evidence/pc-driver.js <fs1|fs6|fs34|fs2|fs7>`) calls `implement-state.js` `checkpoint()`/`load()`/`save()` directly and runs `implement-phase.js` through `readScript`/`runWorkflow`/`makeAgentStub` from `packages/core/workflows/test-harness.js`. The gate schema is read off the `gate:verify-app` call's `opts.schema`; ajv is not installed, so the driver uses a small type/min/max/required validator.
+- [ran] `implement-state.js` `normalizeCoverage` is applied inside `checkpoint()`, so a missing/odd coverage becomes nulls plus the reason "no coverage reported", never 0. The "gate agent returned nothing" reason comes from `implement-phase.js`, not from `checkpoint()`.

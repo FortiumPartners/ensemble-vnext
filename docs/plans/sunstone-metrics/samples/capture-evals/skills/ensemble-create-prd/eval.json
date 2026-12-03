@@ -1,0 +1,1 @@
+{"skill":"ensemble-create-prd","prompt":"Write a summary of the repo","checks":[{"type":"fileExists","path":"SUMMARY.md"},{"type":"judge","rubric":"Is SUMMARY.md present and sensible?"}]}

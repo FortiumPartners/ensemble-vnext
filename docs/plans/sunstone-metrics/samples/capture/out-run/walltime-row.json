@@ -1,0 +1,17 @@
+{
+  "ok": true,
+  "row": {
+    "id": "pr7-first-run1",
+    "pr": 7,
+    "tier": "medium",
+    "round": "first",
+    "origin": "fixture",
+    "wall_min": 4.828,
+    "chains": 1,
+    "gate_runs": null,
+    "gate_runs_reason": "a review trace records no local-CI gate starts (its 'review.gate' spans are merge-gate evaluations, see review_gate_spans)",
+    "review_gate_spans": 1,
+    "source": "pr-review-cli timing on run run1",
+    "run_id": "run1"
+  }
+}
