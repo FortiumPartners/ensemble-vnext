@@ -1913,3 +1913,9 @@ Reuse them; do not delete and recreate them. To pick up framework changes, re-ru
 - [ran] `review-cohort.js current` needs fixture runs; build them with `buildReviewRun` from `packages/core/lib/review-run-writer.js` (final.json under `.ensemble/pr-review/run/<id>/`, trace under `.ensemble/state/toolchain/trace-<id>.jsonl`) in a temp git repo with merge commits `Merge pull request #N`; this checkout has no review runs, so its own current cohort is empty.
 - [ran] `git fetch origin 'refs/ensemble/records/*:refs/ensemble/records/*'` rejects `_shared` as non-fast-forward (harmless: the builder skips `_shared`); a fresh `baseline --before 2026-12-03T16:00:00Z` differs from the committed file only in `provenance.refs` (61 vs 60).
 - [ran] No natural input makes `review-cohort.js` refuse a document (one tier per PR is enforced upstream); exercise the `{error}` / exit 1 / no-`--out`-file path with a `node -r` preload that wraps `rowFromTiming` in `review-walltime.js`.
+
+## Exercising req-status test-task fallback (requirement-status-counts-separate-test-tasks, 2026-12-03)
+
+- [ran] The pre-fix script is `git archive 06c4c9d4^ packages/core/lib | tar -x -C <scratch>`; run both libs on one fixture via `node <lib>/packages/core/lib/sunstone-reqs.js req-status docs/TRD/x.md --state-dir .trd-state/x --root <scratch root>` (state `{trd_file, tasks:{ID:{status:"success"}}}`). The reproduction TRD is `git show 441ab379:docs/plans/fix-sunstone-conformance-followups/evidence/add-truncate-trd.md`.
+- [ran] A requirement entry's id key is `req`, not `id`; summary keys are SATISFIED, IN_PROGRESS, PENDING, NOT_PLANNED.
+- [ran] Task ids must look like `ABC-1` (letters, hyphen, digits): a task id such as `A1` gets no grounding block (warning "No grounding block for: A1"), so its Touches are silently ignored and a self-tested fixture reads as untested.
