@@ -196,6 +196,116 @@ describe('self-tested tasks, no PRD', () => {
   });
 });
 
+/** A TRD (no PRD) built from task specs `{id, serves, deps, touches}`; statuses map task id to its implement.json status. */
+function dependentRoot(specs, statuses, objectives = ['O1', 'O2', 'O3', 'O4']) {
+  const r = tmpRoot();
+  fs.mkdirSync(path.join(r, 'docs', 'TRD'), { recursive: true });
+  fs.mkdirSync(path.join(r, '.trd-state', 'dep'), { recursive: true });
+  fs.mkdirSync(path.join(r, '.claude'), { recursive: true });
+  fs.writeFileSync(path.join(r, '.claude', 'settings.json'), JSON.stringify({ ensemble: { sunstoneMetrics: true } }));
+  fs.writeFileSync(path.join(r, 'docs', 'TRD', 'dep.md'), [
+    '# TRD: Dep', '', '**Source PRD**: None', '',
+    '## Objectives', '',
+    '| ID | Objective | Source | Must pass |',
+    '|----|-----------|--------|-----------|',
+    ...objectives.map((o) => `| ${o} | Objective ${o} | x | yes |`), '',
+    '## Master Task List', '',
+    '| Task ID | Description | Serves | Dependencies | Acceptance Criteria |',
+    '|---------|-------------|--------|--------------|---------------------|',
+    ...specs.map((s) => `| ${s.id} | Do ${s.id} | ${s.serves.join(', ')} | ${(s.deps || []).join(', ') || 'None'} | works |`), '',
+    '## Task Grounding', '',
+    ...specs.flatMap((s) => [`### ${s.id}`, `- **Touches:** ${s.touches.map((p) => '\`' + p + '\`').join(', ')}`, '']),
+  ].join('\n'));
+  fs.writeFileSync(path.join(r, '.trd-state', 'dep', 'implement.json'), JSON.stringify({
+    tasks: Object.fromEntries(specs.map((s) => [s.id, { status: statuses[s.id] || 'success' }])),
+  }));
+  return r;
+}
+
+// The add-truncate shape: FIX-001 serves O1-O3 with no test; FIX-002 depends on it, holds the tests, serves O4.
+const truncateSpecs = (over = {}) => [
+  { id: 'FIX-001', serves: ['O1', 'O2', 'O3'], deps: [], touches: ['src/text.js'] },
+  { id: 'FIX-002', serves: ['O4'], deps: ['FIX-001'], touches: ['test/text.test.js'], ...over },
+];
+const depStatus = (specs, statuses, req) => statusOf(inputsOf(dependentRoot(specs, statuses), 'dep'), req);
+
+describe('a dependent task that holds the tests', () => {
+  test('add-truncate: O1-O3 list FIX-002 as their test and the summary is SATISFIED 4', () => {
+    const result = reqs.requirementStatus(inputsOf(dependentRoot(truncateSpecs(), {}), 'dep'));
+    expect(result.summary).toEqual({ SATISFIED: 4, IN_PROGRESS: 0, PENDING: 0, NOT_PLANNED: 0 });
+    for (const req of ['O1', 'O2', 'O3']) {
+      const r = result.requirements.find((x) => x.req === req);
+      expect(r.status).toBe('SATISFIED');
+      expect(r.tests).toEqual([{ id: 'FIX-002', state: 'closed' }]);
+    }
+  });
+
+  test('FIX-002 pending: O1-O3 read PENDING; FIX-002 in_progress: IN_PROGRESS', () => {
+    for (const [status, want] of [['pending', 'PENDING'], ['in_progress', 'IN_PROGRESS']]) {
+      for (const req of ['O1', 'O2', 'O3']) {
+        expect(depStatus(truncateSpecs(), { 'FIX-002': status }, req).status).toBe(want);
+      }
+    }
+  });
+
+  test('NOT_PLANNED when the dependent touches no test file, or does not depend on the task', () => {
+    for (const specs of [truncateSpecs({ touches: ['test/text.js'] }), truncateSpecs({ deps: [] })]) {
+      const r = depStatus(specs, {}, 'O1');
+      expect(r.status).toBe('NOT_PLANNED');
+      expect(r.tests).toEqual([]);
+    }
+  });
+
+  test('a transitive-only dependent does not count', () => {
+    const specs = [
+      { id: 'A-1', serves: ['O1'], deps: [], touches: ['a.js'] },
+      { id: 'B-1', serves: ['O2'], deps: ['A-1'], touches: ['b.js'] },
+      { id: 'C-1', serves: ['O3'], deps: ['B-1'], touches: ['c.test.js'] },
+    ];
+    expect(depStatus(specs, {}, 'O1').tests).toEqual([]);
+    expect(depStatus(specs, {}, 'O2').tests).toEqual([{ id: 'C-1', state: 'closed' }]);
+  });
+
+  test('a self-tested task and a task with a -TEST sibling contribute only today\'s tests', () => {
+    const specs = [
+      { id: 'S-1', serves: ['O1'], deps: [], touches: ['s.js', 's.test.js'] },
+      { id: 'P-1', serves: ['O2'], deps: [], touches: ['p.js'] },
+      { id: 'P-1-TEST', serves: ['O2'], deps: ['P-1'], touches: ['p.js'] },
+      { id: 'D-1', serves: ['O3'], deps: ['S-1', 'P-1'], touches: ['d.test.js'] },
+    ];
+    expect(depStatus(specs, {}, 'O1').tests).toEqual([{ id: 'S-1', state: 'closed' }]);
+    expect(depStatus(specs, {}, 'O2').tests).toEqual([{ id: 'P-1-TEST', state: 'closed' }]);
+  });
+
+  test('per task: tested A (done) and untested B whose dependent C is pending list A and C, IN_PROGRESS', () => {
+    const specs = [
+      { id: 'A-1', serves: ['O1'], deps: [], touches: ['a.js', 'a.test.js'] },
+      { id: 'B-1', serves: ['O1'], deps: [], touches: ['b.js'] },
+      { id: 'C-1', serves: ['O2'], deps: ['B-1'], touches: ['c.test.js'] },
+    ];
+    const r = depStatus(specs, { 'C-1': 'pending' }, 'O1');
+    expect(r.tests).toEqual([{ id: 'A-1', state: 'closed' }, { id: 'C-1', state: 'open' }]);
+    expect(r.status).toBe('IN_PROGRESS');
+    expect(depStatus(specs, {}, 'O1').status).toBe('SATISFIED');
+  });
+
+  test('a -TEST dependent that touches a test file counts, one that touches none does not', () => {
+    const specs = (touches) => [
+      { id: 'X-1', serves: ['O1'], deps: [], touches: ['x.js'] },
+      { id: 'Y-TEST', serves: ['O2'], deps: ['X-1'], touches },
+    ];
+    expect(depStatus(specs(['y.test.js']), {}, 'O1').tests).toEqual([{ id: 'Y-TEST', state: 'closed' }]);
+    expect(depStatus(specs(['y.js']), {}, 'O1').tests).toEqual([]);
+  });
+
+  test('top-level and per-requirement keys keep Sunstone\'s order', () => {
+    const result = reqs.requirementStatus(inputsOf(dependentRoot(truncateSpecs(), {}), 'dep'));
+    expect(Object.keys(result)).toEqual(['checklist', 'requirements', 'summary', 'evidence', 'totalRequirements']);
+    expect(Object.keys(result.requirements[0])).toEqual(['req', 'title', 'status', 'note', 'tests', 'acs', 'acsProven', 'evidence']);
+    expect(Object.keys(result.summary)).toEqual(['SATISFIED', 'IN_PROGRESS', 'PENDING', 'NOT_PLANNED']);
+  });
+});
+
 describe('promoted amendment rows', () => {
   test('a Serves cell holding prose, not an id, declares no requirement', () => {
     const inputs = inputsOf(selfTestedRoot(), 'self');
