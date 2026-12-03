@@ -1,0 +1,9 @@
+{
+  "version": 2,
+  "audit-build": {
+    "path": ".trd-state/persistent-command-run-log/audit-build-report.md",
+    "url": "",
+    "updated_at": "2026-12-03T06:50:08.611Z",
+    "command": "/audit-build"
+  }
+}
