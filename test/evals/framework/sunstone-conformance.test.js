@@ -254,3 +254,25 @@ describe('the vendored Sunstone computeCoverage on a staged tree (AMEND-003)', (
     expect(statuses(require('./sunstone/coverage').computeCoverage({ repoRoot: root })).gamma).toBe('missing');
   });
 });
+
+describe('the generated coverage tree, read by the vendored computeCoverage (FIX-001)', () => {
+  test('one evaluated (through a generated eval.json), one exempt and one missing skill: Sunstone\'s rows equal ours', () => {
+    const root = fx.makeRoot({ skill: 'alpha' });
+    fs.writeFileSync(path.join(root, 'packages', 'skills', 'framework-skills.txt'), 'alpha check\nbeta check\ngamma support\n');
+    for (const name of ['alpha', 'beta', 'gamma']) {
+      fs.mkdirSync(path.join(root, 'packages', 'skills', name), { recursive: true });
+      fs.writeFileSync(path.join(root, 'packages', 'skills', name, 'SKILL.md'), '---\nname: ' + name + '\n---\n');
+    }
+    fs.mkdirSync(path.join(root, 'test', 'evals', 'specs'), { recursive: true });
+    fx.writeSpec(path.join(root, 'test', 'evals', 'specs'), fx.devLoopSpec({ name: 'alpha' }), 'alpha.yaml');
+    fs.writeFileSync(path.join(root, 'evals', 'exemptions.json'), JSON.stringify({ gamma: 'adapter, nothing to eval' }));
+    const i = io();
+    expect(cli.main(['coverage-tree'], { EVALS_REPO_ROOT: root }, i)).toBe(0);
+    const theirs = vendoredCoverage.computeCoverage({ repoRoot: path.join(root, 'evals', 'sunstone-tree'), skillsDir: path.join(root, 'evals', 'skills'), exemptionsFile: path.join(root, 'evals', 'exemptions.json') });
+    const ours = require('./sunstone/coverage').computeCoverage({ repoRoot: root });
+    expect(theirs.errors).toEqual([]);
+    expect(theirs.rows.map((r) => [r.skill, r.status])).toEqual(ours.rows.map((r) => [r.skill, r.status]));
+    expect(theirs.counts).toEqual(ours.counts);
+    expect(theirs.counts).toEqual({ evaluated: 1, exempt: 1, missing: 1, total: 3 });
+  });
+});

@@ -61,6 +61,8 @@ coverage/
 test/evals/results/
 # Sunstone-form suite logs (evals/baselines/ is committed)
 /evals/results/
+# Generated copy of the skill layout for Sunstone's computeCoverage (coverage-tree verb)
+/evals/sunstone-tree/
 
 # Session logs directory
 .claude-sessions/

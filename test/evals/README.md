@@ -95,6 +95,13 @@ Spend is capped by `evals/limits.json` (`maxUsdPerSuite`): the first session tha
   judge scores are included. It writes a new stamped file and never touches baselines.
 - `compare [--results FILE] [--baselines DIR] [--skill NAME] [--json]` checks a log against committed baselines. Exit 0, 1, 2 or 4.
 - `coverage [--json] [--strict] [--out FILE]` lists each skill in `packages/skills/framework-skills.txt` as evaluated, exempt or missing; `--strict` exits 1 when any is missing.
+- `coverage-tree [--dir DIR]` writes the folders Sunstone's own `computeCoverage` reads, generated from ours (default DIR `evals/sunstone-tree`, which is gitignored): `packages/skills/skills/<skill>/SKILL.md` in the tree, and `evals/skills/<skill>/eval.json` plus `fixture/` for each skill `coverage` calls evaluated. It writes only with `ensemble.sunstoneMetrics` on (off: says so, writes nothing, exit 0), and never overwrites or deletes a file it did not generate (exit 2 instead). The output is a snapshot: re-run the verb before each read. Then read it with Sunstone's code:
+
+  ```
+  node -e 'const c=require("./test/fixtures/sunstone/reference/evals/lib/coverage.js");const r=process.cwd();console.log(c.computeCoverage({repoRoot:r+"/evals/sunstone-tree",skillsDir:r+"/evals/skills",exemptionsFile:r+"/evals/exemptions.json"}))'
+  ```
+
+  Fixture limit: most specs name their starting files in another repository, so a generated `fixture/` holds only a README.md naming it. The eval is readable for coverage, not runnable by Sunstone.
 
 `--update-baselines` on `run-eval.js` replaces a committed baseline deliberately. Roots can be redirected with
 `EVALS_REPO_ROOT`, `EVALS_RESULTS_DIR` and `EVALS_BASELINES_DIR`. Tests: `npm run test:evals` (the default `npx jest` still skips `test/evals/`).
