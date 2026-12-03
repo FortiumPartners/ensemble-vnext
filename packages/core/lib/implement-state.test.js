@@ -916,3 +916,20 @@ describe('ledgerTimes degrade-to-nulls guard', () => {
     expect(t.completed_at).toBe('C');
   });
 });
+
+describe('checkpoint() quality_gate', () => {
+  const KEYS = ['phase', 'commit', 'review', 'coverage', 'timestamp'];
+
+  it('stores quality_gate after coverage when a non-blank string is given', () => {
+    const state = { checkpoints: [] };
+    checkpoint(state, 1, { commit: 'abc', coverage: { unit: 80, integration: 60 }, qualityGate: 'Quality gate result: PASS' });
+    expect(state.checkpoints[0].quality_gate).toBe('Quality gate result: PASS');
+    expect(Object.keys(state.checkpoints[0])).toEqual(['phase', 'commit', 'review', 'coverage', 'quality_gate', 'timestamp']);
+  });
+
+  it.each([[undefined], [''], ['   '], [null], [42]])('omits quality_gate when qualityGate is %p', (qualityGate) => {
+    const state = { checkpoints: [] };
+    checkpoint(state, 1, { commit: 'abc', qualityGate });
+    expect(Object.keys(state.checkpoints[0])).toEqual(KEYS);
+  });
+});

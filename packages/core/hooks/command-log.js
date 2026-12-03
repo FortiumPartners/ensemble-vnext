@@ -11,7 +11,8 @@
  *                          root from CLAUDE_PROJECT_DIR else the process cwd. Runs no handler:
  *                          it only records the pending end that Stop delivers
  *   command-log.js         stdin = a Claude Code hook payload; Stop delivers a recorded end,
- *                          SessionEnd delivers one and cancels the session's open run
+ *                          SessionEnd delivers one and cancels the session's open run (reason
+ *                          session-end), passing transcript_path on so the run trace can read it
  *
  * Stdout carries a reply JSON ({systemMessage?, decision?, reason?}) only when there is
  * something to say, and is otherwise empty. Always exits 0; every error is swallowed.
@@ -131,7 +132,7 @@ async function runSessionEnd(data) {
   const deadline = lc ? Date.now() + lc.HANDLER_BUDGET_MS : undefined;
   const lines = [];
   if (lc) lines.push(...(await lc.deliverPendingEnd({ root, sessionId: data.session_id, deadline })));
-  log.cancelOpenRun({ root, sessionId: data.session_id });
+  log.cancelOpenRun({ root, sessionId: data.session_id, transcriptPath: data.transcript_path });
   // Not gated on the run log having an open run: an in-flight file can outlive the run log's
   // pointer (its end was recorded but the marker is missing or unreadable), and lifecycleEnd is
   // a no-op when there is no in-flight file, so this ends every run still open at session end.

@@ -14,7 +14,14 @@ under the same licence and copyright as above:
   packages/core/hooks/lib/sunstone-lifecycle.js
   packages/core/hooks/lib/command-log.js
   packages/core/hooks/usage-telemetry.js
+  packages/core/lib/run-trace-writer.js
   packages/core/lib/sunstone-mode.js
   packages/core/scripts/pr-metrics.js
+  packages/core/scripts/run-trace-summary.js
   packages/core/scripts/usage-stats.js
 Each file's header names the Sunstone files it was ported from.
+
+packages/core/lib/run-trace-writer.js reproduces the span trace file form (span_start and
+span_end lines, run-id charset) of packages/development/lib/run-trace.js, and
+packages/core/hooks/lib/command-log.js starts it when a command run closes; spans are built
+after the fact from measured records rather than opened and closed live.

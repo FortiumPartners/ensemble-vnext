@@ -62,11 +62,11 @@ survives. What it does is in §6.4.
 | `discipline-stop` | Stop (1) | **prompt**, `claude-sonnet-5` | 60 s | **yes** | the Stop payload and the conversation, including every `ENSEMBLE_COMMAND` line | nothing | on a block, the reason, which the session must answer |
 | `notify.sh` | Stop (4) | command | 60 s (your command: 30 s) | no | `$NOTIFY_ON_STOP`, the payload | whatever your command does | nothing |
 | `session-context.js` | SessionStart (1) | command | 5 s | no | `current.json`, the state file it names, `<feature>/closed.json` | `export CLAUDE_SESSION_ID=…` into `$CLAUDE_ENV_FILE` | the in-flight feature brief |
-| `command-log.js` | SessionEnd (1) | command | 60 s | no | `session_id`, `cwd`; `.trd-state/_command-log-open/<session>.json`; with `ensemble.sunstoneMetrics` on, also `.ensemble/hooks.yaml`, `~/.ensemble/trusted-hooks.json`, `.ensemble/lifecycle-state/<safe>.json` and `.trd-state/_lifecycle-pending/<session>.json` | one `end` line (`cancelled`, reason `session-end`) in `.trd-state/_command-log.jsonl`; deletes the pointer; commits nothing. With the setting on: runs the trusted end handlers (under a 45 s budget) for a recorded or cancelled end, deletes both lifecycle files, prints a `systemMessage` when a handler failed | nothing |
+| `command-log.js` | SessionEnd (1) | command | 60 s | no | `session_id`, `cwd`, `transcript_path`; `.trd-state/_command-log-open/<session>.json`; with `ensemble.sunstoneMetrics` on, also `.ensemble/hooks.yaml`, `~/.ensemble/trusted-hooks.json`, `.ensemble/lifecycle-state/<safe>.json` and `.trd-state/_lifecycle-pending/<session>.json` | one `end` line (`cancelled`, reason `session-end`) in `.trd-state/_command-log.jsonl`; deletes the pointer; commits nothing. With the setting on: starts the detached trace writer (§10a), runs the trusted end handlers (under a 45 s budget) for a recorded or cancelled end, deletes both lifecycle files, prints a `systemMessage` when a handler failed | nothing |
 | `command-log.js` | Stop (2) | command | 60 s | no | `ensemble.sunstoneMetrics` first, and nothing else when it is off. With it on and a pending end: `.trd-state/_lifecycle-pending/<session>.json`, `.ensemble/lifecycle-state/<safe>.json`, `.ensemble/hooks.yaml`, `~/.ensemble/trusted-hooks.json` | deletes the marker and the in-flight file before any handler runs, then runs the end handlers under a 45 s budget (§10c); prints a `systemMessage` when a handler failed | nothing |
 | `runtime-refresh.sh` | SessionStart (2) | command | 10 s | no | `~/.claude/plugins/installed_plugins.json`, `ensemble.version` in `.claude/settings.json`, every `implement.json` | the vendored `.claude/` components, through `scaffold-project.sh --refresh` | one line: refreshed, deferred, or failed |
 | `precompact.js` | PreCompact (1) | command | 5 s | no | `current.json`, `implement.json` | appends a checkpoint to `.trd-state/<feature>/session-log.md`; a `_session-log.md` is also written, locally only, to `refs/ensemble/records/_shared` | nothing (PreCompact accepts no context) |
-| `notify-complete.sh` | none: a command runs it | script | none | no | `$CLAUDE_SESSION_ID`, `current.json`, git, tmux | `_command-runs/<session>.json` = `none`; the open run's `end` line in `.trd-state/_command-log.jsonl` (through `command-log.js end`, §10a); then runs `$NOTIFY_ON_COMPLETE` | nothing |
+| `notify-complete.sh` | none: a command runs it | script | none | no | `$CLAUDE_SESSION_ID`, `current.json`, git, tmux | `_command-runs/<session>.json` = `none`; the open run's `end` line in `.trd-state/_command-log.jsonl` (through `command-log.js end`, §10a, which with `ensemble.sunstoneMetrics` on also starts the detached trace writer); then runs `$NOTIFY_ON_COMPLETE` | nothing |
 
 The order numbers have gaps (Stop has 1, 2 and 4) because retired hooks left them. **Order is the
 order the entries are written in `settings.json`, not a promise that one finishes before the
@@ -499,6 +499,17 @@ not match `^[A-Za-z0-9_.-]+$`, or is `unknown`, is not logged.
 **Rotation.** Before an append that would take the file past 5 MiB (override with
 `ENSEMBLE_COMMAND_LOG_MAX_BYTES`), the file is renamed to `.trd-state/_command-log.1.jsonl`,
 replacing any earlier one. One previous generation is kept.
+
+**Span traces.** With `ensemble.sunstoneMetrics` on, every close of a run (complete, stuck,
+cancelled by the next command, cancelled at SessionEnd) also starts `run-trace-writer.js`
+(`packages/core/lib/`) for that run, through `traceClosedRun`. The writer is spawned detached with
+`stdio: 'ignore'` and `unref()`, so neither the router's 60 s budget nor SessionEnd's 60 s ever waits
+on it, and it writes `.ensemble/state/toolchain/trace-<run id>.jsonl` from the run, the dispatch
+ledger and `implement.json`. The `end` line is written and the pointer removed before the launch;
+`startRun` writes the new run's `start` line and pointer before it launches the old run's trace.
+SessionEnd passes the payload's `transcript_path` so the writer can find the session file. With the
+setting off, nothing is launched and `.ensemble/` is not created; a failed launch is swallowed.
+Tests inject `opts.launchTrace(root, run)`.
 
 ## 10b. Usage telemetry (`usage-telemetry.js`)
 
