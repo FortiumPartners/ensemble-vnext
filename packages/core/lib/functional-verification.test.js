@@ -4474,10 +4474,27 @@ describe('decideSetup (§3.1)', () => {
       expect(r.action).toBe('setup-failure');
     });
 
-    test('servedFrom set to a different path: the listener is still another checkout', () => {
+    test('servedFrom set to a different path: declaration contradicted, pre-fix result', () => {
       const r = run(prod({ servedFrom: '/somewhere/else' }));
-      expect(r.environments[0].holder).toBe('other-checkout');
+      expect(r.environments[0]).toMatchObject({ build: 'differs', holder: 'other-checkout' });
+      expect(r.problems).toHaveLength(2);
+      expect(r.problems[0].fix).toBe('rebuild or restart production from this checkout');
       expect(r.action).toBe('setup-failure');
+    });
+
+    test('servedFrom set, declared listener plus a third-checkout listener: ancestry ignored', () => {
+      const r = run(prod({ listeners: [
+        { port: 9800, pid: 1, toplevel: SERVED },
+        { port: 9801, pid: 2, toplevel: '/third/checkout' },
+      ] }));
+      expect(r.environments[0]).toMatchObject({ build: 'differs', holder: 'other-checkout' });
+      expect(r.problems.find((p) => p.problem.includes('running build')).fix).toBe('rebuild or restart production from this checkout');
+    });
+
+    test('servedFrom set and no listeners (holder check not applicable): ancestry still matches', () => {
+      const r = run(prod({ holderCheck: 'not-applicable', listeners: [] }));
+      expect(r.environments[0]).toMatchObject({ build: 'matches', holder: 'not-applicable' });
+      expect(r.problems).toEqual([]);
     });
 
     test('the reason reads only the running token\'s own ancestry entry', () => {

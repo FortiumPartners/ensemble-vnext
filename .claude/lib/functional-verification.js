@@ -618,7 +618,8 @@ function trimSlashes(p) {
  * With a `servedFrom` fact, a running build that is not a prefix of HEAD still `matches` when
  * `identity.ancestry` shows (exit 0) that HEAD is contained in it, and a listener in that checkout
  * reads `declared-checkout` instead of `other-checkout`. Ancestry is ignored without `servedFrom`,
- * and only for tokens extracted from the identity output. A missing ancestry fact is never a flag.
+ * when a known listener sits in a checkout that is neither this one nor `servedFrom` (the declaration
+ * is contradicted), and for tokens not extracted from the identity output. A missing ancestry fact is never a flag.
  *
  * @param {{
  *   head: string, checkout: string,
@@ -724,6 +725,17 @@ function decideSetup(input) {
       addFlag(env, `no way to test whether ${env} is reachable`);
     }
 
+    // Which listeners sit in a checkout that is neither this one nor the declared serving one.
+    // Computed once: the build rule below reads it as "the declaration is contradicted", the
+    // holder rule reads it as the problem list, so the two cannot disagree.
+    const here = trimSlashes(checkout);
+    const served = trimSlashes(f.servedFrom ?? '');
+    const holderRan = f.holderCheck !== 'not-applicable' && f.holderCheck !== 'unavailable';
+    const known = holderRan ? f.listeners.filter((l) => typeof l.toplevel === 'string' && l.toplevel !== '') : [];
+    const inDeclared = (l) => served !== '' && trimSlashes(l.toplevel) === served && trimSlashes(l.toplevel) !== here;
+    const others = known.filter((l) => trimSlashes(l.toplevel) !== here && !inDeclared(l));
+    const declaredServed = served !== '' && others.length === 0;
+
     // build identity (D8)
     let build = 'unknown';
     const { command, output, exitCode } = f.identity;
@@ -736,14 +748,13 @@ function decideSetup(input) {
       const headLower = head.toLowerCase();
       const hit = tokens.find((t) => headLower.startsWith(t));
       const wrong = tokens.find((t) => /[a-f]/.test(t));
-      const served = trimSlashes(f.servedFrom ?? '');
-      const ancestry = served !== '' && Array.isArray(f.identity.ancestry)
+      const ancestry = declaredServed && Array.isArray(f.identity.ancestry)
         ? f.identity.ancestry.filter((a) => tokens.includes(a.token.toLowerCase()))
         : [];
       if (hit || ancestry.some((a) => a.exitCode === 0)) build = 'matches';
       else if (wrong) {
         build = 'differs';
-        if (served === '') {
+        if (!declaredServed) {
           addProblem(env, `running build is from ${wrong}, not HEAD ${head7}`, `rebuild or restart ${env} from this checkout`);
         } else {
           const entry = ancestry.find((a) => a.token.toLowerCase() === wrong);
@@ -763,11 +774,6 @@ function decideSetup(input) {
       addFlag(env, `could not list the processes holding ${env}'s port (lsof unavailable)`);
     } else if (f.listeners.length === 0) holder = 'none';
     else {
-      const here = trimSlashes(checkout);
-      const known = f.listeners.filter((l) => typeof l.toplevel === 'string' && l.toplevel !== '');
-      const served = trimSlashes(f.servedFrom ?? '');
-      const inDeclared = (l) => served !== '' && trimSlashes(l.toplevel) === served && trimSlashes(l.toplevel) !== here;
-      const others = known.filter((l) => trimSlashes(l.toplevel) !== here && !inDeclared(l));
       if (others.length > 0) {
         holder = 'other-checkout';
         heldElsewhere = true;
