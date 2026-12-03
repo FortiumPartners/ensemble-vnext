@@ -80,6 +80,22 @@
       "started_at": "2026-12-03T16:12:37.642Z",
       "completed_at": "2026-12-03T16:13:39.549Z",
       "last_advanced": "2026-12-03T16:10:00.509Z"
+    },
+    "AMEND-001": {
+      "description": "test-gap: TRD-not-found exclusion branches untested",
+      "phase": 1,
+      "status": "success",
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [
+        "packages/core/scripts/review-cohort.test.js"
+      ],
+      "commit": null,
+      "dispatched_at": "2026-12-03T16:23:59.741Z",
+      "started_at": "2026-12-03T16:24:19.758Z",
+      "completed_at": "2026-12-03T16:24:45.690Z",
+      "last_advanced": "2026-12-03T16:25:08.443Z"
     }
   },
   "checkpoints": [
@@ -95,11 +111,24 @@
         "reason": "Jest run without coverage collection"
       },
       "timestamp": "2026-12-03T16:15:54.476Z"
+    },
+    {
+      "phase": 1,
+      "commit": "e75063819bb72d114ec61a4e3f2be76e0c5820c1",
+      "review": {
+        "findings": 0
+      },
+      "coverage": {
+        "unit": null,
+        "integration": null,
+        "reason": "Jest was run without --coverage, so no coverage figure was reported."
+      },
+      "timestamp": "2026-12-03T16:25:24.821Z"
     }
   ],
   "recovery": {
-    "last_healthy_checkpoint": "1129f3c0dfa287acec2c54739ae6423be2933846",
-    "last_checkpoint_timestamp": "2026-12-03T16:15:54.476Z",
+    "last_healthy_checkpoint": "e75063819bb72d114ec61a4e3f2be76e0c5820c1",
+    "last_checkpoint_timestamp": "2026-12-03T16:25:24.821Z",
     "interrupted": false,
     "interrupt_reason": null
   },

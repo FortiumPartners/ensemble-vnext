@@ -18,17 +18,12 @@
   },
   "runs": {
     "unit": {
-      "tree": "6bf9838082be0eb15b95d7bab0ab2489b8556435+0c101d757b11",
-      "status": "fail",
-      "command": "npx jest --coverage=false",
-      "durationSeconds": 97,
-      "failures": [
-        "design-setup skill-md cp -RL",
-        "packages/core/lib/design-criteria.test.js :: 3 EPERM",
-        "ship-setup skill-md cp -RL",
-        "verification-setup skill-md cp -RL"
-      ],
-      "at": "2026-12-03T16:15:28.572Z"
+      "tree": "d9389298f8a91f4a8b69e0dc71a930a92700ae1e+9d40b622a20a",
+      "status": "pass",
+      "command": "npx jest packages/core/scripts/review-cohort.test.js packages/core/scripts/review-walltime.test.js",
+      "durationSeconds": 5,
+      "failures": [],
+      "at": "2026-12-03T16:24:57.719Z"
     }
   }
 }

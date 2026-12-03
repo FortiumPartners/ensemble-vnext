@@ -1,0 +1,177 @@
+{
+  "requirements": [
+    {
+      "id": "O1",
+      "statement": "packages/core/scripts/review-walltime.js, a line-for-line Apache-2.0 port of Sunstone's pr-review-walltime.js with the walltime subcommand of pr-review-cli.js, gives the same answer as Sunstone's module for the same input: summarize (computeWalltimeCohort), row (rowFromTiming) and compare (compareWalltime with the CLI's trace checks), same key order, compact JSON with one trailing newline",
+      "source": "TRD Objectives O1 (your instruction, 2026-12-03)",
+      "served_by": [
+        "TRD-001",
+        "TRD-002"
+      ]
+    },
+    {
+      "id": "O2",
+      "statement": "The port's summarize over Sunstone's committed fixture cohort (review-walltime-baseline-2026-11-07.json) equals the captured walltime-summarize-baseline.json, and its compare against cohort-new-chosen.json equals the captured walltime-compare-v26-no-tracechecks.json",
+      "source": "TRD Objectives O2 (acceptance)",
+      "served_by": [
+        "TRD-001",
+        "TRD-002"
+      ]
+    },
+    {
+      "id": "O3",
+      "statement": "Grading follows Sunstone: a stratum (tier and round) is graded only with at least 3 distinct PRs with a wall time on each side, else unknown; met only when current median and p75 are both at or below the baseline's divided by 5; fiveX.claim by Sunstone's rules",
+      "source": "TRD Objectives O3 (acceptance)",
+      "served_by": [
+        "TRD-002"
+      ]
+    },
+    {
+      "id": "O4",
+      "statement": "review-cohort.js builds review-walltime-cohort/1 documents: a current cohort from review-run final.json and traces under .ensemble/pr-review/run/<runId>/, and a baseline cohort from past end-of-run reviews on the records refs. Each row is {id, pr, tier, round, origin, wall_min, chains, gate_runs, source} plus optional Sunstone keys; Sunstone's validateCohort accepts each document, and computeWalltimeCohort over it equals the port's output and the document's metrics block",
+      "source": "TRD Objectives O4 (your instruction, 2026-12-03)",
+      "served_by": [
+        "TRD-003"
+      ]
+    },
+    {
+      "id": "O5",
+      "statement": "Nothing is invented: a review whose PR, TRD or wall time cannot be found from a record is left out of runs and listed with its reason (or kept with wall_min null and wall_min_reason), never guessed; the baseline holds only this repository's own runs, never Sunstone's numbers",
+      "source": "TRD Objectives O5 (your instruction; owner rulings 2026-12-02)",
+      "served_by": [
+        "TRD-003",
+        "TRD-004"
+      ]
+    },
+    {
+      "id": "O6",
+      "statement": "A baseline of our own past runs is committed at docs/guides/review-walltime-baseline-<date>.json, in Sunstone's path form",
+      "source": "TRD Objectives O6 (your instruction, 2026-12-03)",
+      "served_by": [
+        "TRD-004"
+      ]
+    },
+    {
+      "id": "AC-001a",
+      "statement": "Jest asserts the four SHA-256 pins (pr-review-walltime.js 28d55a49…b100, pr-review-metrics.js ca70cfef…71ac, baseline-2026-11-07.json a509223d…be80, cohort-new-chosen.json 93e8b553…e1b) and the loader throws naming the file when a temp copy is altered by one byte; the pinned summarize over the vendored baseline equals the captured walltime-summarize-baseline.json",
+      "source": "TRD Master Task List, TRD-001 acceptance criteria",
+      "served_by": [
+        "TRD-001"
+      ]
+    },
+    {
+      "id": "AC-002a",
+      "statement": "JSON.stringify of computeWalltimeCohort over the vendored baseline equals the captured summarize file re-serialised compact, byte for byte; compareWalltime over baseline and cohort-new-chosen equals the captured compare file the same way",
+      "source": "TRD Master Task List, TRD-002 acceptance criteria (a)",
+      "served_by": [
+        "TRD-002"
+      ]
+    },
+    {
+      "id": "AC-002b",
+      "statement": "Differential tests against the pinned module over synthetic cohorts give JSON-equal output for: unknown with baseline-too-few-prs (2 of 3 needed), current-too-few-prs, 3 runs from only 2 PRs, and a PR whose only row has wall_min null; met at exactly baseline/5; not-met with median-above-target (0.001 above) and p75-above-target; fiveX met with a real carried high re-review, unknown without, not-met with a required stratum not met, not-met under a targetFactors re-base; refusals (wrong schema, unknown row key, a PR in two tiers, duplicate run_id); excluded rows (stand-in, wall_min 0.5); rowFromTiming over a trace written by review-run-writer.js",
+      "source": "TRD Master Task List, TRD-002 acceptance criteria (b)",
+      "served_by": [
+        "TRD-002"
+      ]
+    },
+    {
+      "id": "AC-002c",
+      "statement": "The CLI walltime subcommand prints JSON.stringify(redact(pinned answer)) + newline with exit 0 for the same payloads; compare with traces in a temp cwd matches the pinned answer; unknown action, extra payload key and invalid JSON print {error} texts with exit 1; the test fails if any key is renamed, reordered or added",
+      "source": "TRD Master Task List, TRD-002 acceptance criteria (c)",
+      "served_by": [
+        "TRD-002"
+      ]
+    },
+    {
+      "id": "AC-003a",
+      "statement": "In temp git repos, baselineCohort yields exact expected rows (two-review feature: each review measured to its own result row; tier low/medium/high by task count 1-3/4-9/10+; first then re-review per PR; wall_min from the two ts values, null with reason where no result row); the unmapped review is in excluded with 'no merged PR on'; squash commit resolves PR 14",
+      "source": "TRD Master Task List, TRD-003 acceptance criteria (baseline)",
+      "served_by": [
+        "TRD-003"
+      ]
+    },
+    {
+      "id": "AC-003b",
+      "statement": "currentCohort: ship rounds and runs with headSha null are in excluded with reasons; review-run-writer buildReviewRun runs give rows equal to the pinned Sunstone rowFromTiming with the same pr, tier and round",
+      "source": "TRD Master Task List, TRD-003 acceptance criteria (current)",
+      "served_by": [
+        "TRD-003"
+      ]
+    },
+    {
+      "id": "AC-003c",
+      "statement": "For both documents the pinned validateCohort returns ok true and the pinned computeWalltimeCohort equals the port's and the document's metrics (with ok added); a document Sunstone would refuse makes the CLI exit 1 with {error} and write nothing; --out writes exactly the printed bytes and changes no other file",
+      "source": "TRD Master Task List, TRD-003 acceptance criteria (validation)",
+      "served_by": [
+        "TRD-003"
+      ]
+    },
+    {
+      "id": "AC-004a",
+      "statement": "The committed baseline passes the pinned validateCohort; its metrics equal the pinned computeWalltimeCohort without ok; repository is FortiumPartners/ensemble-vnext; every row has origin real and a source naming a refs/ensemble/records/ ref; no row id or source equals a Sunstone baseline row",
+      "source": "TRD Master Task List, TRD-004 acceptance criteria",
+      "served_by": [
+        "TRD-004"
+      ]
+    },
+    {
+      "id": "AC-004b",
+      "statement": "baselineCohort over the real two-review rows of deterministic-rebase-engine and optional-beads-tracking yields 11.190 and 3.489, 8.813 and 1.800 minutes",
+      "source": "TRD Master Task List, TRD-004 acceptance criteria",
+      "served_by": [
+        "TRD-004"
+      ]
+    }
+  ],
+  "tasks": [
+    {
+      "id": "TRD-001",
+      "description": "Vendor Sunstone's pr-review-walltime.js and pr-review-metrics.js, and the two baseline/cohort input JSON files, byte for byte at pinned commit c9a147fe; add test/helpers/sunstone-walltime-reference.js with SHA-256 pins; list the files in the fixtures README.",
+      "touches": [
+        "test/fixtures/sunstone/reference/development/pr-review-walltime.js",
+        "test/fixtures/sunstone/reference/development/pr-review-metrics.js",
+        "test/fixtures/sunstone/capture/inputs/review-walltime-baseline-2026-11-07.json",
+        "test/fixtures/sunstone/capture/inputs/cohort-new-chosen.json",
+        "test/helpers/sunstone-walltime-reference.js",
+        "test/helpers/sunstone-walltime-reference.test.js",
+        "test/fixtures/sunstone/README.md"
+      ]
+    },
+    {
+      "id": "TRD-002",
+      "description": "Port review-walltime.js (module and walltime CLI subcommand, line for line, Apache-2.0 header, NOTICE entry) with Jest differential and capture tests.",
+      "touches": [
+        "packages/core/scripts/review-walltime.js",
+        "packages/core/scripts/review-walltime.test.js",
+        "NOTICE"
+      ]
+    },
+    {
+      "id": "TRD-003",
+      "description": "New review-cohort.js builder: currentCohort and baselineCohort, PR/TRD/tier/round resolution, document assembly, CLI; read-only, with temp-git-repo tests and pinned Sunstone validation.",
+      "touches": [
+        "packages/core/scripts/review-cohort.js",
+        "packages/core/scripts/review-cohort.test.js"
+      ]
+    },
+    {
+      "id": "TRD-004",
+      "description": "Build and commit the baseline docs/guides/review-walltime-baseline-2026-12-03.json from records refs; add a Review wall-time cohort paragraph to docs/reference/hooks.md; offline tests over the committed file.",
+      "touches": [
+        "docs/guides/review-walltime-baseline-2026-12-03.json",
+        "docs/reference/hooks.md",
+        "packages/core/scripts/review-cohort.test.js"
+      ]
+    }
+  ],
+  "could_not_verify": [
+    "Whether Sunstone's tiers and ours mean the same thing: they do not (risk against size); no record of ours can say what Sunstone's tier classifier would assign. Stated as an OWNER-CALL.",
+    "Baseline and current wall times are measured over slightly different windows (pending row to result row, against the agent's own span); the difference is main-session time around the dispatch, seconds rather than minutes in the reviews read, and is not corrected for.",
+    "No current review runs exist yet: ensemble.sunstoneMetrics is off in this repository, so review-cohort.js current gives an empty document here today; every proof of the current side is synthetic (temp-project runs).",
+    "The committed baseline's wall times are checked against the records only by the build itself and the two-feature spot check; CI holds no records refs to rebuild it from."
+  ],
+  "open_questions": [
+    "OQ-1 (owner-only): Is TRD task count the right stand-in for Sunstone's tier? Assumed yes, with cut-offs 1-3 low, 4-9 medium, 10+ high, recorded as an OWNER-CALL."
+  ]
+}
