@@ -1,10 +1,13 @@
 'use strict';
 
 const fs = require('fs');
+const os = require('os');
+const { spawnSync } = require('child_process');
 const path = require('path');
 const { readRecords, checkRecords } = require('./check-implement-pipeline');
 
 const FIXTURE = path.join(__dirname, '..', 'fixtures', 'implement-trd-skipped-pipeline.jsonl');
+const CLI = path.join(__dirname, 'check-implement-pipeline.js');
 const BANNER = '═══ COMMAND COMPLETE: /implement-trd ═══';
 
 const text = (t) => ({ type: 'assistant', message: { content: [{ type: 'text', text: t }] } });
@@ -93,5 +96,42 @@ describe('check-implement-pipeline', () => {
 
   it('skips lines that are not JSON', () => {
     expect(readRecords('garbage\n{"type":"assistant"}\n{bad')).toHaveLength(1);
+  });
+});
+
+describe('check-implement-pipeline command', () => {
+  const run = (...args) => spawnSync(process.execPath, [CLI, ...args], { encoding: 'utf8' });
+  const logFile = (records) => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cip-'));
+    const f = path.join(dir, 'session.jsonl');
+    fs.writeFileSync(f, records.map((r) => JSON.stringify(r)).join('\n') + '\n');
+    return f;
+  };
+
+  it('exits 1 on the recorded log and prints the verdict', () => {
+    const r = run(FIXTURE);
+    expect(r.status).toBe(1);
+    expect(JSON.parse(r.stdout)).toMatchObject({ applies: true, ok: false });
+  });
+
+  it('exits 0 on a log with the start script and a phase workflow', () => {
+    const f = logFile([
+      tool('Bash', { command: 'node .claude/lib/implement-start.js --trd docs/TRD/x.md' }),
+      tool('Workflow', { name: 'ensemble-vnext:implement-phase' }),
+      text(BANNER),
+    ]);
+    const r = run(f);
+    expect(r.status).toBe(0);
+    expect(JSON.parse(r.stdout)).toEqual({ applies: true, ok: true, problems: [] });
+  });
+
+  it('exits 0 with applies false when the log does not end COMMAND COMPLETE', () => {
+    const r = run(logFile([text('working on it')]));
+    expect(r.status).toBe(0);
+    expect(JSON.parse(r.stdout).applies).toBe(false);
+  });
+
+  it('exits 2 with no argument', () => {
+    expect(run().status).toBe(2);
   });
 });
