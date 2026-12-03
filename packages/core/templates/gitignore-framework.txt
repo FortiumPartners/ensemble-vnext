@@ -17,6 +17,7 @@
 .trd-state/_command-runs/
 .trd-state/_command-log*.jsonl
 .trd-state/_command-log-open/
+.trd-state/_lifecycle-pending/
 .trd-state/**/evidence/
 .trd-state/**/findings/
 .trd-state/**/judge-*.json

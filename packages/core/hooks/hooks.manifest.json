@@ -7,10 +7,10 @@
       "event": "UserPromptSubmit",
       "matcher": "",
       "order": 1,
-      "timeout": 10,
+      "timeout": 60,
       "registration": "command",
       "shippable": true,
-      "description": "Framework-orientation reminder plus the ENSEMBLE_COMMAND run-state marker the Stop judge reads; opens the run-state record on slash commands."
+      "description": "Framework-orientation reminder plus the ENSEMBLE_COMMAND run-state marker the Stop judge reads; opens the run-state record on slash commands, and relays the command-lifecycle start reply (a notice or a block) from command-log.js. Waits up to 45 s for lifecycle start handlers when ensemble.sunstoneMetrics is true, so its budget is 60 s."
     },
     {
       "file": "formatter.sh",
@@ -100,10 +100,20 @@
       "event": "SessionEnd",
       "matcher": "",
       "order": 1,
-      "timeout": 5,
+      "timeout": 60,
       "registration": "command",
       "shippable": true,
-      "description": "Closes the open command run in the persistent command log (`.trd-state/_command-log.jsonl`) as cancelled when the session ends; writes one log line, commits nothing."
+      "description": "Closes the open command run in the persistent command log (`.trd-state/_command-log.jsonl`) as cancelled when the session ends, and delivers the Sunstone-form command-lifecycle end handlers when `ensemble.sunstoneMetrics` is true; commits nothing. The 60 s budget covers those handlers."
+    },
+    {
+      "file": "command-log.js",
+      "event": "Stop",
+      "matcher": "",
+      "order": 2,
+      "timeout": 60,
+      "registration": "command",
+      "shippable": true,
+      "description": "Delivers a recorded command end (COMPLETE or STUCK) to the Sunstone-form lifecycle end handlers and prints their reply, only when `ensemble.sunstoneMetrics` is true; otherwise it exits at once."
     },
     {
       "file": "runtime-refresh.sh",

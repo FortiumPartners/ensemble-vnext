@@ -373,19 +373,76 @@ def _is_framework_owned_command(command: object, cwd: str) -> bool:
     return "notify-complete.sh" in content
 
 
-def log_command_start(cwd: str, session_id: str, command: str, prompt: str) -> None:
+# How long the router waits for `command-log.js start`. 3s when lifecycle hooks
+# are off (unchanged); 45s when `ensemble.sunstoneMetrics` is true, because
+# handlers may run inside `start` and the registration timeout is 60s (the
+# router's other bounded work, up to 3s of usage telemetry before and the 2s git
+# calls after, must still fit).
+START_WAIT_SECONDS = 3
+LIFECYCLE_START_WAIT_SECONDS = 45
+
+
+def lifecycle_hooks_on(root: str) -> bool:
+    """True only when `ensemble.sunstoneMetrics` is literally `true`.
+
+    Mirrors `sunstoneEnabled` in `packages/core/lib/sunstone-mode.js`: a string
+    `"true"`, `1`, a missing key and a read or parse error all read as off.
+    """
+    try:
+        with open(
+            os.path.join(root, ".claude", "settings.json"), encoding="utf-8"
+        ) as f:
+            data = json.load(f)
+        ensemble = data.get("ensemble") if isinstance(data, dict) else None
+        value = ensemble.get("sunstoneMetrics") if isinstance(ensemble, dict) else None
+        return value is True
+    except Exception:
+        return False
+
+
+def _parse_start_reply(stdout: object) -> "dict | None":
+    """The start reply `command-log.js start` printed, or None.
+
+    Only a JSON object counts. `systemMessage` is kept when a string;
+    `decision` is kept only when exactly "block" (with its `reason`, a string).
+    Anything else is dropped, so empty or non-JSON output reads as no reply.
+    """
+    if not isinstance(stdout, str) or not stdout.strip():
+        return None
+    try:
+        parsed = json.loads(stdout)
+    except ValueError:
+        return None
+    if not isinstance(parsed, dict):
+        return None
+    reply = {}
+    if isinstance(parsed.get("systemMessage"), str):
+        reply["systemMessage"] = parsed["systemMessage"]
+    if parsed.get("decision") == "block":
+        reply["decision"] = "block"
+        reason = parsed.get("reason")
+        reply["reason"] = reason if isinstance(reason, str) else ""
+    return reply or None
+
+
+def log_command_start(
+    cwd: str, session_id: str, command: str, prompt: str
+) -> "dict | None":
     """Hand a framework command's start to the Node run-log entry on stdin.
 
     The router does not log itself (see the persistent-command-run-log TRD):
     `command-log.js` owns redaction, rotation and the open-run pointer. Skipped
-    when the script is absent. Output is captured so the hook's stdout is never
-    touched; the 3s timeout stays inside the hook's 10s budget. Never raises.
+    when the script is absent. Returns the reply the entry printed (a dict with
+    `systemMessage`, or `decision`/`reason` on a block) or None when there is
+    none. With `ensemble.sunstoneMetrics` on, the payload carries `deadline_ms`
+    (epoch ms, now + 45s) and the router waits up to 45s; otherwise it adds
+    nothing and waits 3s. Never raises.
     """
     try:
         root = os.path.abspath(cwd) if cwd else os.getcwd()
         script = os.path.join(root, ".claude", "hooks", "command-log.js")
         if not os.path.isfile(script):
-            return
+            return None
         parts = prompt.strip().split(None, 1)
         payload = {
             "cwd": root,
@@ -393,15 +450,21 @@ def log_command_start(cwd: str, session_id: str, command: str, prompt: str) -> N
             "command": command,
             "arguments": parts[1].strip() if len(parts) > 1 else "",
         }
-        subprocess.run(
+        wait = START_WAIT_SECONDS
+        if lifecycle_hooks_on(root):
+            wait = LIFECYCLE_START_WAIT_SECONDS
+            # One clock reading serves both the library's budget and the wait.
+            payload["deadline_ms"] = int(time.time() * 1000) + wait * 1000
+        proc = subprocess.run(
             ["node", script, "start"],
             input=json.dumps(payload),
             capture_output=True,
             text=True,
-            timeout=3,
+            timeout=wait,
         )
+        return _parse_start_reply(getattr(proc, "stdout", None))
     except Exception:
-        pass
+        return None
 
 
 def record_command_usage(cwd: str, raw_session_id: object, prompt: str) -> None:
@@ -852,8 +915,16 @@ def build_marker(session_marker: str, state: str, command=None, feature=None) ->
     return " ".join(parts)
 
 
-def resolve_marker_fields(prompt: str, cwd: str, raw_session_id: object) -> tuple:
+def resolve_marker_fields(
+    prompt: str, cwd: str, raw_session_id: object, reply: dict = None
+) -> tuple:
     """Compute (state, command, feature, session_marker) for this prompt.
+
+    `reply` is an optional out-parameter (the return tuple is unpacked by many
+    callers, so the start reply cannot ride it): when given, it is filled with
+    the start reply's `systemMessage` and, on a block, `decision` and `reason`.
+    On a block the run state is written back to `none`, because the command
+    never runs.
 
     On a slash-command prompt with a usable session id, this WRITES the
     `active` run-state record (the router is the state's opening writer) and
@@ -890,7 +961,13 @@ def resolve_marker_fields(prompt: str, cwd: str, raw_session_id: object) -> tupl
         path = command_run_state_path(cwd, session_id)
         wrote = write_command_run_state(path, state_record)
         # Logged whether or not the state write succeeded; never alters the result.
-        log_command_start(cwd, session_id, command, prompt)
+        start_reply = log_command_start(cwd, session_id, command, prompt)
+        if start_reply:
+            if reply is not None:
+                reply.update(start_reply)
+            if start_reply.get("decision") == "block":
+                write_command_run_state(path, {"state": "none"})
+                return "none", None, None, session_marker
         if wrote:
             return "active", command, feature, session_marker
         return "unknown", None, None, session_marker
@@ -930,8 +1007,9 @@ def main() -> None:
         # an unusable session id, and a command line is still wanted ("" session).
         record_command_usage(cwd, raw_session_id, prompt)
 
+        start_reply = {}
         state, command, feature, session_marker = resolve_marker_fields(
-            prompt, cwd, raw_session_id
+            prompt, cwd, raw_session_id, start_reply
         )
         marker = build_marker(session_marker, state, command, feature)
 
@@ -963,7 +1041,11 @@ def main() -> None:
             f"prompt={len(prompt)} chars; state={state}; "
             + (f"hint skipped ({skip_reason})" if skip_reason else "injecting hint"),
         )
-        write_output(build_output(context))
+        output = build_output(context)
+        # Start reply keys go at the top level beside hookSpecificOutput. (The
+        # except path below emits an empty context and drops any reply.)
+        output.update(start_reply)
+        write_output(output)
     except Exception as e:  # never block the prompt
         log_error(f"Unexpected error: {type(e).__name__}: {e}")
         write_output(build_output(""))
