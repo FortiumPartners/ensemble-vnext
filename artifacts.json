@@ -1,0 +1,15 @@
+{
+  "version": 2,
+  "fix-brief": {
+    "path": "docs/plans/fix-setup-check-served-checkout/brief.md",
+    "url": "",
+    "updated_at": "2026-12-03T02:23:39.211Z",
+    "command": "/plan-fix"
+  },
+  "workplan-input": {
+    "path": "docs/plans/fix-setup-check-served-checkout/workplan-input.json",
+    "url": "",
+    "updated_at": "2026-12-03T02:24:28.560Z",
+    "command": "create-workplan"
+  }
+}
