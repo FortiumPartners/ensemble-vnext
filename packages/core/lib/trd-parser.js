@@ -420,11 +420,20 @@ function parseMasterTaskList(lines, warnings, filePath) {
           description = stripMarkup(taskTitleCell);
         }
 
+        // The cell text as written, markup kept; bead task titles are built from it.
+        let rawDescription;
+        if (taskTitleCell && descriptionCell) {
+          rawDescription = `${taskTitleCell.trim()}: ${descriptionCell.trim()}`;
+        } else {
+          rawDescription = (descriptionCell || taskTitleCell || '').trim();
+        }
+
         const rawDescriptionForLiveCheck = `${taskTitleCell} ${descriptionCell}`;
 
         tasks.push({
           id,
           description,
+          rawDescription,
           serves: roles.serves !== undefined ? parseCommaList(row.cells[roles.serves]) : [],
           skills: roles.skills !== undefined ? parseCommaList(row.cells[roles.skills]) : [],
           dependencies:
