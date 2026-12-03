@@ -117,8 +117,13 @@ function compare(a, f, path, opts, key) {
 function compareForm(actualText, fixtureText, opts = {}) {
   const fx = detect(fixtureText);
   if (fx.error) return { ok: false, problems: [`fixture: ${fx.error}`] };
-  const ac = detect(actualText);
+  let ac = detect(actualText);
   if (ac.error) return { ok: false, problems: [`actual: ${ac.error}`] };
+  // One compact line is also a one-record JSONL file: an appender that has written a single
+  // line so far must match a multi-line JSONL fixture.
+  if (fx.serializer === 'jsonl' && ac.serializer === 'compact') {
+    ac = { serializer: 'jsonl', trailingNewline: ac.trailingNewline, value: [ac.value] };
+  }
   const problems = [];
   if (ac.serializer !== fx.serializer) {
     problems.push(`serializer is ${ac.serializer}, fixture uses ${fx.serializer}`);

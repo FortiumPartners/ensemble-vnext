@@ -54,7 +54,8 @@ Scripts: `capture/run-capture.js`, `capture/cohort-capture.js`. They need `js-ya
 Driver: `capture-evals/drive.js`, with a stub `claude` (`capture-evals/bin/claude`, executable) that
 emits stream-json `system/init`, a `Skill` tool_use and a `result` line, and a stub judge reply
 `{"score":0.8}`. It runs Sunstone's `evals/run.js` unmodified except that `sandbox.resolveWorkdir`
-is patched (it refuses `/tmp` paths). Arguments: `--skill ensemble-create-prd --repeats 2 --concurrency 1 --model claude-stub-1 --judge-model claude-judge-stub`.
+is patched (it refuses `/tmp` paths). It loads Sunstone from `../sunstone` relative to
+`capture-evals/`, so place (or link) the `<sunstone>` clone there first. Arguments: `--skill ensemble-create-prd --repeats 2 --concurrency 1 --model claude-stub-1 --judge-model claude-judge-stub`.
 Outputs: `results/`, `baselines/`, `cache/`. `coverage.json` is `node <sunstone>/evals/coverage.js --json`;
 `compare.json` is `node <sunstone>/evals/compare.js --json` against that log and baseline.
 
@@ -63,7 +64,9 @@ Outputs: `results/`, `baselines/`, `cache/`. `coverage.json` is `node <sunstone>
 - `req-status.real.json`: Sunstone's real `packages/development/lib/trd-cli.js req-status` on its
   fixture `packages/development/tests/fixtures/trd-checks/valid.md` plus `valid-prd.md`
   (copied under `capture-reqs/work/docs/{TRD,PRD}/widget.md`); needs `js-yaml`, and `ajv` can be the no-op stub in `capture-reqs/stub/ajv`.
-- `req-status.json`: `node capture-reqs/req-status-driver.js` (pure libraries, no dependencies).
+- `req-status.json`: `node capture-reqs/req-status-driver.js <trd.md> [<prd.md>] [<issues.json>]`
+  (pure libraries, no dependencies). The script's `L` constant is the absolute path of the
+  scratchpad clone it was captured with: set it to `<sunstone>/packages/development/lib` first.
 - `verify.json` and `widget-2026-12-02.md`: `trd-cli verify ... --mode checkbox --report-path docs/req-traceability/widget-2026-12-02.md`.
 
 ## Not outputs (inputs and helpers)

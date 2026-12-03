@@ -50,7 +50,7 @@ function sunstoneEnabled(projectRoot) {
  * upward search. Review runs and traces resolve their root differently and keep their own rule.
  */
 function resolveHookProjectRoot({ env = {}, payload = {}, cwd } = {}) {
-  return path.resolve(env.CLAUDE_PROJECT_DIR || (payload && payload.cwd) || cwd);
+  return path.resolve((env && env.CLAUDE_PROJECT_DIR) || (payload && payload.cwd) || cwd || process.cwd());
 }
 
 function refuse(reason) {
@@ -77,7 +77,9 @@ function guard(root, target) {
 
 /** Common gate: returns a refusal, or `{ target }` to proceed. */
 function gate(root, file, opts) {
-  const allow = opts && opts.allow !== undefined ? opts.allow : sunstoneEnabled(root);
+  // Only a literal `true` permits a write: a string such as "0" or "false" from an env var
+  // must not read as permission.
+  const allow = opts && opts.allow !== undefined ? opts.allow === true : sunstoneEnabled(root);
   if (!allow) return refuse(OFF);
   const target = path.resolve(root, file);
   const why = guard(root, target);
@@ -147,7 +149,10 @@ function ensureLifecycleStateDir(root, opts) {
   const g = gate(root, path.join('.ensemble', 'lifecycle-state'), opts);
   if (g.written === false) return g;
   fs.mkdirSync(g.target, { recursive: true });
-  fs.writeFileSync(path.join(g.target, '.gitignore'), '*\n');
+  const ignoreFile = path.join(g.target, '.gitignore');
+  const why = guard(root, ignoreFile);
+  if (why) return refuse(why);
+  fs.writeFileSync(ignoreFile, '*\n');
   return { written: true, path: g.target };
 }
 
@@ -163,7 +168,11 @@ if (require.main === module) {
     process.exit(2);
   }
   const i = rest.indexOf('--root');
-  const root = path.resolve(i >= 0 && rest[i + 1] ? rest[i + 1] : process.cwd());
+  if (i >= 0 && !rest[i + 1]) {
+    process.stderr.write('usage: sunstone-mode.js enabled [--root <dir>]\n');
+    process.exit(2);
+  }
+  const root = path.resolve(i >= 0 ? rest[i + 1] : process.cwd());
   const v = readSunstoneSetting(path.join(root, '.claude', 'settings.json'));
   if (v === true) console.log('sunstoneMetrics: on');
   else console.log(`sunstoneMetrics: off (${v === undefined ? 'not set to true in .claude/settings.json' : `value is ${JSON.stringify(v)}, not true`})`);

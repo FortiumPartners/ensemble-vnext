@@ -58,6 +58,10 @@ describe('resolveHookProjectRoot', () => {
     expect(M.resolveHookProjectRoot({ env: { CLAUDE_PROJECT_DIR: '' }, payload: { cwd: '/p' }, cwd })).toBe('/p'));
   test('cwd last, skipping empty payload', () =>
     expect(M.resolveHookProjectRoot({ env: {}, payload: { cwd: '' }, cwd })).toBe('/c'));
+  test('process.cwd() when nothing else is given', () => {
+    expect(M.resolveHookProjectRoot({ env: {}, payload: {} })).toBe(process.cwd());
+    expect(M.resolveHookProjectRoot({ env: null, payload: null })).toBe(process.cwd());
+  });
   test('resolves relative values', () =>
     expect(M.resolveHookProjectRoot({ env: {}, payload: {}, cwd: 'rel' })).toBe(path.resolve('rel')));
 });
@@ -86,6 +90,13 @@ describe('off: nothing is written', () => {
       expect(fs.existsSync(path.join(root, '.ensemble'))).toBe(true);
     });
   }
+  test('a non-boolean allow ("0", "false", 1) refuses', () => {
+    for (const allow of ['0', 'false', 1]) {
+      const root = mkRoot(false);
+      expect(M.appendLine(root, '.ensemble/x', 'a', { allow }).written).toBe(false);
+      expect(fs.existsSync(path.join(root, '.ensemble'))).toBe(false);
+    }
+  });
   test('allow: false refuses even when setting is on', () => {
     const root = mkRoot(true);
     expect(M.appendLine(root, '.ensemble/x', 'a', { allow: false }).written).toBe(false);
@@ -173,6 +184,18 @@ describe('refusals', () => {
     }
     expect(fs.readdirSync(elsewhere)).toEqual([]);
   });
+  test('a symlinked lifecycle-state .gitignore is refused, not written through', () => {
+    const root = mkRoot(true);
+    const outside = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'sunstone-elsewhere-')), 'victim');
+    roots.push(path.dirname(outside));
+    fs.writeFileSync(outside, 'keep\n');
+    fs.mkdirSync(path.join(root, '.ensemble', 'lifecycle-state'), { recursive: true });
+    fs.symlinkSync(outside, path.join(root, '.ensemble', 'lifecycle-state', '.gitignore'));
+    const r = M.ensureLifecycleStateDir(root);
+    expect(r.written).toBe(false);
+    expect(r.reason).toMatch(/symlink/);
+    expect(fs.readFileSync(outside, 'utf8')).toBe('keep\n');
+  });
   test('symlinked subdirectory is refused', () => {
     const root = mkRoot(true);
     const elsewhere = fs.mkdtempSync(path.join(os.tmpdir(), 'sunstone-elsewhere-'));
@@ -197,6 +220,11 @@ describe('CLI and packaging', () => {
   test('prints off with a reason', () => {
     const r = run(['enabled', '--root', mkRoot(false)]);
     expect(r.stdout.trim()).toMatch(/^sunstoneMetrics: off \(.+\)$/);
+  });
+  test('--root with no value is a usage error, not a silent fallback to cwd', () => {
+    const r = run(['enabled', '--root']);
+    expect(r.status).toBe(2);
+    expect(r.stdout).toBe('');
   });
   test('header names Sunstone, Apache-2.0 and the commit', () => {
     const head = fs.readFileSync(cli, 'utf8').split('\n').slice(0, 40).join('\n');

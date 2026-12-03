@@ -68,12 +68,19 @@ describe('accepted pairs from different writes', () => {
   it.each(['out-reviewer-s1-a.json', 'out-reviewer-s1-b.json', 'out-security-lane.json'])('review/%s against collected', (f) => {
     expect(compareForm(read(`${rr}/review/${f}`), read(`${rr}/.review.collected/${f}`)).problems).toEqual([]);
   });
-  it('lifecycle line 2 against line 4', () => {
+  it('lifecycle line 2 (command.end, no reason) and line 4 (with reason) both match the file', () => {
     const l = read('conformance-samples/lifecycle-events.jsonl').split('\n');
     // single lines differ by the optional `reason` key; the rule is per file: any record of the type
     const whole = read('conformance-samples/lifecycle-events.jsonl');
     expect(compareForm(`${l[1]}\n${l[1]}\n`, whole).problems).toEqual([]);
     expect(compareForm(`${l[3]}\n${l[3]}\n`, whole).problems).toEqual([]);
+  });
+  it('a one-line JSONL output matches a multi-line JSONL fixture', () => {
+    for (const f of ['conformance-samples/lifecycle-events.jsonl', 'conformance-samples/usage.jsonl']) {
+      const t = read(f);
+      expect(compareForm(`${t.split('\n')[0]}\n`, t).problems).toEqual([]);
+      expect(compareForm(t.split('\n')[0], t).problems).toEqual(['trailing newline missing, fixture has one']);
+    }
   });
   it('reordered JSONL lines pass', () => {
     for (const f of ['conformance-samples/lifecycle-events.jsonl', 'conformance-samples/usage.jsonl', 'conformance-samples/trace-run-sample-1.jsonl']) {
