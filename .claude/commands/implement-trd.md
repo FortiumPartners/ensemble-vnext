@@ -510,7 +510,9 @@ send it back to `/refine-trd` instead of paying six hours to discover it.
 step, the claim line in 3.5, the save and `settle` or `phase` calls in 4.4, the `.beads` exclusion
 in 5.1, the `phase` call in 5.2, `close-epic` in Step 9, and the beads ISSUES lines in the readout)
 is skipped, no `br` call is made, and nothing is written. A run with the mode off reads exactly as
-it did before this step existed.
+it did before this step existed. Beads mode needs the `br` CLI, version 0.6.0, installed with
+`cargo install beads_rust --version 0.6.0 --locked`; a missing or wrong-version `br` is reported
+by `scaffold`'s `versionError` line, which names that same command.
 
 Run it once per start, straight after 3.1 parses and before 3.6 dispatches anything, on **every**
 start: a fresh run (no `implement.json` yet: 3.6 creates it, so the catch-up has nothing to read

@@ -85,6 +85,8 @@ implementation.
 Plans organize work by logical dependencies, not calendar time. The one exception is outside
 the execution plan: in beads mode (`ensemble.beads` is `true`) each Master Task List row's
 Description ends with an hour estimate `(<N>h)`, per the contract's "Task Estimates" section.
+Beads mode is the opt-in `ensemble.beads` setting in `.claude/settings.json`; it needs the `br`
+CLI, installed with `cargo install beads_rust --version 0.6.0 --locked`.
 
 ---
 
