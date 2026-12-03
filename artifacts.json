@@ -5,5 +5,11 @@
     "url": "https://claude.ai/artifact/2rpfojMZ1SdysU88Mj2zwJ",
     "updated_at": "2026-12-03T10:02:56.004Z",
     "command": "/plan"
+  },
+  "audit-build": {
+    "path": ".trd-state/command-lifecycle-events-in-sunstone-form/audit-build-report.md",
+    "url": "",
+    "updated_at": "2026-12-03T11:14:32.056Z",
+    "command": "/audit-build"
   }
 }
