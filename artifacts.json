@@ -1,0 +1,9 @@
+{
+  "version": 2,
+  "audit-build": {
+    "path": ".trd-state/fix-setup-check-served-checkout/audit-build-report.md",
+    "url": "",
+    "updated_at": "2026-12-03T03:12:29.149Z",
+    "command": "/audit-build"
+  }
+}
