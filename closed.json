@@ -1,0 +1,13 @@
+{
+  "feature": "eval-results-in-sunstone-form",
+  "trd": "docs/TRD/eval-results-in-sunstone-form.md",
+  "closedAt": "2026-12-03T12:01:29Z",
+  "closedBy": "audit",
+  "note": null,
+  "audit": {
+    "verdict": "VERDICT: proceed with these caveats: EVSN-T002, the one real model eval run, is still planned, not built yet -- the TRD defers it because it spends real model cost, so whether the installed claude CLI really reports cost, turns and model under stream-json is unproven; the 4 live-run claims in Could Not Verify stay open until it runs.",
+    "report": ".trd-state/eval-results-in-sunstone-form/audit-build-report.md",
+    "auditedCommit": "21ac3253755671cc78df5234aa6eb38625e432ec",
+    "anchorCommit": null
+  }
+}
