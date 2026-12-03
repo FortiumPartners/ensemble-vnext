@@ -53,6 +53,14 @@ function makeProject({ settings = { ensemble: { beads: true } }, scaffold = true
     expect(JSON.parse(r.stdout.split('\n')[0]).ok).toBe(true);
     fs.writeFileSync(path.join(stubDir, 'argv.jsonl'), '');
   }
+  runningTasks();
+}
+
+/** The run's implement.json: every task of the fixture `in_progress`, as at dispatch (Step 4.1). */
+function runningTasks(dir = STATE_DIR, status = 'in_progress') {
+  const tasks = {};
+  for (const t of ['FX-B001', 'FX-B002', 'FX-B003', 'FX-B004', 'constructor', 'NOPE']) tasks[t] = { status };
+  write(`${dir}/implement.json`, JSON.stringify({ tasks }));
 }
 
 /** A SubagentStop payload whose agent transcript has a sibling `.meta.json` with `label`. */
@@ -142,9 +150,30 @@ describe('payloads that spawn nothing', () => {
     expect(calls()).toEqual([]);
   });
 
+  test('closes the run\'s own bead when current.json names another feature', () => {
+    makeProject();
+    write('.trd-state/current.json', JSON.stringify({ trd: 'docs/TRD/other.md' }));
+    const otherMap = JSON.parse(fs.readFileSync(path.join(root, STATE_DIR, 'beads.json'), 'utf8'));
+    write('.trd-state/other/beads.json', JSON.stringify({ ...otherMap, tasks: { 'FX-B001': 'OTHER-BEAD' } }));
+    const out = hook.main(stopPayload('task:FX-B001'));
+    expect(out).toEqual({ task: 'FX-B001', id: idOf('FX-B001'), closed: true });
+    expect(calls()[0]).toEqual(['close', idOf('FX-B001'), '--json']);
+  });
+
+  test('several features with the task in_progress and mapped: nothing is closed, one line is logged', () => {
+    makeProject();
+    write('.trd-state/second/beads.json', fs.readFileSync(path.join(root, STATE_DIR, 'beads.json'), 'utf8'));
+    runningTasks('.trd-state/second');
+    expect(hook.main(stopPayload('task:FX-B001'))).toBeNull();
+    expect(calls()).toEqual([]);
+    const lines = logLines('.trd-state/_beads-log.jsonl');
+    expect(lines).toHaveLength(1);
+    expect(lines[0].error).toMatch(/several/);
+  });
+
   test('no resolvable feature: nothing is spawned and one line goes to the shared log', () => {
     makeProject();
-    write('.trd-state/current.json', JSON.stringify({ trd: null }));
+    runningTasks(STATE_DIR, 'success');
     expect(hook.main(stopPayload('task:FX-B001'))).toBeNull();
     expect(calls()).toEqual([]);
     expect(logLines('.trd-state/_beads-log.jsonl')).toHaveLength(1);

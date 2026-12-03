@@ -767,7 +767,7 @@ bead (the contract is not touched):
 ```xml
 <beads>
   <instruction>
-    As your first action, run: node .claude/lib/beads.js claim --task {task_id}
+    As your first action, run: node .claude/lib/beads.js claim --task {task_id} --state-dir .trd-state/{feature}
     It prints one JSON line and always exits 0; a failure there is logged, never yours to fix.
     Then carry on with the task.
   </instruction>
@@ -1504,15 +1504,23 @@ checkpoint stand for the whole group, so each beads call takes the whole list.
    it the file still holds the `in_progress` rows `markDispatched` wrote at Step 4.1 and `settle`
    would reopen every task the hook just closed. The `recordResult` results and `cycle_position`
    are saved before `settle` runs, never after.
-2. `node .claude/lib/beads.js settle --phase <group phases> --state .trd-state/<feature>/implement.json`
+2. `node .claude/lib/beads.js settle --phase <group phases> --state .trd-state/<feature>/implement.json --state-dir .trd-state/<feature>`
    reopens the bead of every task that is not `success` and closes late any `success` task whose
    close the stop hook missed.
-3. On the retry or STUCK branch above, also record the failed gate on each phase bead:
-   `node .claude/lib/beads.js phase --phase <group phases> --result FAIL --coverage '<gate.coverage>' --strategy <strategy>`
-   (`gate.coverage` as the workflow returned it; strategy as Step 1.4 resolved it). Each failed
-   attempt of a retried phase adds its own comment. The retry re-dispatches the whole phase
+3. On the retry or STUCK branch above, also record the failed gate on each phase bead with the
+   block below, run as one shell call (a shell variable does not outlive its call). The quoted
+   heredoc keeps an apostrophe in the coverage `reason` intact; never paste the JSON inside single
+   quotes. `gate.coverage` is as the workflow returned it; strategy as Step 1.4 resolved it. Each
+   failed attempt of a retried phase adds its own comment. The retry re-dispatches the whole phase
    through Step 4.1, so a task that succeeded before is claimed again and the stop hook closes it
    again.
+
+```bash
+IFS= read -r COVERAGE_JSON <<'COVERAGE_EOF'
+<gate.coverage as one line of JSON>
+COVERAGE_EOF
+node .claude/lib/beads.js phase --phase <group phases> --result FAIL --strategy <strategy> --state-dir .trd-state/<feature> --coverage "$COVERAGE_JSON"
+```
 
 A failed beads call is one ISSUES line and never changes the phase result.
 
@@ -1585,11 +1593,16 @@ Advance `phase_cursor`.
 (`<group phases>` is the comma list of every phase number in the group, Step 4.4):
 
 ```bash
-node .claude/lib/beads.js phase --phase <group phases> --result PASS --coverage '<stored coverage>' --strategy <strategy>
+COVERAGE_JSON=$(node -e '
+  const s = require("./.claude/lib/implement-state").load(process.argv[1]);
+  const c = s.checkpoints[s.checkpoints.length - 1];
+  process.stdout.write(JSON.stringify(c.coverage));
+' ".trd-state/<feature>/implement.json")
+node .claude/lib/beads.js phase --phase <group phases> --result PASS --coverage "$COVERAGE_JSON" --strategy <strategy> --state-dir .trd-state/<feature>
 ```
 
-`<stored coverage>` is the checkpoint's stored `coverage` (the JSON of `$COVERAGE_JSON`),
-not a figure re-measured. A failed call is one ISSUES line and never blocks the checkpoint.
+Run it as one shell call. `$COVERAGE_JSON` is the stored `coverage` of the checkpoint just
+saved, double-quoted so the shell keeps it as one argument, not a figure re-measured. A failed call is one ISSUES line and never blocks the checkpoint.
 
 ### 5.3 Write the Phase Checkpoint to the Records Ref
 
