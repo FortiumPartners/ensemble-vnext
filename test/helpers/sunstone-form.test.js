@@ -18,6 +18,7 @@ function walk(dir, out = []) {
 const SKIP = [
   'capture-reqs/stub/', 'capture-evals/skills/', 'capture-reqs/work/',
   'capture/out-cohort/metrics-input-synthetic.json',
+  'capture/inputs/', 'capture/cohort-capture-rich.js',
 ];
 const outputs = walk(FX)
   .map((p) => path.relative(FX, p).split(path.sep).join('/'))

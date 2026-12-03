@@ -49,6 +49,28 @@ Scripts: `capture/run-capture.js`, `capture/cohort-capture.js`. They need `js-ya
 - `node capture/cohort-capture.js <copy-of-sunstone>/packages/development/lib <sunstone> <tmp>/out-cohort`
   writes the walltime and PR cohort metrics outputs (inputs for the latter are synthetic).
 
+### `capture/inputs/` and `capture/out-cohort-rich/` (a richer PR cohort)
+
+Only in this copy; they are not in `docs/plans/sunstone-metrics/samples/`. `capture/out-cohort/`
+is a mostly-zero cohort: 11 of 14 single-line changes to Sunstone's module left its three outputs
+unchanged. This second capture covers the branches those changes touch.
+
+- `node capture/cohort-capture-rich.js <copy-of-sunstone>/packages/development/lib <sunstone> <this-directory>/capture`
+  builds a deterministic cohort (seeded generator, fixed timestamps), runs Sunstone's own
+  `computeMetrics` and `compareCohorts` over 34 cases, and writes the inputs to `capture/inputs/`
+  (`metrics-input-rich.json`, `cases.json`) and the outputs to `capture/out-cohort-rich/<case>.json`.
+  A re-run reproduces every file byte for byte. It also runs the runbook's `jq` recipes
+  (section 3.1 and 3.3 of `docs/guides/pr-review-cycle-time-pilot.md`, with `pilot.jq` taken from
+  that file) over the cohort: `first-review-latency.jsonl` and `open-to-merge-hours.txt`. Needs
+  `jq` on the PATH, only to refresh those two.
+- `capture/inputs/review-baseline-2026-10-27.json` is Sunstone's committed baseline
+  (`docs/guides/review-baseline-2026-10-27.json`), copied byte for byte: the baseline the two
+  `out-cohort/metrics-compare-*` captures were computed against.
+- `capture/out-cohort/metrics-input-synthetic.json` omits `revertCommitsOnDefaultBranch: 2`, which
+  the capture passed alongside it (`cohort-capture.js:29-32`); a test adds it.
+- Outputs are pretty-printed; the CLI of `packages/core/scripts/pr-metrics.js` prints compact JSON,
+  and `JSON.stringify(JSON.parse(file))` reproduces those bytes, which `pr-metrics.test.js` compares.
+
 ### `capture-evals/out/` (evals)
 
 Driver: `capture-evals/drive.js`, with a stub `claude` (`capture-evals/bin/claude`, executable) that
@@ -73,8 +95,9 @@ Outputs: `results/`, `baselines/`, `cache/`. `coverage.json` is `node <sunstone>
 
 A test that walks this tree comparing writer output must skip these:
 
-- Scripts and drivers: `capture/run-capture.js`, `capture/cohort-capture.js`, `drivers/`,
+- Scripts and drivers: `capture/run-capture.js`, `capture/cohort-capture.js`, `capture/cohort-capture-rich.js`, `drivers/`,
   `capture-evals/drive.js`, `capture-evals/bin/claude`, `capture-reqs/req-status-driver.js`
 - Stubs and inputs: `capture-reqs/stub/`, `capture-evals/skills/`, `capture-reqs/work/`
-  (the TRD and PRD the tool read), `capture/out-cohort/metrics-input-synthetic.json`
+  (the TRD and PRD the tool read), `capture/out-cohort/metrics-input-synthetic.json`,
+  everything under `capture/inputs/` (the rich cohort, its cases and Sunstone's committed baseline)
 - By extension: any `.md`, `.diff`, `.txt` (this README, `LICENSE`, `NOTICE`, the traceability report, diffs, text renderings)

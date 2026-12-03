@@ -1,0 +1,67 @@
+{
+  "ok": true,
+  "cohortOk": false,
+  "insufficient": [
+    {
+      "side": "current",
+      "reason": "shorter-than-30-days",
+      "prCount": 20,
+      "spanDays": 9
+    }
+  ],
+  "targets": [],
+  "targetsMet": false,
+  "guardrail": "unknown",
+  "guardrailBreaches": [],
+  "guardrailUnknown": [
+    {
+      "metric": "revertCommitsOnDefaultBranch",
+      "baseline": 2,
+      "current": null
+    },
+    {
+      "metric": "incidents",
+      "baseline": 0,
+      "current": null
+    }
+  ],
+  "byTier": {
+    "baseline": [
+      {
+        "tier": "low",
+        "prs": 3
+      }
+    ],
+    "current": [
+      {
+        "tier": "high",
+        "prs": 6,
+        "humanApprovalsMedian": 0,
+        "roundsMedian": 0.5,
+        "waitHoursMedian": 18.175
+      },
+      {
+        "tier": "low",
+        "prs": 3,
+        "humanApprovalsMedian": 1,
+        "roundsMedian": 3,
+        "waitHoursMedian": 4.216666666666667
+      },
+      {
+        "tier": "medium",
+        "prs": 6,
+        "humanApprovalsMedian": 0,
+        "roundsMedian": 1,
+        "waitHoursMedian": 8.375
+      },
+      {
+        "tier": "untiered",
+        "prs": 5,
+        "humanApprovalsMedian": 0,
+        "roundsMedian": 2,
+        "waitHoursMedian": 7.95
+      }
+    ]
+  },
+  "met": false
+}

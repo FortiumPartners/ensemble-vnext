@@ -1,0 +1,67 @@
+{
+  "ok": true,
+  "cohortOk": false,
+  "insufficient": [
+    {
+      "side": "baseline",
+      "reason": "cohort size or span was not recorded",
+      "prCount": null,
+      "spanDays": 40
+    }
+  ],
+  "targets": [],
+  "targetsMet": false,
+  "guardrail": "unknown",
+  "guardrailBreaches": [],
+  "guardrailUnknown": [
+    {
+      "metric": "revertPrsInCohort",
+      "baseline": null,
+      "current": 4
+    },
+    {
+      "metric": "revertCommitsOnDefaultBranch",
+      "baseline": null,
+      "current": 3
+    },
+    {
+      "metric": "incidents",
+      "baseline": null,
+      "current": 2
+    }
+  ],
+  "byTier": {
+    "baseline": [],
+    "current": [
+      {
+        "tier": "high",
+        "prs": 14,
+        "humanApprovalsMedian": 0,
+        "roundsMedian": 3,
+        "waitHoursMedian": 7.233333333333333
+      },
+      {
+        "tier": "low",
+        "prs": 16,
+        "humanApprovalsMedian": 1,
+        "roundsMedian": 0,
+        "waitHoursMedian": 3
+      },
+      {
+        "tier": "medium",
+        "prs": 20,
+        "humanApprovalsMedian": 1,
+        "roundsMedian": 1.5,
+        "waitHoursMedian": 4.325
+      },
+      {
+        "tier": "untiered",
+        "prs": 17,
+        "humanApprovalsMedian": 1,
+        "roundsMedian": 1,
+        "waitHoursMedian": 10.583333333333334
+      }
+    ]
+  },
+  "met": false
+}
