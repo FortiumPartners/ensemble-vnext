@@ -1,0 +1,9 @@
+{
+  "version": 2,
+  "audit-build": {
+    "path": ".trd-state/phase-coverage-in-the-checkpoint/audit-build-report.md",
+    "url": "",
+    "updated_at": "2026-12-03T06:24:47.233Z",
+    "command": "/audit-build"
+  }
+}
