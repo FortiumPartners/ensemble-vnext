@@ -1,0 +1,78 @@
+{
+  "version": 1,
+  "kind": "task",
+  "trd_file": null,
+  "brief": null,
+  "phase_cursor": 1,
+  "tasks": {
+    "STEP-001": {
+      "description": "Clone Sunstone-Partners/ensemble (shallow, read-only) outside this checkout and record the commit SHA",
+      "status": "success",
+      "started_at": "2026-12-03T01:57:52.775Z",
+      "completed_at": "2026-12-03T01:58:19.658Z",
+      "cycle_position": "implement",
+      "retry_count": 0,
+      "current_problem": null
+    },
+    "STEP-002": {
+      "description": "Inventory every metric Sunstone's Ensemble captures and reports, with definition, capture point, storage and reporting, cited file:line",
+      "status": "success",
+      "started_at": "2026-12-03T01:58:19.704Z",
+      "completed_at": "2026-12-03T02:05:57.902Z",
+      "cycle_position": "complete",
+      "retry_count": 0,
+      "last_advanced": "2026-12-03T02:04:47.855Z",
+      "current_problem": null
+    },
+    "STEP-003": {
+      "description": "Inventory what Ensemble vnext and Forge collect and report today (token-usage.js, run records, dispatch ledger, eval framework, hook-verdict-rate.js, verification/audit reports, forge_feature_metrics)",
+      "status": "success",
+      "started_at": "2026-12-03T01:58:19.750Z",
+      "completed_at": "2026-12-03T02:02:56.204Z",
+      "cycle_position": "checks",
+      "retry_count": 0,
+      "last_advanced": "2026-12-03T02:02:34.240Z",
+      "current_problem": null
+    },
+    "STEP-004": {
+      "description": "Map each Sunstone metric to ours and classify it: already have, defined differently, could build (effort, location), cannot do (why); check reporting parity",
+      "status": "success",
+      "started_at": "2026-12-03T02:05:57.954Z",
+      "completed_at": "2026-12-03T02:09:20.112Z",
+      "cycle_position": "checks",
+      "retry_count": 0,
+      "last_advanced": "2026-12-03T02:06:02.409Z",
+      "files_changed": [
+        ".trd-state/task-sunstone-metrics-parity/report.md"
+      ],
+      "current_problem": null
+    },
+    "STEP-005": {
+      "description": "Write .trd-state/task-sunstone-metrics-parity/report.md: answer up front, metric table, cannot-do sections with evidence, ordered build list",
+      "status": "success",
+      "started_at": "2026-12-03T02:09:20.159Z",
+      "completed_at": "2026-12-03T02:09:20.207Z",
+      "cycle_position": "implement",
+      "retry_count": 0,
+      "files_changed": [
+        ".trd-state/task-sunstone-metrics-parity/report.md"
+      ],
+      "current_problem": null
+    }
+  },
+  "checkpoints": [
+    {
+      "phase": 1,
+      "commit": null,
+      "review": null,
+      "timestamp": "2026-12-03T02:09:20.255Z"
+    }
+  ],
+  "created_at": "2026-12-03T01:57:46.098Z",
+  "recovery": {
+    "last_healthy_checkpoint": null,
+    "last_checkpoint_timestamp": "2026-12-03T02:09:20.255Z",
+    "interrupted": false,
+    "interrupt_reason": null
+  }
+}

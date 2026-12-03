@@ -1,0 +1,19 @@
+{
+  "feature": "task-sunstone-metrics-parity",
+  "trd": null,
+  "closedAt": "2026-12-03T02:09:51Z",
+  "closedBy": "task",
+  "note": "Sunstone-Partners/ensemble read at c9a147fedb5b1ec25a51e6e3b29930bc99f701ac (read-only shallow clone outside the checkout)",
+  "audit": null,
+  "reason": "task-complete",
+  "outputs": [".trd-state/task-sunstone-metrics-parity/report.md", "https://claude.ai/artifact/SUVQ66bytcmFHD8kM6BpoU"],
+  "followups": [
+    {"summary": "Add cost (total_cost_usd) and turns per session to the eval framework, with a suite total and spend cap", "evidence": "report.md build item 1; test/evals/framework records no tokens or cost; Sunstone reads it from claude -p result line (evals/lib/runners/claude.js:54-70)"},
+    {"summary": "Add a command run log (start at router.py, end at notify-complete.sh) plus Skill-use hook and a usage-stats script", "evidence": "report.md build item 2; _command-runs is overwritten per session"},
+    {"summary": "Read subagent session files for per-agent tokens/turns/tool calls/effort/duration (closes #180); decide whether to price tokens in USD", "evidence": "report.md build item 3 and cannot-do C2; token-usage.js skips subagents and refuses pricing (:26-32)"},
+    {"summary": "Write run-profile.js output into each feature's records at close, so subagent timing reaches the records ref and Forge", "evidence": "report.md build item 4; dispatch.jsonl is gitignored and excluded from the ref (record-ref.js:284)"},
+    {"summary": "Record unit/integration coverage % in the phase checkpoint", "evidence": "report.md build item 5; implement-trd.md:1251-1252 asks for it, nothing stores it"},
+    {"summary": "Stamp true per-task start/end in implement-phase.js", "evidence": "report.md build item 6; task timestamps are phase-level in observed records"},
+    {"summary": "Port PR cohort review metrics (Apache-2.0, keep NOTICE) and add first-review latency / open-to-merge", "evidence": "report.md build item 7"}
+  ]
+}
