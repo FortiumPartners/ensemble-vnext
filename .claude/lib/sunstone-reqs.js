@@ -13,10 +13,10 @@
  * This file reproduces behaviour of these Sunstone files at commit c9a147fe, and they were
  * modified here (inputs read from this framework's TRD table, implement.json and audit index;
  * the REQ-NNN id filter dropped; self-tested tasks join the test index; the primary-test rule
- * prefers a self-tested task; a task with no test of its own counts, as its tests, the tasks that directly
- * depend on it and touch a test file (requirementStatus only); the declared requirements, Objectives included, are the
- * requirement universe of both outputs; `npx --no-install`, `--` and a timeout on the
- * test run):
+ * prefers a self-tested task; a task with no test of its own counts, as its tests, the tasks
+ * that directly depend on it and touch a test file (requirementStatus only); the declared
+ * requirements, Objectives included, are the requirement universe of both outputs;
+ * `npx --no-install`, `--` and a timeout on the test run):
  *   packages/development/lib/trd-checks.js                 (pct, requirementStatus)
  *   packages/development/lib/verify-requirements-evidence.js (buildChain)
  *   packages/development/lib/prd-parser.js                 (extractPrdContext, extractReqPriorities)
