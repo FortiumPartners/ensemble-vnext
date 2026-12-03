@@ -1,0 +1,102 @@
+{
+  "requirements": [
+    {
+      "id": "O1",
+      "statement": "`ensemble.sunstoneMetrics` exists, boolean, default `false`, in both template settings files; a project scaffolded before it existed gets it from a `setdefault` backfill; an owner's value (true or false) survives `--refresh` and `/rebase-project` unchanged. Must pass: yes.",
+      "source": "TRD Objectives O1 (roadmap item 4 brief and acceptance, 2026-12-02)",
+      "served_by": [
+        "FIX-001",
+        "FIX-002"
+      ]
+    },
+    {
+      "id": "O2",
+      "statement": "One library, `sunstone-mode.js`, is the only reader of the setting; it reads on only when the value is exactly `true`, and off for absent, `false`, any other value, or a missing or malformed settings file (as `artifacts.js` `readPublishSetting` treats `publishArtifacts`). Must pass: not marked.",
+      "source": "TRD Objectives O2 (roadmap item 4 brief)",
+      "served_by": [
+        "FIX-002"
+      ]
+    },
+    {
+      "id": "O3",
+      "statement": "The shared writing helpers exist in that library: project root resolution (`CLAUDE_PROJECT_DIR`, then hook payload `cwd`, then `process.cwd()`, `path.resolve`d); the two self-ignoring `.gitignore` files (`.ensemble/state/.gitignore` and `.ensemble/lifecycle-state/.gitignore`, each exactly `*\\n`); the three write modes (append JSONL line, plain write, atomic write with file mode 0600 and directory mode 0700 where Sunstone passes them); and every helper writes nothing unless the caller's permission (by default the setting) is on. Must pass: yes.",
+      "source": "TRD Objectives O3 (roadmap item 4 brief; Sunstone c9a147fe state-dir.js:25-32, main.ts:81-87, review-run-cli.js:172-196)",
+      "served_by": [
+        "FIX-002"
+      ]
+    },
+    {
+      "id": "O4",
+      "statement": "Sunstone's conformance captures are vendored under `test/fixtures/sunstone/` with a README naming commit c9a147fedb5b1ec25a51e6e3b29930bc99f701ac and each capture recipe, Sunstone's LICENSE and NOTICE beside them, and a repository `NOTICE` carrying the Apache-2.0 attribution for Sunstone Partners. Must pass: not marked.",
+      "source": "TRD Objectives O4 (roadmap item 4 brief; roadmap source spec on Apache-2.0 licence and NOTICE)",
+      "served_by": [
+        "FIX-003",
+        "FIX-004"
+      ]
+    },
+    {
+      "id": "O5",
+      "statement": "A Jest helper compares an output with a fixture in form (key set and order, JSON types, serializer: compact line / JSONL / 2-space indent, trailing newline or none, `toISOString` timestamps, whole-millisecond durations); it accepts every JSON and JSONL fixture compared with itself and rejects a reordered key, a changed indent and a missing trailing newline. Must pass: not marked.",
+      "source": "TRD Objectives O5 (roadmap item 4 acceptance)",
+      "served_by": [
+        "FIX-004"
+      ]
+    },
+    {
+      "id": "O6",
+      "statement": "With the setting absent or false, a full Jest and BATS run leaves no `.ensemble/` directory at the repository root. Must pass: yes.",
+      "source": "TRD Objectives O6 (roadmap item 4 acceptance; out-of-scope fence on writes when ensemble.sunstoneMetrics is off)",
+      "served_by": [
+        "FIX-002"
+      ]
+    }
+  ],
+  "tasks": [
+    {
+      "id": "FIX-001",
+      "description": "Add `\"sunstoneMetrics\": false` to both template settings files and `ensemble.setdefault(\"sunstoneMetrics\", False)` in `stamp_ensemble_version()`; add BATS cases to `scaffold-project.test.sh` (fresh scaffold stamps false; owner's true survives --refresh; deleted key returns false) and `rebase-engine.test.sh` (absent key reads false after rebase; owner's true survives).",
+      "touches": [
+        "packages/core/templates/claude-directory/settings.json",
+        "packages/full/.claude/settings.json",
+        "packages/core/scripts/scaffold-project.sh",
+        "packages/core/scripts/scaffold-project.test.sh",
+        "packages/core/scripts/rebase-engine.test.sh"
+      ]
+    },
+    {
+      "id": "FIX-002",
+      "description": "Write `packages/core/lib/sunstone-mode.js` (setting reader, root resolution, the two gitignore helpers, mkdirp and writeAtomic with modes, CLI `node sunstone-mode.js enabled [--root <dir>]`); symlink `packages/full/lib/sunstone-mode.js`; copy to `.claude/lib/`; Jest tests in `packages/core/lib/sunstone-mode.test.js`. File header carries Sunstone's NOTICE, Apache-2.0, and c9a147fe modification statement.",
+      "touches": [
+        "packages/core/lib/sunstone-mode.js",
+        "packages/core/lib/sunstone-mode.test.js",
+        "packages/full/lib/sunstone-mode.js",
+        ".claude/lib/sunstone-mode.js"
+      ]
+    },
+    {
+      "id": "FIX-003",
+      "description": "Copy `docs/plans/sunstone-metrics/samples/` into `test/fixtures/sunstone/` (renaming SUNSTONE-LICENSE and SUNSTONE-NOTICE to LICENSE and NOTICE); write `test/fixtures/sunstone/README.md` (commit, per-directory contents, capture recipe for each, Apache-2.0 provenance); write the root `NOTICE` attributing Sunstone Partners.",
+      "touches": [
+        "test/fixtures/sunstone/README.md",
+        "test/fixtures/sunstone/LICENSE",
+        "test/fixtures/sunstone/NOTICE",
+        "NOTICE"
+      ]
+    },
+    {
+      "id": "FIX-004",
+      "description": "Write `test/helpers/sunstone-form.js` (exports compareForm and expectSameForm) and `test/helpers/sunstone-form.test.js`, self-accepting every JSON and JSONL fixture under test/fixtures/sunstone/ and rejecting the listed mutations of real fixtures.",
+      "touches": [
+        "test/helpers/sunstone-form.js",
+        "test/helpers/sunstone-form.test.js"
+      ]
+    }
+  ],
+  "open_questions": [
+    "none. The plugin-notice question was resolved by the review: the notice goes in the ported file's own header (see Decision)."
+  ],
+  "could_not_verify": [
+    "That nothing else in the battery writes `.ensemble/`. No code writes there today [ran: no `.ensemble/` at the root]. O6 is proven by running the full Jest and BATS battery after the change and checking `test ! -e .ensemble` at the repository root. That is a run, not a unit test: no unit test can observe what every other suite does.",
+    "That the form helper is loose enough for every later item's real output. The cross-fixture pairs in FIX-004 are the best evidence available before those items exist. A later item that finds it too strict corrects the helper there."
+  ]
+}

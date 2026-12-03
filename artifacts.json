@@ -1,0 +1,9 @@
+{
+  "version": 2,
+  "audit-build": {
+    "path": ".trd-state/sunstone-mode-switch-and-conformance-kit/audit-build-report.md",
+    "url": "",
+    "updated_at": "2026-12-03T07:14:15.370Z",
+    "command": "/audit-build"
+  }
+}
