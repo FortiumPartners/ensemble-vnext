@@ -1,0 +1,110 @@
+{
+ "requirements": [
+  {
+   "id": "O1",
+   "source": "TRD Objectives table, O1 (must pass: yes)",
+   "statement": "A headless /implement-trd over the recorded TRD runs its own pipeline: the phase workflow, the end-of-run review, the audit, and verification (or a recorded not-run).",
+   "served_by": [
+    "FIX-001"
+   ]
+  },
+  {
+   "id": "O2",
+   "source": "TRD Objectives table, O2 (must pass: yes)",
+   "statement": "No command file contains text that Claude Code reads as a request to call an agent (@agent-<name>).",
+   "served_by": [
+    "FIX-001"
+   ]
+  },
+  {
+   "id": "O3",
+   "source": "TRD Objectives table, O3 (must pass: blank)",
+   "statement": "/implement-trd's first action is a script that writes implement.json and prints the run's steps, so a run that skips the pipeline leaves a trace.",
+   "served_by": [
+    "FIX-002"
+   ]
+  },
+  {
+   "id": "O4",
+   "source": "TRD Objectives table, O4 (must pass: blank)",
+   "statement": "A check over a session log flags a /implement-trd session that ended COMMAND COMPLETE without the phase workflow or without writing implement.json; it flags the recorded log.",
+   "served_by": [
+    "FIX-003"
+   ]
+  },
+  {
+   "id": "R-EXP",
+   "source": "TRD Reproduction, Expected",
+   "statement": "The phase loop as one Workflow(implement-phase, ...) call per phase, the end-of-run Skill(code-review), Skill(audit-build ... --chained --defer-close), and Workflow(verify-functional, ...) or a recorded not-run. No per-task agent called directly.",
+   "served_by": [
+    "FIX-001",
+    "FIX-002"
+   ]
+  },
+  {
+   "id": "AC-FIX-001",
+   "source": "TRD Master Task List, FIX-001 acceptance criteria",
+   "statement": "The example in packages/core/commands/implement-trd.md section 3.3 names the agent with no @; .claude/commands/implement-trd.md is byte-identical; a Jest test scans every .md under packages/core/commands, packages/full/commands/plugin-only and packages/skills/*/SKILL.md for @agent- followed by a letter, names file and line on a match, and fails against the file as it is at HEAD.",
+   "served_by": [
+    "FIX-001"
+   ]
+  },
+  {
+   "id": "AC-FIX-002",
+   "source": "TRD Master Task List, FIX-002 acceptance criteria",
+   "statement": "On a fresh feature the CLI writes .trd-state/<feature>/implement.json with version, trd_file, trd_hash, branch, strategy null, phase_cursor 1, checkpoints [] and each parsed task pending with its phase, and prints one JSON object with created, stateFile and steps; with an existing implement.json holding any non-pending task or a checkpoint the file is byte-identical after the call; an all-pending file with no checkpoint is rebuilt from the edited TRD and the current branch, keeping functional_verification; when ensure returns mismatch, failed or refused nothing is written and the outcome is printed; with closed.json nothing is written and closed is true; a stub holding only functional_verification keeps it; records on the ref are restored, not overwritten; a missing or unparseable TRD writes nothing, prints error and exits 0; a path outside the project root is refused; Step 1 of implement-trd.md calls it before 1.1, the command calls it again after Step 1.3 (and after --reset-state), the text in 3.1b and 3.6 that says no implement.json exists on a fresh run is corrected, Step 2 says a file with every task pending and no checkpoint is a fresh run, and Step 1.2 item 3 does not count such a file as in progress; with no --trd (argument omitted) it prints the steps and writes nothing.",
+   "served_by": [
+    "FIX-002"
+   ]
+  },
+  {
+   "id": "AC-FIX-003",
+   "source": "TRD Master Task List, FIX-003 acceptance criteria",
+   "statement": "node test/smoke/check-implement-pipeline.js <log.jsonl> exits 1 on the trimmed recorded log, naming the missing phase workflow, the missing implement.json write and the direct agent-implementer call; exits 0 on a synthetic log holding both; exits 0 with applies: false when the log does not end COMMAND COMPLETE: /implement-trd; a cat of implement.json is not a write, an implement-start.js call is, and tool calls inside a subagent are ignored; the smoke scenario asserts exit 0.",
+   "served_by": [
+    "FIX-003"
+   ]
+  }
+ ],
+ "tasks": [
+  {
+   "id": "FIX-001",
+   "description": "Remove the agent-request text (@agent-implementer) from the implement-trd command example and guard all command and skill prompts against @agent- with a Jest test. Serves O1, O2. Depends on: none.",
+   "touches": [
+    "packages/core/commands/implement-trd.md",
+    ".claude/commands/implement-trd.md",
+    "packages/core/commands/agent-mention-prose.test.js"
+   ]
+  },
+  {
+   "id": "FIX-002",
+   "description": "Add implement-start.js and make it the first action of Step 1 of implement-trd.md (node .claude/lib/implement-start.js --trd <path>), writing implement.json for fresh features, rebuilding all-pending stubs, and never failing the run. Serves O3. Depends on: FIX-001.",
+   "touches": [
+    "packages/core/lib/implement-start.js",
+    "packages/core/lib/implement-start.test.js",
+    ".claude/lib/implement-start.js",
+    "packages/full/lib/implement-start.js",
+    "packages/core/commands/implement-trd.md",
+    ".claude/commands/implement-trd.md"
+   ]
+  },
+  {
+   "id": "FIX-003",
+   "description": "Add the session-log check test/smoke/check-implement-pipeline.js, its Jest test, its recorded trimmed fixture, and the implement-one-task smoke scenario hook-up. Serves O4. Depends on: FIX-001.",
+   "touches": [
+    "test/smoke/check-implement-pipeline.js",
+    "test/smoke/check-implement-pipeline.test.js",
+    "test/fixtures/implement-trd-skipped-pipeline.jsonl",
+    "test/smoke/scenarios/implement-one-task.sh"
+   ]
+  }
+ ],
+ "open_questions": [
+  "Open Questions section (TRD line 67-69, heading '## Open Questions'): single row, verbatim: 'None.'"
+ ],
+ "could_not_verify": [
+  "Could Not Verify section (TRD heading '## Could Not Verify', line 102), verbatim row 1: 'The exact rule Claude Code uses to read agent requests; only the `@agent-implementer` form was measured.'",
+  "Could Not Verify section, verbatim row 2: 'Whether interactive runs were affected the same way; only headless runs were tried.'",
+  "Verification Environment section (line 65) also states: 'Cannot be checked there: whether a later Claude Code release reads other `@` forms as agent requests'. Not a Could Not Verify row, recorded here for completeness."
+ ]
+}

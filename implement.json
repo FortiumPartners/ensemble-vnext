@@ -1,7 +1,7 @@
 {
   "version": "4.0.0",
   "trd_file": "docs/TRD/headless-implement-trd-runs-pipeline.md",
-  "trd_hash": "430e84e81bfd1d745728723601add5d0146e2f998063a13cdb62b873fc7273e0",
+  "trd_hash": "5bccadd90614f2697b8d60a16c7cc9cc693c61ffd96962dc7b9f6a09da4b10f6",
   "branch": "feature/15-fix-sunstone-conformance-followups-1",
   "strategy": "bug-fix",
   "phase_cursor": 2,
@@ -67,6 +67,40 @@
       "completed_at": "2026-12-03T20:28:31.662Z",
       "last_advanced": "2026-12-03T20:29:01.040Z",
       "files_deleted": []
+    },
+    "AMEND-001": {
+      "description": "[test-gap] No test checks the start-script text in implement-trd.md: the Step 1.0 call before 1.1, the second call after",
+      "phase": 1,
+      "status": "success",
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [
+        "packages/core/commands/implement-trd-start-prose.test.js"
+      ],
+      "commit": "34de47d1646a950c784e61c3310de9429409fe93",
+      "dispatched_at": "2026-12-03T20:38:31.537Z",
+      "started_at": "2026-12-03T20:38:40.053Z",
+      "completed_at": "2026-12-03T20:39:00.598Z",
+      "last_advanced": "2026-12-03T20:39:30.333Z",
+      "files_deleted": []
+    },
+    "AMEND-002": {
+      "description": "[test-gap] The acceptance criteria state exit codes for the command node test/smoke/check-implement-pipeline.js (1 on th",
+      "phase": 1,
+      "status": "success",
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [
+        "test/smoke/check-implement-pipeline.test.js"
+      ],
+      "commit": "34de47d1646a950c784e61c3310de9429409fe93",
+      "dispatched_at": "2026-12-03T20:38:31.537Z",
+      "started_at": "2026-12-03T20:38:40.911Z",
+      "completed_at": "2026-12-03T20:38:50.554Z",
+      "last_advanced": "2026-12-03T20:39:30.334Z",
+      "files_deleted": []
     }
   },
   "checkpoints": [
@@ -82,6 +116,19 @@
         "reason": "the project reports no coverage figure"
       },
       "timestamp": "2026-12-03T20:31:41.932Z"
+    },
+    {
+      "phase": 1,
+      "commit": "34de47d1646a950c784e61c3310de9429409fe93",
+      "review": {
+        "findings": 0
+      },
+      "coverage": {
+        "unit": null,
+        "integration": null,
+        "reason": "Jest was run without coverage collection"
+      },
+      "timestamp": "2026-12-03T20:39:40.949Z"
     }
   ],
   "functional_verification": {
@@ -118,8 +165,8 @@
     }
   },
   "recovery": {
-    "last_healthy_checkpoint": "ef99d9eab2c22b835051a8a9cfbd49922ff769b8",
-    "last_checkpoint_timestamp": "2026-12-03T20:31:41.932Z",
+    "last_healthy_checkpoint": "34de47d1646a950c784e61c3310de9429409fe93",
+    "last_checkpoint_timestamp": "2026-12-03T20:39:40.949Z",
     "interrupted": false,
     "interrupt_reason": null
   }
