@@ -4,7 +4,7 @@
   "trd_hash": "5211573448330700795214d06b6b25b569cc4bb74a4452283534a68b86f41d2c",
   "branch": "feature/140-optional-beads-tracking",
   "strategy": "tdd",
-  "phase_cursor": 6,
+  "phase_cursor": 7,
   "tasks": {
     "BEADS-P001": {
       "description": "Merge origin/main (at or after 767c59f7) into feature/140-optional-beads-tracking with a merge commit; resolve nothing by dropping this branch's PRD files.",
@@ -162,14 +162,20 @@
     "BEADS-T001": {
       "description": "[LIVE] Headless /plan in a fixtures slot (verification.md \"fixtures\"), twice: once with ensemble.beads: true and once with it false, on the same small change request. Record both written TRDs and the slot settings as evidence under .trd-state/<feature>/evidence/live/BEADS-T001/ and list them in live-manifest.jsonl. Needs no br.",
       "phase": 6,
-      "status": "pending",
-      "cycle_position": "implement",
+      "status": "success",
+      "cycle_position": "complete",
       "current_problem": null,
       "retry_count": 0,
-      "files_changed": [],
+      "files_changed": [
+        ".trd-state/optional-beads-tracking/evidence/live/BEADS-T001/trd-beads-on.md",
+        ".trd-state/optional-beads-tracking/evidence/live/BEADS-T001/trd-beads-off.md",
+        ".trd-state/optional-beads-tracking/evidence/live/BEADS-T001/check.json"
+      ],
       "commit": null,
-      "started_at": null,
-      "completed_at": null
+      "started_at": "2026-12-03T12:48:54.359Z",
+      "completed_at": "2026-12-03T12:51:48.472Z",
+      "dispatched_at": "2026-12-03T12:48:40.614Z",
+      "last_advanced": "2026-12-03T12:54:29.176Z"
     },
     "BEADS-T002": {
       "description": "[LIVE] With br 0.6.0 installed: scaffold a fixtures slot, set ensemble.beads: true, copy in test/fixtures/beads/two-phase-four-task.md, run a headless /implement-trd on it, then run it a second time; save br list --all --limit 0 --json and br show for every bead. From a fresh read-only clone of Sunstone at c9a147fe outside this checkout, run estimate-actual.js --issues-json, trd-cli status, and trd-cli workstream-status --issues-json over the saved list, unchanged. Record every output and the clone's commit under .trd-state/<feature>/evidence/live/BEADS-T002/. Cannot run on a machine without br 0.6.0 and a working Rust toolchain (PRD R3: this machine has neither as of 2026-12-02); defer it until one has them.",
@@ -247,11 +253,24 @@
         "reason": "Jest run without --coverage; no coverage figure reported."
       },
       "timestamp": "2026-12-03T12:48:36.254Z"
+    },
+    {
+      "phase": 6,
+      "commit": "2033c9be50efbd8909a721dff2c5beb47af96341",
+      "review": {
+        "findings": 0
+      },
+      "coverage": {
+        "unit": null,
+        "integration": null,
+        "reason": "phase 6 changed no code; its live task produced evidence only"
+      },
+      "timestamp": "2026-12-03T12:55:08.611Z"
     }
   ],
   "recovery": {
     "last_healthy_checkpoint": "2033c9be50efbd8909a721dff2c5beb47af96341",
-    "last_checkpoint_timestamp": "2026-12-03T12:48:36.254Z",
+    "last_checkpoint_timestamp": "2026-12-03T12:55:08.611Z",
     "interrupted": false,
     "interrupt_reason": null
   },
