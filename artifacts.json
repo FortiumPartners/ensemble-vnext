@@ -17,5 +17,11 @@
     "url": "https://claude.ai/artifact/UoDq5NsSzfqG4GKQGGPAQJ",
     "updated_at": "2026-12-03T10:56:57.243Z",
     "command": "/create-trd"
+  },
+  "audit-trd": {
+    "path": ".trd-state/optional-beads-tracking/audit-trd-report.md",
+    "url": "",
+    "updated_at": "2026-12-03T11:17:23.768Z",
+    "command": "/audit-trd"
   }
 }
