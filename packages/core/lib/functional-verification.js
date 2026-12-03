@@ -615,12 +615,20 @@ function trimSlashes(p) {
  * new rig failure. `refresh` is returned only at `refreshCount: 0`, so refresh-once is
  * arithmetic here, not an instruction an agent can exceed (D5).
  *
+ * With a `servedFrom` fact, a running build that is not a prefix of HEAD still `matches` when
+ * `identity.ancestry` shows (exit 0) that HEAD is contained in it, and a listener in that checkout
+ * reads `declared-checkout` instead of `other-checkout`. Ancestry is ignored without `servedFrom`,
+ * when a known listener sits in a checkout that is neither this one nor `servedFrom` (the declaration
+ * is contradicted), and for tokens not extracted from the identity output. A missing ancestry fact is never a flag.
+ *
  * @param {{
  *   head: string, checkout: string,
  *   facts: Array<{
  *     environment: string, refreshable: boolean,
  *     reach: {ok: boolean|null, detail: string},
- *     identity: {command: string, output: string|null, exitCode: number|null},
+ *     servedFrom?: string,   // optional owner-declared checkout the environment is served from ("" or absent = none)
+ *     identity: {command: string, output: string|null, exitCode: number|null,
+ *                ancestry?: Array<{token: string, exitCode: number|null}>},  // `git -C <servedFrom> merge-base --is-ancestor <head> <token>`; read only with servedFrom
  *     holderCheck: 'ran'|'unavailable'|'not-applicable',
  *     listeners: Array<{port: number, pid: number|null, toplevel: string|null}>,
  *   }>,
@@ -658,6 +666,17 @@ function decideSetup(input) {
     if (typeof f.refreshable !== 'boolean') throw new TypeError(`decideSetup: ${at}.refreshable is required and must be a boolean (D5)`);
     if (f.reach === null || typeof f.reach !== 'object') throw new TypeError(`decideSetup: ${at}.reach is required and must be an object`);
     if (f.identity === null || typeof f.identity !== 'object') throw new TypeError(`decideSetup: ${at}.identity is required and must be an object`);
+    if (f.servedFrom !== undefined && typeof f.servedFrom !== 'string') {
+      throw new TypeError(`decideSetup: ${at}.servedFrom must be a string when present ("" means none)`);
+    }
+    if (f.identity.ancestry !== undefined) {
+      const okAncestry = Array.isArray(f.identity.ancestry) && f.identity.ancestry.every((a) =>
+        a !== null && typeof a === 'object' && typeof a.token === 'string' &&
+        (a.exitCode === null || typeof a.exitCode === 'number'));
+      if (!okAncestry) {
+        throw new TypeError(`decideSetup: ${at}.identity.ancestry must be an array of {token: string, exitCode: number|null} when present`);
+      }
+    }
     if (!['ran', 'unavailable', 'not-applicable'].includes(f.holderCheck)) {
       throw new TypeError(`decideSetup: ${at}.holderCheck is required and must be 'ran', 'unavailable' or 'not-applicable'`);
     }
@@ -706,6 +725,17 @@ function decideSetup(input) {
       addFlag(env, `no way to test whether ${env} is reachable`);
     }
 
+    // Which listeners sit in a checkout that is neither this one nor the declared serving one.
+    // Computed once: the build rule below reads it as "the declaration is contradicted", the
+    // holder rule reads it as the problem list, so the two cannot disagree.
+    const here = trimSlashes(checkout);
+    const served = trimSlashes(f.servedFrom ?? '');
+    const holderRan = f.holderCheck !== 'not-applicable' && f.holderCheck !== 'unavailable';
+    const known = holderRan ? f.listeners.filter((l) => typeof l.toplevel === 'string' && l.toplevel !== '') : [];
+    const inDeclared = (l) => served !== '' && trimSlashes(l.toplevel) === served && trimSlashes(l.toplevel) !== here;
+    const others = known.filter((l) => trimSlashes(l.toplevel) !== here && !inDeclared(l));
+    const declaredServed = served !== '' && others.length === 0;
+
     // build identity (D8)
     let build = 'unknown';
     const { command, output, exitCode } = f.identity;
@@ -718,10 +748,22 @@ function decideSetup(input) {
       const headLower = head.toLowerCase();
       const hit = tokens.find((t) => headLower.startsWith(t));
       const wrong = tokens.find((t) => /[a-f]/.test(t));
-      if (hit) build = 'matches';
+      // An agent may copy a `git describe` token with its `g` (`gabc1234`); BUILD_TOKEN drops it,
+      // and no hex token starts with `g`, so dropping it here is unambiguous.
+      const tokenOf = (a) => a.token.trim().toLowerCase().replace(/^g(?=[0-9a-f]{7,40}$)/, '');
+      const ancestry = declaredServed && Array.isArray(f.identity.ancestry)
+        ? f.identity.ancestry.filter((a) => tokens.includes(tokenOf(a)))
+        : [];
+      if (hit || ancestry.some((a) => a.exitCode === 0)) build = 'matches';
       else if (wrong) {
         build = 'differs';
-        addProblem(env, `running build is from ${wrong}, not HEAD ${head7}`, `rebuild or restart ${env} from this checkout`);
+        if (!declaredServed) {
+          addProblem(env, `running build is from ${wrong}, not HEAD ${head7}`, `rebuild or restart ${env} from this checkout`);
+        } else {
+          const entry = ancestry.find((a) => tokenOf(a) === wrong);
+          const why = entry && entry.exitCode === 1 ? `does not contain HEAD ${head7}` : `could not be shown to contain HEAD ${head7}`;
+          addProblem(env, `running build is from ${wrong}, which ${why}`, `deploy the branch to ${served}, then run verification again`);
+        }
       } else {
         addFlag(env, `the build-identity output for ${env} names no commit`);
       }
@@ -735,9 +777,6 @@ function decideSetup(input) {
       addFlag(env, `could not list the processes holding ${env}'s port (lsof unavailable)`);
     } else if (f.listeners.length === 0) holder = 'none';
     else {
-      const here = trimSlashes(checkout);
-      const known = f.listeners.filter((l) => typeof l.toplevel === 'string' && l.toplevel !== '');
-      const others = known.filter((l) => trimSlashes(l.toplevel) !== here);
       if (others.length > 0) {
         holder = 'other-checkout';
         heldElsewhere = true;
@@ -748,7 +787,8 @@ function decideSetup(input) {
             `stop the stack in ${l.toplevel}, or run verification from that checkout`
           );
         }
-      } else if (known.length > 0) holder = 'this-checkout';
+      } else if (known.some(inDeclared)) holder = 'declared-checkout';
+      else if (known.length > 0) holder = 'this-checkout';
       else {
         holder = 'unknown';
         addFlag(env, `the process holding ${env}'s port is not in a git checkout`);

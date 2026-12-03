@@ -2163,6 +2163,16 @@ describe('implement-trd.md verification-preflight surface (VPRE-B005)', () => {
     expect(t).toMatch(/At most one entry is `refreshable`/);
   });
 
+  test('§8.1a step 7: servedFrom is copied never inferred, "" when unwritten, non-absolute passed as ""', () => {
+    const t = flat(s81a());
+    expect(t).toMatch(/servedFrom: "<the absolute path the owner already wrote as the checkout this environment runs from, or \\"\\">"/);
+    expect(t).toMatch(/copied, never inferred/);
+    expect(t).toMatch(/`""` when the owner wrote none/);
+    expect(t).toMatch(/not absolute \(`~\/…`, relative\) is not expanded: pass `""`/);
+    expect(t).toMatch(/Step 9's ISSUES names the path/);
+    expect(t).toMatch(/its serving checkout \(or "none declared" when `""`\)/);
+  });
+
   test('§8.3 passes setupTargets and §8.4 carries setup', () => {
     expect(src()).toMatch(/\n\s+setupTargets,\s+\/\/ §8\.1a step 7/);
     const s84 = src().split('### 8.4 Render the outcome')[1].split('### 8.5')[0];

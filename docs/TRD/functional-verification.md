@@ -545,6 +545,7 @@ interface SetupTarget {   // NEW (verification-preflight D7). One environment th
   url: string;            //   §1's "URL / how to reach it" cell; "" when it names no URL
   ports: number[];        //   localhost ports (from url, and per-instance ports §1a/notes state); [] = remote
   identity: string;       //   owner-stated command printing the running build's commit; "" = none
+  servedFrom?: string;    //   owner-stated absolute path of the checkout it runs from; "" or absent = none
   refreshable: boolean;   //   true only for the environment `refreshCommand` was chosen for (D5)
   criteria: string[];     //   criterion ids resolved to this environment at §8.1a
 }

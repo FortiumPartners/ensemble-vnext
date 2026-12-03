@@ -2155,15 +2155,22 @@ no environment; every "exercisable" criterion resolves to exactly one.
    { environment: "<name>", url: "<its address, or \"\">", ports: [<localhost ports it
      declares, integers; [] for a remote environment>], identity: "<the command the owner
      already stated that prints the commit the running build was made from, or \"\">",
+     servedFrom: "<the absolute path the owner already wrote as the checkout this environment
+     runs from, or \"\">",
      refreshable: <true only for the environment step 4 took refreshCommand from, and only
      when that string is non-empty>, criteria: ["<ids of its exercisable criteria>"] }
    ```
 
    `identity` is copied from what the owner wrote, never invented or inferred from the stack
-   (D8). At most one entry is `refreshable`, because `refreshCommand` is one string for the
+   (D8). `servedFrom` is resolved from the owner's own text in the same order and under the
+   same rule: copied, never inferred (not from the working directory, a listener or the repo
+   layout); `""` when the owner wrote none, and the check then behaves exactly as before. A
+   path the owner wrote that is not absolute (`~/…`, relative) is not expanded: pass `""`, since
+   the workflow rejects a relative `servedFrom` before any agent runs, and Step 9's ISSUES names
+   the path and asks the owner to write it in full (under `/verify-build`, its readout's ISSUES does). At most one entry is `refreshable`, because `refreshCommand` is one string for the
    whole run (D5). With no exercisable criteria, `setupTargets` is `[]` and the loop runs no
    setup check, exactly as before. **State what was READ**, the same habit as step 5: for each
-   target, its url, its ports, its identity method (or "none declared" when `""`) and whether
+   target, its url, its ports, its identity method (or "none declared" when `""`), its serving checkout (or "none declared" when `""`) and whether
    the loop can refresh it (or "none declared" when it cannot). Step 9's DECISIONS carries
    that line.
 

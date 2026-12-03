@@ -504,6 +504,9 @@ const SETUP_TARGETS = (() => {
     if (typeof t.identity !== 'string') {
       throw new Error(`verify-functional: ${at} (${JSON.stringify(t.environment)}) needs a string identity ("" when no build-identity command is declared)`)
     }
+    if (t.servedFrom !== undefined && t.servedFrom !== null && (typeof t.servedFrom !== 'string' || (t.servedFrom !== '' && (!t.servedFrom.startsWith('/') || t.servedFrom.replace(/\/+$/, '') === '')))) {
+      throw new Error(`verify-functional: ${at} (${JSON.stringify(t.environment)}) needs servedFrom to be an absolute path string ("" or absent when no serving checkout is declared)`)
+    }
     if (!Array.isArray(t.ports) || t.ports.some((p) => !Number.isInteger(p))) {
       throw new Error(`verify-functional: ${at} (${JSON.stringify(t.environment)}) needs a ports array of integers ([] for a remote environment)`)
     }
@@ -1323,7 +1326,7 @@ function buildSetupPrompt(iteration, stage, targets, debugRefresh, firstResult) 
   const refreshing = stage === 'setup-refresh'
   const rechecking = stage === 'setup-recheck'
   const payloadFile = `${STATE_DIR}/setup-decide-${iteration}${refreshing ? '-refresh' : rechecking ? '-recheck' : ''}.json`
-  const targetsJson = JSON.stringify(targets.map((t) => ({ environment: t.environment, url: t.url, ports: t.ports, identity: t.identity, refreshable: t.refreshable })))
+  const targetsJson = JSON.stringify(targets.map((t) => ({ environment: t.environment, url: t.url, ports: t.ports, identity: t.identity, servedFrom: t.servedFrom || '', refreshable: t.refreshable })))
   const refreshInstruction = refreshing
     ? `The first check found problems that a refresh may repair: ${JSON.stringify(firstResult.problems)}. ` +
       `Run the declared fast refresh EXACTLY ONCE, from this checkout, and record its exit code:\n  ${REFRESH_COMMAND}\n` +
@@ -1351,7 +1354,9 @@ function buildSetupPrompt(iteration, stage, targets, debugRefresh, firstResult) 
     `2. For EACH target, gather one facts entry: {"environment": <name>, "refreshable": <copied ` +
     `unchanged from the target>, "reach": {"ok": true|false|null, "detail": "<one line>"}, ` +
     `"identity": {"command": <the target's identity command, "" if none>, "output": <its stdout, or ` +
-    `null when it was not run or failed>, "exitCode": <number, or null when not run>}, ` +
+    `null when it was not run or failed>, "exitCode": <number, or null when not run>, ` +
+    `"ancestry": [ {"token": <string>, "exitCode": <number|null>} ] (see the identity step; [] otherwise)}, ` +
+    `"servedFrom": <copied unchanged from the target, "" if none>, ` +
     `"holderCheck": "ran"|"unavailable"|"not-applicable", "listeners": [ {"port": <number>, ` +
     `"pid": <number|null>, "toplevel": <string|null>} ]}.\n` +
     `   - reach: probe the target's url with a cold-start tolerant probe: first send one warm-up request ` +
@@ -1363,7 +1368,13 @@ function buildSetupPrompt(iteration, stage, targets, debugRefresh, firstResult) 
     `ok is true when something answers, false only when nothing answered after that, null when the target names no url or ` +
     `there is no way to test it.\n` +
     `   - identity: when the target's identity command is not "", run it exactly as given and record ` +
-    `its stdout and exit code; do not invent a method when none is declared.\n` +
+    `its stdout and exit code; do not invent a method when none is declared. ` +
+    `When the target's "servedFrom" is not "" and the identity command ran, ALSO, for each distinct token of 7 to 40 ` +
+    `lowercase hexadecimal characters in that output (a \`git describe\` suffix counts without its "g": ` +
+    `\`v1.2-3-gabc1234\` gives \`abc1234\`), run \`git -C <servedFrom> merge-base --is-ancestor <head> <token>\` and ` +
+    `record {"token": <the token>, "exitCode": <its exit code, or null if it could not be run>} in "identity.ancestry". ` +
+    `Record the raw exit codes only and judge nothing; run nothing else in that checkout (no fetch, deploy or restart). ` +
+    `Copy the target's "servedFrom" into the fact entry.\n` +
     `   - listeners: for each port of the target run \`lsof -nP -iTCP:<port> -sTCP:LISTEN\`. For each ` +
     `listening process read its working directory and run \`git -C <cwd> rev-parse --show-toplevel\`; ` +
     `"toplevel" is that path, or null when the directory is not in a git checkout. "holderCheck" is ` +
