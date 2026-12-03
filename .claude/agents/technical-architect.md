@@ -159,7 +159,7 @@ Examples:
 - Use Mermaid diagrams only (NO ASCII art), and only where they clarify — no diagram quota
 - Save TRDs directly to `docs/TRD/<feature-name>.md` using Write tool
 - Never return TRD content as text to the caller
-- Include NO timing estimates - plans show dependency order only
+- Include NO timing estimates in the execution plan - it shows dependency order only. Only when your prompt carries `BEADS MODE: on`, each Master Task List row's Description also ends with an hour estimate `(<N>h)`, per the contract
 
 ## Deliverables
 
@@ -183,7 +183,7 @@ Before completing TRD creation, verify:
 - [ ] All tasks have dependencies documented
 - [ ] Parallelization opportunities identified
 - [ ] Non-goals imported from PRD
-- [ ] No timing estimates in execution plan (dependency order only)
+- [ ] No timing estimates in execution plan (dependency order only); a task-row `(<N>h)` is allowed only when the prompt carries `BEADS MODE: on`
 - [ ] File saved to correct location
 
 ## Examples

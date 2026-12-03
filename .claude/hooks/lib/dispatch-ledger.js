@@ -88,16 +88,16 @@ const MAX_LINE_BYTES = 2048;
 const MAX_LEDGER_BYTES = 1024 * 1024;
 
 /**
- * Resolve the ledger path for a project root.
+ * The directory `.trd-state/current.json`'s `trd` names, `<root>/.trd-state/<feature>`, or null
+ * when current.json is absent, unreadable, all-null or names an unusable value.
  *
- * Mirrors precompact.js's convention: per-feature when `.trd-state/current.json`
- * names a TRD, and a shared fallback when it does not — subagent dispatches are
- * worth recording even outside an active feature (that is when an orchestrator
- * is most likely to be running ad-hoc fan-out).
+ * The one place the feature-name rule lives: basename of `trd`, `.md` stripped, and anything
+ * that is not a plain name rejected. Callers that need "the shared fallback" (the ledger) or
+ * "no feature, so skip" (the beads mirror) decide that themselves; `dirname(ledgerPath())` is
+ * NOT a substitute, since in the shared case it is `.trd-state/` itself.
  */
-function ledgerPath(projectRoot) {
+function featureDir(projectRoot) {
   const stateDir = path.join(projectRoot, '.trd-state');
-  let feature = null;
   try {
     const current = JSON.parse(
       fs.readFileSync(path.join(stateDir, 'current.json'), 'utf-8')
@@ -109,15 +109,52 @@ function ledgerPath(projectRoot) {
       // user/command-authored and must not be able to steer a write out of
       // .trd-state/ via "../" or an absolute path.
       if (base && base !== '.' && base !== '..' && !base.includes('/') && !base.includes('\\')) {
-        feature = base;
+        return path.join(stateDir, base);
       }
     }
   } catch {
-    // absent or unreadable current.json → shared ledger
+    // absent or unreadable current.json → no feature
   }
-  return feature
-    ? path.join(stateDir, feature, 'dispatch.jsonl')
-    : path.join(stateDir, '_dispatch.jsonl');
+  return null;
+}
+
+const MAX_META_BYTES = 4096;
+
+/** The subagent's .meta.json `description` (the workflow label), or null.
+ *  The path comes from a payload, so: only a .jsonl sibling, and a capped read.
+ *  Never throws. */
+function labelFromMeta(transcriptPath) {
+  try {
+    if (typeof transcriptPath !== 'string' || !transcriptPath.endsWith('.jsonl')) return null;
+    const metaPath = transcriptPath.slice(0, -'.jsonl'.length) + '.meta.json';
+    const fd = fs.openSync(metaPath, 'r');
+    try {
+      const buf = Buffer.alloc(MAX_META_BYTES + 1);
+      const n = fs.readSync(fd, buf, 0, buf.length, 0);
+      if (n > MAX_META_BYTES) return null;
+      const d = JSON.parse(buf.toString('utf8', 0, n)).description;
+      return typeof d === 'string' && d ? d.slice(0, 200) : null;
+    } finally {
+      fs.closeSync(fd);
+    }
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Resolve the ledger path for a project root.
+ *
+ * Mirrors precompact.js's convention: per-feature when `.trd-state/current.json`
+ * names a TRD, and a shared fallback when it does not — subagent dispatches are
+ * worth recording even outside an active feature (that is when an orchestrator
+ * is most likely to be running ad-hoc fan-out).
+ */
+function ledgerPath(projectRoot) {
+  const dir = featureDir(projectRoot);
+  return dir
+    ? path.join(dir, 'dispatch.jsonl')
+    : path.join(projectRoot, '.trd-state', '_dispatch.jsonl');
 }
 
 function rotateIfLarge(file) {
@@ -292,6 +329,8 @@ function taskTimes(projectRoot, taskId, opts) {
 
 module.exports = {
   taskTimes,
+  featureDir,
+  labelFromMeta,
   ledgerPath,
   appendEvent,
   readRows,

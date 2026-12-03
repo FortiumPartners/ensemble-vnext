@@ -1,0 +1,1 @@
+../../core/hooks/beads-lifecycle.js

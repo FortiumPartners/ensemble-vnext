@@ -26,6 +26,11 @@ span_end lines, run-id charset) of packages/development/lib/run-trace.js, and
 packages/core/hooks/lib/command-log.js starts it when a command run closes; spans are built
 after the fact from measured records rather than opened and closed live.
 
+Also ported: the scaffold-plan form (title prefixes, title clamp, References block, task
+description layout, TRD title and summary readers) in packages/core/lib/beads-plan.js, from
+Sunstone's packages/development/lib/scaffold-planner.js, bead-refs.js, trd-parser.js and
+estimate-actual.js (the hour-estimate pattern).
+
 Code ported from Sunstone's evals (test/evals/framework/sunstone/hash.js, results.js,
 compare.js, arms.js, limits.js, coverage.js and suite.js, and test/evals/framework/sunstone-evals.js)
 carries its own Apache-2.0 header naming the Sunstone files it follows. Unchanged copies of

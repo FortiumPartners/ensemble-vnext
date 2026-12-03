@@ -1802,6 +1802,9 @@ ensemble.setdefault("verificationRunLimit", 2)
 # Sunstone-form output switch: shipped default False (off). setdefault, never
 # assignment: an owner who turned it on (True) keeps it across every refresh.
 ensemble.setdefault("sunstoneMetrics", False)
+# Beads tracking switch: shipped default False (off). setdefault, never
+# assignment: an owner who turned it on (True) keeps it across every refresh.
+ensemble.setdefault("beads", False)
 data["ensemble"] = ensemble
 
 # The one env key this touches, and only when absent. The Stop-hook judge was

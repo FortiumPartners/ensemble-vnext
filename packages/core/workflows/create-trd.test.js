@@ -637,3 +637,20 @@ describe('create-trd design input (DSGN-B011)', () => {
     expect(call(agent, 'author:technical-architect').prompt).not.toContain('DESIGN SOURCE');
   });
 });
+
+describe('create-trd beads mode (BEADS-B005, D18)', () => {
+  const author = async (extra) => {
+    const { agent } = await run({}, baseArgs(extra));
+    return call(agent, 'author:technical-architect').prompt;
+  };
+
+  it('adds BEADS MODE: on to the author prompt only for beads === true', async () => {
+    expect(await author({ beads: true })).toContain('BEADS MODE: on');
+  });
+
+  it('leaves the prompt unchanged when beads is absent, false or not a boolean true', async () => {
+    expect(await author()).not.toContain('BEADS MODE');
+    expect(await author({ beads: false })).not.toContain('BEADS MODE');
+    expect(await author({ beads: 'true' })).not.toContain('BEADS MODE');
+  });
+});

@@ -37,7 +37,6 @@
 
 'use strict';
 
-const fs = require('fs');
 const { resolveProjectRoot } = require('./lib/resolve-project-root');
 const ledger = require('./lib/dispatch-ledger');
 
@@ -56,30 +55,6 @@ function debug(msg) {
 
 function emit() {
   process.stdout.write(JSON.stringify({ continue: true }) + '\n');
-}
-
-const MAX_META_BYTES = 4096;
-
-/** The subagent's .meta.json `description` (the workflow label), or null.
- *  The path comes from a payload, so: only a .jsonl sibling, and a capped read.
- *  Never throws. */
-function labelFromMeta(transcriptPath) {
-  try {
-    if (typeof transcriptPath !== 'string' || !transcriptPath.endsWith('.jsonl')) return null;
-    const metaPath = transcriptPath.slice(0, -'.jsonl'.length) + '.meta.json';
-    const fd = fs.openSync(metaPath, 'r');
-    try {
-      const buf = Buffer.alloc(MAX_META_BYTES + 1);
-      const n = fs.readSync(fd, buf, 0, buf.length, 0);
-      if (n > MAX_META_BYTES) return null;
-      const d = JSON.parse(buf.toString('utf8', 0, n)).description;
-      return typeof d === 'string' && d ? d.slice(0, 200) : null;
-    } finally {
-      fs.closeSync(fd);
-    }
-  } catch {
-    return null;
-  }
 }
 
 /** Hook entry point. Returns the row written (or null) for testability. */
@@ -129,7 +104,7 @@ function main(hookData) {
   const labelled = hookData.label || hookData.agent_name || hookData.name || hookData.description;
   if (labelled) fields.label = String(labelled).slice(0, 200);
   else if (kind === 'stop') {
-    const fromMeta = labelFromMeta(hookData.agent_transcript_path);
+    const fromMeta = ledger.labelFromMeta(hookData.agent_transcript_path);
     if (fromMeta) fields.label = fromMeta;
   }
 
