@@ -1826,3 +1826,11 @@ Reuse them; do not delete and recreate them. To pick up framework changes, re-ru
 - [ran] `bats <dir>` over a directory prints `1..0` (no `.bats` files); pass files explicitly: `bats $(find packages/core -name '*.test.sh') test/integration/tests/*.test.sh` (about 570 ok, 2 pre-existing `generate --check` failures, none start a claude session).
 - [ran] The `sunstoneMetrics` rebase check runs without a model session: `scaffold-project.sh --rebase --plugin-dir <abs packages/full> <git-init project>` after a commit; absent key comes back `false`, owner `true` survives.
 - [ran] `timeout` is not installed on this macOS host; run long Jest (`npx jest`, about 3-4 min, 18 pre-existing failing suites) in the foreground with the tool timeout instead.
+
+## Exercising usage telemetry (usage-telemetry.js, router.py, usage-stats.js)
+
+- [ran] Bash here is zsh: an unquoted `$args` is not word-split, so a differential loop over argument strings must run under `bash -c`; under zsh every case silently becomes "Unknown argument" with identical output on both sides.
+- [ran] `scaffold-project.sh --plugin-dir` needs an ABSOLUTE plugin path; a relative one copies 0 files. A scaffolded scratch project (router.py, usage-telemetry.js, lib/sunstone-mode.js, 26 commands) lets `router.py` be piped `{prompt,cwd,session_id}` with no model session.
+- [ran] Unset CLAUDE_PROJECT_DIR and ENSEMBLE_TELEMETRY before running the hook; the reference record.js and the hook both honour them ahead of payload.cwd.
+- [ran] A usage-stats inventory differential needs two repo layouts with the same names: Sunstone's (`packages/*/commands/*.yaml`, `skills/**/SKILL.md`) for the reference, this project's (`packages/core/commands/*.md`, `packages/full/agents-lib/*.md`, `packages/skills/framework-skills.txt`) for usage-stats.js.
+- [ran] `generate-hooks-artifacts.sh --check` exits 0 on the committed tree; `.trd-state/` is gitignored so evidence there leaves `git status --porcelain` empty.
