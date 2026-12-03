@@ -56,6 +56,7 @@ survives. What it does is in §6.4.
 | `dispatch-ledger.js` | SubagentStart (1) | command | 5 s | no | `current.json` | a `start` row in `.trd-state/<feature>/dispatch.jsonl` | nothing |
 | `status.js` | SubagentStop (1) | command | 5 s | no | every `.trd-state/*/implement.json` | those files: `session_id` cleared, `cycle_position` advanced one step | nothing |
 | `dispatch-ledger.js` | SubagentStop (3) | command | 5 s | no | `current.json` | a `stop` row in `dispatch.jsonl` | nothing |
+| `beads-lifecycle.js` | SubagentStop (4) | command | 5 s | no | `ensemble.beads` in `.claude/settings.json`, the agent's `.meta.json` label, `<feature>/beads.json` | `br close` then `br sync --flush-only` for a `task:<ID>` label; a failed call is one line in `<feature>/beads-log.jsonl`; nothing at all when `ensemble.beads` is not `true` (§10c) | nothing |
 | `discipline-stop` | Stop (1) | **prompt**, `claude-sonnet-5` | 60 s | **yes** | the Stop payload and the conversation, including every `ENSEMBLE_COMMAND` line | nothing | on a block, the reason, which the session must answer |
 | `notify.sh` | Stop (4) | command | 60 s (your command: 30 s) | no | `$NOTIFY_ON_STOP`, the payload | whatever your command does | nothing |
 | `session-context.js` | SessionStart (1) | command | 5 s | no | `current.json`, the state file it names, `<feature>/closed.json` | `export CLAUDE_SESSION_ID=…` into `$CLAUDE_ENV_FILE` | the in-flight feature brief |
@@ -525,6 +526,25 @@ directory is created.
 repository ships that was never used. It is a port of Sunstone's `ensemble-stats.js`. The vendored
 Sunstone references the tests compare against are in
 `test/fixtures/sunstone/reference/telemetry/` (see that fixtures README).
+
+## 10c. Beads mirror (`beads-lifecycle.js`)
+
+`ensemble.beads` in `.claude/settings.json` (default `false`) turns on an optional mirror of a TRD
+into the `br` (beads_rust) issue tracker. **Install the tool first:**
+`cargo install beads_rust --version 0.6.0 --locked`. With the setting anything but a literal
+`true`, `beads-lifecycle.js` exits before reading anything else and prints
+`{"continue": true}`.
+
+With it on, the hook runs on every `SubagentStop`. It reads the agent's label from the sibling
+`.meta.json` (`labelFromMeta` in `lib/dispatch-ledger.js`, the reader the ledger hook also uses).
+A `task:<ID>` label whose id is in `.trd-state/<feature>/beads.json` runs `br close <bead> --json`
+then `br sync --flush-only --json`; a `gate:` label, no label or an unknown task spawns nothing.
+Each `br` call has its own timeout (2.5 s and 1.5 s) so the pair stays under the 5 s manifest
+timeout. The hook cannot tell whether the task succeeded, so it closes every task agent's bead and
+`beads.js settle` (run by `/implement-trd` after each phase) reopens the ones `implement.json`
+records as not done. A failure is appended to `beads-log.jsonl`, never raised; the hook always
+exits 0. The other lifecycle verbs of `.claude/lib/beads.js` are `claim`, `settle`, `phase` and
+`close-epic`.
 
 ---
 

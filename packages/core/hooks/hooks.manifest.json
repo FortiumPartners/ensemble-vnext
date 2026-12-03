@@ -63,6 +63,16 @@
       "description": "Records subagent completion to the dispatch ledger. `order` reflects registration order only — Claude Code runs the hooks matched on one event in parallel, so this is not guaranteed to run after status.js."
     },
     {
+      "file": "beads-lifecycle.js",
+      "event": "SubagentStop",
+      "matcher": "",
+      "order": 4,
+      "timeout": 5,
+      "registration": "command",
+      "shippable": true,
+      "description": "Closes a task's bead (`br close`, then `br sync --flush-only`) when its agent returns; does nothing unless `ensemble.beads` is true in `.claude/settings.json`, and needs `br` installed with `cargo install beads_rust --version 0.6.0 --locked`."
+    },
+    {
       "file": "discipline-stop.js",
       "event": "Stop",
       "matcher": "",

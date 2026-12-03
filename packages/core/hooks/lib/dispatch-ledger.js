@@ -118,6 +118,30 @@ function featureDir(projectRoot) {
   return null;
 }
 
+const MAX_META_BYTES = 4096;
+
+/** The subagent's .meta.json `description` (the workflow label), or null.
+ *  The path comes from a payload, so: only a .jsonl sibling, and a capped read.
+ *  Never throws. */
+function labelFromMeta(transcriptPath) {
+  try {
+    if (typeof transcriptPath !== 'string' || !transcriptPath.endsWith('.jsonl')) return null;
+    const metaPath = transcriptPath.slice(0, -'.jsonl'.length) + '.meta.json';
+    const fd = fs.openSync(metaPath, 'r');
+    try {
+      const buf = Buffer.alloc(MAX_META_BYTES + 1);
+      const n = fs.readSync(fd, buf, 0, buf.length, 0);
+      if (n > MAX_META_BYTES) return null;
+      const d = JSON.parse(buf.toString('utf8', 0, n)).description;
+      return typeof d === 'string' && d ? d.slice(0, 200) : null;
+    } finally {
+      fs.closeSync(fd);
+    }
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Resolve the ledger path for a project root.
  *
@@ -306,6 +330,7 @@ function taskTimes(projectRoot, taskId, opts) {
 module.exports = {
   taskTimes,
   featureDir,
+  labelFromMeta,
   ledgerPath,
   appendEvent,
   readRows,

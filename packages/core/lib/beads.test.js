@@ -26,44 +26,7 @@ const FEATURE = 'two-phase-four-task';
 const STATE_DIR = `.trd-state/${FEATURE}`;
 const SLUG = 'two-phase-four-task';
 
-const STUB = `#!/usr/bin/env node
-const fs = require('fs');
-const path = require('path');
-const dir = process.env.BR_STUB_DIR;
-const argv = process.argv.slice(2);
-fs.appendFileSync(path.join(dir, 'argv.jsonl'), JSON.stringify(argv) + '\\n');
-const storeFile = path.join(dir, 'store.json');
-const store = fs.existsSync(storeFile) ? JSON.parse(fs.readFileSync(storeFile, 'utf8')) : { next: 1, beads: [], edges: [], comments: [] };
-const save = () => fs.writeFileSync(storeFile, JSON.stringify(store));
-const out = (v) => { process.stdout.write(JSON.stringify(v) + '\\n'); process.exit(0); };
-const fail = (m) => { process.stderr.write(m + '\\n'); process.exit(1); };
-const flag = (n) => { const i = argv.indexOf(n); return i >= 0 ? argv[i + 1] : undefined; };
-const find = (id) => store.beads.find((b) => b.id === id);
-const [cmd, sub] = argv;
-if (cmd === '--version') { process.stdout.write('br ' + (process.env.BR_STUB_VERSION || '0.6.0') + '\\n'); process.exit(0); }
-if (cmd === 'init') { fs.mkdirSync(path.join(process.cwd(), '.beads'), { recursive: true }); out({ ok: true }); }
-if (cmd === 'list') out(store.beads);
-if (cmd === 'create') {
-  const title = flag('--title');
-  if (process.env.BR_STUB_FAIL_CREATE && title.includes(process.env.BR_STUB_FAIL_CREATE)) fail('simulated create failure');
-  const bead = { id: 'bd-' + store.next++, title, type: flag('--type'), status: 'open', labels: [] };
-  store.beads.push(bead); save(); out(bead);
-}
-if (cmd === 'dep' && sub === 'add') {
-  const [blocked, blocker] = [argv[2], argv[3]];
-  if (store.edges.some((e) => e[0] === blocked && e[1] === blocker)) fail('dependency already exists');
-  store.edges.push([blocked, blocker]); save(); out({ ok: true });
-}
-if (cmd === 'label' && sub === 'add') { find(argv[2]).labels.push(flag('-l')); save(); out({ ok: true }); }
-if (cmd === 'comments' && sub === 'add') { store.comments.push([argv[2], argv[3]]); save(); out({ ok: true }); }
-if (cmd === 'close') {
-  const open = store.edges.filter((e) => e[0] === argv[1]).map((e) => find(e[1])).filter((b) => b && b.status !== 'closed');
-  if (open.length) fail('cannot close ' + argv[1] + ': blocked by ' + open.map((b) => b.id).join(','));
-  find(argv[1]).status = 'closed'; save(); out({ ok: true });
-}
-if (cmd === 'sync') out({ ok: true });
-fail('stub: unhandled ' + argv.join(' '));
-`;
+const { STUB } = require('../../../test/helpers/br-stub');
 
 let root;
 let binDir;
@@ -155,6 +118,10 @@ describe('mode off: every verb prints {"enabled":false} and spawns nothing', () 
     expect(cli(['enabled'])).toEqual({ enabled: false });
     expect(scaffold()).toEqual({ enabled: false });
     expect(cli(['failures', '--since', '2020-01-01T00:00:00.000Z'])).toEqual({ enabled: false });
+    expect(cli(['claim', '--task', 'FX-B001'])).toEqual({ enabled: false });
+    expect(cli(['settle', '--phase', '1', '--state', `${STATE_DIR}/implement.json`])).toEqual({ enabled: false });
+    expect(cli(['phase', '--phase', '1', '--result', 'PASS'])).toEqual({ enabled: false });
+    expect(cli(['close-epic'])).toEqual({ enabled: false });
     expect(calls()).toEqual([]);
   });
 
@@ -547,6 +514,199 @@ describe('id map and feature directory', () => {
     expect(beads.logFile(root)).toBe(path.join(root, STATE_DIR, 'beads-log.jsonl'));
     write('.trd-state/current.json', JSON.stringify({ trd: null }));
     expect(beads.logFile(root)).toBe(path.join(root, '.trd-state', '_beads-log.jsonl'));
+  });
+});
+
+describe('lifecycle verbs (D13-D15, D17)', () => {
+  const STATE_FILE = `${STATE_DIR}/implement.json`;
+  const NOW = '2026-01-01T00:00:00.000Z';
+  const ids = {};
+  const setStatus = (id, status) => {
+    const st = store();
+    st.beads.find((b) => b.id === id).status = status;
+    fs.writeFileSync(path.join(stubDir, 'store.json'), JSON.stringify(st));
+  };
+  const statusOf = (id) => store().beads.find((b) => b.id === id).status;
+  const argvFor = () => calls().slice(calls().findIndex((a) => a[0] === 'sync'));
+
+  function scaffolded() {
+    makeProject();
+    expect(scaffold().ok).toBe(true);
+    const map = readJson(`${STATE_DIR}/beads.json`);
+    Object.assign(ids, { epic: map.epic, p1: map.phases[1], p2: map.phases[2], ...map.tasks });
+    fs.writeFileSync(path.join(stubDir, 'argv.jsonl'), '');
+    return map;
+  }
+  const state = (tasks) => write(STATE_FILE, JSON.stringify({ strategy: 'tdd', tasks, checkpoints: [] }));
+  const lastCalls = () => calls().filter((a) => a[0] !== 'list');
+
+  test('claim sets the task bead in_progress', () => {
+    scaffolded();
+    const out = cli(['claim', '--task', 'FX-B001']);
+    expect(out).toMatchObject({ enabled: true, ok: true, id: ids['FX-B001'] });
+    expect(calls()).toEqual([['update', ids['FX-B001'], '--status', 'in_progress', '--json']]);
+    expect(statusOf(ids['FX-B001'])).toBe('in_progress');
+  });
+
+  test('claim of a task the map does not know spawns nothing', () => {
+    scaffolded();
+    expect(cli(['claim', '--task', 'NOPE']).ok).toBe(false);
+    expect(calls()).toEqual([]);
+  });
+
+  test('claim refused by br is logged and still exits 0', () => {
+    scaffolded();
+    const out = cli(['claim', '--task', 'FX-B001'], { env: { PATH: path.join(root, 'nowhere') } });
+    expect(out.ok).toBe(false);
+    expect(logLines(`${STATE_DIR}/beads-log.jsonl`).some((l) => l.verb === 'claim')).toBe(true);
+  });
+
+  test('settle reopens a task recorded failed and late-closes a success task still open', () => {
+    scaffolded();
+    setStatus(ids['FX-B001'], 'closed'); // the hook closed it, the task then failed
+    state({
+      'FX-B001': { status: 'failed', phase: 1 },
+      'FX-B004': { status: 'success', phase: 2 },
+    });
+    const out = cli(['settle', '--phase', '1,2', '--state', STATE_FILE]);
+    expect(out).toMatchObject({ enabled: true, ok: true, reopened: [ids['FX-B001']], lateCloses: [ids['FX-B004']] });
+    expect(calls().filter((a) => ['update', 'close'].includes(a[0]))).toEqual([
+      ['update', ids['FX-B001'], '--status', 'open', '--json'],
+      ['close', ids['FX-B004'], '--json'],
+    ]);
+    expect(statusOf(ids['FX-B001'])).toBe('open');
+    expect(statusOf(ids['FX-B004'])).toBe('closed');
+    expect(calls().pop()).toEqual(['sync', '--flush-only', '--json']);
+  });
+
+  test('settle leaves a closed success task and a pending task alone', () => {
+    scaffolded();
+    setStatus(ids['FX-B001'], 'closed');
+    state({ 'FX-B001': { status: 'success', phase: 1 }, 'FX-B002': { status: 'pending', phase: 1 } });
+    const out = cli(['settle', '--phase', '1', '--state', STATE_FILE]);
+    expect(out).toMatchObject({ ok: true, reopened: [], lateCloses: [] });
+    expect(lastCalls()).toEqual([]);
+  });
+
+  test('settle --phase 1,2 acts on both phases and closes blockers first', () => {
+    scaffolded();
+    state({
+      'FX-B004': { status: 'success', phase: 2 },
+      'FX-B003': { status: 'success', phase: 2 },
+      'FX-B002': { status: 'success', phase: 1 },
+      'FX-B001': { status: 'success', phase: 1 },
+    });
+    const out = cli(['settle', '--phase', '1,2', '--state', STATE_FILE]);
+    expect(out.ok).toBe(true);
+    expect(out.lateCloses.sort()).toEqual([ids['FX-B001'], ids['FX-B002'], ids['FX-B003'], ids['FX-B004']].sort());
+    expect(out.failures).toBe(0);
+    expect(logLines(`${STATE_DIR}/beads-log.jsonl`)).toEqual([]);
+    // br refused the early attempts on a bead with an open blocker; the settled order is blockers first.
+    expect(out.lateCloses.indexOf(ids['FX-B001'])).toBeLessThan(out.lateCloses.indexOf(ids['FX-B002']));
+    expect(out.lateCloses.indexOf(ids['FX-B002'])).toBeLessThan(out.lateCloses.indexOf(ids['FX-B003']));
+    for (const k of ['FX-B001', 'FX-B002', 'FX-B003', 'FX-B004']) expect(statusOf(ids[k])).toBe('closed');
+  });
+
+  test('settle only acts on the phases it is given', () => {
+    scaffolded();
+    state({ 'FX-B001': { status: 'success', phase: 1 }, 'FX-B004': { status: 'success', phase: 2 } });
+    expect(cli(['settle', '--phase', '2', '--state', STATE_FILE]).lateCloses).toEqual([ids['FX-B004']]);
+  });
+
+  test('settle with an unreadable state or no map spawns nothing', () => {
+    scaffolded();
+    write(STATE_FILE, '{nope');
+    expect(cli(['settle', '--phase', '1', '--state', STATE_FILE])).toMatchObject({ enabled: true, ok: false });
+    expect(calls()).toEqual([]);
+    fs.rmSync(path.join(root, STATE_DIR, 'beads.json'));
+    state({});
+    expect(cli(['settle', '--phase', '1', '--state', STATE_FILE])).toMatchObject({ ok: false });
+    expect(calls()).toEqual([]);
+  });
+
+  test('phase PASS comments the gate line then closes, then syncs once', () => {
+    scaffolded();
+    for (const k of ['FX-B001', 'FX-B002']) setStatus(ids[k], 'closed');
+    const out = cli(['phase', '--phase', '1', '--result', 'PASS', '--coverage', '{"unit":87.5,"integration":null}', '--strategy', 'tdd']);
+    const line = 'Quality gate result: PASS | unit: 87.5% | integration:  | strategy: tdd';
+    expect(out).toMatchObject({ enabled: true, ok: true, line, closed: [ids.p1] });
+    expect(calls()).toEqual([
+      ['comments', 'add', ids.p1, line, '--json'],
+      ['close', ids.p1, '--json'],
+      ['sync', '--flush-only', '--json'],
+    ]);
+  });
+
+  test('phase FAIL comments and does not close', () => {
+    scaffolded();
+    const out = cli(['phase', '--phase', '1', '--result', 'FAIL', '--coverage', '{"unit":null,"integration":null}', '--strategy', 'tdd']);
+    expect(out.closed).toEqual([]);
+    expect(calls().map((a) => a[0])).toEqual(['comments', 'sync']);
+    expect(calls()[0][3]).toBe('Quality gate result: FAIL | unit:  | integration:  | strategy: tdd');
+  });
+
+  test('phase --phase 1,2 gives both beads the same line and closes them in ascending order', () => {
+    scaffolded();
+    for (const k of ['FX-B001', 'FX-B002', 'FX-B003', 'FX-B004']) setStatus(ids[k], 'closed');
+    const out = cli(['phase', '--phase', '2,1', '--result', 'PASS', '--coverage', '{"unit":70,"integration":55}', '--strategy', 'tdd']);
+    expect(out.closed).toEqual([ids.p1, ids.p2]);
+    const seq = calls().map((a) => [a[0], a[1] === 'add' ? a[2] : a[1]]);
+    expect(seq).toEqual([
+      ['comments', ids.p1], ['comments', ids.p2], ['close', ids.p1], ['close', ids.p2], ['sync', '--flush-only'],
+    ]);
+    expect(calls()[0][3]).toBe(calls()[1][3]);
+  });
+
+  test('phase leaves the strategy blank when none is given, and a bad coverage string reads as nulls', () => {
+    scaffolded();
+    const out = cli(['phase', '--phase', '1', '--result', 'FAIL', '--coverage', '{not json']);
+    expect(out.line).toBe('Quality gate result: FAIL | unit:  | integration:  | strategy: ');
+  });
+
+  test('phase does not close a bead whose comment failed', () => {
+    scaffolded();
+    const out = cli(['phase', '--phase', '1', '--result', 'PASS'], { env: { PATH: path.join(root, 'nowhere') } });
+    expect(out.closed).toEqual([]);
+  });
+
+  test('close-epic closes the epic then syncs', () => {
+    scaffolded();
+    for (const k of ['p1', 'p2']) setStatus(ids[k], 'closed');
+    const out = cli(['close-epic']);
+    expect(out).toMatchObject({ enabled: true, ok: true, id: ids.epic });
+    expect(calls()).toEqual([['close', ids.epic, '--json'], ['sync', '--flush-only', '--json']]);
+  });
+
+  test('with no feature the lifecycle verbs spawn nothing and log to the shared file', () => {
+    makeProject({ current: null });
+    for (const argv of [['close-epic'], ['claim', '--task', 'A'], ['phase', '--phase', '1', '--result', 'PASS'], ['settle', '--phase', '1', '--state', STATE_FILE]]) {
+      expect(cli(argv)).toMatchObject({ enabled: true, ok: false, noFeature: true });
+    }
+    expect(calls()).toEqual([]);
+    expect(logLines('.trd-state/_beads-log.jsonl').length).toBe(4);
+  });
+
+  test.each([
+    [['claim']], [['settle', '--phase', '1']], [['settle', '--state', 'x']], [['phase', '--phase', '1']],
+    [['phase', '--phase', '1', '--result', 'MAYBE']], [['phase', '--phase', 'x', '--result', 'PASS']],
+    [['settle', '--phase', '1,,2', '--state', 'x']],
+  ])('usage error %j exits 2', (argv) => {
+    makeProject();
+    expect(spawnSync(process.execPath, [BEADS_JS, ...argv, '--root', root], { encoding: 'utf8' }).status).toBe(2);
+  });
+
+  test('no argv of any lifecycle verb carries a status other than open, in_progress or closed', () => {
+    scaffolded();
+    setStatus(ids['FX-B001'], 'closed');
+    state({ 'FX-B001': { status: 'failed', phase: 1 }, 'FX-B002': { status: 'success', phase: 1 } });
+    cli(['claim', '--task', 'FX-B003']);
+    cli(['settle', '--phase', '1', '--state', STATE_FILE]);
+    cli(['phase', '--phase', '1', '--result', 'PASS']);
+    cli(['close-epic']);
+    for (const a of calls()) {
+      const i = a.indexOf('--status');
+      if (i >= 0) expect(['open', 'in_progress', 'closed']).toContain(a[i + 1]);
+    }
   });
 });
 

@@ -738,6 +738,12 @@ None apply — <reason>
 - **Follow:** ...
 - **Careful:** ...
 
+**Beads mode only: task estimates.** When `node .claude/lib/beads.js enabled` prints
+`{"enabled":true}`, end each Master Task List Description cell with one hour estimate
+` (Nh)`, last, lower-case `h`, and no earlier parenthesised hour figure in the cell (for
+example `Fix the clamp order (1h)`); otherwise write none. Same rule as trd-authoring.md
+"Task Estimates (beads mode only)".
+
 **The field names MUST be bold.** `trd-parser.js` matches
 `/^\s*-\s+\*\*(Touches|Reuse|...)[^*]*?:\*\*/` — an unbolded `- Touches:` parses as
 nothing, the block warns "missing the mandatory Touches field", and the task ships with
@@ -990,6 +996,7 @@ Workflow({ name: "create-trd", args: {
   feature: "<slug>",
   design: { dir: "docs/ui/<slug>", boards: [...], data: "docs/ui/<slug>/grounding/data.md" },  // only with --design
   project: "<PROJECT_ROOT, or '' for this repo>",
+  beads: true,  // the result of `node .claude/lib/beads.js enabled` ({"enabled":true} is true, anything else false), resolved once and passed as a boolean
   grounding_dir: ".trd-state/<slug>/findings/grounding/<UTC stamp>",
 } })
 ```

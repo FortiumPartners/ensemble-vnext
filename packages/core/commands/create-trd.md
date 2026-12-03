@@ -81,8 +81,10 @@ The technical-architect specializes in TRD creation, architecture design, and im
 The TRD operates in **plan mode** - it generates an execution plan but does NOT execute
 implementation.
 
-**IMPORTANT**: Execution plans contain NO timing estimates or duration predictions.
-Plans organize work by logical dependencies, not calendar time.
+**IMPORTANT**: Execution plans contain NO timing estimates or duration predictions, in either mode.
+Plans organize work by logical dependencies, not calendar time. The one exception is outside
+the execution plan: in beads mode (`ensemble.beads` is `true`) each Master Task List row's
+Description ends with an hour estimate `(<N>h)`, per the contract's "Task Estimates" section.
 
 ---
 
@@ -834,11 +836,15 @@ Before completing, verify:
       superseded appears in a `Replaces` line (an empty block is legitimate for genuinely
       greenfield work — see §10)
 - [ ] Skills column populated for implementation tasks (P, F, B categories)
-- [ ] No timing estimates in execution plan
+- [ ] No timing estimates in the execution plan (in beads mode a Master Task List row ends with `(<N>h)`, which this does not forbid)
 
 ---
 
 ## Execution: the workflow is the orchestrator
+
+**Resolve beads mode first, once.** Run `node .claude/lib/beads.js enabled` (the only reader of
+`ensemble.beads`; never read the setting yourself) and pass its answer as the boolean `beads`
+below: `true` when it prints `{"enabled":true}`, otherwise `false`.
 
 **The stages below run as a saved workflow, not as prose you re-interpret.** Invoke it:
 
@@ -855,6 +861,10 @@ Workflow({ name: "create-trd", args: {
                                             // only with --design (see "Design input")
   project: "<dir>",                         // REQUIRED when the TRD designs a codebase
                                             // other than the repo this session runs in.
+  beads: true,                              // the result of `node .claude/lib/beads.js enabled`
+                                            // (`{"enabled":true}` is true, anything else false),
+                                            // resolved once, here, and passed as a boolean. With
+                                            // true the author adds an hour estimate to each task row.
   grounding_dir: ".trd-state/<feature>/findings/grounding/<UTC stamp>"
                                             // a FRESH directory per run (stamp like
                                             // 20261030T101500Z). Grounding agents write their
@@ -908,7 +918,9 @@ the content rules, mandates and readout format are identical either way. Groundi
 still write their `### <TASK-ID>` blocks to `blocks-*.md` files (and sizing to `sizing.json`)
 under a fresh `.trd-state/<feature>/findings/grounding/<UTC stamp>` directory rather than into
 the TRD, and you then run the same `trd-grounding.js assemble --trd <trd> --dir <that dir>`
-step before the wave profile. Say which path you
+step before the wave profile. In beads mode
+(`node .claude/lib/beads.js enabled` prints `{"enabled":true}`), add the line `BEADS MODE: on` to
+the author's prompt yourself, as the workflow does; without it the TRD carries no task estimates. Say which path you
 took in the COMMAND COMPLETE summary, so a surprising result can be attributed.
 
 ---

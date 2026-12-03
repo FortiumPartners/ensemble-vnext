@@ -10,6 +10,10 @@
  *   node .claude/lib/beads.js enabled [--text] [--root R]
  *   node .claude/lib/beads.js scaffold --trd <trd> --state-dir <dir> [--root R]
  *   node .claude/lib/beads.js failures --since <ISO> [--root R]
+ *   node .claude/lib/beads.js claim --task <ID> [--root R]
+ *   node .claude/lib/beads.js settle --phase <N>[,<N>...] --state <implement.json> [--root R]
+ *   node .claude/lib/beads.js phase --phase <N>[,<N>...] --result PASS|FAIL [--coverage <json>] [--strategy <s>] [--root R]
+ *   node .claude/lib/beads.js close-epic [--root R]
  *
  * Files under `.trd-state/<feature>/`: `beads.json` (the id map, D11) and `beads-log.jsonl`
  * (one line per failed `br` call, D10). With no resolvable feature the log is the shared
@@ -357,6 +361,131 @@ function failures({ root, since }) {
 }
 
 // ---------------------------------------------------------------------------
+// Lifecycle verbs (D13-D15, D17). Only ever `open`, `in_progress` and `closed` statuses.
+// ---------------------------------------------------------------------------
+
+/**
+ * The feature directory, its id map and a runner, or `{noFeature: true}` after one line in the
+ * shared log (D11): no resolvable feature, or no readable map, means the verb spawns nothing.
+ */
+function lifecycleContext(root, verb) {
+  const dir = featureDir(root);
+  const map = dir ? readMap(dir) : null;
+  if (!dir || !map) {
+    logFailure(logFile(root), {
+      verb, task: null, args: [], exit: null,
+      error: dir ? `beads mirror skipped: no beads.json in ${path.relative(root, dir)}` : 'beads mirror skipped: .trd-state/current.json names no feature',
+    });
+    return { fail: { enabled: true, ok: false, noFeature: !dir, noMap: !!dir } };
+  }
+  return { dir, map, runner: createRunner(root, path.join(dir, 'beads-log.jsonl')) };
+}
+
+const finish = (runner, fields) => ({ enabled: true, ok: true, ...fields, failures: runner.failures() });
+const SYNC = ['sync', '--flush-only', '--json'];
+
+/** D14: the implementer's claim, `br update <id> --status in_progress`. */
+function claim({ root, task }) {
+  const ctx = lifecycleContext(root, 'claim');
+  if (ctx.fail) return ctx.fail;
+  const id = Object.prototype.hasOwnProperty.call(ctx.map.tasks, task) ? ctx.map.tasks[task] : null;
+  if (!id) return finish(ctx.runner, { ok: false, unknownTask: task });
+  const r = ctx.runner.run(['update', id, '--status', 'in_progress', '--json'], { verb: 'claim', task });
+  return finish(ctx.runner, { ok: r.ok, id });
+}
+
+/** `br list` as an id -> status map, or null when the list cannot be read. */
+function statusesOf(runner) {
+  const listed = runner.run(['list', '--all', '--limit', '0', '--json'], { verb: 'list' });
+  const entries = listed.ok ? listEntries(listed.json) : null;
+  return entries ? new Map(entries.filter((b) => b && b.id).map((b) => [b.id, b.status])) : null;
+}
+
+/**
+ * D13: after a phase (group), make each bead agree with `implement.json`. The stop hook closed
+ * every task agent's bead, so a task not recorded `success` is reopened, and a `success` task whose
+ * bead is not closed (a hook that failed or found no label) is closed now and reported as a late
+ * close. Blockers are closed first; `br` refuses a close with an open blocker, so a refused close
+ * is retried after the others and only logged once nothing more can close.
+ */
+function settle({ root, phases, stateFile }) {
+  const ctx = lifecycleContext(root, 'settle');
+  if (ctx.fail) return ctx.fail;
+  const { runner, map } = ctx;
+  let state;
+  try { state = require('./implement-state').load(path.resolve(root, stateFile), { local: true }); } catch { state = null; }
+  if (!state || !state.tasks) return finish(runner, { ok: false, error: `cannot read the state file ${stateFile}` });
+  const statuses = statusesOf(runner);
+  if (!statuses) return finish(runner, { ok: false, error: 'cannot read the bead list' });
+
+  const inGroup = (t) => phases.includes(Number(t.phase));
+  const reopened = [];
+  const toClose = [];
+  for (const [task, t] of Object.entries(state.tasks)) {
+    const id = Object.prototype.hasOwnProperty.call(map.tasks, task) ? map.tasks[task] : null;
+    if (!id || !t || !inGroup(t)) continue;
+    const status = statuses.get(id);
+    if (t.status === 'success') { if (status !== 'closed') toClose.push({ task, id }); }
+    else if (status === 'closed' || status === 'in_progress') {
+      if (runner.run(['update', id, '--status', 'open', '--json'], { verb: 'reopen', task }).ok) reopened.push(id);
+    }
+  }
+
+  const lateCloses = [];
+  let pending = toClose;
+  while (pending.length) {
+    const refused = [];
+    for (const item of pending) {
+      if (runner.run(['close', item.id, '--json'], { verb: 'close', task: item.task, log: false }).ok) lateCloses.push(item.id);
+      else refused.push(item);
+    }
+    if (refused.length === pending.length) {
+      for (const item of refused) runner.run(['close', item.id, '--json'], { verb: 'close', task: item.task });
+      break;
+    }
+    pending = refused;
+  }
+
+  if (reopened.length || lateCloses.length) runner.run(SYNC, { verb: 'sync' });
+  return finish(runner, { reopened, lateCloses });
+}
+
+/** D15: the gate's line as a comment on each listed phase bead; on PASS, close them in order. */
+function phaseGate({ root, phases, result, coverage, strategy }) {
+  const ctx = lifecycleContext(root, 'phase');
+  if (ctx.fail) return ctx.fail;
+  const { runner, map } = ctx;
+  const { gateLine } = require('./sunstone-reqs');
+  const passed = result === 'PASS';
+  const line = gateLine({ passed, coverage, strategy, missing: '' });
+  const commented = [];
+  const closed = [];
+  const ascending = [...phases].sort((a, b) => a - b);
+  for (const n of ascending) {
+    const id = map.phases[n];
+    // A phase whose comment was lost stays open, so the next scaffold's catch-up writes it.
+    if (id && runner.run(['comments', 'add', id, line, '--json'], { verb: 'comment', task: `phase:${n}` }).ok) commented.push({ n, id });
+  }
+  if (passed) {
+    for (const { n, id } of commented) {
+      if (runner.run(['close', id, '--json'], { verb: 'close', task: `phase:${n}` }).ok) closed.push(id);
+    }
+  }
+  if (commented.length) runner.run(SYNC, { verb: 'sync' });
+  return finish(runner, { line, commented: commented.map((c) => c.id), closed });
+}
+
+/** D17: close the epic bead. */
+function closeEpic({ root }) {
+  const ctx = lifecycleContext(root, 'close-epic');
+  if (ctx.fail) return ctx.fail;
+  if (!ctx.map.epic) return finish(ctx.runner, { ok: false, error: 'no epic bead in beads.json' });
+  const r = ctx.runner.run(['close', ctx.map.epic, '--json'], { verb: 'close-epic', task: 'epic' });
+  if (r.ok) ctx.runner.run(SYNC, { verb: 'sync' });
+  return finish(ctx.runner, { ok: r.ok, id: ctx.map.epic });
+}
+
+// ---------------------------------------------------------------------------
 // CLI
 // ---------------------------------------------------------------------------
 
@@ -364,6 +493,10 @@ const USAGE = [
   'usage: beads.js enabled [--text] [--root R]',
   '       beads.js scaffold --trd <trd> --state-dir <dir> [--root R]',
   '       beads.js failures --since <ISO> [--root R]',
+  '       beads.js claim --task <ID> [--root R]',
+  '       beads.js settle --phase <N>[,<N>...] --state <implement.json> [--root R]',
+  '       beads.js phase --phase <N>[,<N>...] --result PASS|FAIL [--coverage <json>] [--strategy <s>] [--root R]',
+  '       beads.js close-epic [--root R]',
 ].join('\n');
 
 function parseFlags(argv, valueFlags) {
@@ -380,15 +513,33 @@ function parseFlags(argv, valueFlags) {
   return flags;
 }
 
+/** `1,2` -> [1, 2]; anything that is not a comma list of positive integers is a usage error. */
+function parsePhases(text) {
+  if (!/^[1-9]\d*(,[1-9]\d*)*$/.test(text)) throw new Error(`--phase must be a comma list of phase numbers, got ${JSON.stringify(text)}`);
+  return [...new Set(text.split(',').map(Number))];
+}
+
+const SPECS = {
+  enabled: { flags: ['root'], need: [] },
+  scaffold: { flags: ['root', 'trd', 'state-dir'], need: ['trd', 'state-dir'] },
+  failures: { flags: ['root', 'since'], need: ['since'] },
+  claim: { flags: ['root', 'task'], need: ['task'] },
+  settle: { flags: ['root', 'phase', 'state'], need: ['phase', 'state'] },
+  phase: { flags: ['root', 'phase', 'result', 'coverage', 'strategy'], need: ['phase', 'result'] },
+  'close-epic': { flags: ['root'], need: [] },
+};
+
 function main(argv, out = (s) => process.stdout.write(`${s}\n`)) {
   const [verb, ...rest] = argv;
-  const spec = { enabled: ['root'], scaffold: ['root', 'trd', 'state-dir'], failures: ['root', 'since'] }[verb];
-  const need = { scaffold: ['trd', 'state-dir'], failures: ['since'] }[verb] || [];
+  const spec = Object.prototype.hasOwnProperty.call(SPECS, verb || '') ? SPECS[verb] : null;
   let flags;
+  let phases;
   try {
     if (!spec) throw new Error(verb ? `unknown verb ${verb}` : 'no verb');
-    flags = parseFlags(rest, spec);
-    for (const n of need) if (typeof flags[n] !== 'string') throw new Error(`--${n} is required`);
+    flags = parseFlags(rest, spec.flags);
+    for (const n of spec.need) if (typeof flags[n] !== 'string') throw new Error(`--${n} is required`);
+    if (flags.phase !== undefined) phases = parsePhases(flags.phase);
+    if (flags.result !== undefined && !['PASS', 'FAIL'].includes(flags.result)) throw new Error('--result must be PASS or FAIL');
   } catch (e) {
     process.stderr.write(`beads.js: ${e.message}\n${USAGE}\n`);
     return 2;
@@ -407,15 +558,25 @@ function main(argv, out = (s) => process.stdout.write(`${s}\n`)) {
     if (flags.text) out('beads: on (ensemble.beads is true)');
   } else if (verb === 'scaffold') {
     out(JSON.stringify(scaffold({ root, trd: flags.trd, stateDir: flags['state-dir'] })));
-  } else {
+  } else if (verb === 'failures') {
     out(JSON.stringify(failures({ root, since: flags.since })));
+  } else if (verb === 'claim') {
+    out(JSON.stringify(claim({ root, task: flags.task })));
+  } else if (verb === 'settle') {
+    out(JSON.stringify(settle({ root, phases, stateFile: flags.state })));
+  } else if (verb === 'phase') {
+    let coverage;
+    try { coverage = flags.coverage === undefined ? undefined : JSON.parse(flags.coverage); } catch { coverage = undefined; }
+    out(JSON.stringify(phaseGate({ root, phases, result: flags.result, coverage, strategy: flags.strategy })));
+  } else {
+    out(JSON.stringify(closeEpic({ root })));
   }
   return 0;
 }
 
 module.exports = {
   BR_VERSION, INSTALL_COMMAND, MAX_LOG_LINE_BYTES,
-  beadsEnabled, logFile, logFailure, createRunner, versionError, readMap, writeMap, scaffold, failures, main,
+  beadsEnabled, logFile, logFailure, createRunner, versionError, readMap, writeMap, scaffold, failures, claim, settle, phaseGate, closeEpic, main,
 };
 
 if (require.main === module) process.exitCode = main(process.argv.slice(2));

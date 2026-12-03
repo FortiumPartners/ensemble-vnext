@@ -445,6 +445,17 @@ and source that objective.
 ...
 ```
 
+### Section 5a: Task Estimates (beads mode only)
+
+**Only when your prompt carries the line `BEADS MODE: on`:** end every Master Task List row's
+Description cell with ` (<N>h)`, one estimate in hours, last in the cell, lower-case `h`
+(for example `Add the verb (2h)`), and no earlier parenthesised hour figure in the cell. A
+number written as a duration elsewhere in the cell stays out of parentheses. Otherwise write
+none: no estimate in any task row.
+
+This governs task rows only. The Execution Plan (Section 6) carries no timing estimates or
+duration predictions in either mode: it shows dependency order only.
+
 ### Section 6: Execution Plan
 
 **CRITICAL**: Phasing and parallelization are essential for efficient implementation.

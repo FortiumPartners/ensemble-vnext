@@ -550,3 +550,27 @@ describe('taskTimes', () => {
     expect(lib.openAgents(projectRoot)).toEqual([]);
   });
 });
+
+describe('lib.labelFromMeta (shared with beads-lifecycle.js)', () => {
+  const withMeta = (name, meta) => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ensemble-label-'));
+    if (meta !== null) fs.writeFileSync(path.join(dir, `${name}.meta.json`), meta);
+    return { dir, transcript: path.join(dir, `${name}.jsonl`) };
+  };
+
+  test('returns the description, sliced to 200', () => {
+    const { dir, transcript } = withMeta('a', JSON.stringify({ description: 'task:' + 'x'.repeat(300) }));
+    expect(lib.labelFromMeta(transcript)).toBe(('task:' + 'x'.repeat(300)).slice(0, 200));
+    fs.rmSync(dir, { recursive: true, force: true });
+  });
+
+  test('null for a non-.jsonl path, a non-string, a missing, malformed or oversized meta file', () => {
+    expect(lib.labelFromMeta('/x/agent.txt')).toBeNull();
+    expect(lib.labelFromMeta(undefined)).toBeNull();
+    for (const meta of [null, '{nope', JSON.stringify({ description: 'task:Y', pad: 'x'.repeat(5000) })]) {
+      const { dir, transcript } = withMeta('b', meta);
+      expect(lib.labelFromMeta(transcript)).toBeNull();
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
+});
