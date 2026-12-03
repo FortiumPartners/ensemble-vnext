@@ -1,0 +1,9 @@
+{
+  "version": 2,
+  "prd": {
+    "path": "docs/PRD/optional-beads-tracking.md",
+    "url": "",
+    "updated_at": "2026-12-03T06:02:06.147Z",
+    "command": "/create-prd"
+  }
+}
