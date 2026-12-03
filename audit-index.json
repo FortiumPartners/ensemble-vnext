@@ -1,0 +1,124 @@
+{
+  "requirements": [
+    {
+      "id": "O1",
+      "statement": "A framework slash command run leaves exactly one start line and one end line in .trd-state/_command-log.jsonl, both carrying the same run id (a v4 UUID); the end line has status complete and a whole-millisecond duration_ms. Must pass.",
+      "source": "TRD Objectives O1 (roadmap item 3 brief and acceptance)",
+      "served_by": [
+        "FIX-001",
+        "FIX-002",
+        "FIX-003"
+      ]
+    },
+    {
+      "id": "O2",
+      "statement": "A run that ends with COMMAND STUCK (notify-complete.sh called with stuck) records status stuck.",
+      "source": "TRD Objectives O2 (roadmap item 3 acceptance)",
+      "served_by": [
+        "FIX-001",
+        "FIX-003"
+      ]
+    },
+    {
+      "id": "O3",
+      "statement": "A run still open when the next framework command starts in the same session, or when the session ends (a SessionEnd hook), gets an end line with status cancelled.",
+      "source": "TRD Objectives O3 (roadmap item 3 brief and acceptance)",
+      "served_by": [
+        "FIX-001",
+        "FIX-004"
+      ]
+    },
+    {
+      "id": "O4",
+      "statement": "The per-session state file .trd-state/_command-runs/<session>.json and the ENSEMBLE_COMMAND marker the Stop judge reads behave exactly as before. Must pass.",
+      "source": "TRD Objectives O4 (roadmap item 3 brief and acceptance)",
+      "served_by": [
+        "FIX-002",
+        "FIX-003"
+      ]
+    },
+    {
+      "id": "O5",
+      "statement": "Command arguments (and the end summary) are stored with credentials redacted, by the same rules Sunstone uses for its lifecycle payload (password=hunter2 becomes password=[REDACTED]).",
+      "source": "TRD Objectives O5 (roadmap item 3 brief; OWNER-CALL Arguments are stored redacted)",
+      "served_by": [
+        "FIX-001"
+      ]
+    },
+    {
+      "id": "O6",
+      "statement": "The log is local and gitignored like the dispatch ledger, has a size cap, and rotates.",
+      "source": "TRD Objectives O6 (roadmap item 3 brief; OWNER-CALL The log stays local)",
+      "served_by": [
+        "FIX-001",
+        "FIX-004"
+      ]
+    },
+    {
+      "id": "O7",
+      "statement": "A failure to write the log never changes router.py's output, notify-complete.sh's exit status, or the session's end.",
+      "source": "TRD Objectives O7 (constitution No blocking hooks; notify-complete.sh own contract)",
+      "served_by": [
+        "FIX-001",
+        "FIX-002",
+        "FIX-003"
+      ]
+    }
+  ],
+  "tasks": [
+    {
+      "id": "FIX-001",
+      "description": "Add the command-log library and entry script (start / end / SessionEnd cancel, open-run pointer, redaction port, size cap and rotation) with Jest tests, and vendor both into .claude/hooks/. Serves O1, O2, O3, O5, O6, O7. Depends on: None.",
+      "touches": [
+        "packages/core/hooks/lib/command-log.js",
+        "packages/core/hooks/command-log.js",
+        "packages/core/hooks/command-log.test.js",
+        ".claude/hooks/lib/command-log.js",
+        ".claude/hooks/command-log.js"
+      ]
+    },
+    {
+      "id": "FIX-002",
+      "description": "router.py writes the start line on a framework-owned slash command, leaving the state file and marker untouched. Serves O1, O4, O7. Depends on: FIX-001.",
+      "touches": [
+        "packages/router/hooks/router.py",
+        "packages/router/tests/test_router.py",
+        ".claude/hooks/router.py"
+      ]
+    },
+    {
+      "id": "FIX-003",
+      "description": "notify-complete.sh writes the end line (complete or stuck, with summary) before its NOTIFY_ON_COMPLETE early exit, never changing its exit status. Serves O1, O2, O4, O7. Depends on: FIX-001.",
+      "touches": [
+        "packages/core/hooks/notify-complete.sh",
+        "test/integration/tests/notify-on-complete.test.sh",
+        ".claude/hooks/notify-complete.sh"
+      ]
+    },
+    {
+      "id": "FIX-004",
+      "description": "Register the SessionEnd hook, regenerate the hook artifacts, gitignore the log, and document it. Serves O3, O6. Depends on: FIX-001.",
+      "touches": [
+        "packages/core/hooks/hooks.manifest.json",
+        "packages/core/templates/claude-directory/settings.json",
+        ".claude/settings.json",
+        "packages/core/commands/init-project.md",
+        ".claude/commands/init-project.md",
+        ".gitignore",
+        "packages/core/templates/gitignore-framework.txt",
+        "docs/reference/hooks.md",
+        "packages/core/templates/constitution.md.template",
+        "packages/core/templates/CLAUDE.md.template"
+      ]
+    }
+  ],
+  "open_questions": [
+    "OQ-1 (owner-only): The constitution says \"There is no SessionEnd hook anywhere in the framework as of 4.1.0\"; this change adds one (log-only, no commit). That sentence is owner-governed text. Assumed: constitution left untouched; the readout asks the owner for the one-line factual correction."
+  ],
+  "could_not_verify": [
+    "Whether Claude Code fires SessionEnd on every way a session can end (terminal closed, killed process); a run whose session dies without it stays open in the pointer until the next framework command in that same session id, which never comes, so its start line then has no end line.",
+    "A framework command started by the model through the Skill tool (not typed) fires no UserPromptSubmit, so it gets no start line and its notify-complete.sh call writes nothing; the state file has the same limit. Chained commands are inside a typed run and are covered by it.",
+    "A Bash cwd inside a different checkout from the session's project (another worktree) resolves a different root at the end, so the run stays open.",
+    "Two sessions rotating the log at the same instant can lose the earlier generation; accepted as best effort for a local operational log."
+  ]
+}

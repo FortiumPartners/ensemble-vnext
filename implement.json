@@ -72,6 +72,21 @@
       ],
       "current_problem": null,
       "completed_at": "2026-12-03T06:31:56.219Z"
+    },
+    "AMEND-001": {
+      "description": "root .gitignore test for the run log",
+      "phase": 1,
+      "retry_count": 0,
+      "files_changed": [
+        "packages/core/hooks/command-log.test.js"
+      ],
+      "commit": null,
+      "current_problem": null,
+      "status": "success",
+      "cycle_position": "complete",
+      "started_at": "2026-12-03T06:47:27.419Z",
+      "last_advanced": "2026-12-03T06:47:58.439Z",
+      "completed_at": "2026-12-03T06:48:04.885Z"
     }
   },
   "checkpoints": [
@@ -82,12 +97,20 @@
         "findings": 0
       },
       "timestamp": "2026-12-03T06:39:27.934Z"
+    },
+    {
+      "phase": 1,
+      "commit": "f0dadf860204d5447e37ecb2808598efa160c113",
+      "review": {
+        "findings": 0
+      },
+      "timestamp": "2026-12-03T06:48:12.697Z"
     }
   ],
   "recovery": {
     "interrupted": false,
-    "last_healthy_checkpoint": "4599482f36790164fcc0e43c3f71fbe0caeb7832",
-    "last_checkpoint_timestamp": "2026-12-03T06:39:27.934Z",
+    "last_healthy_checkpoint": "f0dadf860204d5447e37ecb2808598efa160c113",
+    "last_checkpoint_timestamp": "2026-12-03T06:48:12.697Z",
     "interrupt_reason": null
   },
   "run_started_at": "2026-12-03T06:20:53.712Z",
