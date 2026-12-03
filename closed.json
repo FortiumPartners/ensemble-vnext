@@ -1,0 +1,13 @@
+{
+  "feature": "review-wall-time-cohort",
+  "trd": "docs/TRD/review-wall-time-cohort.md",
+  "closedAt": "2026-12-03T16:40:08Z",
+  "closedBy": "audit",
+  "note": null,
+  "audit": {
+    "verdict": "VERDICT: proceed with these caveats: no source supplied — fidelity and omission unchecked; the case where a review's TRD cannot be found is built but no test proves it is left out with its reason (objective O5)",
+    "report": ".trd-state/review-wall-time-cohort/audit-build-report.md",
+    "auditedCommit": "6b136f78f614aaea10f46195feab28be988da869",
+    "anchorCommit": "b551de1794887de97877f71e9af077922ac8fb0b"
+  }
+}
