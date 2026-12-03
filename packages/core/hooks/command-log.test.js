@@ -254,6 +254,276 @@ describe('gitignore', () => {
   });
 });
 
+// ---------------------------------------------------------------------------
+// Sunstone-form command lifecycle delivery (the entry driving lib/sunstone-lifecycle.js)
+// ---------------------------------------------------------------------------
+
+describe('lifecycle delivery through the entry', () => {
+  const lc = require('./lib/sunstone-lifecycle');
+  const S = 's9';
+  const NEXT = (c) => `No completion signal was received before the next command (ensemble:${c}) began.`;
+  const SESSION_ENDED = 'No completion signal was received before the session ended.';
+  let home;
+  let recPath;
+
+  beforeEach(() => {
+    home = fs.mkdtempSync(path.join(os.tmpdir(), 'cmdlog-home-'));
+    recPath = path.join(home, 'rec.jsonl');
+  });
+  afterEach(() => fs.rmSync(home, { recursive: true, force: true }));
+
+  const put = (rel, text, mode) => {
+    const f = path.join(root, rel);
+    fs.mkdirSync(path.dirname(f), { recursive: true });
+    fs.writeFileSync(f, text);
+    if (mode) fs.chmodSync(f, mode);
+  };
+  const setting = (v) => put('.claude/settings.json', JSON.stringify({ ensemble: { sunstoneMetrics: v } }));
+  const handlerScript = (extra = '') => `#!/bin/sh\n${extra}\ncat >> "${recPath}"\necho >> "${recPath}"\n`;
+  const recorded = () =>
+    fs.existsSync(recPath)
+      ? fs.readFileSync(recPath, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l))
+      : [];
+
+  /** An enabled, trusted project; `end` handlers may be made to fail, start handlers to block. */
+  function project({ endFails = false, blockStart = false, twoStart = false } = {}) {
+    setting(true);
+    put('rec.sh', handlerScript(), 0o755);
+    put('endfail.sh', handlerScript('exit 3'), 0o755);
+    put('block.sh', '#!/bin/sh\nexit 1\n', 0o755);
+    const hooks = ['  rec:\n    type: shell\n    command: ./rec.sh\n    on_error: continue'];
+    const start = ['rec'];
+    if (twoStart) {
+      hooks.push('  rec2:\n    type: shell\n    command: ./rec.sh\n    on_error: continue');
+      start.push('rec2');
+    }
+    if (blockStart) {
+      hooks.push('  gate:\n    type: shell\n    command: ./block.sh\n    on_error: block');
+      start.unshift('gate');
+    }
+    const end = ['rec'];
+    if (endFails) {
+      hooks.push('  endfail:\n    type: shell\n    command: ./endfail.sh\n    on_error: continue');
+      end.push('endfail');
+    }
+    put('.ensemble/hooks.yaml', `version: 1\nhooks:\n${hooks.join('\n')}\ncommands:\n  ensemble:plan:\n    start: [${start.join(', ')}]\n    end: [${end.join(', ')}]\n`);
+    const loaded = lc.loadHooksConfig(root);
+    expect(loaded.status).toBe('valid');
+    lc.recordTrust(root, lc.computeHooksDigest(root, loaded.config), { homeDir: home });
+  }
+
+  const run = (mode, payload, env = {}) => cli(mode, payload, { HOME: home, ...env });
+  const start = (command = 'plan', extra = {}) => run('start', { cwd: root, session_id: S, command, arguments: 'x', ...extra });
+  const end = (status, summary) => run('end', { status, summary }, { CLAUDE_SESSION_ID: S });
+  const stop = () => run(null, { hook_event_name: 'Stop', session_id: S, cwd: root });
+  const sessionEnd = () => run(null, { hook_event_name: 'SessionEnd', session_id: S, cwd: root });
+  const inflight = () => path.join(root, '.ensemble', 'lifecycle-state', `${S}.json`);
+  const marker = () => path.join(root, '.trd-state', '_lifecycle-pending', `${S}.json`);
+
+  it('(a) start, end then Stop deliver start then end succeeded; end runs no handler', () => {
+    project();
+    const s = start();
+    expect(s.stdout).toBe('');
+    const e = end('complete', 'all done');
+    expect(e.stdout).toBe('');
+    expect(recorded().map((x) => x.event)).toEqual(['command.start']);
+    const { ended_at: endedAt } = JSON.parse(fs.readFileSync(marker(), 'utf8'));
+    const st = stop();
+    expect(st.stdout).toBe('');
+    const evs = recorded();
+    expect(evs.map((x) => x.event)).toEqual(['command.start', 'command.end']);
+    expect(evs[1]).toMatchObject({ outcome: 'succeeded', run_id: lines()[0].run_id, command: 'ensemble:plan' });
+    expect(evs[1]).not.toHaveProperty('reason');
+    expect(evs[0].run_id).toBe(lines()[0].run_id);
+    expect(evs[1].timestamp).toBe(new Date(endedAt).toISOString());
+  });
+
+  it('(b) a stuck end gives failed with the redacted summary as reason; empty summary gives none', () => {
+    project();
+    start();
+    end('stuck', 'blocked: password=hunter2 missing');
+    stop();
+    let evs = recorded();
+    expect(evs[1]).toMatchObject({ outcome: 'failed', reason: `blocked: password=${M} missing` });
+    fs.rmSync(recPath);
+    start();
+    end('stuck', '');
+    stop();
+    evs = recorded();
+    expect(evs[1].outcome).toBe('failed');
+    expect(evs[1]).not.toHaveProperty('reason');
+  });
+
+  it('(c) a second start cancels with the next-command string, or delivers the recorded outcome', () => {
+    project();
+    start('plan');
+    expect(start('verify-build').stdout).toBe('');
+    let evs = recorded();
+    expect(evs.map((x) => x.event)).toEqual(['command.start', 'command.end']);
+    expect(evs[1]).toMatchObject({ outcome: 'cancelled', reason: NEXT('verify-build') });
+
+    fs.rmSync(recPath);
+    start('plan');
+    end('complete', 'ok');
+    start('verify-build');
+    evs = recorded();
+    expect(evs.map((x) => x.event)).toEqual(['command.start', 'command.end']);
+    expect(evs[1].outcome).toBe('succeeded');
+    expect(evs[1]).not.toHaveProperty('reason');
+    expect(fs.existsSync(marker())).toBe(false);
+  });
+
+  it('(d) SessionEnd delivers cancelled, or the recorded outcome; messages only on a failed handler', () => {
+    project();
+    start();
+    const r = sessionEnd();
+    expect(r.stdout).toBe('');
+    let evs = recorded();
+    expect(evs[1]).toMatchObject({ outcome: 'cancelled', reason: SESSION_ENDED });
+    expect(lines().pop()).toMatchObject({ status: 'cancelled', reason: 'session-end' });
+
+    fs.rmSync(recPath);
+    start();
+    end('stuck', 'boom');
+    expect(sessionEnd().stdout).toBe('');
+    evs = recorded();
+    expect(evs[1]).toMatchObject({ outcome: 'failed', reason: 'boom' });
+    expect(fs.existsSync(marker())).toBe(false);
+    expect(fs.existsSync(inflight())).toBe(false);
+
+    fs.rmSync(recPath);
+    project({ endFails: true });
+    start();
+    const bad = sessionEnd();
+    const reply = JSON.parse(bad.stdout);
+    expect(Object.keys(reply)).toEqual(['systemMessage']);
+    expect(reply.systemMessage).toBe('Ensemble lifecycle hook "endfail" failed at end of ensemble:plan: exited with code 3');
+  });
+
+  it('(e) a failing end handler makes Stop print its line; end prints nothing; state is removed', () => {
+    project({ endFails: true });
+    start();
+    expect(end('complete', 'ok').stdout).toBe('');
+    const st = stop();
+    expect(JSON.parse(st.stdout)).toEqual({
+      systemMessage: 'Ensemble lifecycle hook "endfail" failed at end of ensemble:plan: exited with code 3',
+    });
+    expect(fs.existsSync(marker())).toBe(false);
+    expect(fs.existsSync(inflight())).toBe(false);
+
+    fs.rmSync(recPath);
+    const idle = stop();
+    expect(idle.stdout).toBe('');
+    expect(recorded()).toEqual([]);
+  });
+
+  it('(f) a blocking start handler blocks, closes the run log as stuck and leaves no state', () => {
+    project({ blockStart: true });
+    const r = start();
+    const reply = JSON.parse(r.stdout);
+    expect(reply.decision).toBe('block');
+    expect(reply.reason.split('\n')[0]).toBe('Ensemble lifecycle hook "gate" blocked ensemble:plan.');
+    const l = lines();
+    expect(l.map((x) => x.event)).toEqual(['start', 'end']);
+    expect(l[1]).toMatchObject({ status: 'stuck', summary: reply.reason.split('\n')[0] });
+    expect(fs.existsSync(inflight())).toBe(false);
+    expect(fs.existsSync(marker())).toBe(false);
+    const evs = recorded();
+    expect(evs).toHaveLength(1);
+    expect(evs[0]).toMatchObject({ event: 'command.end', outcome: 'failed' });
+  });
+
+  describe('(g) with the setting absent or false', () => {
+    const mask = (ls) => ls.map((l) => ({ ...l, run_id: 'R', ts: 'T', ...('duration_ms' in l ? { duration_ms: 0 } : {}) }));
+    it.each([['absent', null], ['false', false]])('%s: nothing delivered or written, run log as before', (_n, v) => {
+      if (v !== null) setting(v);
+      put('rec.sh', handlerScript(), 0o755);
+      put('.ensemble/hooks.yaml', 'version: 1\nhooks:\n  rec:\n    type: shell\n    command: ./rec.sh\n    on_error: continue\ncommands:\n  ensemble:plan:\n    start: [rec]\n    end: [rec]\n');
+      fs.rmSync(path.join(root, '.ensemble', 'lifecycle-state'), { recursive: true, force: true });
+      const outs = [start(), end('complete', 'ok'), stop(), start(), sessionEnd()];
+      for (const o of outs) {
+        expect(o.status).toBe(0);
+        expect(o.stdout).toBe('');
+      }
+      expect(recorded()).toEqual([]);
+      expect(fs.existsSync(path.join(root, '.ensemble', 'lifecycle-state'))).toBe(false);
+      expect(fs.existsSync(path.join(root, '.trd-state', '_lifecycle-pending'))).toBe(false);
+      // The run log is exactly what the code before this change wrote: same events, fields and values.
+      const l = lines();
+      expect(l.map((x) => Object.keys(x))).toEqual([
+        ['event', 'run_id', 'command', 'arguments', 'session_id', 'cwd', 'ts'],
+        ['event', 'run_id', 'command', 'session_id', 'status', 'ts', 'duration_ms', 'summary'],
+        ['event', 'run_id', 'command', 'arguments', 'session_id', 'cwd', 'ts'],
+        ['event', 'run_id', 'command', 'session_id', 'status', 'ts', 'duration_ms', 'reason'],
+      ]);
+      expect(mask(l)).toEqual([
+        { event: 'start', run_id: 'R', command: 'plan', arguments: 'x', session_id: S, cwd: root, ts: 'T' },
+        { event: 'end', run_id: 'R', command: 'plan', session_id: S, status: 'complete', ts: 'T', duration_ms: 0, summary: 'ok' },
+        { event: 'start', run_id: 'R', command: 'plan', arguments: 'x', session_id: S, cwd: root, ts: 'T' },
+        { event: 'end', run_id: 'R', command: 'plan', session_id: S, status: 'cancelled', ts: 'T', duration_ms: 0, reason: 'session-end' },
+      ]);
+    });
+  });
+
+  it('(h) an invalid session id delivers nothing', () => {
+    project();
+    const r = run('start', { cwd: root, session_id: '../x', command: 'plan' });
+    expect(r.stdout).toBe('');
+    const sid = (id) => run(null, { hook_event_name: 'SessionEnd', session_id: id, cwd: root });
+    expect(sid('unknown').stdout).toBe('');
+    expect(run(null, { hook_event_name: 'Stop', session_id: 'a/b', cwd: root }).stdout).toBe('');
+    expect(recorded()).toEqual([]);
+    expect(fs.existsSync(path.join(root, '.ensemble', 'lifecycle-state'))).toBe(false);
+  });
+
+  it('(i) a runtime without the library: start prints the /rebase-project line, the rest stay silent', () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cmdlog-copy-'));
+    try {
+      fs.mkdirSync(path.join(dir, 'hooks', 'lib'), { recursive: true });
+      fs.mkdirSync(path.join(dir, 'lib'));
+      fs.copyFileSync(ENTRY, path.join(dir, 'hooks', 'command-log.js'));
+      for (const f of ['command-log.js', 'resolve-project-root.js']) {
+        fs.copyFileSync(path.join(__dirname, 'lib', f), path.join(dir, 'hooks', 'lib', f));
+      }
+      fs.copyFileSync(path.join(__dirname, '..', 'lib', 'sunstone-mode.js'), path.join(dir, 'lib', 'sunstone-mode.js'));
+      setting(true);
+      const copy = path.join(dir, 'hooks', 'command-log.js');
+      const go = (mode, payload, env = {}) =>
+        spawnSync('node', mode ? [copy, mode] : [copy], { input: JSON.stringify(payload), cwd: root, encoding: 'utf8', env: { ...process.env, HOME: home, ...env } });
+      const s = go('start', { cwd: root, session_id: S, command: 'plan' });
+      expect(s.stdout).toBe(
+        '{"systemMessage":"Ensemble lifecycle hooks are on (ensemble.sunstoneMetrics) but this project\'s runtime predates them; run /rebase-project."}'
+      );
+      expect(lines().map((x) => x.event)).toEqual(['start']);
+      expect(go('end', { status: 'complete' }, { CLAUDE_SESSION_ID: S }).stdout).toBe('');
+      expect(go(null, { hook_event_name: 'Stop', session_id: S, cwd: root }).stdout).toBe('');
+      go('start', { cwd: root, session_id: S, command: 'plan' });
+      expect(go(null, { hook_event_name: 'SessionEnd', session_id: S, cwd: root }).stdout).toBe('');
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('(j) a start whose deadline has passed starts no handler and reports each not-started one', () => {
+    project({ twoStart: true });
+    const r = start('plan', { deadline_ms: Date.now() - 1000 });
+    expect(recorded()).toEqual([]);
+    const reply = JSON.parse(r.stdout);
+    expect(reply.systemMessage.split('\n')).toEqual([
+      `Ensemble lifecycle hook "rec" failed at start of ensemble:plan: not started, the hook's time budget was spent`,
+      `Ensemble lifecycle hook "rec2" failed at start of ensemble:plan: not started, the hook's time budget was spent`,
+    ]);
+  });
+});
+
+describe('vendoring', () => {
+  it('the vendored entry is byte-identical to the package copy and keeps its exec bit', () => {
+    const vendored = path.resolve(__dirname, '..', '..', '..', '.claude', 'hooks', 'command-log.js');
+    expect(fs.readFileSync(vendored)).toEqual(fs.readFileSync(ENTRY));
+    expect(fs.statSync(vendored).mode & 0o111).not.toBe(0);
+  });
+});
+
 describe('span trace launch (ensemble.sunstoneMetrics)', () => {
   const setting = (on) => {
     fs.mkdirSync(path.join(root, '.claude'), { recursive: true });

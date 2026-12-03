@@ -111,6 +111,7 @@ test/.env
 # one tiny file per live session. Local operational state, never tracked.
 .trd-state/_command-log*.jsonl
 .trd-state/_command-log-open/
+.trd-state/_lifecycle-pending/
 
 # /audit-docs run working files (per-run assembly and batch results; never committed)
 .trd-state/_docs-audit/work/

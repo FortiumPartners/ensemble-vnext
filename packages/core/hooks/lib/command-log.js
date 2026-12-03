@@ -227,8 +227,8 @@ function writeEnd(root, session, ptr, status, now, extra, summary) {
 
 /**
  * Start the span-trace writer for a closed run, only when ensemble.sunstoneMetrics is on. The
- * writer runs detached with no stdio, so a short hook budget (the router's 3 s, SessionEnd's 5 s)
- * never waits on it. Never throws; called only after the run's end line is written and its
+ * writer runs detached with no stdio, so no hook budget (the router's and SessionEnd's, each 60 s) ever
+ * waits on it. Never throws; called only after the run's end line is written and its
  * pointer removed.
  * @param {string} root
  * @param {object} run the closed run returned by writeEnd (plus transcript_path when known)

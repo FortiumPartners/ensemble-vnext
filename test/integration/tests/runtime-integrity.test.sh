@@ -74,6 +74,9 @@ authored_rules() {
         "packages/core/hooks/dispatch-ledger.js"
         "packages/core/hooks/lib/dispatch-ledger.js"
         "packages/core/hooks/prompts/discipline-stop.prompt.md"
+        "packages/router/hooks/router.py"
+        "packages/core/hooks/command-log.js"
+        "packages/core/hooks/lib/sunstone-lifecycle.js"
     )
     local claude_files=(
         ".claude/lib/trd-parser.js"
@@ -88,6 +91,9 @@ authored_rules() {
         ".claude/hooks/dispatch-ledger.js"
         ".claude/hooks/lib/dispatch-ledger.js"
         ".claude/hooks/prompts/discipline-stop.prompt.md"
+        ".claude/hooks/router.py"
+        ".claude/hooks/command-log.js"
+        ".claude/hooks/lib/sunstone-lifecycle.js"
     )
 
     local drift=()
