@@ -504,7 +504,7 @@ const SETUP_TARGETS = (() => {
     if (typeof t.identity !== 'string') {
       throw new Error(`verify-functional: ${at} (${JSON.stringify(t.environment)}) needs a string identity ("" when no build-identity command is declared)`)
     }
-    if (t.servedFrom !== undefined && t.servedFrom !== null && (typeof t.servedFrom !== 'string' || (t.servedFrom !== '' && !t.servedFrom.startsWith('/')))) {
+    if (t.servedFrom !== undefined && t.servedFrom !== null && (typeof t.servedFrom !== 'string' || (t.servedFrom !== '' && (!t.servedFrom.startsWith('/') || t.servedFrom.replace(/\/+$/, '') === '')))) {
       throw new Error(`verify-functional: ${at} (${JSON.stringify(t.environment)}) needs servedFrom to be an absolute path string ("" or absent when no serving checkout is declared)`)
     }
     if (!Array.isArray(t.ports) || t.ports.some((p) => !Number.isInteger(p))) {

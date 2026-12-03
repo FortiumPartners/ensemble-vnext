@@ -746,7 +746,7 @@ function decideSetup(input) {
         if (served === '') {
           addProblem(env, `running build is from ${wrong}, not HEAD ${head7}`, `rebuild or restart ${env} from this checkout`);
         } else {
-          const entry = ancestry.find((a) => a.token.toLowerCase() === wrong) ?? ancestry[0];
+          const entry = ancestry.find((a) => a.token.toLowerCase() === wrong);
           const why = entry && entry.exitCode === 1 ? `does not contain HEAD ${head7}` : `could not be shown to contain HEAD ${head7}`;
           addProblem(env, `running build is from ${wrong}, which ${why}`, `deploy the branch to ${served}, then run verification again`);
         }

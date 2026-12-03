@@ -2164,7 +2164,10 @@ no environment; every "exercisable" criterion resolves to exactly one.
    `identity` is copied from what the owner wrote, never invented or inferred from the stack
    (D8). `servedFrom` is resolved from the owner's own text in the same order and under the
    same rule: copied, never inferred (not from the working directory, a listener or the repo
-   layout); `""` when the owner wrote none, and the check then behaves exactly as before. At most one entry is `refreshable`, because `refreshCommand` is one string for the
+   layout); `""` when the owner wrote none, and the check then behaves exactly as before. A
+   path the owner wrote that is not absolute (`~/…`, relative) is not expanded: pass `""`, since
+   the workflow rejects a relative `servedFrom` before any agent runs, and Step 9's ISSUES names
+   the path and asks the owner to write it in full. At most one entry is `refreshable`, because `refreshCommand` is one string for the
    whole run (D5). With no exercisable criteria, `setupTargets` is `[]` and the loop runs no
    setup check, exactly as before. **State what was READ**, the same habit as step 5: for each
    target, its url, its ports, its identity method (or "none declared" when `""`), its serving checkout (or "none declared" when `""`) and whether

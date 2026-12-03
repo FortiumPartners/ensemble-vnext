@@ -3158,6 +3158,7 @@ describe('verify-functional: setupTargets validation, before any agent runs', ()
   it('rejects a non-string or relative servedFrom', async () => {
     await rejects([setupTarget({ servedFrom: 3 })], /absolute path string/);
     await rejects([setupTarget({ servedFrom: 'srv/app' })], /absolute path string/);
+    await rejects([setupTarget({ servedFrom: '/' })], /absolute path string/);
   });
   it('accepts an absent, empty or absolute servedFrom', async () => {
     for (const servedFrom of [undefined, '', '/srv/app']) {

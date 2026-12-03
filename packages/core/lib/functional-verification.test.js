@@ -4480,6 +4480,13 @@ describe('decideSetup (§3.1)', () => {
       expect(r.action).toBe('setup-failure');
     });
 
+    test('the reason reads only the running token\'s own ancestry entry', () => {
+      const other = 'abcdef1234567';
+      const r = run(prod({ identity: { ...prod().identity, output: `${TOK} ${other}\n`, ancestry: [{ token: other, exitCode: 1 }] } }));
+      expect(r.environments[0].build).toBe('differs');
+      expect(r.problems[0].problem).toContain('could not be shown');
+    });
+
     test('ancestry for a token not in the identity output does not count', () => {
       const r = run(withAncestry([{ token: 'deadbeefdeadbeef', exitCode: 0 }]));
       expect(r.environments[0].build).toBe('differs');
