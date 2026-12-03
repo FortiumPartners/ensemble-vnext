@@ -267,6 +267,16 @@ function isSelfTested(inputs, id) {
   return !isTestTask(id) && touchesOf(inputs, id).some((p) => TEST_FILE_RE.test(p));
 }
 
+/**
+ * A Serves cell token is a requirement id only when it looks like one: a single word such as
+ * `O1` or `REQ-001`. Prose a promoted amendment row carries there ("amendment — no objective
+ * recorded") names no requirement and must not become one.
+ */
+const REQ_ID_RE = /^[A-Za-z][A-Za-z0-9_.-]*$/;
+function servesOf(t) {
+  return (t.serves || []).filter((r) => typeof r === 'string' && REQ_ID_RE.test(r));
+}
+
 /** Declared requirements, `{id: {title, acs}}`: PRD REQ ids, Objectives ids, every task's Serves id. */
 function declaredRequirements(inputs) {
   const declared = {};
@@ -276,7 +286,7 @@ function declaredRequirements(inputs) {
     if (!declared[o.id]) declared[o.id] = { title: o.text, acs: [] };
   }
   for (const t of inputs.parsed.tasks) {
-    for (const r of t.serves || []) if (!declared[r]) declared[r] = { title: null, acs: [] };
+    for (const r of servesOf(t)) if (!declared[r]) declared[r] = { title: null, acs: [] };
   }
   return declared;
 }
@@ -288,7 +298,7 @@ function declaredRequirements(inputs) {
  */
 function servingMap(inputs, declared) {
   const known = new Set(inputs.parsed.tasks.map((t) => t.id));
-  const serves = new Map(inputs.parsed.tasks.map((t) => [t.id, new Set(t.serves || [])]));
+  const serves = new Map(inputs.parsed.tasks.map((t) => [t.id, new Set(servesOf(t))]));
   const reqs = inputs.index && inputs.index.requirements;
   const entries = Array.isArray(reqs)
     ? reqs.filter((r) => r && typeof r.id === 'string').map((r) => [r.id, r.served_by])

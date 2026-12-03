@@ -44,8 +44,15 @@ function setStatus(root, slug, statuses) {
   fs.writeFileSync(p, JSON.stringify(s, null, 2));
 }
 
+/** process.env without the GIT_* variables a git hook sets, which would point git at the outer repo. */
+function cleanEnv() {
+  const e = { ...process.env };
+  for (const k of ['GIT_DIR', 'GIT_WORK_TREE', 'GIT_INDEX_FILE', 'GIT_COMMON_DIR', 'GIT_OBJECT_DIRECTORY']) delete e[k];
+  return e;
+}
+
 function cli(root, args) {
-  const r = spawnSync(process.execPath, [CLI, ...args, '--root', root], { encoding: 'utf8' });
+  const r = spawnSync(process.execPath, [CLI, ...args, '--root', root], { encoding: 'utf8', env: cleanEnv() });
   return { code: r.status, out: r.stdout, err: r.stderr };
 }
 
@@ -189,6 +196,17 @@ describe('self-tested tasks, no PRD', () => {
   });
 });
 
+describe('promoted amendment rows', () => {
+  test('a Serves cell holding prose, not an id, declares no requirement', () => {
+    const inputs = inputsOf(selfTestedRoot(), 'self');
+    inputs.parsed.tasks.push({ id: 'AMEND-001', phase: 1, serves: ['amendment — no objective recorded'], deps: [] });
+    const status = reqs.requirementStatus(inputs);
+    expect(status.requirements.map((r) => r.req)).toEqual(['O1', 'O2', 'O3']);
+    expect(status.totalRequirements).toBe(3);
+    expect(reqs.buildChain(inputs).chain.map((c) => c.req_id)).not.toContain('amendment — no objective recorded');
+  });
+});
+
 describe('the audit index', () => {
   test('an undeclared id adds no requirement; served_by from a declared id to an existing task is used', () => {
     const index = { requirements: [
@@ -326,6 +344,17 @@ describe('--run-tests', () => {
     expect(result.chain.length).toBeGreaterThan(0);
     expect(result.chain.every((c) => c.verdict === 'not_planned')).toBe(true);
     expect(result.verdict).toBe('NO_CHAIN');
+  });
+
+  test('MISSING FILE and UNKNOWN: a done task whose test files are not runnable by jest', () => {
+    const root = selfTestedRoot();
+    const trd = path.join(root, 'docs', 'TRD', 'self.md');
+    fs.writeFileSync(trd, fs.readFileSync(trd, 'utf8').replace('`a.js`, `a.test.js`', '`a.js`, `test_a.py`'));
+    const run = () => reqs.buildChain(inputsOf(root, 'self'), { runTests: true, exec: () => { throw new Error('unreached'); } });
+    expect(rowOf(run(), 'O1')).toMatchObject({ test_result: 'no_test_files_declared', verdict: 'missing_file', status_icon: 'MISSING FILE' });
+    fs.writeFileSync(path.join(root, 'a.js'), '');
+    fs.writeFileSync(path.join(root, 'test_a.py'), '');
+    expect(rowOf(run(), 'O1')).toMatchObject({ test_result: 'no_test_files_declared', verdict: 'unknown', status_icon: 'UNKNOWN' });
   });
 
   test('a primary test task shared by several rows is run once', () => {
@@ -711,7 +740,7 @@ describe('gate verb', () => {
 
 describe('Step 9.0 / 5.1 wiring, as the command runs it (no model session)', () => {
   const git = (cwd, args) => {
-    const r = spawnSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.com', '-c', 'commit.gpgsign=false', ...args], { cwd, encoding: 'utf8' });
+    const r = spawnSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.com', '-c', 'commit.gpgsign=false', '-c', 'core.hooksPath=/dev/null', ...args], { cwd, encoding: 'utf8', env: cleanEnv() });
     if (r.status !== 0) throw new Error(`git ${args.join(' ')}: ${r.stderr}`);
     return r.stdout;
   };
@@ -739,12 +768,14 @@ describe('Step 9.0 / 5.1 wiring, as the command runs it (no model session)', () 
 
   test('the write verb never creates or touches a .trd-state/ file', () => {
     const root = prioritisedWidget(ALL_CLOSED);
-    const snap = () => ['implement.json'].map((f) => fs.readFileSync(path.join(root, '.trd-state', 'widget', f), 'utf8'));
+    const snap = (dir = path.join(root, '.trd-state')) => fs.readdirSync(dir, { withFileTypes: true })
+      .sort((a, b) => a.name.localeCompare(b.name))
+      .map((e) => (e.isDirectory() ? [e.name, snap(path.join(dir, e.name))] : [e.name, fs.readFileSync(path.join(dir, e.name), 'utf8')]));
     const before = snap();
-    const listing = fs.readdirSync(path.join(root, '.trd-state', 'widget')).sort();
-    cli(root, W);
+    const r = cli(root, W);
+    expect(r.code).toBe(0);
+    expect(JSON.parse(r.out).written).toBe(true);
     expect(snap()).toEqual(before);
-    expect(fs.readdirSync(path.join(root, '.trd-state', 'widget')).sort()).toEqual(listing);
   });
 
   test('the gate commit string is a usable git commit message on a passing phase', () => {
