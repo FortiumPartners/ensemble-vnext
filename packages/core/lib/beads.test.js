@@ -386,6 +386,20 @@ describe('scaffold catch-up (D16)', () => {
     expect(callsOf('comments')).toEqual([]);
   });
 
+  test('a phase whose tasks carry no times takes the earliest checkpoint at or above its number', () => {
+    makeProject();
+    write(`${STATE_DIR}/implement.json`, state({
+      tasks: { 'FX-B003': { status: 'success', phase: 2 }, 'FX-B004': { status: 'success', phase: 2 } },
+      rest: { checkpoints: [
+        { phase: 1, coverage: { unit: 87.5, integration: null }, timestamp: '2026-01-01T00:10:00.000Z' },
+        { phase: 2, coverage: { unit: 92, integration: null }, timestamp: '2026-01-01T00:20:00.000Z' },
+      ] },
+    }));
+    scaffold();
+    const p2 = idOf(':phase:2]');
+    expect(callsOf('comments')).toContainEqual(['comments', 'add', p2, 'Quality gate result: PASS | unit: 92% | integration:  | strategy: tdd', '--json']);
+  });
+
   test('one checkpoint recorded with phase 2 covers phases 1 and 2 of a group', () => {
     makeProject();
     write(`${STATE_DIR}/implement.json`, state({
@@ -563,6 +577,23 @@ describe('lifecycle verbs (D13-D15, D17)', () => {
     expect(out).toMatchObject({ enabled: true, ok: true, id: ids['FX-B001'] });
     expect(calls()).toEqual([['update', ids['FX-B001'], '--status', 'in_progress', '--json']]);
     expect(statusOf(ids['FX-B001'])).toBe('in_progress');
+  });
+
+  test('claim --state-dir acts on that feature, whatever current.json names', () => {
+    scaffolded();
+    write('.trd-state/current.json', JSON.stringify({ trd: 'docs/TRD/other.md' }));
+    const out = cli(['claim', '--task', 'FX-B001', '--state-dir', STATE_DIR]);
+    expect(out).toMatchObject({ enabled: true, ok: true, id: ids['FX-B001'] });
+    expect(calls()).toEqual([['update', ids['FX-B001'], '--status', 'in_progress', '--json']]);
+  });
+
+  test('settle and phase take --state-dir; one outside .trd-state is refused', () => {
+    scaffolded();
+    write('.trd-state/current.json', JSON.stringify({ trd: 'docs/TRD/other.md' }));
+    state({ 'FX-B001': { status: 'success', phase: 1 } });
+    expect(cli(['settle', '--phase', '1', '--state', STATE_FILE, '--state-dir', STATE_DIR]).ok).toBe(true);
+    expect(cli(['phase', '--phase', '1', '--result', 'PASS', '--state-dir', STATE_DIR]).commented).toHaveLength(1);
+    expect(cli(['claim', '--task', 'FX-B001', '--state-dir', '../elsewhere']).ok).toBe(false);
   });
 
   test('claim of a task the map does not know spawns nothing', () => {
