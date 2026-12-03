@@ -9,13 +9,30 @@ definitions derived from Sunstone's writers, and any code later ported from it.
 The licence text is test/fixtures/sunstone/LICENSE and Sunstone's own notice is
 test/fixtures/sunstone/NOTICE.
 
-Code ported from it so far: the redaction tables in packages/core/hooks/lib/command-log.js, and
-the span trace file form (span_start and span_end lines, run-id charset) in
-packages/core/lib/run-trace-writer.js, which packages/core/hooks/lib/command-log.js starts when a
-command run closes. The trace form follows packages/development/lib/run-trace.js; spans are built
+Ported code. These files carry Sunstone's header and reproduce or adapt Sunstone source,
+under the same licence and copyright as above:
+  packages/core/hooks/lib/sunstone-lifecycle.js
+  packages/core/hooks/lib/command-log.js
+  packages/core/hooks/usage-telemetry.js
+  packages/core/lib/run-trace-writer.js
+  packages/core/lib/sunstone-mode.js
+  packages/core/scripts/pr-metrics.js
+  packages/core/scripts/run-trace-summary.js
+  packages/core/scripts/usage-stats.js
+Each file's header names the Sunstone files it was ported from.
+
+packages/core/lib/run-trace-writer.js reproduces the span trace file form (span_start and
+span_end lines, run-id charset) of packages/development/lib/run-trace.js, and
+packages/core/hooks/lib/command-log.js starts it when a command run closes; spans are built
 after the fact from measured records rather than opened and closed live.
 
 Also ported: the scaffold-plan form (title prefixes, title clamp, References block, task
 description layout, TRD title and summary readers) in packages/core/lib/beads-plan.js, from
 Sunstone's packages/development/lib/scaffold-planner.js, bead-refs.js, trd-parser.js and
 estimate-actual.js (the hour-estimate pattern).
+
+Code ported from Sunstone's evals (test/evals/framework/sunstone/hash.js, results.js,
+compare.js, arms.js, limits.js, coverage.js and suite.js, and test/evals/framework/sunstone-evals.js)
+carries its own Apache-2.0 header naming the Sunstone files it follows. Unchanged copies of
+Sunstone's evals/compare.js, evals/coverage.js and the evals/lib files they load are under
+test/fixtures/sunstone/reference/evals/ and are used by tests only.

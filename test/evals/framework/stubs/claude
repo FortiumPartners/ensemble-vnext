@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+# Configurable stub `claude` for the eval-runner tests (never a real model call).
+# Put its directory first on PATH. It reads the piped prompt, then, driven by env:
+#   STUB_MODEL       model written into the system/init line (default stub-model-1)
+#   STUB_COST        total_cost_usd on the result line (default 0.0123)
+#   STUB_TURNS       num_turns on the result line (default 3)
+#   STUB_NO_RESULT=1 emit no result line
+#   STUB_TWO_RESULTS=1 emit an earlier result line (cost 9.99, turns 99) before the real one
+#   STUB_GARBAGE=1   emit a line that is not JSON before the result
+#   STUB_SKILL=1     emit an assistant Skill tool_use event
+#   STUB_STDERR      text written to stderr
+#   STUB_SLEEP       seconds to sleep (exec'd, so a kill leaves no orphan) instead of finishing
+#   STUB_EXIT        exit status (default 0)
+#   STUB_WRITE       "name:content" file created in the working directory
+#   STUB_IS_ERROR=1  result line carries is_error:true
+#   STUB_RESULT_TEXT text for the result line's "result" field (no double quotes or backslashes)
+#   STUB_CALL_FILE   counter file: each call adds 1 (use with --parallel 1; calls are not serialised)
+#   STUB_RATE_LIMIT_ON  comma-separated call numbers (with STUB_CALL_FILE) that end as a 429 provider error, exit 1
+# Drain a piped prompt, but never wait on an open pipe that is not closed (a node spawn leaves stdin open).
+read -r -t 1 _ || true
+if [[ -n "${STUB_CALL_FILE:-}" ]]; then
+  _n=$(( $(cat "$STUB_CALL_FILE" 2>/dev/null || echo 0) + 1 ))
+  echo "$_n" > "$STUB_CALL_FILE"
+  if [[ ",${STUB_RATE_LIMIT_ON:-}," == *",${_n},"* ]]; then
+    STUB_IS_ERROR=true
+    STUB_RESULT_TEXT='API Error: 429 rate limit exceeded'
+    STUB_EXIT=1
+  fi
+fi
+[[ -n "${STUB_STDERR:-}" ]] && echo "$STUB_STDERR" >&2
+[[ -n "${STUB_WRITE:-}" ]] && printf '%s\n' "${STUB_WRITE#*:}" > "${STUB_WRITE%%:*}"
+echo "{\"type\":\"system\",\"subtype\":\"init\",\"model\":\"${STUB_MODEL:-stub-model-1}\",\"skills\":[],\"plugins\":[]}"
+[[ -n "${STUB_GARBAGE:-}" ]] && echo "this is not json"
+[[ -n "${STUB_SKILL:-}" ]] && echo '{"type":"assistant","message":{"content":[{"type":"tool_use","name":"Skill","input":{"skill":"x"}}]}}'
+[[ -n "${STUB_SLEEP:-}" ]] && exec sleep "$STUB_SLEEP"
+[[ -n "${STUB_TWO_RESULTS:-}" ]] && echo '{"type":"result","total_cost_usd":9.99,"num_turns":99,"is_error":false}'
+if [[ -z "${STUB_NO_RESULT:-}" ]]; then
+  echo "{\"type\":\"result\",\"subtype\":\"success\",\"is_error\":${STUB_IS_ERROR:-false},\"total_cost_usd\":${STUB_COST:-0.0123},\"num_turns\":${STUB_TURNS:-3}${STUB_RESULT_TEXT:+,\"result\":\"$STUB_RESULT_TEXT\"}}"
+fi
+exit "${STUB_EXIT:-0}"

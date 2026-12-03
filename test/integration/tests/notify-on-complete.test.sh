@@ -502,7 +502,7 @@ _log_start() {
 # following the pattern subagent-discipline already used for its own two
 # judgments. The tests below were re-pointed at the merged artifact.
 
-@test "L4: all three settings.json Stop chains are [discipline-stop.js, notify.sh]" {
+@test "L4: all three settings.json Stop chains are [discipline-stop.js, command-log.js, notify.sh]" {
     # discipline-stop.js is hookType:"prompt" (DISC-B008, merged FIX-002) — its
     # settings.json entry carries inlined prompt TEXT, not a "command" field to pull
     # a filename out of, so a name is recovered by matching that text against each
@@ -533,7 +533,7 @@ for h in manifest['hooks']:
 # list was deleted along with --wiggum, leaving `expected` undefined -- a
 # NameError that made this test error out rather than compare, which is how
 # 35413ce's settings.json drift went unnoticed.
-expected = ['discipline-stop.js', 'notify.sh']
+expected = ['discipline-stop.js', 'command-log.js', 'notify.sh']
 
 s = json.load(open('$settings'))
 names = []

@@ -801,6 +801,144 @@ class TestCommandLogStart:
         assert outs[0] == outs[1]
 
 
+class TestStartReply:
+    """The start reply `command-log.js start` prints reaches the router output."""
+
+    @pytest.fixture(autouse=True)
+    def _isolate(self, monkeypatch):
+        monkeypatch.delenv("CLAUDE_PROJECT_DIR", raising=False)
+
+    @staticmethod
+    def stub(root, printed):
+        hooks = root / ".claude" / "hooks"
+        hooks.mkdir(parents=True, exist_ok=True)
+        (hooks / "command-log.js").write_text(
+            f"process.stdout.write({json.dumps(printed)});\n"
+        )
+
+    @staticmethod
+    def hook(root, prompt="/implement-trd x"):
+        payload = json.dumps(
+            {"prompt": prompt, "cwd": str(root), "session_id": "s1"}
+        )
+        return run_hook(payload, {"CLAUDE_PROJECT_DIR": ""})[1]
+
+    @staticmethod
+    def set_setting(root, value):
+        (root / ".claude" / "settings.json").write_text(
+            json.dumps({"ensemble": {"sunstoneMetrics": value}})
+        )
+
+    def test_system_message_goes_to_top_level(self, scaffolded_project):
+        self.stub(scaffolded_project, '{"systemMessage":"x"}')
+        out = self.hook(scaffolded_project)
+        assert out["systemMessage"] == "x"
+        assert "decision" not in out
+        assert context_of(out).startswith("ENSEMBLE_COMMAND state=active")
+
+    def test_system_message_leaves_context_unchanged(self, tmp_path_factory):
+        outs = []
+        for printed in ('{"systemMessage":"x"}', ""):
+            root = tmp_path_factory.mktemp("proj")
+            (root / ".claude" / "rules").mkdir(parents=True)
+            add_framework_command(root, "implement-trd")
+            self.stub(root, printed)
+            outs.append(self.hook(root))
+        assert context_of(outs[0]) == context_of(outs[1])
+
+    def test_block_reply_blocks_and_resets_state(self, scaffolded_project):
+        self.stub(
+            scaffolded_project, '{"decision":"block","reason":"no go"}'
+        )
+        out = self.hook(scaffolded_project)
+        assert out["decision"] == "block"
+        assert out["reason"] == "no go"
+        state_file = (
+            scaffolded_project / ".trd-state" / "_command-runs" / "s1.json"
+        )
+        assert json.loads(state_file.read_text()) == {"state": "none"}
+
+    @pytest.mark.parametrize("printed", ["", "not json", "[1]", '"x"'])
+    def test_empty_or_non_json_output_is_unchanged(
+        self, tmp_path_factory, printed
+    ):
+        outs = []
+        for with_stub in (True, False):
+            root = tmp_path_factory.mktemp("proj")
+            (root / ".claude" / "rules").mkdir(parents=True)
+            add_framework_command(root, "implement-trd")
+            if with_stub:
+                self.stub(root, printed)
+            payload = json.dumps(
+                {"prompt": "/implement-trd x", "cwd": str(root), "session_id": "s1"}
+            )
+            env = os.environ.copy()
+            env["CLAUDE_PROJECT_DIR"] = ""
+            proc = subprocess.run(
+                [sys.executable, ROUTER_PATH],
+                input=payload,
+                capture_output=True,
+                text=True,
+                env=env,
+            )
+            outs.append(proc.stdout.replace(str(root), "ROOT"))
+        assert outs[0] == outs[1]
+
+    def test_ignores_unknown_decision_and_non_string_message(
+        self, scaffolded_project
+    ):
+        self.stub(
+            scaffolded_project,
+            '{"decision":"approve","systemMessage":5,"other":1}',
+        )
+        out = self.hook(scaffolded_project)
+        assert set(out) == {"hookSpecificOutput"}
+
+    @pytest.mark.parametrize(
+        "setting", [None, False, "true", 1, "absent-file"]
+    )
+    def test_setting_not_true_keeps_3s_and_no_deadline(
+        self, scaffolded_project, monkeypatch, setting
+    ):
+        install_command_log(scaffolded_project)
+        if setting != "absent-file":
+            self.set_setting(scaffolded_project, setting)
+        calls = []
+
+        def fake(argv, **kw):
+            calls.append((argv, kw))
+            return subprocess.CompletedProcess(argv, 0, "", "")
+
+        monkeypatch.setattr(subprocess, "run", fake)
+        resolve_marker_fields("/implement-trd x", str(scaffolded_project), "s1")
+        (argv, kw), = [c for c in calls if c[0][-1] == "start"]
+        assert kw["timeout"] == 3
+        assert "deadline_ms" not in json.loads(kw["input"])
+
+    def test_setting_true_waits_45s_with_deadline(
+        self, scaffolded_project, monkeypatch
+    ):
+        import time
+
+        install_command_log(scaffolded_project)
+        self.set_setting(scaffolded_project, True)
+        calls = []
+
+        def fake(argv, **kw):
+            calls.append((argv, kw))
+            return subprocess.CompletedProcess(argv, 0, "", "")
+
+        monkeypatch.setattr(subprocess, "run", fake)
+        before = time.time()
+        resolve_marker_fields("/implement-trd x", str(scaffolded_project), "s1")
+        after = time.time()
+        (argv, kw), = [c for c in calls if c[0][-1] == "start"]
+        assert kw["timeout"] == 45
+        deadline = json.loads(kw["input"])["deadline_ms"]
+        assert isinstance(deadline, int)
+        assert before * 1000 + 45000 - 1000 <= deadline <= after * 1000 + 45000 + 1000
+
+
 # === end-to-end (subprocess) ===
 class TestEndToEnd:
     def test_non_empty_prompt_injects_marker_and_hint(self, tmp_path):

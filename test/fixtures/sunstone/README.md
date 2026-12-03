@@ -117,12 +117,19 @@ A test that walks this tree comparing writer output must skip these:
 - Vendored references: `reference/telemetry/record.js` (Sunstone `packages/telemetry/hooks/record.js`)
   and `reference/telemetry/ensemble-stats.js` (Sunstone `packages/telemetry/bin/ensemble-stats.js`),
   both at Sunstone commit `c9a147fedb5b1ec25a51e6e3b29930bc99f701ac`, unchanged, byte for byte;
-  `packages/core/hooks/usage-telemetry.test.js` pins each by SHA-256; and
+  `packages/core/hooks/usage-telemetry.test.js` pins each by SHA-256;
   `reference/development/run-trace.js`, `reference/development/toolchain/run-id.js` and
   `reference/development/toolchain/state-dir.js` (Sunstone `packages/development/lib/run-trace.js`,
   `.../toolchain/run-id.js`, `.../toolchain/state-dir.js`), same commit, unchanged, byte for byte
   (the `toolchain/` subfolder is kept so `run-trace.js`'s requires resolve);
   `test/helpers/sunstone-run-trace-reference.js` pins each by SHA-256 and loads `run-trace.js` only
   when all three match, so the differential tests (`packages/core/scripts/run-trace-summary.test.js`,
-  `packages/core/lib/run-trace-writer.test.js`) refuse to compare against an altered copy
+  `packages/core/lib/run-trace-writer.test.js`) refuse to compare against an altered copy;
+  and `reference/lifecycle/lifecycle.cjs` (Sunstone `packages/lifecycle-claude/bundle/lifecycle.cjs`, same commit,
+  unchanged, byte for byte) with `reference/lifecycle/js-yaml.LICENSE` beside it: the bundle bundles js-yaml,
+  whose MIT licence text is that file. `packages/core/hooks/lifecycle.seam.test.js` pins the bundle by SHA-256.
+  The `reference/` directory exists only in this copy, not in `docs/plans/sunstone-metrics/samples/`
+- Vendored references: everything under `reference/evals/` (17 `.js` files: Sunstone `evals/compare.js`,
+  `evals/coverage.js` and the `evals/lib` files they load), at the same commit, unchanged, byte for byte;
+  `test/evals/framework/sunstone-reference.test.js` pins each by SHA-256 and they referee the eval writer
 - By extension: any `.md`, `.diff`, `.txt` (this README, `LICENSE`, `NOTICE`, the traceability report, diffs, text renderings)

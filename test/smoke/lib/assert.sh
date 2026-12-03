@@ -190,39 +190,10 @@ assert_git_branch() {
     fi
 }
 
-# smoke_timeout <seconds> <cmd...> - portable timeout wrapper.
-#
-# Prefers GNU `timeout`/`gtimeout` when present. Neither ships by default on
-# macOS without `brew install coreutils` (confirmed absent on the machine
-# this harness was built on) — falls back to a perl fork/alarm/kill
-# implementation so the harness doesn't silently require a package the base
-# OS doesn't provide. Exit 124 signals a timeout, matching GNU `timeout`'s
-# convention, so callers can treat 124 uniformly regardless of which path ran.
-smoke_timeout() {
-    local secs="$1"
-    shift
-    if command -v timeout &>/dev/null; then
-        timeout "$secs" "$@"
-        return $?
-    elif command -v gtimeout &>/dev/null; then
-        gtimeout "$secs" "$@"
-        return $?
-    else
-        perl -e '
-            my $secs = shift @ARGV;
-            my $pid = fork();
-            if (!defined $pid) { exit 127; }
-            if ($pid == 0) { exec @ARGV or exit 127; }
-            local $SIG{ALRM} = sub { kill "TERM", $pid; sleep 1; kill "KILL", $pid; };
-            alarm($secs);
-            waitpid($pid, 0);
-            alarm(0);
-            my $rc = $?;
-            exit(($rc & 127) ? 124 : ($rc >> 8));
-        ' "$secs" "$@"
-        return $?
-    fi
-}
+# smoke_timeout <seconds> <cmd...> - portable timeout wrapper; defined once in
+# test/lib/portable-timeout.sh (shared with the eval session runner).
+# shellcheck source=../../lib/portable-timeout.sh
+source "$(dirname "${BASH_SOURCE[0]}")/../../lib/portable-timeout.sh"
 
 # smoke_finish - print the summary line and exit 0/1 accordingly.
 smoke_finish() {
