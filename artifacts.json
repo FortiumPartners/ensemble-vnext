@@ -11,5 +11,11 @@
     "url": "",
     "updated_at": "2026-12-03T06:08:32.155Z",
     "command": "/audit-prd"
+  },
+  "trd": {
+    "path": "docs/TRD/optional-beads-tracking.md",
+    "url": "https://claude.ai/artifact/UoDq5NsSzfqG4GKQGGPAQJ",
+    "updated_at": "2026-12-03T10:56:57.243Z",
+    "command": "/create-trd"
   }
 }
