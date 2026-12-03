@@ -1,0 +1,7 @@
+##### FS-18 re-exercise against current code (HEAD c65a93ac): staged limits.json maxUsdPerSuite=10 runReserveUsd=5; each stub session costs 4; spec asks 2 arms x 3 repeats = 6 sessions
+run-eval exit 4 | stub invocation count 2
+records (arm,run,outcome,incompleteReason,costUsd): [["with-skill",1,"pass",null,4],["baseline",1,"pass",null,4]]
+record count 2
+top-level maxUsd,totalCostUsd,peakCommittedUsd: 10 8 9
+eval outcome incomplete repeats 3 | withSkill {"passes":1,"runs":1,"timedOut":0,"unverifiable":0,"providerErrors":0,"setupFailures":0,"notRun":2} | baseline {"passes":1,"runs":1,"timedOut":0,"unverifiable":0,"providerErrors":0,"setupFailures":0,"notRun":2}
+totals passed/failed/incomplete/providerErrored/total 0 0 1 0 1

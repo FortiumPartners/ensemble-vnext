@@ -1,0 +1,1 @@
+{"iteration":1,"gaps":["FS-8","FS-18"],"unbuilt":[],"previousGaps":null,"cap":1,"coverageFloor":null,"settledEvidenceGaps":[],"refreshFailed":false,"met":["FS-9"],"total":3,"mustPass":["FS-8","FS-9"],"evidenceOnly":[],"coreMustPass":[],"mustPassUncovered":[],"causes":[],"previousCauses":null,"awaitingRegression":[]}

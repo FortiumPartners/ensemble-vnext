@@ -1,0 +1,45 @@
+##### FS-8: setting on, --parallel 3, 2 variants x 2 repeats, stub claude; exit 0
+--- top-level text (all keys except results/records bodies):
+{
+ "requestedModel": null,
+ "model": "default",
+ "runtime": "claude",
+ "startedAt": "2026-12-03T11:53:08.646Z",
+ "maxUsd": 50,
+ "cache": {
+  "reused": 0,
+  "executed": 4,
+  "stored": 0,
+  "enabled": false
+ },
+ "replay": null,
+ "timeoutSec": 30,
+ "concurrency": 3,
+ "totalCostUsd": 0.0492,
+ "peakCommittedUsd": 15.0123,
+ "env": {
+  "allowlisted": [],
+  "homeMode": "passthrough"
+ },
+ "passed": 1,
+ "failed": 0,
+ "incomplete": 0,
+ "providerErrored": 0,
+ "total": 1,
+ "results": "<1 entries>",
+ "records": "<4 entries>"
+}
+our key order  : ["requestedModel","model","runtime","startedAt","maxUsd","cache","replay","timeoutSec","concurrency","totalCostUsd","peakCommittedUsd","env","passed","failed","incomplete","providerErrored","total","results","records"]
+captured order: ["requestedModel","model","runtime","startedAt","maxUsd","cache","replay","timeoutSec","concurrency","totalCostUsd","peakCommittedUsd","env","passed","failed","incomplete","providerErrored","total","results","records"] (file claude-stub-1-2026-12-03T05-38-10-780Z.json)
+key order equal: true
+records 4 outcomes pass/fail/incomplete/providerErrored: 4 0 0 0 | distinct outcomes ["pass"]
+fixed values: requestedModel null model "default" cache {"reused":0,"executed":4,"stored":0,"enabled":false} replay null env {"allowlisted":[],"homeMode":"passthrough"} concurrency 3
+totals {"passed":1,"failed":0,"incomplete":0,"providerErrored":0,"total":1} sum of first four 1
+expectSameForm throws: Form differs from fixture:
+- requestedModel: type null where fixture has string
+- results[0].evaluatedCopy.workingTreeDiffers: type null where fixture has boolean
+- results[0].judgedScore: type null where fixture has number
+- results[0].judgeModel: type null where fixture has string
+- records[0].judgeModel: type null where fixture has string
+- records[0].replay: key order differs (missing keys [command] extra keys []); expected [evalId,skill,runtime,model,arm,run,requestedModel,settings,command] got [evalId,skill,runtime,model,arm,run,requestedModel,settings]
+- records[1].judgeModel: type null

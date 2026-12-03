@@ -1,0 +1,788 @@
+##### FS-8/FS-9 run A (stub; with-skill 4/5, baseline 2/5): exit 0
+top-level keys in order: ["requestedModel","model","runtime","startedAt","maxUsd","cache","replay","timeoutSec","concurrency","totalCostUsd","peakCommittedUsd","env","passed","failed","incomplete","providerErrored","total","results","records"]
+requestedModel null model "default" cache {"reused":0,"executed":10,"stored":0,"enabled":false} replay null env {"allowlisted":[],"homeMode":"passthrough"} concurrency 1 (--parallel 1)
+totals: passed 1 failed 0 incomplete 0 providerErrored 0 total 1 | records 10 | record outcomes: {"pass":6,"fail":4}
+expectSameForm: THROWS Form differs from fixture:
+- requestedModel: type null where fixture has string
+- results[0].evaluatedCopy.workingTreeDiffers: type null where fixture has boolean
+- results[0].judgedScore: type null where fixture has number
+- results[0].judgeModel: type null where fixture has string
+- records[0].judgeModel: type null where fixture has string
+- records[0].replay: key order differs (missing keys [command] extra keys []); expected [evalId,skill,runtime,model,arm,run,requestedModel,settings,command] got [evalId,skill,runtime,model,arm,run,requestedModel,settings]
+- records[1].judgeModel: type null where fixture has string
+- records[1].replay: key order differs (missing keys [command] extra keys []); expected [evalId,skill,runtime,model,arm,run,requestedModel,settings,command] got [evalId,skill
+captured suite log top-level keys: ["requestedModel","model","runtime","startedAt","maxUsd","cache","replay","timeoutSec","concurrency","totalCostUsd","peakCommittedUsd","env","passed","failed","incomplete","providerErrored","total","results","records"]
+results[] entries: [
+ {
+  "id": "demo-skill",
+  "type": "agent",
+  "skill": "demo-skill",
+  "runtime": "claude",
+  "arms": true,
+  "outcome": "pass",
+  "pass": true,
+  "verdict": "pass",
+  "repeats": 5,
+  "repeatsSource": "flag",
+  "bar": 4,
+  "barSource": "default",
+  "reliable": true,
+  "invocationMode": "plain",
+  "withSkill": {
+   "passes": 4,
+   "runs": 5,
+   "timedOut": 0,
+   "unverifiable": 0,
+   "providerErrors": 0,
+   "setupFailures": 0,
+   "notRun": 0
+  },
+  "baseline": {
+   "passes": 2,
+   "runs": 5,
+   "timedOut": 0,
+   "unverifiable": 0,
+   "providerErrors": 0,
+   "setupFailures": 0,
+   "notRun": 0
+  },
+  "providerErrors": 0,
+  "setupFailures": 0,
+  "uplift": 0.4,
+  "withSkillAdds": [],
+  "upliftLabel": "package-level (skills share a package)",
+  "expectInvoked": null,
+  "invokedRuns": 0,
+  "invokedAsExpected": null,
+  "evaluatedCopy": {
+   "packagePath": "packages",
+   "packageHash": "1fc46909af37529ac995f45d170d909627a3c49839adb71063ffe336aa54ec8a",
+   "skillHash": "e949e405fb256641966064922080d50e1d97b8080cabc47080074352a88d254a",
+   "skillVersion": "0.1.0",
+   "workingTreeDiffers": null,
+   "changedFiles": []
+  },
+  "judgedScore": null,
+  "judgeModel": null,
+  "costUsd": 0.12300000000000003,
+  "graders": [],
+  "runs": [
+   {
+    "id": "demo-skill",
+    "type": "agent",
+    "skill": "demo-skill",
+    "runtime": "claude",
+    "invoked": false,
+    "loadedSkills": [],
+    "invokedSkills": [],
+    "loadedPlugins": [],
+    "loadedSource": "startup-event",
+    "turns": 3,
+    "claudeExitCode": 0,
+    "timedOut": false,
+    "pass": true,
+    "outcome": "pass",
+    "verdict": "pass",
+    "judgedScore": null,
+    "judgeModel": null,
+    "graders": [
+     {
+      "type": "binaryCheck",
+      "pass": true,
+      "detail": "c1"
+     }
+    ],
+    "costUsd": 0.0123,
+    "durationMs": 54,
+    "evalId": "demo-skill",
+    "arm": "with-skill",
+    "run": 1,
+    "model": "claude-stub-1",
+    "invocationMode": "plain"
+   },
+   {
+    "id": "demo-skill",
+    "type": "agent",
+    "skill": "demo-skill",
+    "runtime": "claude",
+    "invoked": false,
+    "loadedSkills": [],
+    "invokedSkills": [],
+    "loadedPlugins": [],
+    "loadedSource": "startup-event",
+    "turns": 3,
+    "claudeExitCode": 0,
+    "timedOut": false,
+    "pass": true,
+    "outcome": "pass",
+    "verdict": "pass",
+    "judgedScore": null,
+    "judgeModel": null,
+    "graders": [
+     {
+      "type": "binaryCheck",
+      "pass": true,
+      "detail": "c1"
+     }
+    ],
+    "costUsd": 0.0123,
+    "durationMs": 61,
+    "evalId": "demo-skill",
+    "arm": "with-skill",
+    "run": 2,
+    "model": "claude-stub-1",
+    "invocationMode": "plain"
+   },
+   {
+    "id": "demo-skill",
+    "type": "agent",
+    "skill": "demo-skill",
+    "runtime": "claude",
+    "invoked": false,
+    "loadedSkills": [],
+    "invokedSkills": [],
+    "loadedPlugins": [],
+    "loadedSource": "startup-event",
+    "turns": 3,
+    "claudeExitCode": 0,
+    "timedOut": false,
+    "pass": true,
+    "outcome": "pass",
+    "verdict": "pass",
+    "judgedScore": null,
+    "judgeModel": null,
+    "graders": [
+     {
+      "type": "binaryCheck",
+      "pass": true,
+      "detail": "c1"
+     }
+    ],
+    "costUsd": 0.0123,
+    "durationMs": 55,
+    "evalId": "demo-skill",
+    "arm": "with-skill",
+    "run": 3,
+    "model": "claude-stub-1",
+    "invocationMode": "plain"
+   },
+   {
+    "id": "demo-skill",
+    "type": "agent",
+    "skill": "demo-skill",
+    "runtime": "claude",
+    "invoked": false,
+    "loadedSkills": [],
+    "invokedSkills": [],
+    "loadedPlugins": [],
+    "loadedSource": "startup-event",
+    "turns": 3,
+    "claudeExitCode": 0,
+    "timedOut": false,
+    "pass": true,
+    "outcome": "pass",
+    "verdict": "pass",
+    "judgedScore": null,
+    "judgeModel": null,
+    "graders": [
+     {
+      "type": "binaryCheck",
+      "pass": true,
+      "detail": "c1"
+     }
+    ],
+    "costUsd": 0.0123,
+    "durationMs": 53,
+    "evalId": "demo-skill",
+    "arm": "with-skill",
+    "run": 4,
+    "model": "claude-stub-1",
+    "invocationMode": "plain"
+   },
+   {
+    "id": "demo-skill",
+    "type": "agent",
+    "skill": "demo-skill",
+    "runtime": "claude",
+    "invoked": false,
+    "loadedSkills": [],
+    "invokedSkills": [],
+    "loadedPlugins": [],
+    "loadedSource": "startup-event",
+    "turns": 3,
+    "claudeExitCode": 0,
+    "timedOut": false,
+    "pass": false,
+    "outcome": "fail",
+    "verdict": "fail",
+    "judgedScore": null,
+    "judgeModel": null,
+    "graders": [
+     {
+      "type": "binaryCheck",
+      "pass": false,
+      "detail": "c1"
+     }
+    ],
+    "costUsd": 0.0123,
+    "durationMs": 53,
+    "evalId": "demo-skill",
+    "arm": "with-skill",
+    "run": 5,
+    "model": "claude-stub-1",
+    "invocationMode": "plain"
+   },
+   {
+    "id": "demo-skill",
+    "type": "agent",
+    "skill": "demo-skill",
+    "runtime": "claude",
+    "invoked": false,
+    "loadedSkills": [],
+    "invokedSkills": [],
+    "loadedPlugins": [],
+    "loadedSource": "startup-event",
+    "turns": 3,
+    "claudeExitCode": 0,
+    "timedOut": false,
+    "pass": true,
+    "outcome": "pass",
+    "verdict": "pass",
+    "judgedScore": null,
+    "judgeModel": null,
+    "graders": [
+     {
+      "type": "binaryCheck",
+      "pass": true,
+      "detail": "c1"
+     }
+    ],
+    "costUsd": 0.0123,
+    "durationMs": 69,
+    "evalId": "demo-skill",
+    "arm": "baseline",
+    "run": 1,
+    "model": "claude-stub-1",
+    "invocationMode": "plain"
+   },
+   {
+    "id": "demo-skill",
+    "type": "agent",
+    "skill": "demo-skill",
+    "runtime": "claude",
+    "invoked": false,
+    "loadedSkills": [],
+    "invokedSkills": [],
+    "loadedPlugins": [],
+    "loadedSource": "startup-event",
+    "turns": 3,
+    "claudeExitCode": 0,
+    "timedOut": false,
+    "pass": true,
+    "outcome": "pass",
+    "verdict": "pass",
+    "judgedScore": null,
+    "judgeModel": null,
+    "graders": [
+     {
+      "type": "binaryCheck",
+      "pass": true,
+      "detail": "c1"
+     }
+    ],
+    "costUsd": 0.0123,
+    "durationMs": 83,
+    "evalId": "demo-skill",
+    "arm": "baseline",
+    "run": 2,
+    "model": "claude-stub-1",
+    "invocationMode": "plain"
+   },
+   {
+    "id": "demo-skill",
+    "type": "agent",
+    "skill": "demo-skill",
+    "runtime": "claude",
+    "invoked": false,
+    "loadedSkills": [],
+    "invokedSkills": [],
+    "loadedPlugins": [],
+    "loadedSource": "startup-event",
+    "turns": 3,
+    "claudeExitCode": 0,
+    "timedOut": false,
+    "pass": false,
+    "outcome": "fail",
+    "verdict": "fail",
+    "judgedScore": null,
+    "judgeModel": null,
+    "graders": [
+     {
+      "type": "binaryCheck",
+      "pass": false,
+      "detail": "c1"
+     }
+    ],
+    "costUsd": 0.0123,
+    "durationMs": 55,
+    "evalId": "demo-skill",
+    "arm": "baseline",
+    "run": 3,
+    "model": "claude-stub-1",
+    "invocationMode": "plain"
+   },
+   {
+    "id": "demo-skill",
+    "type": "agent",
+    "skill": "demo-skill",
+    "runtime": "claude",
+    "invoked": false,
+    "loadedSkills": [],
+    "invokedSkills": [],
+    "loadedPlugins": [],
+    "loadedSource": "startup-event",
+    "turns": 3,
+    "claudeExitCode": 0,
+    "timedOut": false,
+    "pass": false,
+    "outcome": "fail",
+    "verdict": "fail",
+    "judgedScore": null,
+    "judgeModel": null,
+    "graders": [
+     {
+      "type": "binaryCheck",
+      "pass": false,
+      "detail": "c1"
+     }
+    ],
+    "costUsd": 0.0123,
+    "durationMs": 56,
+    "evalId": "demo-skill",
+    "arm": "baseline",
+    "run": 4,
+    "model": "claude-stub-1",
+    "invocationMode": "plain"
+   },
+   {
+    "id": "demo-skill",
+    "type": "agent",
+    "skill": "demo-skill",
+    "runtime": "claude",
+    "invoked": false,
+    "loadedSkills": [],
+    "invokedSkills": [],
+    "loadedPlugins": [],
+    "loadedSource": "startup-event",
+    "turns": 3,
+    "claudeExitCode": 0,
+    "timedOut": false,
+    "pass": false,
+    "outcome": "fail",
+    "verdict": "fail",
+    "judgedScore": null,
+    "judgeModel": null,
+    "graders": [
+     {
+      "type": "binaryCheck",
+      "pass": false,
+      "detail": "c1"
+     }
+    ],
+    "costUsd": 0.0123,
+    "durationMs": 56,
+    "evalId": "demo-skill",
+    "arm": "baseline",
+    "run": 5,
+    "model": "claude-stub-1",
+    "invocationMode": "plain"
+   }
+  ]
+ }
+]
+
+##### FS-9 run B (one provider error, call 3): exit 4
+totals: passed 1 failed 0 incomplete 0 providerErrored 1 total 1 records 10
+results[]: [
+ {
+  "id": "demo-skill",
+  "type": "agent",
+  "skill": "demo-skill",
+  "runtime": "claude",
+  "arms": true,
+  "outcome": "pass",
+  "pass": true,
+  "verdict": "pass",
+  "repeats": 5,
+  "repeatsSource": "flag",
+  "bar": 4,
+  "barSource": "default",
+  "reliable": true,
+  "invocationMode": "plain",
+  "withSkill": {
+   "passes": 4,
+   "runs": 5,
+   "timedOut": 0,
+   "unverifiable": 0,
+   "providerErrors": 0,
+   "setupFailures": 0,
+   "notRun": 0
+  },
+  "baseline": {
+   "passes": 1,
+   "runs": 4,
+   "timedOut": 0,
+   "unverifiable": 0,
+   "providerErrors": 1,
+   "setupFailures": 0,
+   "notRun": 1
+  },
+  "providerErrors": 1,
+  "setupFailures": 0,
+  "uplift": null,
+  "withSkillAdds": [],
+  "upliftLabel": "package-level (skills share a package)",
+  "expectInvoked": null,
+  "invokedRuns": 0,
+  "invokedAsExpected": null,
+  "evaluatedCopy": {
+   "packagePath": "packages",
+   "packageHash": "1fc46909af37529ac995f45d170d909627a3c49839adb71063ffe336aa54ec8a",
+   "skillHash": "e949e405fb256641966064922080d50e1d97b8080cabc47080074352a88d254a",
+   "skillVersion": "0.1.0",
+   "workingTreeDiffers": null,
+   "changedFiles": []
+  },
+  "judgedScore": null,
+  "judgeModel": null,
+  "costUsd": 0.12300000000000003,
+  "graders": [],
+  "runs": [
+   {
+    "id": "demo-skill",
+    "type": "agent",
+    "skill": "demo-skill",
+    "runtime": "claude",
+    "invoked": false,
+    "loadedSkills": [],
+    "invokedSkills": [],
+    "loadedPlugins": [],
+    "loadedSource": "startup-event",
+    "turns": 3,
+    "claudeExitCode": 0,
+    "timedOut": false,
+    "pass": true,
+    "outcome": "pass",
+    "verdict": "pass",
+    "judgedScore": null,
+    "judgeModel": null,
+    "graders": [
+     {
+      "type": "binaryCheck",
+      "pass": true,
+      "detail": "c1"
+     }
+    ],
+    "costUsd": 0.0123,
+    "durationMs": 60,
+    "evalId": "demo-skill",
+    "arm": "with-skill",
+    "run": 1,
+    "model": "claude-stub-1",
+    "invocationMode": "plain"
+   },
+   {
+    "id": "demo-skill",
+    "type": "agent",
+    "skill": "demo-skill",
+    "runtime": "claude",
+    "invoked": false,
+    "loadedSkills": [],
+    "invokedSkills": [],
+    "loadedPlugins": [],
+    "loadedSource": "startup-event",
+    "turns": 3,
+    "claudeExitCode": 0,
+    "timedOut": false,
+    "pass": true,
+    "outcome": "pass",
+    "verdict": "pass",
+    "judgedScore": null,
+    "judgeModel": null,
+    "graders": [
+     {
+      "type": "binaryCheck",
+      "pass": true,
+      "detail": "c1"
+     }
+    ],
+    "costUsd": 0.0123,
+    "durationMs": 59,
+    "evalId": "demo-skill",
+    "arm": "with-skill",
+    "run": 2,
+    "model": "claude-stub-1",
+    "invocationMode": "plain"
+   },
+   {
+    "id": "demo-skill",
+    "type": "agent",
+    "skill": "demo-skill",
+    "runtime": "claude",
+    "invoked": false,
+    "loadedSkills": [],
+    "invokedSkills": [],
+    "loadedPlugins": [],
+    "loadedSource": "startup-event",
+    "turns": 3,
+    "claudeExitCode": 0,
+    "timedOut": false,
+    "pass": true,
+    "outcome": "pass",
+    "verdict": "pass",
+    "judgedScore": null,
+    "judgeModel": null,
+    "graders": [
+     {
+      "type": "binaryCheck",
+      "pass": true,
+      "detail": "c1"
+     }
+    ],
+    "costUsd": 0.0123,
+    "durationMs": 56,
+    "evalId": "demo-skill",
+    "arm": "with-skill",
+    "run": 3,
+    "model": "claude-stub-1",
+    "invocationMode": "plain"
+   },
+   {
+    "id": "demo-skill",
+    "type": "agent",
+    "skill": "demo-skill",
+    "runtime": "claude",
+    "invoked": false,
+    "loadedSkills": [],
+    "invokedSkills": [],
+    "loadedPlugins": [],
+    "loadedSource": "startup-event",
+    "turns": 3,
+    "claudeExitCode": 0,
+    "timedOut": false,
+    "pass": true,
+    "outcome": "pass",
+    "verdict": "pass",
+    "judgedScore": null,
+    "judgeModel": null,
+    "graders": [
+     {
+      "type": "binaryCheck",
+      "pass": true,
+      "detail": "c1"
+     }
+    ],
+    "costUsd": 0.0123,
+    "durationMs": 70,
+    "evalId": "demo-skill",
+    "arm": "with-skill",
+    "run": 4,
+    "model": "claude-stub-1",
+    "invocationMode": "plain"
+   },
+   {
+    "id": "demo-skill",
+    "type": "agent",
+    "skill": "demo-skill",
+    "runtime": "claude",
+    "invoked": false,
+    "loadedSkills": [],
+    "invokedSkills": [],
+    "loadedPlugins": [],
+    "loadedSource": "startup-event",
+    "turns": 3,
+    "claudeExitCode": 0,
+    "timedOut": false,
+    "pass": false,
+    "outcome": "fail",
+    "verdict": "fail",
+    "judgedScore": null,
+    "judgeModel": null,
+    "graders": [
+     {
+      "type": "binaryCheck",
+      "pass": false,
+      "detail": "c1"
+     }
+    ],
+    "costUsd": 0.0123,
+    "durationMs": 61,
+    "evalId": "demo-skill",
+    "arm": "with-skill",
+    "run": 5,
+    "model": "claude-stub-1",
+    "invocationMode": "plain"
+   },
+   {
+    "id": "demo-skill",
+    "type": "agent",
+    "skill": "demo-skill",
+    "runtime": "claude",
+    "invoked": false,
+    "loadedSkills": [],
+    "invokedSkills": [],
+    "loadedPlugins": [],
+    "loadedSource": "startup-event",
+    "turns": 3,
+    "claudeExitCode": 0,
+    "timedOut": false,
+    "pass": true,
+    "outcome": "pass",
+    "verdict": "pass",
+    "judgedScore": null,
+    "judgeModel": null,
+    "graders": [
+     {
+      "type": "binaryCheck",
+      "pass": true,
+      "detail": "c1"
+     }
+    ],
+    "costUsd": 0.0123,
+    "durationMs": 59,
+    "evalId": "demo-skill",
+    "arm": "baseline",
+    "run": 1,
+    "model": "claude-stub-1",
+    "invocationMode": "plain"
+   },
+   {
+    "id": "demo-skill",
+    "type": "agent",
+    "skill": "demo-skill",
+    "runtime": "claude",
+    "invoked": false,
+    "loadedSkills": [],
+    "invokedSkills": [],
+    "loadedPlugins": [],
+    "loadedSource": "startup-event",
+    "turns": 3,
+    "claudeExitCode": 1,
+    "timedOut": false,
+    "pass": null,
+    "outcome": "incomplete",
+    "verdict": null,
+    "judgedScore": null,
+    "judgeModel": null,
+    "graders": [],
+    "incompleteReason": "provider error: API Error: 429 rate limit exceeded",
+    "costUsd": 0.0123,
+    "durationMs": 59,
+    "evalId": "demo-skill",
+    "arm": "baseline",
+    "run": 2,
+    "model": "claude-stub-1",
+    "invocationMode": "plain"
+   },
+   {
+    "id": "demo-skill",
+    "type": "agent",
+    "skill": "demo-skill",
+    "runtime": "claude",
+    "invoked": false,
+    "loadedSkills": [],
+    "invokedSkills": [],
+    "loadedPlugins": [],
+    "loadedSource": "startup-event",
+    "turns": 3,
+    "claudeExitCode": 0,
+    "timedOut": false,
+    "pass": false,
+    "outcome": "fail",
+    "verdict": "fail",
+    "judgedScore": null,
+    "judgeModel": null,
+    "graders": [
+     {
+      "type": "binaryCheck",
+      "pass": false,
+      "detail": "c1"
+     }
+    ],
+    "costUsd": 0.0123,
+    "durationMs": 61,
+    "evalId": "demo-skill",
+    "arm": "baseline",
+    "run": 3,
+    "model": "claude-stub-1",
+    "invocationMode": "plain"
+   },
+   {
+    "id": "demo-skill",
+    "type": "agent",
+    "skill": "demo-skill",
+    "runtime": "claude",
+    "invoked": false,
+    "loadedSkills": [],
+    "invokedSkills": [],
+    "loadedPlugins": [],
+    "loadedSource": "startup-event",
+    "turns": 3,
+    "claudeExitCode": 0,
+    "timedOut": false,
+    "pass": false,
+    "outcome": "fail",
+    "verdict": "fail",
+    "judgedScore": null,
+    "judgeModel": null,
+    "graders": [
+     {
+      "type": "binaryCheck",
+      "pass": false,
+      "detail": "c1"
+     }
+    ],
+    "costUsd": 0.0123,
+    "durationMs": 57,
+    "evalId": "demo-skill",
+    "arm": "baseline",
+    "run": 4,
+    "model": "claude-stub-1",
+    "invocationMode": "plain"
+   },
+   {
+    "id": "demo-skill",
+    "type": "agent",
+    "skill": "demo-skill",
+    "runtime": "claude",
+    "invoked": false,
+    "loadedSkills": [],
+    "invokedSkills": [],
+    "loadedPlugins": [],
+    "loadedSource": "startup-event",
+    "turns": 3,
+    "claudeExitCode": 0,
+    "timedOut": false,
+    "pass": false,
+    "outcome": "fail",
+    "verdict": "fail",
+    "judgedScore": null,
+    "judgeModel": null,
+    "graders": [
+     {
+      "type": "binaryCheck",
+      "pass": false,
+      "detail": "c1"
+     }
+    ],
+    "costUsd": 0.0123,
+    "durationMs": 69,
+    "evalId": "demo-skill",
+    "arm": "baseline",
+    "run": 5,
+    "model": "claude-stub-1",
+    "invocationMode": "plain"
+   }
+  ]
+ }
+]

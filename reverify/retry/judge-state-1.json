@@ -1,0 +1,53 @@
+{
+  "iteration": 1,
+  "criteria": [
+    {
+      "id": "FS-8",
+      "status": "met",
+      "tier1": "pass",
+      "artifact": ".trd-state/eval-results-in-sunstone-form/reverify/retry/evidence/fs8-transcript.txt",
+      "reason": "Suite log top level carries Sunstone's keys in the captured fixture's exact order (key order equal: true). Values: requestedModel null, model \"default\", cache {reused:0, executed:4, stored:0, enabled:false} for 4 records, replay null, env {allowlisted:[], homeMode:\"passthrough\"}, concurrency 3 = --parallel 3; totals passed 1 + failed 0 + incomplete 0 + providerErrored 0 = total 1. expectSameForm's whole-file pairing reported differences only below the top level (null-typed judge fields, records[].replay lacking a command key) and requestedModel null where the fixture has a string, which this criterion requires.",
+      "cause": null,
+      "provenAt": 1,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null,
+      "kind": null,
+      "settled": null,
+      "verificationDigest": null,
+      "causeKey": null,
+      "awaiting": null
+    },
+    {
+      "id": "FS-18",
+      "status": "met",
+      "tier1": "pass",
+      "artifact": ".trd-state/eval-results-in-sunstone-form/reverify/retry/evidence/fs18-transcript.txt",
+      "reason": "Cap $10 with $5 reservation per session: stub invoked 2 times of 6 asked; 2 records only; each arm's notRun is 2 (4 never started, matching stderr); eval outcome incomplete; suite log reports maxUsd 10, totalCostUsd 8, peakCommittedUsd 9 (never over the cap).",
+      "cause": null,
+      "provenAt": 1,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null,
+      "kind": null,
+      "settled": null,
+      "verificationDigest": null,
+      "causeKey": null,
+      "awaiting": null
+    }
+  ],
+  "gapsClosed": [
+    0
+  ],
+  "outcome": "satisfied",
+  "causes": [],
+  "exercised": [
+    {
+      "iteration": 1,
+      "ids": [
+        "FS-8",
+        "FS-18"
+      ]
+    }
+  ]
+}

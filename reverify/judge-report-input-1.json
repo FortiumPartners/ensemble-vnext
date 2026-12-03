@@ -1,0 +1,95 @@
+{
+  "feature": "eval-results-in-sunstone-form",
+  "prd": "docs/TRD/eval-results-in-sunstone-form.md ## Intended Change",
+  "definitionPath": ".trd-state/eval-results-in-sunstone-form/success-definition.md",
+  "outcome": "stuck",
+  "reason": "iteration cap (1) reached with 2 gap(s) still open",
+  "criteria": [
+    {
+      "id": "FS-8",
+      "statement": "The suite log top level carries Sunstone keys in Sunstone order with the fixed values (requestedModel null, model \"default\", cache {reused:0, executed:N, stored:0, enabled:false}, replay null, env {allowlisted: [], homeMode: \"passthrough\"}, concurrency = --parallel) and totals passed, failed, incomplete, providerErrored, total that add up over the run records",
+      "cites": "lines 135-139",
+      "status": "not_met",
+      "artifact": ".trd-state/eval-results-in-sunstone-form/reverify/evidence/fs8-fs9-transcript.txt",
+      "reason": "Tier 1 failed: the claimed locator (the compact cache object {\"reused\":0,\"executed\":10,\"stored\":0,\"enabled\":false}) does not occur in the cited transcript, so the claimed top-level form and fixed values are not shown by the artifact. The exerciser also reported that expectSameForm throws against the captured Sunstone log (value-type differences), which this run has not resolved.",
+      "cause": "locator-not-found",
+      "provenAt": null,
+      "attempts": [
+        {
+          "iteration": 1,
+          "result": "not_met (locator-not-found)"
+        }
+      ],
+      "blocker": "The cited artifact does not contain the claimed locator; re-capture evidence that shows the claimed text",
+      "image": null,
+      "ui": false,
+      "imageExcluded": null,
+      "kind": "evidence-gap",
+      "settled": null,
+      "causeKey": null,
+      "awaiting": null,
+      "tier1": "fail"
+    },
+    {
+      "id": "FS-9",
+      "statement": "Each per-eval results[] entry carries Sunstone arm stats for both arms, k-of-n reliability and uplift as a fraction (bar = sunstone.bar or ceil(0.8 x repeats); reliable true/false/null; uplift null when an arm has 0 runs or any provider error)",
+      "cites": "lines 126-134",
+      "status": "met",
+      "artifact": ".trd-state/eval-results-in-sunstone-form/reverify/evidence/fs9-suite-log-run-b-provider-error.json",
+      "reason": "Run B results[0]: repeats 5, bar 4 (barSource default = ceil(0.8x5)), withSkill 4/5, baseline passes 1 runs 4 with providerErrors 1 and notRun 1, reliable true (4 >= bar), uplift null. Companion run A (fs8-fs9-suite-log-run-a.json): withSkill 4/5, baseline 2/5, bar 4, reliable true, uplift 0.4. Both arms carry Sunstone's arm stats.",
+      "cause": null,
+      "provenAt": 1,
+      "attempts": [
+        {
+          "iteration": 1,
+          "result": "met"
+        }
+      ],
+      "blocker": null,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null,
+      "kind": null,
+      "settled": null,
+      "causeKey": null,
+      "awaiting": null,
+      "tier1": "pass"
+    },
+    {
+      "id": "FS-18",
+      "statement": "With the setting on, the spend cap holds: no session starts whose reservation would exceed maxUsdPerSuite; runs not started get no suite-log record and are counted only in their arm notRun (eval incomplete), per Sunstone c9a147fe evals/run.js:644-649 (AMEND-009); the suite log reports maxUsd, totalCostUsd and peakCommittedUsd",
+      "cites": "lines 146-150, 136-138",
+      "status": "not_met",
+      "artifact": ".trd-state/eval-results-in-sunstone-form/reverify/evidence/fs18-cap-transcript.txt",
+      "reason": "Tier 1 failed: the claimed locator 'Spend cap $10 reached: 4 run(s) never started' does not occur in the cited transcript, so the artifact does not show the stub invocation count, the missing records or the notRun counts claimed.",
+      "cause": "locator-not-found",
+      "provenAt": null,
+      "attempts": [
+        {
+          "iteration": 1,
+          "result": "not_met (locator-not-found)"
+        }
+      ],
+      "blocker": "The cited artifact does not contain the claimed locator; re-capture evidence that shows the claimed text",
+      "image": null,
+      "ui": false,
+      "imageExcluded": null,
+      "kind": "evidence-gap",
+      "settled": null,
+      "causeKey": null,
+      "awaiting": null,
+      "tier1": "fail"
+    }
+  ],
+  "finalEnvironmentRun": {
+    "command": "",
+    "status": "skipped"
+  },
+  "mustPass": [
+    "FS-8",
+    "FS-9"
+  ],
+  "evidenceOnly": [],
+  "mustPassUncovered": [],
+  "causes": []
+}

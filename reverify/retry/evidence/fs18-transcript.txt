@@ -1,0 +1,8 @@
+##### FS-18 at HEAD c65a93ac: limits.json maxUsdPerSuite=10 runReserveUsd=5; stub session cost 4; spec asks 2 variants x 3 repeats = 6 sessions
+run-eval exit 4 | stub invocation count 2
+stderr: ["Spend cap $10 reached: 4 run(s) never started"]
+top-level maxUsd 10 totalCostUsd 8 peakCommittedUsd 9
+record count 2 [["with-skill",1,"pass",null,4],["baseline",1,"pass",null,4]]
+"budget exhausted" appears in suite log: false
+results arm stats: [{"withSkill":{"passes":1,"runs":1,"timedOut":0,"unverifiable":0,"providerErrors":0,"setupFailures":0,"notRun":2},"baseline":{"passes":1,"runs":1,"timedOut":0,"unverifiable":0,"providerErrors":0,"setupFailures":0,"notRun":2},"outcome":"incomplete"}]
+totals {"passed":0,"failed":0,"incomplete":1,"providerErrored":0,"total":1}

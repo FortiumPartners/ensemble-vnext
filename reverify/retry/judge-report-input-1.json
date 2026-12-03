@@ -1,0 +1,57 @@
+{
+  "feature": "eval-results-in-sunstone-form",
+  "prd": "docs/TRD/eval-results-in-sunstone-form.md ## Intended Change",
+  "definitionPath": ".trd-state/eval-results-in-sunstone-form/success-definition.md",
+  "outcome": "satisfied",
+  "reason": "no gaps remain — every criterion is met, not verifiable here, or settled as an evidence gap",
+  "criteria": [
+    {
+      "id": "FS-8",
+      "statement": "The suite log's top level carries Sunstone's keys in Sunstone's order with the values the source fixes: `requestedModel` null, `model` \"default\", `cache` `{reused:0, executed:N, stored:0, enabled:false}`, `replay` null, `env` `{allowlisted: [], homeMode: \"passthrough\"}`, `concurrency` equal to `--parallel`, and totals `passed`, `failed`, `incomplete`, `providerErrored`, `total` that add up over the run's records",
+      "cites": "lines 135-139",
+      "status": "met",
+      "artifact": ".trd-state/eval-results-in-sunstone-form/reverify/retry/evidence/fs8-transcript.txt",
+      "reason": "Suite log top level carries Sunstone's keys in the captured fixture's exact order (key order equal: true). Values: requestedModel null, model \"default\", cache {reused:0, executed:4, stored:0, enabled:false} for 4 records, replay null, env {allowlisted:[], homeMode:\"passthrough\"}, concurrency 3 = --parallel 3; totals passed 1 + failed 0 + incomplete 0 + providerErrored 0 = total 1. expectSameForm's whole-file pairing reported differences only below the top level (null-typed judge fields, records[].replay lacking a command key) and requestedModel null where the fixture has a string, which this criterion requires.",
+      "cause": null,
+      "provenAt": 1,
+      "attempts": 1,
+      "blocker": null,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null,
+      "kind": null,
+      "settled": null,
+      "causeKey": null,
+      "awaiting": null
+    },
+    {
+      "id": "FS-18",
+      "statement": "With the setting on, the spend cap holds: no session starts whose reservation would take spent + reserved + its own reservation over `maxUsdPerSuite`; runs not started get no suite-log record and are counted only in their arm's `notRun` (the eval is `incomplete`), as Sunstone c9a147fe `evals/run.js:644-649` does (AMEND-009); the suite log reports `maxUsd`, `totalCostUsd` and `peakCommittedUsd`",
+      "cites": "lines 146-150, 136-138",
+      "status": "met",
+      "artifact": ".trd-state/eval-results-in-sunstone-form/reverify/retry/evidence/fs18-transcript.txt",
+      "reason": "Cap $10 with $5 reservation per session: stub invoked 2 times of 6 asked; 2 records only; each arm's notRun is 2 (4 never started, matching stderr); eval outcome incomplete; suite log reports maxUsd 10, totalCostUsd 8, peakCommittedUsd 9 (never over the cap).",
+      "cause": null,
+      "provenAt": 1,
+      "attempts": 1,
+      "blocker": null,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null,
+      "kind": null,
+      "settled": null,
+      "causeKey": null,
+      "awaiting": null
+    }
+  ],
+  "finalEnvironmentRun": {
+    "command": "",
+    "status": "skipped"
+  },
+  "mustPass": [
+    "FS-8"
+  ],
+  "evidenceOnly": [],
+  "mustPassUncovered": [],
+  "causes": []
+}
