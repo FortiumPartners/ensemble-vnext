@@ -31,8 +31,9 @@ function readRecords(text) {
 const blocks = (r) => (Array.isArray(r.message?.content) ? r.message.content : []);
 
 // A write to implement.json from Bash: a redirect (not 2>&1), tee, sed -i, mv/cp, or the
-// state library. A bare cat/ls/jq of the file is a read and does not count.
-const BASH_WRITE = /(?<![0-9&])>>?(?!&)|\btee\b|sed\s+-i|\b(mv|cp)\b|implement-state/;
+// state library's save(). A bare cat/ls/jq of the file is a read and does not count, nor does a
+// redirect to /dev/null or the `=>` of an inline script.
+const BASH_WRITE = /(?<![0-9&=>])>>?(?![>&]|\s*\/dev\/null)|\btee\b|sed\s+-i|\b(mv|cp)\b|implement-state[\s\S]*\bsave\s*\(/;
 
 function writesImplementJson(use) {
   const input = use.input || {};
@@ -41,7 +42,7 @@ function writesImplementJson(use) {
   }
   if (use.name === 'Bash') {
     const cmd = String(input.command || '');
-    return /implement-start\.js/.test(cmd) || (/implement\.json/.test(cmd) && BASH_WRITE.test(cmd));
+    return /implement-start\.js["']?\s+--trd\b/.test(cmd) || (/implement\.json/.test(cmd) && BASH_WRITE.test(cmd));
   }
   return false;
 }
@@ -54,13 +55,13 @@ const isPhaseWorkflow = (use) =>
 const isDirectImplementer = (use) =>
   (use.name === 'Agent' || use.name === 'Task') && /-implementer$/.test(String(use.input?.subagent_type || ''));
 
-/** Judge a list of session records. Tool calls inside a subagent (parent_tool_use_id) are ignored. */
+/** Judge a list of session records. Calls inside a subagent (parent_tool_use_id, isSidechain) are ignored. */
 function checkRecords(records) {
-  const top = records.filter((r) => r.type === 'assistant' && !r.parent_tool_use_id);
+  const top = records.filter((r) => r.type === 'assistant' && !r.parent_tool_use_id && !r.isSidechain);
   const texts = top.flatMap((r) => blocks(r).filter((b) => b.type === 'text').map((b) => b.text || ''));
   const resultRec = records.filter((r) => r.type === 'result').pop();
   const finalText = resultRec && typeof resultRec.result === 'string' ? resultRec.result : texts[texts.length - 1] || '';
-  const applies = /COMMAND COMPLETE: \/implement-trd/.test(finalText);
+  const applies = /COMMAND COMPLETE: \/implement-trd(?![\w-])/.test(finalText);
   if (!applies) return { applies: false, ok: true, problems: [] };
 
   const uses = top.flatMap((r) => blocks(r).filter((b) => b.type === 'tool_use'));

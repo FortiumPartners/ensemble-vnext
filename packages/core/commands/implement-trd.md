@@ -163,7 +163,8 @@ object: `created`, `stateFile`, `steps`, and `outcome` / `closed` / `error` wher
 per phase group, Step 7's review and audit, Step 8's verification, and Step 9's readout. A run that
 hands the tasks to an agent of its own choosing is not this command.** An `error` is not a stop:
 Step 3 decides what a bad TRD means. Call it again, with the resolved path, after Step 1.3's branch
-switch (so the file carries the branch the work is on) and after `--reset-state` (Step 2.1).
+switch (so the file carries the branch the work is on) and, with `--reset`, after `--reset-state`
+(Step 2.1).
 
 ### 1.1 Load Constitution
 
@@ -337,8 +338,9 @@ Check for `.trd-state/<trd-name>/implement.lock`:
 If provided:
 1. Display current progress summary
 2. Require "confirm" to proceed
-3. Delete state file and start fresh, then run `node .claude/lib/implement-start.js --trd <resolved TRD path>`
-   to write the new start file (Step 1.0)
+3. Delete state file and start fresh, then run
+   `node .claude/lib/implement-start.js --trd <resolved TRD path> --reset` to write the new start
+   file (Step 1.0); `--reset` stops the records ref from bringing the deleted file back
 
 ### 2.1a Handle --reconcile
 
@@ -918,8 +920,8 @@ plus the section name (for the report header only — Step 8 renders it, nothing
    a bare `writeFileSync` to disk.** Two facts about this step's position in the run make the
    obvious "read the file, add the key, write it back" wrong in both directions:
 
-   - On a fresh run, `.trd-state/<feature>/implement.json` holds only Step 1.0's start file, with no
-     `functional_verification` key and every task `pending`. A bare `readFileSync` and write-back
+   - On a fresh run, `.trd-state/<feature>/implement.json` holds only Step 1.0's start file: every
+     task `pending`, and at most a `functional_verification` a run-limit stub left there. A bare `readFileSync` and write-back
      is still wrong here: the file may be absent (Step 1.0 reported an `error` or `closed`).
    - Even where the file does exist (a `--resume`), Step 4.1 writes the **whole** in-memory
      `state` object through `implement-state.save()`. A key that exists only on disk is

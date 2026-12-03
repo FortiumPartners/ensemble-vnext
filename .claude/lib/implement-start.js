@@ -9,7 +9,7 @@
  * its own transcript. Before this existed nothing wrote that file until Step 3.6 / 4.1, and a
  * headless run that never reached them left no trace at all.
  *
- *   node .claude/lib/implement-start.js --trd docs/TRD/<feature>.md
+ *   node .claude/lib/implement-start.js --trd docs/TRD/<feature>.md [--reset]
  *
  * Prints ONE JSON object: { feature, stateFile, created, rebuilt, closed, outcome, reason,
  * error, steps }. Always exits 0 -- a bad TRD is reported in `error` and Step 3 decides what it
@@ -23,7 +23,9 @@
  * elsewhere), `closed.json` exists, or `implement.json` shows work (a task not `pending`, a
  * checkpoint, or a non-TRD `kind`). A file with every task `pending` and no checkpoint is a start
  * file: it is rebuilt from the current TRD and branch, keeping `functional_verification`.
- * Called again after Step 1.3's branch switch (and after `--reset-state`) so the branch is right.
+ * Called again after Step 1.3's branch switch so the branch is right, and with `--reset` after
+ * `--reset-state`: deleting the file can leave a folder with no records, so `ensure` would bring
+ * the old `implement.json` back from the ref. `--reset` replaces it (never a `/task` run's file).
  */
 
 const fs = require('fs');
@@ -63,22 +65,31 @@ function readJson(file) {
 
 /** True when the state shows the run has started work, so it must not be touched. */
 function showsWork(state) {
+  if (typeof state !== 'object' || Array.isArray(state)) return true; // not a state we know
   if (state.kind) return true; // a /task run's file, not a TRD run's
   if (Array.isArray(state.checkpoints) && state.checkpoints.length > 0) return true;
-  const tasks = state.tasks && typeof state.tasks === 'object' ? Object.values(state.tasks) : [];
+  if (state.tasks && typeof state.tasks !== 'object') return true;
+  const tasks = Object.values(state.tasks || {});
   return tasks.some((t) => !t || t.status !== 'pending');
 }
 
 /**
- * @param {{trd?: string, cwd?: string}} opts
+ * @param {{trd?: string, cwd?: string, reset?: boolean}} opts
  * @returns {Object} the object the CLI prints
  */
-function start({ trd, cwd = process.cwd() } = {}) {
+function start({ trd, cwd = process.cwd(), reset = false } = {}) {
   const out = { steps: STEPS };
   if (!trd) return out;
-  const root = path.resolve(cwd);
-  const trdPath = path.resolve(root, trd);
-  if (trdPath !== root && !trdPath.startsWith(root + path.sep)) {
+  let root = path.resolve(cwd);
+  let trdPath = path.resolve(root, trd);
+  const inside = () => trdPath.startsWith(root + path.sep);
+  if (!inside()) {
+    // The same folder reached through a symlink (macOS `/tmp` is `/private/tmp`).
+    try {
+      [root, trdPath] = [fs.realpathSync(root), fs.realpathSync(trdPath)];
+    } catch { /* absent: refused below */ }
+  }
+  if (!inside()) {
     return { ...out, error: 'TRD path is outside the project root: ' + trd };
   }
   const feature = path.basename(trdPath).replace(/\.[^.]*$/, '');
@@ -115,14 +126,12 @@ function start({ trd, cwd = process.cwd() } = {}) {
   const existing = readJson(stateFile);
   if (existing.error) return { ...out, error: 'implement.json is unreadable, left as it is: ' + existing.error };
   const prior = existing.value || null;
-  if (prior && prior.tasks && showsWork(prior)) return out;
-  if (prior && prior.tasks && typeof prior.tasks !== 'object') return out;
+  if (prior && showsWork(prior) && !(reset && !prior.kind)) return out;
+  const kept = prior && !reset ? prior : {};
 
   const tasks = {};
   for (const t of parsed.tasks) {
     tasks[t.id] = {
-      description: t.description,
-      phase: t.phase,
       status: 'pending',
       cycle_position: 'implement',
       current_problem: null,
@@ -131,11 +140,16 @@ function start({ trd, cwd = process.cwd() } = {}) {
       commit: null,
       started_at: null,
       completed_at: null,
+      ...(kept.tasks && kept.tasks[t.id]), // a reopened task keeps its retry count and problem
+      description: t.description,
+      phase: t.phase,
     };
   }
   const state = {
+    ...kept, // `audit`, `functional_verification` and any other recorded field
     version: STATE_VERSION,
-    trd_file: trd.split(path.sep).join('/'),
+    // Root-relative whatever form the argument took; readers compare it with docs/TRD paths.
+    trd_file: path.relative(root, trdPath).split(path.sep).join('/'),
     trd_hash: crypto.createHash('sha256').update(markdown).digest('hex'),
     branch,
     strategy: null,
@@ -143,8 +157,8 @@ function start({ trd, cwd = process.cwd() } = {}) {
     tasks,
     checkpoints: [],
   };
-  if (prior && prior.functional_verification) state.functional_verification = prior.functional_verification;
   try {
+    if (reset) fs.rmSync(stateFile, { force: true }); // else save() merges the old runs back
     save(stateFile, state);
   } catch (e) {
     return { ...out, error: 'cannot write implement.json: ' + (e && e.message) };
@@ -159,7 +173,7 @@ if (require.main === module) {
   const i = argv.indexOf('--trd');
   let result;
   try {
-    result = start({ trd: i >= 0 ? argv[i + 1] : undefined });
+    result = start({ trd: i >= 0 ? argv[i + 1] : undefined, reset: argv.includes('--reset') });
   } catch (e) {
     result = { steps: STEPS, error: e && e.message };
   }

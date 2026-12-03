@@ -56,6 +56,22 @@ describe('check-implement-pipeline', () => {
     expect(v.problems.join()).toMatch(/implement\.json write/);
   });
 
+  it.each([
+    'cat .trd-state/x/implement.json > /dev/null 2>>err.log',
+    'cat .claude/lib/implement-start.js',
+    'node .claude/lib/implement-start.js',
+    'node -e \'const { load } = require("./.claude/lib/implement-state"); [load("implement.json")].map((s) => s)\'',
+  ])('does not count %s as a write', (command) => {
+    const v = checkRecords([tool('Bash', { command }), tool('Workflow', { name: 'implement-phase' }), text(BANNER)]);
+    expect(v.problems.join()).toMatch(/implement\.json write/);
+  });
+
+  it('counts a save through the state library as a write', () => {
+    const command = 'node -e \'const { save } = require("./.claude/lib/implement-state"); save("implement.json", {})\'';
+    const v = checkRecords([tool('Bash', { command }), tool('Workflow', { name: 'implement-phase' }), text(BANNER)]);
+    expect(v.ok).toBe(true);
+  });
+
   it('counts a redirect into implement.json as a write', () => {
     const v = checkRecords([
       tool('Bash', { command: "echo '{}' > .trd-state/x/implement.json" }),

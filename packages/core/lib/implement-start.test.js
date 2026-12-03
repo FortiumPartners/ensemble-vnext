@@ -137,6 +137,55 @@ describe('implement-start', () => {
     expect(fs.existsSync(stateFile())).toBe(false);
   });
 
+  test('reset replaces an implement.json that ensure restores from the ref', () => {
+    jest.spyOn(recordRef, 'ensure').mockImplementation(({ stateDir, cwd }) => {
+      const f = path.join(cwd, stateDir, 'implement.json');
+      fs.mkdirSync(path.dirname(f), { recursive: true });
+      fs.writeFileSync(f, JSON.stringify({
+        tasks: { 'D-001': { status: 'success' } },
+        checkpoints: [{ phase: 1 }],
+        functional_verification: { runs: [{ n: 1 }] },
+      }));
+      return { ok: true, outcome: 'restored' };
+    });
+    expect(run({ reset: true }).created).toBe(true);
+    const s = readState();
+    expect(s.tasks['D-001'].status).toBe('pending');
+    expect(s.checkpoints).toEqual([]);
+    expect(s.functional_verification).toBeUndefined();
+  });
+
+  test.each([{ kind: 'task' }, { checkpoints: [{ phase: 1 }] }])('%j with no tasks is left alone', (prior) => {
+    fs.mkdirSync(path.dirname(stateFile()), { recursive: true });
+    fs.writeFileSync(stateFile(), JSON.stringify(prior));
+    expect(run().created).toBe(false);
+    expect(readState()).toEqual(prior);
+  });
+
+  test('a rebuild keeps the audit record and a reopened task\'s retry count', () => {
+    run();
+    const s = readState();
+    s.audit = { rounds: [1] };
+    s.tasks['D-001'].retry_count = 2;
+    fs.writeFileSync(stateFile(), JSON.stringify(s));
+    run();
+    expect(readState().audit).toEqual({ rounds: [1] });
+    expect(readState().tasks['D-001'].retry_count).toBe(2);
+  });
+
+  test('an absolute, dotted or symlinked TRD path is recorded relative to the root', () => {
+    const link = root + '-link';
+    fs.symlinkSync(root, link);
+    try {
+      for (const trd of [path.join(root, 'docs/TRD/demo.md'), './docs/TRD/demo.md', path.join(link, 'docs/TRD/demo.md')]) {
+        expect(run({ trd }).created).toBe(true);
+        expect(readState().trd_file).toBe('docs/TRD/demo.md');
+      }
+    } finally {
+      fs.unlinkSync(link);
+    }
+  });
+
   test('a missing TRD writes nothing and prints error', () => {
     const r = start({ trd: 'docs/TRD/none.md', cwd: root });
     expect(r.error).toMatch(/cannot read/);
