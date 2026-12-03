@@ -134,13 +134,14 @@ function main(hookData) {
   }
 
   // `.trd-state/<feature>/dispatch.jsonl` is gitignored (.gitignore), but it can
-  // still be copied or shared. Anything that lands in `extra` is persisted, so this list is a disclosure boundary, not tidiness.
+  // still be copied or shared. Anything that lands in `extra` is persisted, so
+  // this list is a disclosure boundary, not tidiness.
   //
   // `last_assistant_message` is the dangerous one and it is present on SubagentStop
   // (this module's own probed-payload list says so, and the test fixture carries it).
   // It is a string, so without an explicit exclusion it falls straight through to
   // `extra` — meaning any subagent that closes by quoting a credential, a customer
-  // record, or a file excerpt would have 200 bytes of it committed to the repo.
+  // record, or a file excerpt would have 200 bytes of it persisted in the ledger.
   // Excluded by name rather than by heuristic: a "does this look like a secret"
   // check is exactly the kind of filter that fails on the one payload that matters.
   const KNOWN = new Set([
@@ -189,9 +190,10 @@ function reportOpen(argv, cwd) {
       ? 'unknown'
       : `${Math.round((now - started) / 1000)}s`;
     const flag = a.last_event === 'blocked' ? ' [resumed after discipline block]' : '';
-    // Prefer the label when one was captured: inside a workflow every agent_type
-    // is "workflow-subagent", so the type column alone cannot tell a task agent
-    // from a phase-gate agent.
+    // Prefer the label when one was captured: the type column alone cannot tell
+    // a task agent from a phase-gate agent (both may be the same implementer
+    // type). Labels are written on stop rows only, so an open agent usually
+    // shows its type.
     const who = a.label ? `${a.label}` : `type=${a.agent_type || '?'}`;
     lines.push(`  ${a.agent_id}  ${who}  running=${age}${flag}`);
   }

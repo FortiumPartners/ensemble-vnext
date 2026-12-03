@@ -247,9 +247,9 @@ function openAgents(projectRoot, sessionId) {
     open.push({
       agent_id: agentId,
       agent_type: row.agent_type || null,
-      // Carried so --open can name a workflow agent by what it DOES. Inside a
-      // workflow every agent_type is "workflow-subagent", so without this the
-      // open-set report cannot distinguish a task agent from a phase gate.
+      // Carried so --open can name a workflow agent by what it DOES: agent_type
+      // alone cannot distinguish a task agent from a phase gate. (The label is
+      // written on stop rows, so it is present here only when a payload carried it.)
       label: row.label || null,
       started_at: firstSeen.get(agentId) || row.ts || null,
       last_event: row.event,
