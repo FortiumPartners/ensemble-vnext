@@ -1,0 +1,12 @@
+#!/bin/sh
+case "$*" in
+  *"--output-format json"*) echo '{"type":"result","result":"{\"score\": 0.8, \"reason\": \"stub judge\"}","total_cost_usd":0.002}'; exit 0;;
+esac
+case "$*" in
+  *--plugin-dir*) echo ok > SUMMARY.md
+    echo '{"type":"system","subtype":"init","model":"claude-stub-1","skills":["ensemble-product:ensemble-create-prd"],"plugins":[{"name":"ensemble-product","path":"/private/tmp/claude-501/-Users-james-dev-fortium-ensemble-vnext/4b3e761d-350e-4fe8-a284-b3531d78f123/scratchpad/sunstone/packages/product"}]}'
+    echo '{"type":"assistant","message":{"content":[{"type":"tool_use","name":"Skill","input":{"skill":"ensemble-product:ensemble-create-prd"}}]}}'
+    echo '{"type":"result","num_turns":3,"total_cost_usd":0.0123}';;
+  *) echo '{"type":"system","subtype":"init","model":"claude-stub-1","skills":["verify"],"plugins":[]}'
+    echo '{"type":"result","num_turns":2,"total_cost_usd":0.0045}';;
+esac

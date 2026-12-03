@@ -1,0 +1,16 @@
+{
+  "ok": false,
+  "reason": "current must be a cohort input, a metrics result or a baseline file",
+  "cohortOk": false,
+  "insufficient": [],
+  "targets": [],
+  "targetsMet": false,
+  "guardrail": "unknown",
+  "guardrailBreaches": [],
+  "guardrailUnknown": [],
+  "byTier": {
+    "baseline": [],
+    "current": []
+  },
+  "met": false
+}

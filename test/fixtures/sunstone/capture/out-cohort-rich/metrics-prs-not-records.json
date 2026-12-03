@@ -1,0 +1,6 @@
+{
+  "ok": false,
+  "reason": "prs must contain only PR records",
+  "cohort": null,
+  "metrics": null
+}

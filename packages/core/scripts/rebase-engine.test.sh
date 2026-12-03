@@ -701,6 +701,16 @@ del d['permissions']['allow']"
     [ "$(_res "$TEST_DIR/out" "sorted(d['settings']['added'])")" = "['\$schema', 'permissions.allow']" ]
 }
 
+@test "sunstoneMetrics: absent before a rebase reads false after; an owner's true survives" {
+    _make_target
+    _edit "d['ensemble'].pop('sunstoneMetrics', None)"
+    _rebase
+    [ "$(_sget "d['ensemble']['sunstoneMetrics']")" = "False" ]
+    _edit "d['ensemble']['sunstoneMetrics'] = True"
+    _rebase
+    [ "$(_sget "d['ensemble']['sunstoneMetrics']")" = "True" ]
+}
+
 @test "settings conflict: hooks set to a list writes nothing; a valid hooks with a user registration is written" {
     _make_target
     _edit "d['hooks'] = ['not', 'an', 'object']
@@ -745,10 +755,10 @@ c = copy.deepcopy(p); c["hooks"]["PostToolUse"].append({"hooks": [{"type": "comm
 PY
     run _guard "$plugin" "$TEST_DIR/fewer.json"
     [ "$status" -eq 1 ]
-    [[ "$output" == *"plugin: 10 registrations, 1 prompt; merged: 9 registrations, 1 prompt"* ]]
+    [[ "$output" == *"plugin: 12 registrations, 1 prompt; merged: 11 registrations, 1 prompt"* ]]
     run _guard "$plugin" "$TEST_DIR/noprompt.json"
     [ "$status" -eq 1 ]
-    [[ "$output" == *"merged: 10 registrations, 0 prompt"* ]]
+    [[ "$output" == *"merged: 12 registrations, 0 prompt"* ]]
     run _guard "$plugin" "$plugin"
     [ "$status" -eq 0 ]
     run _guard "$plugin" "$TEST_DIR/plus.json"

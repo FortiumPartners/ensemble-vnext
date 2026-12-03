@@ -1,0 +1,742 @@
+{
+  "schema": 1,
+  "runId": "run1",
+  "traceRunId": "run1",
+  "round": 1,
+  "repo": "o/r",
+  "pr": 7,
+  "repoRoot": "/private/tmp/claude-501/-Users-james-dev-fortium-ensemble-vnext/4b3e761d-350e-4fe8-a284-b3531d78f123/scratchpad/capture/out-run/repo",
+  "headSha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "baseSha": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "baseRefName": "main",
+  "author": "alice",
+  "prState": "OPEN",
+  "agentAuthored": false,
+  "dryRun": false,
+  "precheck": {
+    "ok": true,
+    "blockers": [],
+    "comment": {
+      "action": "created",
+      "id": 1
+    }
+  },
+  "prepared": {
+    "dir": "/private/tmp/claude-501/-Users-james-dev-fortium-ensemble-vnext/4b3e761d-350e-4fe8-a284-b3531d78f123/scratchpad/capture/out-run/prepared",
+    "reused": false,
+    "manifestPath": "/private/tmp/claude-501/-Users-james-dev-fortium-ensemble-vnext/4b3e761d-350e-4fe8-a284-b3531d78f123/scratchpad/capture/out-run/prepared/manifest.json",
+    "rangeDiff": "/private/tmp/claude-501/-Users-james-dev-fortium-ensemble-vnext/4b3e761d-350e-4fe8-a284-b3531d78f123/scratchpad/capture/out-run/prepared/range.diff",
+    "snapshotDir": "/private/tmp/claude-501/-Users-james-dev-fortium-ensemble-vnext/4b3e761d-350e-4fe8-a284-b3531d78f123/scratchpad/capture/out-run/prepared/snapshot",
+    "factsPath": "/private/tmp/claude-501/-Users-james-dev-fortium-ensemble-vnext/4b3e761d-350e-4fe8-a284-b3531d78f123/scratchpad/capture/out-run/prepared/facts.json",
+    "mode": "full",
+    "absent": {}
+  },
+  "baseline": {
+    "ran": false,
+    "exitCode": null,
+    "timedOut": false,
+    "reason": "no-test-files",
+    "command": null,
+    "files": []
+  },
+  "changedPaths": [
+    "src/a.js"
+  ],
+  "numstat": [
+    {
+      "path": "src/a.js",
+      "added": 10,
+      "deleted": 2
+    }
+  ],
+  "policy": {
+    "roundCap": 3,
+    "depth": {
+      "quick": {
+        "reviewers": 1,
+        "verifiers": 0
+      },
+      "standard": {
+        "reviewers": 2,
+        "verifiers": 1
+      },
+      "deep": {
+        "reviewers": 3,
+        "verifiers": 3
+      }
+    },
+    "botLogins": [],
+    "maintainerLogins": [],
+    "sensitivePaths": [],
+    "highPaths": [],
+    "lowWaiverEnabled": false,
+    "soloMaintainer": false,
+    "sliceThreshold": 1500,
+    "sliceMaxFiles": 8,
+    "sliceTargetLines": 612,
+    "deadlineHeadroom": 2,
+    "evalCasesDir": "docs/review-eval/cases",
+    "deadlineMinutes": {
+      "reviewer": 15,
+      "verifier": 5,
+      "security": 15
+    },
+    "maxConcurrentAgents": 8,
+    "reviewerToolCalls": 40,
+    "reviewerSnippets": 3,
+    "quorumFirstVerification": false
+  },
+  "policyStatus": {
+    "ok": true,
+    "reason": null
+  },
+  "policyRejected": [],
+  "policyExplicit": {
+    "deadlineMinutes": {}
+  },
+  "severityGuide": null,
+  "severityGuideProblem": null,
+  "sensitivePaths": [],
+  "phase": "done",
+  "waves": [
+    {
+      "round": "review",
+      "wave": 1,
+      "of": 1,
+      "status": "collected",
+      "agents": [
+        {
+          "name": "reviewer-s1-a",
+          "role": "reviewer",
+          "sliceId": "whole-pr",
+          "lens": "correctness",
+          "paths": [
+            "src/a.js"
+          ],
+          "work": {
+            "files": 1,
+            "lines": 12
+          },
+          "briefPath": "/private/tmp/claude-501/-Users-james-dev-fortium-ensemble-vnext/4b3e761d-350e-4fe8-a284-b3531d78f123/scratchpad/capture/out-run/repo/.ensemble/pr-review/run/run1/briefs/reviewer-s1-a.md",
+          "outPath": "/private/tmp/claude-501/-Users-james-dev-fortium-ensemble-vnext/4b3e761d-350e-4fe8-a284-b3531d78f123/scratchpad/capture/out-run/repo/.ensemble/pr-review/run/run1/results/review/out-reviewer-s1-a.json",
+          "dispatchedAt": 1794398405850,
+          "deadlineAt": 1794399725850,
+          "deadlineAtIso": "2026-11-11T12:22:05.850Z",
+          "deadlineMinutes": 22,
+          "deadlineFloored": true,
+          "prompt": "You are the reviewer agent \"reviewer-s1-a\" of an automated pull-request review. You start with a fresh context and have READ-ONLY access: change no file in the repository, the snapshot or anywhere else, except your one result file.\n1. Read the brief at /private/tmp/claude-501/-Users-james-dev-fortium-ensemble-vnext/4b3e761d-350e-4fe8-a284-b3531d78f123/scratchpad/capture/out-run/repo/.ensemble/pr-review/run/run1/briefs/reviewer-s1-a.md and follow it exactly.\n2. Write your JSON result atomically (a temp file in the same directory, then rename) to /private/tmp/claude-501/-Users-james-dev-fortium-ensemble-vnext/4b3e761d-350e-4fe8-a284-b3531d78f123/scratchpad/capture/out-run/repo/.ensemble/pr-review/run/run1/results/review/out-reviewer-s1-a.json, ONCE, when you are completely finished: it is read when the dispatcher collects, after you have finished. A later version counts only until the review of your results starts (until the verdict, for a verifier); a rewrite after that is reported as changed and holds the review open.\n3. Finish before 2026-11-11T12:22:05.850Z. A result that arrives after that is not read and you are recorded as not having reviewed.\nDo not add, edit or interpret anything the brief does not ask for.",
+          "spanId": "47b20ceeaef0",
+          "read": {
+            "size": 263,
+            "mtimeMs": 1794398611250,
+            "ctimeMs": 1794398611250,
+            "sha256": "bec2bb48a6bcc83edf163ab34d52ad321aefc41e4f699cc22487c07f0b32970a"
+          },
+          "state": "arrived",
+          "arrivedAt": 1794398611250
+        },
+        {
+          "name": "reviewer-s1-b",
+          "role": "reviewer",
+          "sliceId": "whole-pr",
+          "lens": "security",
+          "paths": [
+            "src/a.js"
+          ],
+          "work": {
+            "files": 1,
+            "lines": 12
+          },
+          "briefPath": "/private/tmp/claude-501/-Users-james-dev-fortium-ensemble-vnext/4b3e761d-350e-4fe8-a284-b3531d78f123/scratchpad/capture/out-run/repo/.ensemble/pr-review/run/run1/briefs/reviewer-s1-b.md",
+          "outPath": "/private/tmp/claude-501/-Users-james-dev-fortium-ensemble-vnext/4b3e761d-350e-4fe8-a284-b3531d78f123/scratchpad/capture/out-run/repo/.ensemble/pr-review/run/run1/results/review/out-reviewer-s1-b.json",
+          "dispatchedAt": 1794398405850,
+          "deadlineAt": 1794399725850,
+          "deadlineAtIso": "2026-11-11T12:22:05.850Z",
+          "deadlineMinutes": 22,
+          "deadlineFloored": true,
+          "prompt": "You are the reviewer agent \"reviewer-s1-b\" of an automated pull-request review. You start with a fresh context and have READ-ONLY access: change no file in the repository, the snapshot or anywhere else, except your one result file.\n1. Read the brief at /private/tmp/claude-501/-Users-james-dev-fortium-ensemble-vnext/4b3e761d-350e-4fe8-a284-b3531d78f123/scratchpad/capture/out-run/repo/.ensemble/pr-review/run/run1/briefs/reviewer-s1-b.md and follow it exactly.\n2. Write your JSON result atomically (a temp file in the same directory, then rename) to /private/tmp/claude-501/-Users-james-dev-fortium-ensemble-vnext/4b3e761d-350e-4fe8-a284-b3531d78f123/scratchpad/capture/out-run/repo/.ensemble/pr-review/run/run1/results/review/out-reviewer-s1-b.json, ONCE, when you are completely finished: it is read when the dispatcher collects, after you have finished. A later version counts only until the review of your results starts (until the verdict, for a verifier); a rewrite after that is reported as changed and holds the review open.\n3. Finish before 2026-11-11T12:22:05.850Z. A result that arrives after that is not read and you are recorded as not having reviewed.\nDo not add, edit or interpret anything the brief does not ask for.",
+          "spanId": "7c8f722ac433",
+          "read": {
+            "size": 44,
+            "mtimeMs": 1794398611250,
+            "ctimeMs": 1794398611250,
+            "sha256": "e04ab5f62c71c0c694cfdfaade76bca2404ae40f9af297bf1676b212db4a9f07"
+          },
+          "state": "arrived",
+          "arrivedAt": 1794398611250
+        },
+        {
+          "name": "security-lane",
+          "role": "security",
+          "sliceId": "security-lane-coverage",
+          "lens": "security",
+          "paths": [
+            "src/a.js"
+          ],
+          "work": {
+            "files": 1,
+            "lines": 12
+          },
+          "briefPath": "/private/tmp/claude-501/-Users-james-dev-fortium-ensemble-vnext/4b3e761d-350e-4fe8-a284-b3531d78f123/scratchpad/capture/out-run/repo/.ensemble/pr-review/run/run1/briefs/security-lane.md",
+          "outPath": "/private/tmp/claude-501/-Users-james-dev-fortium-ensemble-vnext/4b3e761d-350e-4fe8-a284-b3531d78f123/scratchpad/capture/out-run/repo/.ensemble/pr-review/run/run1/results/review/out-security-lane.json",
+          "dispatchedAt": 1794398405850,
+          "deadlineAt": 1794399725850,
+          "deadlineAtIso": "2026-11-11T12:22:05.850Z",
+          "deadlineMinutes": 22,
+          "deadlineFloored": true,
+          "prompt": "You are the security agent \"security-lane\" of an automated pull-request review. You start with a fresh context and have READ-ONLY access: change no file in the repository, the snapshot or anywhere else, except your one result file.\n1. Read the brief at /private/tmp/claude-501/-Users-james-dev-fortium-ensemble-vnext/4b3e761d-350e-4fe8-a284-b3531d78f123/scratchpad/capture/out-run/repo/.ensemble/pr-review/run/run1/briefs/security-lane.md and follow it exactly.\n2. Write your JSON result atomically (a temp file in the same directory, then rename) to /private/tmp/claude-501/-Users-james-dev-fortium-ensemble-vnext/4b3e761d-350e-4fe8-a284-b3531d78f123/scratchpad/capture/out-run/repo/.ensemble/pr-review/run/run1/results/review/out-security-lane.json, ONCE, when you are completely finished: it is read when the dispatcher collects, after you have finished. A later version counts only until the review of your results starts (until the verdict, for a verifier); a rewrite after that is reported as changed and holds the review open.\n3. Finish before 2026-11-11T12:22:05.850Z. A result that arrives after that is not read and you are recorded as not having reviewed.\nDo not add, edit or interpret anything the brief does not ask for.",
+          "spanId": "a08bed773ef8",
+          "read": {
+            "size": 44,
+            "mtimeMs": 1794398611250,
+            "ctimeMs": 1794398611250,
+            "sha256": "e04ab5f62c71c0c694cfdfaade76bca2404ae40f9af297bf1676b212db4a9f07"
+          },
+          "state": "arrived",
+          "arrivedAt": 1794398611250
+        }
+      ],
+      "dispatchedAt": 1794398405850,
+      "collectedAt": 1794398610850,
+      "result": {
+        "findings": [
+          {
+            "locationOrLink": "src/a.js:3",
+            "severity": "important",
+            "failureMode": "the loop reads past the end of the list",
+            "disposition": "fix",
+            "evidence": "src/a.js line 3 indexes list[list.length]",
+            "originalTextOrLink": "src/a.js:3",
+            "reviewer": "reviewer-s1-a"
+          }
+        ],
+        "votes": [],
+        "incompleteVerifiers": [],
+        "reviewedSlices": [
+          "whole-pr",
+          "security-lane-coverage"
+        ],
+        "unreviewedDetail": [],
+        "warnings": []
+      }
+    },
+    {
+      "round": "verify",
+      "wave": 1,
+      "of": 1,
+      "status": "collected",
+      "agents": [
+        {
+          "name": "verifier-1",
+          "role": "verifier",
+          "candidateIds": [
+            "f1"
+          ],
+          "briefPath": "/private/tmp/claude-501/-Users-james-dev-fortium-ensemble-vnext/4b3e761d-350e-4fe8-a284-b3531d78f123/scratchpad/capture/out-run/repo/.ensemble/pr-review/run/run1/briefs/verifier-1.md",
+          "outPath": "/private/tmp/claude-501/-Users-james-dev-fortium-ensemble-vnext/4b3e761d-350e-4fe8-a284-b3531d78f123/scratchpad/capture/out-run/repo/.ensemble/pr-review/run/run1/results/verify/out-verifier-1.json",
+          "dispatchedAt": 1794398610850,
+          "deadlineAt": 1794399090850,
+          "deadlineAtIso": "2026-11-11T12:11:30.850Z",
+          "deadlineMinutes": 8,
+          "deadlineFloored": true,
+          "prompt": "You are the verifier agent \"verifier-1\" of an automated pull-request review. You start with a fresh context and have READ-ONLY access: change no file in the repository, the snapshot or anywhere else, except your one result file.\n1. Read the brief at /private/tmp/claude-501/-Users-james-dev-fortium-ensemble-vnext/4b3e761d-350e-4fe8-a284-b3531d78f123/scratchpad/capture/out-run/repo/.ensemble/pr-review/run/run1/briefs/verifier-1.md and follow it exactly.\n2. Write your JSON result atomically (a temp file in the same directory, then rename) to /private/tmp/claude-501/-Users-james-dev-fortium-ensemble-vnext/4b3e761d-350e-4fe8-a284-b3531d78f123/scratchpad/capture/out-run/repo/.ensemble/pr-review/run/run1/results/verify/out-verifier-1.json, ONCE, when you are completely finished: it is read when the dispatcher collects, after you have finished. A later version counts only until the review of your results starts (until the verdict, for a verifier); a rewrite after that is reported as changed and holds the review open.\n3. Finish before 2026-11-11T12:11:30.850Z. A result that arrives after that is not read and you are recorded as not having reviewed.\nDo not add, edit or interpret anything the brief does not ask for.",
+          "spanId": "14e4154f4fd6",
+          "read": {
+            "size": 70,
+            "mtimeMs": 1794398689650,
+            "ctimeMs": 1794398689650,
+            "sha256": "1af7305ecde392edbb6b2b76508357a3796d93bd73ac3466ac47469d2029bcaf"
+          },
+          "state": "arrived",
+          "arrivedAt": 1794398689650
+        },
+        {
+          "name": "verifier-2",
+          "role": "verifier",
+          "candidateIds": [
+            "f1"
+          ],
+          "briefPath": "/private/tmp/claude-501/-Users-james-dev-fortium-ensemble-vnext/4b3e761d-350e-4fe8-a284-b3531d78f123/scratchpad/capture/out-run/repo/.ensemble/pr-review/run/run1/briefs/verifier-2.md",
+          "outPath": "/private/tmp/claude-501/-Users-james-dev-fortium-ensemble-vnext/4b3e761d-350e-4fe8-a284-b3531d78f123/scratchpad/capture/out-run/repo/.ensemble/pr-review/run/run1/results/verify/out-verifier-2.json",
+          "dispatchedAt": 1794398610850,
+          "deadlineAt": 1794399090850,
+          "deadlineAtIso": "2026-11-11T12:11:30.850Z",
+          "deadlineMinutes": 8,
+          "deadlineFloored": true,
+          "prompt": "You are the verifier agent \"verifier-2\" of an automated pull-request review. You start with a fresh context and have READ-ONLY access: change no file in the repository, the snapshot or anywhere else, except your one result file.\n1. Read the brief at /private/tmp/claude-501/-Users-james-dev-fortium-ensemble-vnext/4b3e761d-350e-4fe8-a284-b3531d78f123/scratchpad/capture/out-run/repo/.ensemble/pr-review/run/run1/briefs/verifier-2.md and follow it exactly.\n2. Write your JSON result atomically (a temp file in the same directory, then rename) to /private/tmp/claude-501/-Users-james-dev-fortium-ensemble-vnext/4b3e761d-350e-4fe8-a284-b3531d78f123/scratchpad/capture/out-run/repo/.ensemble/pr-review/run/run1/results/verify/out-verifier-2.json, ONCE, when you are completely finished: it is read when the dispatcher collects, after you have finished. A later version counts only until the review of your results starts (until the verdict, for a verifier); a rewrite after that is reported as changed and holds the review open.\n3. Finish before 2026-11-11T12:11:30.850Z. A result that arrives after that is not read and you are recorded as not having reviewed.\nDo not add, edit or interpret anything the brief does not ask for.",
+          "spanId": "2652d183bc00",
+          "read": {
+            "size": 70,
+            "mtimeMs": 1794398689650,
+            "ctimeMs": 1794398689650,
+            "sha256": "1af7305ecde392edbb6b2b76508357a3796d93bd73ac3466ac47469d2029bcaf"
+          },
+          "state": "arrived",
+          "arrivedAt": 1794398689650
+        },
+        {
+          "name": "verifier-3",
+          "role": "verifier",
+          "candidateIds": [
+            "f1"
+          ],
+          "briefPath": "/private/tmp/claude-501/-Users-james-dev-fortium-ensemble-vnext/4b3e761d-350e-4fe8-a284-b3531d78f123/scratchpad/capture/out-run/repo/.ensemble/pr-review/run/run1/briefs/verifier-3.md",
+          "outPath": "/private/tmp/claude-501/-Users-james-dev-fortium-ensemble-vnext/4b3e761d-350e-4fe8-a284-b3531d78f123/scratchpad/capture/out-run/repo/.ensemble/pr-review/run/run1/results/verify/out-verifier-3.json",
+          "dispatchedAt": 1794398610850,
+          "deadlineAt": 1794399090850,
+          "deadlineAtIso": "2026-11-11T12:11:30.850Z",
+          "deadlineMinutes": 8,
+          "deadlineFloored": true,
+          "prompt": "You are the verifier agent \"verifier-3\" of an automated pull-request review. You start with a fresh context and have READ-ONLY access: change no file in the repository, the snapshot or anywhere else, except your one result file.\n1. Read the brief at /private/tmp/claude-501/-Users-james-dev-fortium-ensemble-vnext/4b3e761d-350e-4fe8-a284-b3531d78f123/scratchpad/capture/out-run/repo/.ensemble/pr-review/run/run1/briefs/verifier-3.md and follow it exactly.\n2. Write your JSON result atomically (a temp file in the same directory, then rename) to /private/tmp/claude-501/-Users-james-dev-fortium-ensemble-vnext/4b3e761d-350e-4fe8-a284-b3531d78f123/scratchpad/capture/out-run/repo/.ensemble/pr-review/run/run1/results/verify/out-verifier-3.json, ONCE, when you are completely finished: it is read when the dispatcher collects, after you have finished. A later version counts only until the review of your results starts (until the verdict, for a verifier); a rewrite after that is reported as changed and holds the review open.\n3. Finish before 2026-11-11T12:11:30.850Z. A result that arrives after that is not read and you are recorded as not having reviewed.\nDo not add, edit or interpret anything the brief does not ask for.",
+          "spanId": "f1164fb180fa",
+          "read": {
+            "size": 70,
+            "mtimeMs": 1794398689650,
+            "ctimeMs": 1794398689650,
+            "sha256": "1af7305ecde392edbb6b2b76508357a3796d93bd73ac3466ac47469d2029bcaf"
+          },
+          "state": "arrived",
+          "arrivedAt": 1794398689650
+        }
+      ],
+      "dispatchedAt": 1794398610850,
+      "collectedAt": 1794398689250,
+      "result": {
+        "findings": [],
+        "votes": [
+          {
+            "verifier": "verifier-1",
+            "candidateId": "f1",
+            "verdict": "real"
+          },
+          {
+            "verifier": "verifier-2",
+            "candidateId": "f1",
+            "verdict": "real"
+          },
+          {
+            "verifier": "verifier-3",
+            "candidateId": "f1",
+            "verdict": "real"
+          }
+        ],
+        "incompleteVerifiers": [],
+        "reviewedSlices": [],
+        "unreviewedDetail": [],
+        "warnings": []
+      }
+    }
+  ],
+  "calls": [
+    {
+      "call": "prepare",
+      "startedAt": 1794398400000,
+      "endedAt": 1794398405850
+    },
+    {
+      "call": "collect",
+      "startedAt": 1794398610850,
+      "endedAt": 1794398611250
+    },
+    {
+      "call": "collect",
+      "startedAt": 1794398689250,
+      "endedAt": 1794398690100
+    }
+  ],
+  "createdAt": 1794398400000,
+  "tier": {
+    "ok": true,
+    "tier": "medium",
+    "effectiveTier": "medium",
+    "humansRequired": 1,
+    "originalTier": "medium",
+    "finalTier": "medium",
+    "characteristics": [
+      {
+        "kind": "product",
+        "paths": [
+          "src/a.js"
+        ]
+      }
+    ],
+    "paths": {
+      "sensitive": [],
+      "high": [],
+      "uncited": []
+    },
+    "reasons": [
+      "product-change",
+      "second-assessment-missing",
+      "not-low-tier"
+    ],
+    "raised": [],
+    "lowered": [],
+    "ignored": [],
+    "waiver": {
+      "applies": false,
+      "reason": "not-low-tier",
+      "evidence": null,
+      "enabledBy": null
+    },
+    "soloMaintainer": {
+      "eligible": false,
+      "login": null
+    },
+    "refusals": [],
+    "assignedBy": "review-run (changed paths only)",
+    "warnings": [],
+    "at": "2026-11-11T12:00:00.000Z"
+  },
+  "mode": {
+    "ok": true,
+    "mode": "light",
+    "tier": "medium",
+    "effectiveTier": "medium",
+    "securityLane": true,
+    "requires": {
+      "depth": "standard",
+      "minReviewers": 2,
+      "verifiersPerFinding": 3
+    },
+    "reasons": [
+      "medium-tier"
+    ]
+  },
+  "allChangedPaths": [
+    "src/a.js"
+  ],
+  "depth": {
+    "mode": "standard",
+    "tier": "medium",
+    "source": "tier",
+    "reasons": [],
+    "bounds": {
+      "reviewers": {
+        "min": 2,
+        "max": null
+      },
+      "verifiers": {
+        "min": 3,
+        "max": null
+      }
+    },
+    "reviewersPerSlice": 2,
+    "verifiersPerCandidate": 3,
+    "replanned": 0
+  },
+  "securityLane": true,
+  "maxConcurrentAgents": 8,
+  "slices": [
+    {
+      "id": "whole-pr",
+      "area": "",
+      "paths": [
+        "src/a.js"
+      ],
+      "lines": 12
+    }
+  ],
+  "assignments": [
+    {
+      "reviewer": "s1-correctness",
+      "sliceId": "whole-pr",
+      "lens": "correctness"
+    },
+    {
+      "reviewer": "s1-security",
+      "sliceId": "whole-pr",
+      "lens": "security"
+    }
+  ],
+  "sliced": false,
+  "sizing": {
+    "model": {
+      "minutesPerFile": 0.934,
+      "minutesPer100Lines": 1.224,
+      "headroom": 2,
+      "maxMinutes": 60,
+      "derivedFrom": "real271",
+      "fixedCostFloorMinutes": 22,
+      "verifierFloorMinutes": 8,
+      "policyDeadlineMinutes": {
+        "reviewer": null,
+        "verifier": null,
+        "security": null
+      }
+    },
+    "limits": {
+      "sliceMaxFiles": 8,
+      "sliceTargetLines": 612,
+      "slicesAllowed": 3,
+      "slicesWanted": 1
+    },
+    "work": {
+      "files": 1,
+      "lines": 12
+    },
+    "slices": [
+      {
+        "id": "whole-pr",
+        "files": 1,
+        "lines": 12,
+        "overLimit": false,
+        "diff": "whole-range"
+      }
+    ],
+    "wholeRangeReader": false,
+    "warnings": []
+  },
+  "rootSpanId": "4cc0e17be3fb",
+  "candidates": [
+    {
+      "id": "f1",
+      "source": "reviewer-s1-a",
+      "locationOrLink": "src/a.js:3",
+      "severity": "important",
+      "failureMode": "the loop reads past the end of the list",
+      "disposition": "fix",
+      "evidence": "src/a.js line 3 indexes list[list.length]",
+      "originalTextOrLink": "src/a.js:3"
+    }
+  ],
+  "coverage": {
+    "ok": true,
+    "complete": true,
+    "reviewedSlices": [
+      "whole-pr"
+    ],
+    "unreviewedSlices": [],
+    "uncovered": [],
+    "underReviewed": [],
+    "requiredLenses": 2,
+    "detail": []
+  },
+  "security": {
+    "status": "clean",
+    "findings": []
+  },
+  "hashed": [
+    {
+      "id": "f1",
+      "file": "src/a.js",
+      "line": 3,
+      "claim": "the loop reads past the end of the list",
+      "headSha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "hashError": "no hasher"
+    }
+  ],
+  "carry": null,
+  "unbriefable": [],
+  "verifyAgents": [
+    {
+      "name": "verifier-1",
+      "role": "verifier",
+      "candidateIds": [
+        "f1"
+      ],
+      "briefPath": "/private/tmp/claude-501/-Users-james-dev-fortium-ensemble-vnext/4b3e761d-350e-4fe8-a284-b3531d78f123/scratchpad/capture/out-run/repo/.ensemble/pr-review/run/run1/briefs/verifier-1.md",
+      "outPath": "/private/tmp/claude-501/-Users-james-dev-fortium-ensemble-vnext/4b3e761d-350e-4fe8-a284-b3531d78f123/scratchpad/capture/out-run/repo/.ensemble/pr-review/run/run1/results/verify/out-verifier-1.json",
+      "dispatchedAt": 1794398610850,
+      "deadlineAt": 1794399090850,
+      "deadlineAtIso": "2026-11-11T12:11:30.850Z",
+      "deadlineMinutes": 8,
+      "deadlineFloored": true,
+      "prompt": "You are the verifier agent \"verifier-1\" of an automated pull-request review. You start with a fresh context and have READ-ONLY access: change no file in the repository, the snapshot or anywhere else, except your one result file.\n1. Read the brief at /private/tmp/claude-501/-Users-james-dev-fortium-ensemble-vnext/4b3e761d-350e-4fe8-a284-b3531d78f123/scratchpad/capture/out-run/repo/.ensemble/pr-review/run/run1/briefs/verifier-1.md and follow it exactly.\n2. Write your JSON result atomically (a temp file in the same directory, then rename) to /private/tmp/claude-501/-Users-james-dev-fortium-ensemble-vnext/4b3e761d-350e-4fe8-a284-b3531d78f123/scratchpad/capture/out-run/repo/.ensemble/pr-review/run/run1/results/verify/out-verifier-1.json, ONCE, when you are completely finished: it is read when the dispatcher collects, after you have finished. A later version counts only until the review of your results starts (until the verdict, for a verifier); a rewrite after that is reported as changed and holds the review open.\n3. Finish before 2026-11-11T12:11:30.850Z. A result that arrives after that is not read and you are recorded as not having reviewed.\nDo not add, edit or interpret anything the brief does not ask for.",
+      "spanId": "14e4154f4fd6"
+    },
+    {
+      "name": "verifier-2",
+      "role": "verifier",
+      "candidateIds": [
+        "f1"
+      ],
+      "briefPath": "/private/tmp/claude-501/-Users-james-dev-fortium-ensemble-vnext/4b3e761d-350e-4fe8-a284-b3531d78f123/scratchpad/capture/out-run/repo/.ensemble/pr-review/run/run1/briefs/verifier-2.md",
+      "outPath": "/private/tmp/claude-501/-Users-james-dev-fortium-ensemble-vnext/4b3e761d-350e-4fe8-a284-b3531d78f123/scratchpad/capture/out-run/repo/.ensemble/pr-review/run/run1/results/verify/out-verifier-2.json",
+      "dispatchedAt": 1794398610850,
+      "deadlineAt": 1794399090850,
+      "deadlineAtIso": "2026-11-11T12:11:30.850Z",
+      "deadlineMinutes": 8,
+      "deadlineFloored": true,
+      "prompt": "You are the verifier agent \"verifier-2\" of an automated pull-request review. You start with a fresh context and have READ-ONLY access: change no file in the repository, the snapshot or anywhere else, except your one result file.\n1. Read the brief at /private/tmp/claude-501/-Users-james-dev-fortium-ensemble-vnext/4b3e761d-350e-4fe8-a284-b3531d78f123/scratchpad/capture/out-run/repo/.ensemble/pr-review/run/run1/briefs/verifier-2.md and follow it exactly.\n2. Write your JSON result atomically (a temp file in the same directory, then rename) to /private/tmp/claude-501/-Users-james-dev-fortium-ensemble-vnext/4b3e761d-350e-4fe8-a284-b3531d78f123/scratchpad/capture/out-run/repo/.ensemble/pr-review/run/run1/results/verify/out-verifier-2.json, ONCE, when you are completely finished: it is read when the dispatcher collects, after you have finished. A later version counts only until the review of your results starts (until the verdict, for a verifier); a rewrite after that is reported as changed and holds the review open.\n3. Finish before 2026-11-11T12:11:30.850Z. A result that arrives after that is not read and you are recorded as not having reviewed.\nDo not add, edit or interpret anything the brief does not ask for.",
+      "spanId": "2652d183bc00"
+    },
+    {
+      "name": "verifier-3",
+      "role": "verifier",
+      "candidateIds": [
+        "f1"
+      ],
+      "briefPath": "/private/tmp/claude-501/-Users-james-dev-fortium-ensemble-vnext/4b3e761d-350e-4fe8-a284-b3531d78f123/scratchpad/capture/out-run/repo/.ensemble/pr-review/run/run1/briefs/verifier-3.md",
+      "outPath": "/private/tmp/claude-501/-Users-james-dev-fortium-ensemble-vnext/4b3e761d-350e-4fe8-a284-b3531d78f123/scratchpad/capture/out-run/repo/.ensemble/pr-review/run/run1/results/verify/out-verifier-3.json",
+      "dispatchedAt": 1794398610850,
+      "deadlineAt": 1794399090850,
+      "deadlineAtIso": "2026-11-11T12:11:30.850Z",
+      "deadlineMinutes": 8,
+      "deadlineFloored": true,
+      "prompt": "You are the verifier agent \"verifier-3\" of an automated pull-request review. You start with a fresh context and have READ-ONLY access: change no file in the repository, the snapshot or anywhere else, except your one result file.\n1. Read the brief at /private/tmp/claude-501/-Users-james-dev-fortium-ensemble-vnext/4b3e761d-350e-4fe8-a284-b3531d78f123/scratchpad/capture/out-run/repo/.ensemble/pr-review/run/run1/briefs/verifier-3.md and follow it exactly.\n2. Write your JSON result atomically (a temp file in the same directory, then rename) to /private/tmp/claude-501/-Users-james-dev-fortium-ensemble-vnext/4b3e761d-350e-4fe8-a284-b3531d78f123/scratchpad/capture/out-run/repo/.ensemble/pr-review/run/run1/results/verify/out-verifier-3.json, ONCE, when you are completely finished: it is read when the dispatcher collects, after you have finished. A later version counts only until the review of your results starts (until the verdict, for a verifier); a rewrite after that is reported as changed and holds the review open.\n3. Finish before 2026-11-11T12:11:30.850Z. A result that arrives after that is not read and you are recorded as not having reviewed.\nDo not add, edit or interpret anything the brief does not ask for.",
+      "spanId": "f1164fb180fa"
+    }
+  ],
+  "assignment": [
+    {
+      "id": "f1",
+      "verifiers": [
+        "verifier-1",
+        "verifier-2",
+        "verifier-3"
+      ]
+    }
+  ],
+  "verdictInfo": {
+    "verdicts": [],
+    "recorded": 0,
+    "skipped": [
+      {
+        "id": "f1",
+        "reason": "no-hash"
+      }
+    ]
+  },
+  "votesResult": {
+    "ok": true,
+    "verification": "performed",
+    "findings": [
+      {
+        "id": "f1",
+        "source": "reviewer-s1-a",
+        "locationOrLink": "src/a.js:3",
+        "severity": "important",
+        "failureMode": "the loop reads past the end of the list",
+        "disposition": "fix",
+        "evidence": "src/a.js line 3 indexes list[list.length]",
+        "originalTextOrLink": "src/a.js:3",
+        "votes": [
+          {
+            "verifier": "verifier-1",
+            "verdict": "real"
+          },
+          {
+            "verifier": "verifier-2",
+            "verdict": "real"
+          },
+          {
+            "verifier": "verifier-3",
+            "verdict": "real"
+          }
+        ],
+        "incompleteVerifiers": [],
+        "tally": {
+          "real": 3,
+          "notReal": 0,
+          "abstain": 0,
+          "expected": 3,
+          "needed": 2
+        },
+        "ignoredVotes": [],
+        "assigned": [
+          "verifier-1",
+          "verifier-2",
+          "verifier-3"
+        ],
+        "outcome": "present",
+        "reason": "verifier-majority",
+        "presented": true
+      }
+    ],
+    "presented": [
+      {
+        "id": "f1",
+        "source": "reviewer-s1-a",
+        "locationOrLink": "src/a.js:3",
+        "severity": "important",
+        "failureMode": "the loop reads past the end of the list",
+        "disposition": "fix",
+        "evidence": "src/a.js line 3 indexes list[list.length]",
+        "originalTextOrLink": "src/a.js:3",
+        "votes": [
+          {
+            "verifier": "verifier-1",
+            "verdict": "real"
+          },
+          {
+            "verifier": "verifier-2",
+            "verdict": "real"
+          },
+          {
+            "verifier": "verifier-3",
+            "verdict": "real"
+          }
+        ],
+        "incompleteVerifiers": [],
+        "tally": {
+          "real": 3,
+          "notReal": 0,
+          "abstain": 0,
+          "expected": 3,
+          "needed": 2
+        },
+        "ignoredVotes": [],
+        "assigned": [
+          "verifier-1",
+          "verifier-2",
+          "verifier-3"
+        ],
+        "outcome": "present",
+        "reason": "verifier-majority",
+        "presented": true
+      }
+    ]
+  },
+  "finalLedger": [
+    {
+      "id": "f1",
+      "source": "reviewer-s1-a",
+      "locationOrLink": "src/a.js:3",
+      "severity": "important",
+      "failureMode": "the loop reads past the end of the list",
+      "disposition": "fix",
+      "evidence": "src/a.js line 3 indexes list[list.length]",
+      "originalTextOrLink": "src/a.js:3",
+      "verification": {
+        "outcome": "present",
+        "reason": "verifier-majority",
+        "presented": true,
+        "tally": {
+          "real": 3,
+          "notReal": 0,
+          "abstain": 0,
+          "expected": 3,
+          "needed": 2
+        },
+        "assigned": [
+          "verifier-1",
+          "verifier-2",
+          "verifier-3"
+        ],
+        "incompleteVerifiers": [],
+        "ignoredVotes": []
+      }
+    }
+  ],
+  "metrics": {
+    "wallMs": 290100,
+    "runnerCalls": 3,
+    "dispatchRounds": 2,
+    "agentsDispatched": 6,
+    "agentsByRole": {
+      "reviewer": 2,
+      "security": 1,
+      "verifier": 3
+    },
+    "adjudicationCalls": 0,
+    "orchestratorTurns": {
+      "atLeast": 5,
+      "basis": "one model turn per runner call plus one per dispatch round (the model starts that round's agents): the turns this protocol itself requires. A lower bound, not a measurement of the model: the runner cannot see the dispatcher's transcript, so turns spent outside the protocol (reading the skill, retries, the final report) are not counted, and re-reading a finished run is not counted either."
+    },
+    "runnerMs": 7100,
+    "agentActiveMs": 283800,
+    "orchestratorOnlyMs": 0
+  },
+  "rootEnded": true
+}

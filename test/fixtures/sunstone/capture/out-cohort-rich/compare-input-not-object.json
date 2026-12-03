@@ -1,0 +1,16 @@
+{
+  "ok": false,
+  "reason": "invalid-input",
+  "cohortOk": false,
+  "insufficient": [],
+  "targets": [],
+  "targetsMet": false,
+  "guardrail": "unknown",
+  "guardrailBreaches": [],
+  "guardrailUnknown": [],
+  "byTier": {
+    "baseline": [],
+    "current": []
+  },
+  "met": false
+}

@@ -1,0 +1,4 @@
+{"ts":"2026-12-03T05:36:44.540Z","session_id":"sess-1","kind":"command","name":"ensemble:create-prd"}
+{"ts":"2026-12-03T05:36:44.591Z","session_id":"sess-1","kind":"skill","name":"jest"}
+{"ts":"2026-12-03T05:36:44.642Z","session_id":"sess-1","kind":"agent","name":"backend-developer"}
+{"ts":"2026-12-03T05:36:44.693Z","session_id":"sess-1","kind":"agent","name":"backend-developer"}

@@ -1,0 +1,10 @@
+Ensemble vNext
+This repository includes material from Ensemble by Sunstone Partners
+(https://github.com/Sunstone-Partners/ensemble), commit
+c9a147fedb5b1ec25a51e6e3b29930bc99f701ac, licensed under the Apache License,
+Version 2.0: Copyright 2026 Sunstone Partners.
+
+That material is the output fixtures under test/fixtures/sunstone/, the format
+definitions derived from Sunstone's writers, and any code later ported from it.
+The licence text is test/fixtures/sunstone/LICENSE and Sunstone's own notice is
+test/fixtures/sunstone/NOTICE.

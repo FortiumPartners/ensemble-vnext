@@ -1,0 +1,95 @@
+{
+  "ok": true,
+  "cohort": {
+    "prCount": 19,
+    "earliestCreatedAt": "2026-08-03T19:40:22Z",
+    "latestCreatedAt": "2026-08-17T09:17:27Z",
+    "spanDays": 13,
+    "meetsMinPrs": false,
+    "meetsMinSpanDays": false,
+    "bots": [
+      "github-actions",
+      "coderabbitai",
+      "dependabot",
+      "copilot-pull-request-reviewer",
+      "renovate"
+    ]
+  },
+  "metrics": {
+    "humanApprovalsPerPr": {
+      "median": 0,
+      "p95": 1,
+      "prsWithAny": 9
+    },
+    "humanComments": {
+      "total": 36,
+      "medianPerPr": 1,
+      "p95PerPr": 7,
+      "prsWithAny": 16
+    },
+    "waitOnHumanHours": {
+      "median": 3,
+      "p95": 18.266666666666666,
+      "prsWithHumanResponse": 19,
+      "prsWithNoHumanResponse": 0
+    },
+    "roundsToPass": {
+      "median": 1,
+      "p95": 7,
+      "mean": 1.9473684210526316,
+      "max": 7,
+      "prsCommitDataTruncated": [
+        304,
+        305
+      ]
+    },
+    "shareNeeding5PlusRounds": {
+      "count": 3,
+      "share": 0.15789473684210525
+    },
+    "noiseRate": {
+      "value": null,
+      "reason": "no per-finding author-response records were supplied; the noise rate is not estimated",
+      "counts": null,
+      "presented": 0
+    },
+    "reverts": {
+      "revertPrsInCohort": 0,
+      "revertCommitsOnDefaultBranch": null
+    },
+    "incidents": {
+      "value": null,
+      "reason": "no incident count was supplied; it is never asserted"
+    },
+    "byTier": [
+      {
+        "tier": "high",
+        "prs": 5,
+        "humanApprovalsMedian": 0,
+        "roundsMedian": 4,
+        "waitHoursMedian": 0.8333333333333334
+      },
+      {
+        "tier": "low",
+        "prs": 4,
+        "humanApprovalsMedian": 1,
+        "roundsMedian": 0,
+        "waitHoursMedian": 2
+      },
+      {
+        "tier": "medium",
+        "prs": 7,
+        "humanApprovalsMedian": 0,
+        "roundsMedian": 1,
+        "waitHoursMedian": 3
+      },
+      {
+        "tier": "untiered",
+        "prs": 3,
+        "humanApprovalsMedian": 1,
+        "roundsMedian": 3,
+        "waitHoursMedian": 0.9166666666666666
+      }
+    ]
+  }
+}

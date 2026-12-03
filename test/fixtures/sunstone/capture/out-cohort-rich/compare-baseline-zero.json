@@ -1,0 +1,77 @@
+{
+  "ok": true,
+  "cohortOk": true,
+  "insufficient": [],
+  "targets": [
+    {
+      "id": "rounds-to-pass",
+      "metric": "roundsToPass.median",
+      "requiredReduction": 0.3,
+      "baseline": 0,
+      "current": 0,
+      "achievedReduction": null,
+      "met": true,
+      "reason": "baseline-is-zero-held-at-zero"
+    },
+    {
+      "id": "prs-needing-5-plus-rounds",
+      "metric": "shareNeeding5PlusRounds.share",
+      "requiredReduction": 0.5,
+      "baseline": 0,
+      "current": 0,
+      "achievedReduction": null,
+      "met": true,
+      "reason": "baseline-is-zero-held-at-zero"
+    },
+    {
+      "id": "noise-rate",
+      "metric": "noiseRate.value",
+      "requiredReduction": 0.3,
+      "baseline": 0,
+      "current": 0.1,
+      "achievedReduction": null,
+      "met": false,
+      "reason": "baseline-is-zero-current-is-higher"
+    },
+    {
+      "id": "human-approvals-median",
+      "metric": "humanApprovalsPerPr.median",
+      "requiredReduction": null,
+      "baseline": 0,
+      "current": 0,
+      "achievedReduction": null,
+      "met": true,
+      "reason": "baseline-is-zero-held-at-zero"
+    },
+    {
+      "id": "wait-on-human-p95",
+      "metric": "waitOnHumanHours.p95",
+      "requiredReduction": null,
+      "baseline": 0,
+      "current": 0,
+      "achievedReduction": null,
+      "met": true,
+      "reason": "baseline-is-zero-held-at-zero"
+    }
+  ],
+  "targetsMet": false,
+  "guardrail": "failed",
+  "guardrailBreaches": [
+    {
+      "metric": "revertPrsInCohort",
+      "baseline": 0,
+      "current": 1
+    },
+    {
+      "metric": "revertCommitsOnDefaultBranch",
+      "baseline": 0,
+      "current": 2
+    }
+  ],
+  "guardrailUnknown": [],
+  "byTier": {
+    "baseline": [],
+    "current": []
+  },
+  "met": false
+}

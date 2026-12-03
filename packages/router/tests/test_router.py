@@ -25,6 +25,7 @@ ROUTER_PATH = os.path.join(HOOKS_DIR, "router.py")
 sys.path.insert(0, HOOKS_DIR)
 
 from router import (  # noqa: E402
+    record_command_usage,
     ACTIVE_RUN_CEILING_SECONDS,
     Config,
     FRAMEWORK_HINT,
@@ -706,6 +707,100 @@ class TestResolveMarkerFields:
         )
 
 
+# === command run log start line ===
+REPO_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(ROUTER_PATH))))
+
+
+def install_command_log(root):
+    """Copy the Node entry and its lib into a tmp project's .claude/hooks/."""
+    import shutil
+
+    src = os.path.join(REPO_ROOT, "packages", "core", "hooks")
+    dst = root / ".claude" / "hooks"
+    dst.mkdir(parents=True, exist_ok=True)
+    shutil.copy(os.path.join(src, "command-log.js"), dst / "command-log.js")
+    shutil.copytree(os.path.join(src, "lib"), dst / "lib", dirs_exist_ok=True)
+
+
+def read_log(root):
+    path = root / ".trd-state" / "_command-log.jsonl"
+    if not path.exists():
+        return []
+    return [json.loads(line) for line in path.read_text().splitlines() if line]
+
+
+class TestCommandLogStart:
+    @pytest.fixture(autouse=True)
+    def _isolate(self, monkeypatch):
+        monkeypatch.delenv("CLAUDE_PROJECT_DIR", raising=False)
+
+    def test_framework_command_writes_one_redacted_start_line(self, scaffolded_project):
+        install_command_log(scaffolded_project)
+        resolve_marker_fields(
+            "/ensemble-vnext:implement-trd --token=sk-abcdefghijklmnop1234",
+            str(scaffolded_project),
+            "sess-1",
+        )
+        lines = read_log(scaffolded_project)
+        assert len(lines) == 1
+        assert lines[0]["event"] == "start"
+        assert lines[0]["command"] == "implement-trd"
+        assert "sk-abcdefghijklmnop1234" not in lines[0]["arguments"]
+
+    def test_state_and_return_identical_with_script_absent(self, tmp_path_factory):
+        results = []
+        for with_script in (True, False):
+            root = tmp_path_factory.mktemp("proj")
+            (root / ".claude" / "rules").mkdir(parents=True)
+            add_framework_command(root, "implement-trd")
+            if with_script:
+                install_command_log(root)
+            ret = resolve_marker_fields("/implement-trd foo", str(root), "sess-1")
+            state = json.loads(
+                (root / ".trd-state" / "_command-runs" / "sess-1.json").read_text()
+            )
+            state.pop("ts")
+            results.append((ret, state))
+        assert results[0] == results[1]
+
+    def test_non_framework_slash_command_writes_no_line(self, scaffolded_project):
+        install_command_log(scaffolded_project)
+        resolve_marker_fields("/code-review", str(scaffolded_project), "sess-1")
+        assert read_log(scaffolded_project) == []
+
+    def test_plain_prompt_writes_no_line(self, scaffolded_project):
+        install_command_log(scaffolded_project)
+        resolve_marker_fields("what next?", str(scaffolded_project), "sess-1")
+        assert read_log(scaffolded_project) == []
+
+    def test_missing_node_leaves_result_unchanged(self, scaffolded_project, monkeypatch):
+        install_command_log(scaffolded_project)
+
+        def boom(*a, **k):
+            raise FileNotFoundError("node")
+
+        monkeypatch.setattr(subprocess, "run", boom)
+        state, command, _f, _m = resolve_marker_fields(
+            "/implement-trd x", str(scaffolded_project), "sess-1"
+        )
+        assert (state, command) == ("active", "/implement-trd")
+
+    def test_hook_stdout_identical_with_and_without_script(self, tmp_path_factory):
+        outs = []
+        for with_script in (True, False):
+            root = tmp_path_factory.mktemp("proj")
+            (root / ".claude" / "rules").mkdir(parents=True)
+            add_framework_command(root, "implement-trd")
+            if with_script:
+                install_command_log(root)
+            payload = json.dumps(
+                {"prompt": "/implement-trd x", "cwd": str(root), "session_id": "s1"}
+            )
+            _code, out = run_hook(payload, {"CLAUDE_PROJECT_DIR": ""})
+            outs.append(out)
+        assert outs[0] == outs[1]
+
+
 # === end-to-end (subprocess) ===
 class TestEndToEnd:
     def test_non_empty_prompt_injects_marker_and_hint(self, tmp_path):
@@ -1227,3 +1322,181 @@ class TestFrameworkHintNamesCloseFeature:
     def test_flow_names_task_for_findings_jobs(self):
         assert "/task" in FRAMEWORK_HINT
         assert "/ship-build" in FRAMEWORK_HINT
+
+
+# === usage telemetry command line ===
+def install_usage_telemetry(root):
+    """Copy usage-telemetry.js and its lib dependency into a tmp project's .claude/."""
+    import shutil
+
+    core = os.path.join(REPO_ROOT, "packages", "core")
+    (root / ".claude" / "hooks").mkdir(parents=True, exist_ok=True)
+    (root / ".claude" / "lib").mkdir(parents=True, exist_ok=True)
+    shutil.copy(
+        os.path.join(core, "hooks", "usage-telemetry.js"),
+        root / ".claude" / "hooks" / "usage-telemetry.js",
+    )
+    shutil.copy(
+        os.path.join(core, "lib", "sunstone-mode.js"),
+        root / ".claude" / "lib" / "sunstone-mode.js",
+    )
+
+
+def read_usage(root):
+    path = root / ".ensemble" / "telemetry" / "usage.jsonl"
+    if not path.exists():
+        return []
+    return [json.loads(line) for line in path.read_text().splitlines() if line]
+
+
+class TestRecordCommandUsage:
+    @pytest.fixture(autouse=True)
+    def _isolate(self, monkeypatch):
+        monkeypatch.delenv("CLAUDE_PROJECT_DIR", raising=False)
+        monkeypatch.setenv("ENSEMBLE_TELEMETRY", "1")
+
+    def run_main(self, root, prompt, session_id="sess-1"):
+        payload = {"prompt": prompt, "cwd": str(root)}
+        if session_id is not None:
+            payload["session_id"] = session_id
+        return run_hook(json.dumps(payload), {"CLAUDE_PROJECT_DIR": ""})
+
+    @pytest.fixture
+    def proj(self, scaffolded_project):
+        add_framework_command(scaffolded_project, "implement-trd")
+        install_usage_telemetry(scaffolded_project)
+        return scaffolded_project
+
+    def test_framework_command_records_one_line_via_main(self, proj):
+        code, _out = self.run_main(proj, "/implement-trd foo --token=secret")
+        assert code == 0
+        lines = read_usage(proj)
+        assert len(lines) == 1
+        assert lines[0]["kind"] == "command"
+        assert lines[0]["name"] == "implement-trd"
+        assert lines[0]["session_id"] == "sess-1"
+        assert "secret" not in json.dumps(lines)
+
+    def test_namespaced_command_keeps_namespace(self, proj):
+        self.run_main(proj, "/ensemble-vnext:implement-trd foo")
+        lines = read_usage(proj)
+        assert [l["name"] for l in lines] == ["ensemble-vnext:implement-trd"]
+
+    def test_non_framework_command_records_nothing(self, proj):
+        self.run_main(proj, "/code-review")
+        assert read_usage(proj) == []
+
+    def test_plain_prompt_records_nothing(self, proj):
+        self.run_main(proj, "what next?")
+        assert read_usage(proj) == []
+
+    def test_missing_session_id_records_empty_session(self, proj):
+        self.run_main(proj, "/implement-trd x", session_id=None)
+        lines = read_usage(proj)
+        assert len(lines) == 1
+        assert lines[0]["session_id"] == ""
+
+    def test_unsafe_session_id_still_records_raw_id_and_writes_no_run_state(self, proj):
+        code, _out = self.run_main(proj, "/implement-trd x", session_id="../x")
+        assert code == 0
+        lines = read_usage(proj)
+        assert len(lines) == 1
+        assert lines[0]["kind"] == "command"
+        assert lines[0]["name"] == "implement-trd"
+        assert lines[0]["session_id"] == "../x"
+        runs = proj / ".trd-state" / "_command-runs"
+        assert not runs.exists() or list(runs.iterdir()) == []
+        assert not (proj / ".trd-state" / "x.json").exists()
+
+    def test_long_session_id_is_cut_to_100_characters(self, proj):
+        self.run_main(proj, "/implement-trd x", session_id="a" * 150)
+        lines = read_usage(proj)
+        assert len(lines) == 1
+        assert lines[0]["session_id"] == "a" * 100
+
+    def test_long_unsafe_session_id_is_recorded_raw_and_cut_to_100(self, proj):
+        raw = "../" + "b" * 150
+        self.run_main(proj, "/implement-trd x", session_id=raw)
+        lines = read_usage(proj)
+        assert len(lines) == 1
+        assert lines[0]["session_id"] == raw[:100]
+
+    def test_non_string_session_id_records_empty_session(self, proj):
+        self.run_main(proj, "/implement-trd x", session_id=12345)
+        lines = read_usage(proj)
+        assert len(lines) == 1
+        assert lines[0]["session_id"] == ""
+
+    def test_empty_string_session_id_records_empty_session(self, proj):
+        self.run_main(proj, "/implement-trd x", session_id="")
+        lines = read_usage(proj)
+        assert [l["session_id"] for l in lines] == [""]
+
+    def test_hook_script_absent_records_nothing(self, scaffolded_project):
+        add_framework_command(scaffolded_project, "implement-trd")
+        self.run_main(scaffolded_project, "/implement-trd x")
+        assert read_usage(scaffolded_project) == []
+        assert not (scaffolded_project / ".ensemble").exists()
+
+    def test_unscaffolded_project_records_nothing(self, tmp_path):
+        # A framework command file is present, so only the is_scaffolded gate can
+        # keep this from recording (no .claude/rules, no .trd-state).
+        add_framework_command(tmp_path, "implement-trd")
+        install_usage_telemetry(tmp_path)
+        code, _out = self.run_main(tmp_path, "/implement-trd x")
+        assert code == 0
+        assert read_usage(tmp_path) == []
+
+    def test_empty_prompt_records_nothing(self, proj):
+        self.run_main(proj, "   ")
+        assert read_usage(proj) == []
+
+    def test_each_prompt_appends_one_line(self, proj):
+        self.run_main(proj, "/implement-trd a")
+        self.run_main(proj, "/implement-trd b")
+        assert len(read_usage(proj)) == 2
+
+    def test_recording_off_writes_nothing(self, proj, monkeypatch):
+        monkeypatch.delenv("ENSEMBLE_TELEMETRY")
+        self.run_main(proj, "/implement-trd x")
+        assert read_usage(proj) == []
+        assert not (proj / ".ensemble").exists()
+
+    def test_marker_fields_and_run_state_identical_with_hook_absent(
+        self, tmp_path_factory
+    ):
+        results = []
+        for with_hook in (True, False):
+            root = tmp_path_factory.mktemp("proj")
+            (root / ".claude" / "rules").mkdir(parents=True)
+            add_framework_command(root, "implement-trd")
+            if with_hook:
+                install_usage_telemetry(root)
+            _code, out = self.run_main(root, "/implement-trd x")
+            state = json.loads(
+                (root / ".trd-state" / "_command-runs" / "sess-1.json").read_text()
+            )
+            state.pop("ts")
+            results.append((out, state))
+        assert results[0] == results[1]
+
+    def test_failing_node_leaves_output_unchanged(self, proj, tmp_path, monkeypatch):
+        before = self.run_main(proj, "/implement-trd x")
+        assert len(read_usage(proj)) == 1
+
+        # The router runs as a real subprocess, so make `node` unfindable there:
+        # an empty PATH means the telemetry hand-off raises inside main().
+        no_node = tmp_path / "empty-bin"
+        no_node.mkdir()
+        payload = {"prompt": "/implement-trd x", "cwd": str(proj), "session_id": "sess-1"}
+        after = run_hook(
+            json.dumps(payload), {"CLAUDE_PROJECT_DIR": "", "PATH": str(no_node)}
+        )
+        assert before == after
+        assert len(read_usage(proj)) == 1  # no line written without node
+
+        def boom(*a, **k):
+            raise FileNotFoundError("node")
+
+        monkeypatch.setattr(subprocess, "run", boom)
+        record_command_usage(str(proj), "sess-1", "/implement-trd x")  # must not raise

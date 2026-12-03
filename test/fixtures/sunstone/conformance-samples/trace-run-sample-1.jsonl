@@ -1,0 +1,11 @@
+{"type":"span_start","run_id":"run-sample-1","span_id":"b5269b58ff11","parent_id":null,"name":"preflight","kind":"phase","start_ts":"2026-12-03T05:38:41.593Z","mono_ms":15712981.038,"attrs":{},"pid":91299}
+{"type":"span_end","run_id":"run-sample-1","span_id":"b5269b58ff11","end_ts":"2026-12-03T05:38:41.854Z","mono_ms":15713242.101,"status":"ok","attrs":{}}
+{"type":"span_start","run_id":"run-sample-1","span_id":"94044786d9a6","parent_id":null,"name":"round","kind":"phase","start_ts":"2026-12-03T05:38:41.855Z","mono_ms":15713242.294,"attrs":{"round":"1"},"pid":91299}
+{"type":"span_start","run_id":"run-sample-1","span_id":"deb5faa8d882","parent_id":"94044786d9a6","name":"remediation","kind":"phase","start_ts":"2026-12-03T05:38:41.855Z","mono_ms":15713242.382,"attrs":{},"pid":91299}
+{"type":"span_start","run_id":"run-sample-1","span_id":"35dd163a3617","parent_id":"deb5faa8d882","name":"subagent","kind":"agent","start_ts":"2026-12-03T05:38:41.855Z","mono_ms":15713242.457,"attrs":{"finding_id":"F1","agent":"backend-developer"},"pid":91299}
+{"type":"span_start","run_id":"run-sample-1","span_id":"f82710a9cb52","parent_id":null,"name":"human-wait.merge-confirm","kind":"human-wait","start_ts":"2026-12-03T05:38:41.855Z","mono_ms":15713242.523,"attrs":{},"pid":91299}
+{"type":"span_end","run_id":"run-sample-1","span_id":"35dd163a3617","end_ts":"2026-12-03T05:38:42.281Z","mono_ms":15713668.901,"status":"ok","attrs":{"outcome":"fixed"}}
+{"type":"span_end","run_id":"run-sample-1","span_id":"f82710a9cb52","end_ts":"2026-12-03T05:38:42.281Z","mono_ms":15713669.055,"status":"ok","attrs":{}}
+{"type":"span_end","run_id":"run-sample-1","span_id":"deb5faa8d882","end_ts":"2026-12-03T05:38:42.281Z","mono_ms":15713669.163,"status":"ok","attrs":{}}
+{"type":"span_end","run_id":"run-sample-1","span_id":"94044786d9a6","end_ts":"2026-12-03T05:38:42.282Z","mono_ms":15713669.25,"status":"ok","attrs":{"findings_open":"0"}}
+{"type":"span_start","run_id":"run-sample-1","span_id":"c8712f284e6d","parent_id":null,"name":"merge","kind":"io","start_ts":"2026-12-03T05:38:42.422Z","mono_ms":15713810.19,"attrs":{},"pid":91299}

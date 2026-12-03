@@ -301,6 +301,68 @@ JSON
     [ ! -e ".trd-state/pwned.json" ]
 }
 
+# --- L1c: persistent command run log (end line) -----------------------------
+
+_log_start() {
+    # Open a run through the real entry, as the router hook does.
+    printf '{"cwd":"%s","session_id":"%s","command":"%s","arguments":"x"}' \
+        "$PWD" "$1" "$2" | node "${REPO_ROOT}/packages/core/hooks/command-log.js" start
+}
+
+@test "L1c: complete writes an end line carrying the start's run id" {
+    cd "$TMP_PROJECT"; unset CLAUDE_PROJECT_DIR
+    export CLAUDE_SESSION_ID="sess-log-complete"
+    _log_start "$CLAUDE_SESSION_ID" plan
+    run "$HELPER" "plan" "complete" "s"
+    [ "$status" -eq 0 ]
+    local log=".trd-state/_command-log.jsonl"
+    run_id="$(jq -r 'select(.event=="start") | .run_id' "$log")"
+    [ "$(jq -r 'select(.event=="end") | .run_id' "$log")" = "$run_id" ]
+    [ "$(jq -r 'select(.event=="end") | .status' "$log")" = "complete" ]
+    [ "$(jq -r 'select(.event=="end") | .summary' "$log")" = "s" ]
+}
+
+@test "L1c: stuck writes an end line with status stuck" {
+    cd "$TMP_PROJECT"; unset CLAUDE_PROJECT_DIR
+    export CLAUDE_SESSION_ID="sess-log-stuck"
+    _log_start "$CLAUDE_SESSION_ID" plan
+    run "$HELPER" "plan" "stuck" "blocked"
+    [ "$status" -eq 0 ]
+    [ "$(jq -r 'select(.event=="end") | .status' .trd-state/_command-log.jsonl)" = "stuck" ]
+}
+
+@test "L1c: summary with quotes and newlines survives intact" {
+    cd "$TMP_PROJECT"; unset CLAUDE_PROJECT_DIR
+    export CLAUDE_SESSION_ID="sess-log-quote"
+    _log_start "$CLAUDE_SESSION_ID" plan
+    run "$HELPER" "plan" "complete" $'say "hi"\nline2'
+    [ "$status" -eq 0 ]
+    [ "$(jq -r 'select(.event=="end") | .summary' .trd-state/_command-log.jsonl)" = $'say "hi"\nline2' ]
+}
+
+@test "L1c: end line is written before NOTIFY_ON_COMPLETE runs and its exit status still wins" {
+    cd "$TMP_PROJECT"; unset CLAUDE_PROJECT_DIR
+    export CLAUDE_SESSION_ID="sess-log-exit7"
+    export NOTIFY_ON_COMPLETE="exit 7"
+    _log_start "$CLAUDE_SESSION_ID" plan
+    run "$HELPER" "plan" "complete" "s"
+    [ "$status" -eq 7 ]
+    [ "$(jq -r 'select(.event=="end") | .status' .trd-state/_command-log.jsonl)" = "complete" ]
+}
+
+@test "L1c: entry script unavailable leaves exit status and state file unchanged" {
+    cd "$TMP_PROJECT"; unset CLAUDE_PROJECT_DIR
+    export CLAUDE_SESSION_ID="sess-log-noentry"
+    export NOTIFY_ON_COMPLETE="exit 5"
+    local lone; lone="$(mktemp -d)"
+    cp "$HELPER" "$lone/notify-complete.sh"
+    run "$lone/notify-complete.sh" "plan" "complete" "s"
+    [ "$status" -eq 5 ]
+    grep -q '"state":"none"' .trd-state/_command-runs/sess-log-noentry.json
+    [ ! -f .trd-state/_command-log.jsonl ]
+    rm -rf "$lone"
+}
+
 # =============================================================================
 # Layer 2 — Documentation / contract
 # =============================================================================

@@ -3035,6 +3035,31 @@ PY
     [ "$output" = "2" ]
 }
 
+@test "sunstoneMetrics: scaffold stamps false; an owner's true survives --refresh; an absent key gains false" {
+    local plugin_dir
+    plugin_dir="$(_get_plugin_dir)"
+    run "$SCAFFOLD_SCRIPT" --plugin-dir "$plugin_dir" "$TEST_DIR"
+    [ "$status" -eq 0 ]
+    run python3 -c "import json,sys;print(json.load(open(sys.argv[1]))['ensemble']['sunstoneMetrics'])" "$TEST_DIR/.claude/settings.json"
+    [ "$output" = "False" ]
+    python3 - "$TEST_DIR/.claude/settings.json" <<'PY'
+import json,sys
+p=sys.argv[1]; d=json.load(open(p)); d["ensemble"]["sunstoneMetrics"]=True; json.dump(d,open(p,"w"))
+PY
+    run "$SCAFFOLD_SCRIPT" --refresh --plugin-dir "$plugin_dir" "$TEST_DIR"
+    [ "$status" -eq 0 ]
+    run python3 -c "import json,sys;print(json.load(open(sys.argv[1]))['ensemble']['sunstoneMetrics'])" "$TEST_DIR/.claude/settings.json"
+    [ "$output" = "True" ]
+    python3 - "$TEST_DIR/.claude/settings.json" <<'PY'
+import json,sys
+p=sys.argv[1]; d=json.load(open(p)); del d["ensemble"]["sunstoneMetrics"]; json.dump(d,open(p,"w"))
+PY
+    run "$SCAFFOLD_SCRIPT" --refresh --plugin-dir "$plugin_dir" "$TEST_DIR"
+    [ "$status" -eq 0 ]
+    run python3 -c "import json,sys;print(json.load(open(sys.argv[1]))['ensemble']['sunstoneMetrics'])" "$TEST_DIR/.claude/settings.json"
+    [ "$output" = "False" ]
+}
+
 @test "git files: --refresh adds the scratch lines to an existing .gitignore and leaves the index unchanged" {
     local plugin_dir
     plugin_dir="$(_get_plugin_dir)"
