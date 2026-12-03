@@ -4457,8 +4457,8 @@ describe('decideSetup (§3.1)', () => {
       expect(r.problems[0].fix).toBe(`deploy the branch to ${SERVED}, then run verification again`);
     });
 
-    test.each([[128], [null]])('exit %s or absent ancestry could not be shown, still a problem', (code) => {
-      for (const f of [withAncestry([{ token: TOK, exitCode: code }]), withAncestry(undefined)]) {
+    test.each([[128], [null], ['absent']])('ancestry exit %s could not be shown, still a problem', (code) => {
+      for (const f of [code === 'absent' ? withAncestry(undefined) : withAncestry([{ token: TOK, exitCode: code }])]) {
         const r = run(f);
         expect(r.environments[0].build).toBe('differs');
         expect(r.problems[0].problem).toContain('could not be shown');
@@ -4489,6 +4489,7 @@ describe('decideSetup (§3.1)', () => {
       ] }));
       expect(r.environments[0]).toMatchObject({ build: 'differs', holder: 'other-checkout' });
       expect(r.problems.find((p) => p.problem.includes('running build')).fix).toBe('rebuild or restart production from this checkout');
+      expect(r.problems.some((p) => p.problem.includes('/third/checkout'))).toBe(true);
     });
 
     test('servedFrom set and no listeners (holder check not applicable): ancestry still matches', () => {
@@ -4509,13 +4510,13 @@ describe('decideSetup (§3.1)', () => {
       expect(r.environments[0].build).toBe('differs');
     });
 
-    test('a listener in a third checkout is still other-checkout', () => {
-      const r = run(prod({ listeners: [
-        { port: 9800, pid: 1, toplevel: SERVED },
-        { port: 9801, pid: 2, toplevel: '/third/checkout' },
-      ] }));
-      expect(r.environments[0].holder).toBe('other-checkout');
-      expect(r.problems.some((p) => p.problem.includes('/third/checkout'))).toBe(true);
+    test('a git describe identity whose token contains HEAD matches, with or without the g copied', () => {
+      const short = TOK.slice(0, 9);
+      for (const token of [short, `g${short}`]) {
+        const r = run(prod({ identity: { ...prod().identity, output: `v4.17.13-2-g${short}\n`, ancestry: [{ token, exitCode: 0 }] } }));
+        expect(r.environments[0].build).toBe('matches');
+        expect(r.action).toBe('proceed');
+      }
     });
 
     test('a listener in this checkout stays this-checkout when servedFrom equals it', () => {

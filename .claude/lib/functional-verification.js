@@ -748,8 +748,11 @@ function decideSetup(input) {
       const headLower = head.toLowerCase();
       const hit = tokens.find((t) => headLower.startsWith(t));
       const wrong = tokens.find((t) => /[a-f]/.test(t));
+      // An agent may copy a `git describe` token with its `g` (`gabc1234`); BUILD_TOKEN drops it,
+      // and no hex token starts with `g`, so dropping it here is unambiguous.
+      const tokenOf = (a) => a.token.trim().toLowerCase().replace(/^g(?=[0-9a-f]{7,40}$)/, '');
       const ancestry = declaredServed && Array.isArray(f.identity.ancestry)
-        ? f.identity.ancestry.filter((a) => tokens.includes(a.token.toLowerCase()))
+        ? f.identity.ancestry.filter((a) => tokens.includes(tokenOf(a)))
         : [];
       if (hit || ancestry.some((a) => a.exitCode === 0)) build = 'matches';
       else if (wrong) {
@@ -757,7 +760,7 @@ function decideSetup(input) {
         if (!declaredServed) {
           addProblem(env, `running build is from ${wrong}, not HEAD ${head7}`, `rebuild or restart ${env} from this checkout`);
         } else {
-          const entry = ancestry.find((a) => a.token.toLowerCase() === wrong);
+          const entry = ancestry.find((a) => tokenOf(a) === wrong);
           const why = entry && entry.exitCode === 1 ? `does not contain HEAD ${head7}` : `could not be shown to contain HEAD ${head7}`;
           addProblem(env, `running build is from ${wrong}, which ${why}`, `deploy the branch to ${served}, then run verification again`);
         }

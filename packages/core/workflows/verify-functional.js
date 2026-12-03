@@ -1370,7 +1370,8 @@ function buildSetupPrompt(iteration, stage, targets, debugRefresh, firstResult) 
     `   - identity: when the target's identity command is not "", run it exactly as given and record ` +
     `its stdout and exit code; do not invent a method when none is declared. ` +
     `When the target's "servedFrom" is not "" and the identity command ran, ALSO, for each distinct token of 7 to 40 ` +
-    `hexadecimal characters in that output, run \`git -C <servedFrom> merge-base --is-ancestor <head> <token>\` and ` +
+    `lowercase hexadecimal characters in that output (a \`git describe\` suffix counts without its "g": ` +
+    `\`v1.2-3-gabc1234\` gives \`abc1234\`), run \`git -C <servedFrom> merge-base --is-ancestor <head> <token>\` and ` +
     `record {"token": <the token>, "exitCode": <its exit code, or null if it could not be run>} in "identity.ancestry". ` +
     `Record the raw exit codes only and judge nothing; run nothing else in that checkout (no fetch, deploy or restart). ` +
     `Copy the target's "servedFrom" into the fact entry.\n` +

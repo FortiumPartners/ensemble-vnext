@@ -3255,6 +3255,7 @@ describe('verify-functional: the Setup phase', () => {
     expect(prompt).toContain('"identity":"cat /srv/v"');
     expect(prompt).toContain('"servedFrom":""');
     expect(prompt).toContain('merge-base --is-ancestor <head> <token>');
+    expect(prompt).toContain('a `git describe` suffix counts without its "g"');
     expect(prompt).toContain('identity.ancestry');
     expect(prompt).toContain('"ancestry"');
   });
