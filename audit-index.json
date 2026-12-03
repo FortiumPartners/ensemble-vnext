@@ -1,0 +1,122 @@
+{
+  "requirements": [
+    {
+      "id": "O1",
+      "statement": "With `ensemble.sunstoneMetrics` on, every end-of-run `/code-review` this framework runs (directly, or inside a `/ship-build` fix round's chained build) that has a measured end leaves exactly one `<project root>/.ensemble/pr-review/run/<runId>/final.json` in the form of Sunstone's writer (`pr-review-run.js:1973-2008` at commit c9a147fe): the light-mode top-level keys in Sunstone's order, 2-space indent, one trailing newline, file mode `0600`, directories `0700`, and a `metrics` block of Sunstone's keys, all integers except `agentsByRole` (object) and `orchestratorTurns` (`{atLeast, basis}`).",
+      "source": "TRD Objectives O1 (source: your instruction, 2026-12-03 roadmap item 9 brief); Must pass: yes",
+      "served_by": [
+        "TRD-004",
+        "TRD-005"
+      ]
+    },
+    {
+      "id": "O2",
+      "statement": "With the setting on, every findings round of `/ship-build` (one pass of a `collect-findings` step, with the same pass's `fix-findings` step when one ran), read from `shipped.json`, leaves exactly one such `final.json`.",
+      "source": "TRD Objectives O2 (your instruction, 2026-12-03); Must pass: yes",
+      "served_by": [
+        "TRD-003",
+        "TRD-004",
+        "TRD-005"
+      ]
+    },
+    {
+      "id": "O3",
+      "statement": "Every number in a `final.json` and every time in its review trace is computed by Sunstone's rules (`computeMetrics`, `pr-review-timing-support.js`-side arithmetic as cited: `pr-review-run-support.js:604-643`) from measured records (dispatch-ledger rows, `discovered.jsonl` rows, `shipped.json` runner-call times, subagent transcripts) under the mapping in Intended Change, with one stated deviation (a `/code-review`'s `wallMs`, which has no runner call to start from). A top-level key with no counterpart in our review is `null` and is named in that mapping; nothing is imitated.",
+      "source": "TRD Objectives O3 (your instruction, 2026-12-03; owner rulings 2026-12-02); Must pass: yes",
+      "served_by": [
+        "TRD-003",
+        "TRD-004"
+      ]
+    },
+    {
+      "id": "O4",
+      "statement": "Each review run also leaves a review trace `<project root>/.ensemble/state/toolchain/trace-<runId>.jsonl` in Sunstone's review stage contract (`pr-review-timing.js:13-26`), and Sunstone's own `pr-review-timing.js` (vendored copy) run over it returns `ok: true`.",
+      "source": "TRD Objectives O4 (your instruction, 2026-12-03); Must pass: yes",
+      "served_by": [
+        "TRD-001",
+        "TRD-004"
+      ]
+    },
+    {
+      "id": "O5",
+      "statement": "`packages/core/scripts/review-timing.js`, a port of Sunstone's `pr-review-timing.js` (with the read side of `pr-review-load.js`, Apache-2.0, attributed), prints for the same trace the same bytes as Sunstone's own module in both its `--json` and text forms.",
+      "source": "TRD Objectives O5 (your instruction, 2026-12-03); Must pass: blank (not marked yes)",
+      "served_by": [
+        "TRD-002"
+      ]
+    },
+    {
+      "id": "O6",
+      "statement": "With the setting absent, `false` or any value other than literal `true`, this feature writes nothing under `.ensemble/`: no `final.json`, no review trace, no `.ensemble/` directory. (`shipped.json`'s new `calls` log, TRD-003, is recorded whatever the setting, like the per-task times of roadmap item 1: it is a run record, not Sunstone output.)",
+      "source": "TRD Objectives O6 (your instruction, 2026-12-03); Must pass: yes",
+      "served_by": [
+        "TRD-004",
+        "TRD-005"
+      ]
+    }
+  ],
+  "tasks": [
+    {
+      "id": "TRD-001",
+      "description": "Vendor Sunstone's pr-review-timing.js and pr-review-load.js (commit c9a147fe, byte for byte) into test/fixtures/sunstone/reference/development/, with a pinning helper test/helpers/sunstone-review-timing-reference.js (SHA-256 pins, loads only when pinned) and fixture README update. Serves O4, O5. Dependencies: none.",
+      "touches": [
+        "test/fixtures/sunstone/reference/development/pr-review-timing.js",
+        "test/fixtures/sunstone/reference/development/pr-review-load.js",
+        "test/helpers/sunstone-review-timing-reference.js",
+        "test/helpers/sunstone-review-timing-reference.test.js",
+        "test/fixtures/sunstone/README.md"
+      ]
+    },
+    {
+      "id": "TRD-002",
+      "description": "Port Sunstone's pr-review-timing.js and the read side of pr-review-load.js into packages/core/scripts/review-timing.js (CLI: node review-timing.js <runId> [--cwd <projectRoot>] [--json]), with a differential Jest test against the pinned Sunstone module. Serves O5. Dependencies: TRD-001.",
+      "touches": [
+        "packages/core/scripts/review-timing.js",
+        "packages/core/scripts/review-timing.test.js"
+      ]
+    },
+    {
+      "id": "TRD-003",
+      "description": "ship-sequencer.js: on next (hand-out and not-authorized refusal) and successful record saves, append {call, step, pass, startedAt, endedAt} to state.calls, created when absent; no new saves on paths that save nothing. Byte copy to .claude/lib/. Serves O2, O3. Dependencies: none.",
+      "touches": [
+        "packages/core/lib/ship-sequencer.js",
+        ".claude/lib/ship-sequencer.js",
+        "packages/core/lib/ship-sequencer.test.js"
+      ]
+    },
+    {
+      "id": "TRD-004",
+      "description": "New review-run-writer.js (findReviews, buildReviewRun, writeReviewRuns) producing final.json and review trace per the Intended Change mapping; plus sunstone-mode.js writeOnce for .ensemble/pr-review/.gitignore. Serves O1, O2, O3, O4, O6. Dependencies: TRD-001, TRD-002, TRD-003.",
+      "touches": [
+        "packages/core/lib/review-run-writer.js",
+        ".claude/lib/review-run-writer.js",
+        "packages/full/lib/review-run-writer.js",
+        "packages/core/lib/review-run-writer.test.js",
+        "packages/core/lib/sunstone-mode.js",
+        ".claude/lib/sunstone-mode.js",
+        "packages/core/lib/sunstone-mode.test.js"
+      ]
+    },
+    {
+      "id": "TRD-005",
+      "description": "Wire writers into run-trace-writer.js CLI (collect once, writeRunTrace then writeReviewRuns, each in its own try); byte copy to .claude/lib/; add Review runs paragraph to docs/reference/hooks.md section 10a; list ported files in NOTICE. Serves O1, O2, O6. Dependencies: TRD-004.",
+      "touches": [
+        "packages/core/lib/run-trace-writer.js",
+        ".claude/lib/run-trace-writer.js",
+        "packages/core/lib/run-trace-writer.test.js",
+        "docs/reference/hooks.md",
+        "NOTICE"
+      ]
+    }
+  ],
+  "open_questions": [
+    "none (the TRD's Open Questions section, line 204, reads 'none')"
+  ],
+  "could_not_verify": [
+    "No live `/implement-trd` or `/ship-build` session has been run with the setting on: the review runs are proven on fixture records built from real record shapes (the 16 ledger rows and the `discovered.jsonl` rows read on 2026-12-03), not on a real close.",
+    "In a `fix-findings` round, the time spent by fixing agents (`app-debugger`, a chained reconcile build) is not review-agent time, so it is counted in `orchestratorOnlyMs`. Sunstone's review has no fix stage to compare with; a reader of a ship round's `orchestratorOnlyMs` should know this.",
+    "Agents that `/code-review` itself dispatches: in 16 of 16 runs recorded on 2026-12-03 none had a `start` row inside the review's window, but in the 2026-08-16 measurement its children appeared as `stop` rows only, with no `agent_type`, and one such row lies inside a recent review's window. Such rows have no measured start, so they are not counted; the run's `warnings` names how many.",
+    "A review still running when its command run closes has no `stop` row, so no review run is written for it (the writer runs once per close).",
+    "A `/code-review` run inside a `/ship-build` fix round gets its own review run, and its time also counts in that round's `orchestratorOnlyMs`."
+  ]
+}
