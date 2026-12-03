@@ -48,7 +48,17 @@
     "source_kind": "reproduction",
     "prd_path": "docs/TRD/requirement-status-counts-separate-test-tasks.md § Reproduction",
     "derive_dispatched": true,
-    "runs": [],
+    "runs": [
+      {
+        "n": 1,
+        "command": "/implement-trd",
+        "started_at": "2026-12-03T20:30:56.410Z",
+        "scope": "full",
+        "outcome": "satisfied",
+        "finished_at": "2026-12-03T20:32:46.186Z",
+        "open": []
+      }
+    ],
     "target": {
       "environment": "local",
       "source": "trd"

@@ -1,0 +1,13 @@
+{
+  "feature": "requirement-status-counts-separate-test-tasks",
+  "trd": "docs/TRD/requirement-status-counts-separate-test-tasks.md",
+  "closedAt": "2026-12-03T20:33:11Z",
+  "closedBy": "audit",
+  "note": null,
+  "audit": {
+    "verdict": "VERDICT: proceed with these caveats: no source supplied — fidelity and omission unchecked; the original run record is gone, so the bug was reproduced on a rebuilt copy; the sample TRD used to reproduce it exists only on local `main` (commit 441ab379), so another clone may not be able to read it",
+    "report": ".trd-state/requirement-status-counts-separate-test-tasks/audit-build-report.md",
+    "auditedCommit": "d769025951128c9d5a3b009a62891cb80654a39d",
+    "anchorCommit": "a94c2a81872191e246fc94b9ec60b07d116ab196"
+  }
+}

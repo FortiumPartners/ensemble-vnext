@@ -17,5 +17,11 @@
     "url": "",
     "updated_at": "2026-12-03T20:30:47.049Z",
     "command": "/implement-trd"
+  },
+  "verification-report": {
+    "path": ".trd-state/requirement-status-counts-separate-test-tasks/verification-report.md",
+    "url": "",
+    "updated_at": "2026-12-03T20:33:16.140Z",
+    "command": "/implement-trd"
   }
 }
