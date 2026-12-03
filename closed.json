@@ -1,0 +1,13 @@
+{
+  "feature": "per-agent-stats-from-subagent-session-files",
+  "trd": "docs/TRD/per-agent-stats-from-subagent-session-files.md",
+  "closedAt": "2026-12-03T14:04:02Z",
+  "closedBy": "audit",
+  "note": null,
+  "audit": {
+    "verdict": "VERDICT: proceed with these caveats: no source supplied — fidelity and omission unchecked (this TRD came from /plan on the owner's sunstone-metrics roadmap rulings, item 8, so nothing compared it with what the owner asked for); open Could Not Verify rows: a future Claude Code that renames the transcript fields would turn the figures into nulls with nothing detecting it, and internally retried 429s may be undercounted in rate_limits",
+    "report": ".trd-state/per-agent-stats-from-subagent-session-files/audit-build-report.md",
+    "auditedCommit": "60eceaa3196be441174e65156ecc5881b607df0d",
+    "anchorCommit": "1b4befb0bb630e792729c3d054c6081eec08d2ff"
+  }
+}

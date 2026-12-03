@@ -40,7 +40,44 @@
     "prd_resolved": true,
     "source_kind": "intended-change",
     "prd_path": "docs/TRD/per-agent-stats-from-subagent-session-files.md § Intended Change",
-    "derive_dispatched": true
+    "derive_dispatched": true,
+    "target": {
+      "environment": "local",
+      "source": "trd"
+    },
+    "environments": {
+      "local": {
+        "status": "usable",
+        "reason": "declared in verification.md §1; jest and node installed"
+      },
+      "fixtures": {
+        "status": "usable",
+        "reason": "declared; claude CLI installed (not needed by these criteria)"
+      },
+      "claude-artifacts": {
+        "status": "usable",
+        "reason": "always authorized"
+      },
+      "github-live-test": {
+        "status": "usable",
+        "reason": "declared; gh installed (not needed by these criteria)"
+      },
+      "production": {
+        "status": "unusable",
+        "reason": "must not be touched (verification.md §1)"
+      }
+    },
+    "runs": [
+      {
+        "n": 1,
+        "command": "/implement-trd",
+        "started_at": "2026-12-03T13:59:14.960Z",
+        "scope": "full",
+        "outcome": "satisfied",
+        "finished_at": "2026-12-03T14:03:39.566Z",
+        "open": []
+      }
+    ]
   },
   "checkpoints": [
     {
@@ -60,5 +97,10 @@
     "last_checkpoint_timestamp": "2026-12-03T13:46:09.250Z",
     "interrupted": false,
     "interrupt_reason": null
+  },
+  "audit": {
+    "return": "closed; PR opened: https://github.com/FortiumPartners/ensemble-vnext/pull/255",
+    "runId": "wf_3122ee11-fe6",
+    "calls": 1
   }
 }

@@ -11,5 +11,11 @@
     "url": "",
     "updated_at": "2026-12-03T13:58:27.866Z",
     "command": "/audit-build"
+  },
+  "verification-report": {
+    "path": ".trd-state/per-agent-stats-from-subagent-session-files/verification-report.md",
+    "url": "",
+    "updated_at": "2026-12-03T14:04:21.780Z",
+    "command": "/implement-trd"
   }
 }
