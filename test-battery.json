@@ -51,10 +51,10 @@
   },
   "runs": {
     "unit": {
-      "tree": "8fb0788a3898eddd0e49c2bcc6fcbcab3f59d4e9+8dc339e2606d",
+      "tree": "d2ef6ed8af9919e4a99431697aa4153e405100ae+e2706f1f169f",
       "status": "fail",
       "command": "npx jest",
-      "durationSeconds": 76,
+      "durationSeconds": 75,
       "failures": [
         "CLI builds into --out and prints the recipe and stubs",
         "CLI exits 1 with the message on stderr for an over-cap map",
@@ -97,7 +97,7 @@
         "the fixture library mounts under dc-runtime (AC-F4.6) renders with no render errors, and differently from the same board without the bundle",
         "the pinned runtime (D1, D2) render with no runtime uses the pinned one"
       ],
-      "at": "2026-12-03T02:51:01.988Z"
+      "at": "2026-12-03T03:05:30.847Z"
     }
   }
 }
