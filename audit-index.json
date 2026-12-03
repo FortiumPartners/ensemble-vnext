@@ -1,38 +1,9 @@
 {
- "tasks": [
-  {
-   "id": "FIX-001",
-   "description": "decideSetup: accept optional servedFrom on a fact and optional identity.ancestry ([{token, exitCode}]); add the contains-HEAD route to matches (ancestry exit 0 on an extracted token, only with servedFrom), the deploy fix line on differs, and the declared-checkout holder; validate new fields; update JSDoc; add Jest cases under describe('decideSetup (§3.1)').",
-   "touches": [
-    "packages/core/lib/functional-verification.js",
-    "packages/core/lib/functional-verification.test.js"
-   ]
-  },
-  {
-   "id": "FIX-002",
-   "description": "verify-functional.js: accept optional servedFrom on each setupTargets entry (string; empty or absent = none; non-empty must be absolute); pass it to the setup agent in targets JSON; instruct the agent to run git -C <servedFrom> merge-base --is-ancestor <head> <token> for each hex token and record raw {token, exitCode} in identity.ancestry; add tests in verify-functional.test.js.",
-   "touches": [
-    "packages/core/workflows/verify-functional.js",
-    "packages/core/workflows/verify-functional.test.js"
-   ]
-  },
-  {
-   "id": "FIX-003",
-   "description": "/implement-trd §8.1a step 7: add servedFrom to the setupTargets entry, resolved from the owner's own text in the same order and under the same copied-never-inferred rule as identity, and state it in the readout line. Add revisit notes to docs/TRD/verification-preflight.md (D8, D9, §3.1 build/holder bullets). Copy the three changed runtime files into .claude/ so diff against packages/core is empty.",
-   "touches": [
-    "packages/core/commands/implement-trd.md",
-    "docs/TRD/verification-preflight.md",
-    ".claude/lib/functional-verification.js",
-    ".claude/workflows/verify-functional.js",
-    ".claude/commands/implement-trd.md"
-   ]
-  }
- ],
  "requirements": [
   {
    "id": "O1",
-   "source": "TRD Objectives O1 (must pass: yes)",
-   "statement": "For an environment declared served from another checkout (servedFrom, absolute path), the setup check reads the build as matches when the running build contains feature HEAD, and accepts a port listener whose git top-level is that declared checkout; on the Forge fix-slow-plan-read payload the action is proceed.",
+   "statement": "For an environment declared as served from another checkout (servedFrom, an absolute path), the setup check reads the build as matches when the running build contains the feature HEAD, and accepts a port listener whose git top-level is that declared checkout; on the Forge fix-slow-plan-read payload the action is proceed. Must pass: yes.",
+   "source": "TRD Objectives O1 (brief, 2026-12-02)",
    "served_by": [
     "FIX-001",
     "FIX-002"
@@ -40,146 +11,78 @@
   },
   {
    "id": "O2",
-   "source": "TRD Objectives O2 (must pass: not marked)",
-   "statement": "With a declared serving checkout, a running build not shown to contain HEAD (ancestry exit 1, exit 128, or no ancestry reported) is still differs and a problem, its fix line naming a deploy of the branch to the declared checkout.",
+   "statement": "With a declared serving checkout, a running build not shown to contain HEAD (ancestry exit 1, exit 128, or no ancestry reported) is still differs and a problem, its fix line naming a deploy of the branch to the declared checkout. Must pass: no.",
+   "source": "TRD Objectives O2 (brief Expected, 2026-12-02)",
    "served_by": [
     "FIX-001"
    ]
   },
   {
    "id": "O3",
-   "source": "TRD Objectives O3 (must pass: yes)",
-   "statement": "A listener in any checkout other than this one and the declared one is still other-checkout and a problem; an environment with no declared serving checkout behaves exactly as today.",
+   "statement": "A listener in any checkout other than this one and the declared one is still other-checkout and a problem, and an environment with no declared serving checkout behaves exactly as today. Must pass: yes.",
+   "source": "TRD Objectives O3 (brief Expected, 2026-12-02)",
    "served_by": [
     "FIX-001"
    ]
   },
   {
    "id": "O4",
-   "source": "TRD Objectives O4 (must pass: not marked)",
-   "statement": "The setup agent is told the declared serving checkout and reports the raw ancestry fact per commit token (git merge-base --is-ancestor exit codes), and /implement-trd §8.1a step 7 resolves servedFrom from the owner's own text, copied and never inferred.",
+   "statement": "The setup agent is told the declared serving checkout and reports the raw ancestry fact per commit token (git merge-base --is-ancestor exit codes), and /implement-trd section 8.1a step 7 resolves servedFrom from the owner's own text, copied and never inferred. Must pass: no.",
+   "source": "TRD Objectives O4 (brief Where, 2026-12-02)",
    "served_by": [
     "FIX-002",
     "FIX-003"
    ]
-  },
+  }
+ ],
+ "tasks": [
   {
-   "id": "FIX-001-a",
-   "source": "Master Task List, FIX-001 acceptance (a)",
-   "statement": "The Forge payload in Reproduction returns proceed, build matches, holder declared-checkout, no problems; before the change the same payload returned setup-failure.",
-   "served_by": [
-    "FIX-001"
+   "id": "FIX-001",
+   "description": "decideSetup in packages/core/lib/functional-verification.js: accept optional servedFrom on a fact and optional identity.ancestry ([{token, exitCode}]); add the contains-HEAD route to matches (ancestry exit 0 on an extracted token, only with servedFrom), the deploy fix line on differs, and the declared-checkout holder; validate new fields; update JSDoc; add Jest cases under describe('decideSetup (section 3.1)'). Dependencies: none. Acceptance criteria (a)-(g) in TRD Master Task List.",
+   "touches": [
+    "packages/core/lib/functional-verification.js",
+    "packages/core/lib/functional-verification.test.js"
    ]
   },
   {
-   "id": "FIX-001-b",
-   "source": "FIX-001 acceptance (b)",
-   "statement": "Same payload with ancestry exit 1 gives differs, a problem whose fix names /Users/james/dev/forge and contains deploy, action setup-failure; exit 128 and absent ancestry also give differs and a problem.",
-   "served_by": [
-    "FIX-001"
+   "id": "FIX-002",
+   "description": "verify-functional.js workflow: accept optional servedFrom on each setupTargets entry (string; empty or absent = none; non-empty must be absolute); pass it to the setup agent in targets JSON; instruct agent to run git -C <servedFrom> merge-base --is-ancestor per hex token and record {token, exitCode} in identity.ancestry, raw codes only; add tests. Dependencies: FIX-001.",
+   "touches": [
+    "packages/core/workflows/verify-functional.js",
+    "packages/core/workflows/verify-functional.test.js"
    ]
   },
   {
-   "id": "FIX-001-c",
-   "source": "FIX-001 acceptance (c)",
-   "statement": "Same payload with servedFrom removed or set to a different path gives differs and other-checkout, both problems, exactly the pre-fix result (ancestry ignored).",
-   "served_by": [
-    "FIX-001"
+   "id": "FIX-003",
+   "description": "/implement-trd section 8.1a step 7: add servedFrom to the setupTargets entry, resolved from the owner's own text under the copied-never-inferred rule; state it in the readout line. Add revisit notes to docs/TRD/verification-preflight.md (D8, D9, section 3.1 bullets). Copy three changed runtime files into .claude/ (byte-identical to packages/core). Dependencies: FIX-001, FIX-002.",
+   "touches": [
+    "packages/core/commands/implement-trd.md",
+    "docs/TRD/verification-preflight.md",
+    ".claude/lib/functional-verification.js",
+    ".claude/workflows/verify-functional.js",
+    ".claude/commands/implement-trd.md"
    ]
   },
   {
-   "id": "FIX-001-d",
-   "statement": "An ancestry exit 0 for a token not in the identity output still gives differs.",
-   "source": "FIX-001 acceptance (d)",
-   "served_by": [
-    "FIX-001"
+   "id": "AMEND-001",
+   "description": "[defect] decideSetup honours an ancestry exit 0 even when servedFrom names the wrong checkout, so the build reads matches (1 problem) where FIX-001 criterion (c) requires differs plus other-checkout (2 problems). Fix: ignore ancestry whenever a known listener sits in a checkout that is neither this one nor servedFrom; make the different-path test assert the pre-fix result. Find and fix every instance across touched files. Amendment: no objective recorded. Dependencies: none.",
+   "touches": [
+    "packages/core/lib/functional-verification.js"
    ]
   },
   {
-   "id": "FIX-001-e",
-   "source": "FIX-001 acceptance (e)",
-   "statement": "With servedFrom set, a second listener in a third checkout gives other-checkout, a problem.",
-   "served_by": [
-    "FIX-001"
-   ]
-  },
-  {
-   "id": "FIX-001-f",
-   "source": "FIX-001 acceptance (f)",
-   "statement": "A non-string servedFrom, or an ancestry that is not an array of {token: string, exitCode: number or null}, throws a TypeError.",
-   "served_by": [
-    "FIX-001"
-   ]
-  },
-  {
-   "id": "FIX-001-g",
-   "source": "FIX-001 acceptance (g)",
-   "statement": "All existing decideSetup tests pass unchanged.",
-   "served_by": [
-    "FIX-001"
-   ]
-  },
-  {
-   "id": "FIX-002-a",
-   "source": "FIX-002 acceptance (a)",
-   "statement": "A relative or non-string servedFrom is rejected before any agent runs.",
-   "served_by": [
-    "FIX-002"
-   ]
-  },
-  {
-   "id": "FIX-002-b",
-   "source": "FIX-002 acceptance (b)",
-   "statement": "A target without servedFrom validates as today.",
-   "served_by": [
-    "FIX-002"
-   ]
-  },
-  {
-   "id": "FIX-002-c",
-   "source": "FIX-002 acceptance (c)",
-   "statement": "The setup agent prompt gives the payload shape with servedFrom and identity.ancestry, instructs merge-base --is-ancestor with raw exit codes recorded; the targets JSON carries servedFrom ('' when absent) and identity unchanged.",
-   "served_by": [
-    "FIX-002"
-   ]
-  },
-  {
-   "id": "FIX-002-d",
-   "source": "FIX-002 acceptance (d)",
-   "statement": "The whole verify-functional.test.js suite passes.",
-   "served_by": [
-    "FIX-002"
-   ]
-  },
-  {
-   "id": "FIX-003-a",
-   "source": "FIX-003 acceptance (a)",
-   "statement": "Section 8.1a step 7 entry shape lists servedFrom; prose says it is copied never inferred and '' when the owner wrote none.",
-   "served_by": [
-    "FIX-003"
-   ]
-  },
-  {
-   "id": "FIX-003-b",
-   "source": "FIX-003 acceptance (b)",
-   "statement": "diff between each packages/core file and its .claude/ copy is empty.",
-   "served_by": [
-    "FIX-003"
-   ]
-  },
-  {
-   "id": "FIX-003-c",
-   "source": "FIX-003 acceptance (c)",
-   "statement": "npx jest passes in full (command-surface tests pinning §8.1a still match).",
-   "served_by": [
-    "FIX-003"
+   "id": "AMEND-002",
+   "description": "[test-gap] no test pins the /implement-trd section 8.1a step-7 servedFrom prose (entry shape, copied never inferred, empty string when owner wrote none or a non-absolute path); add assertions to verify-command-surface.test.js beside the step-7 heading test. Find and fix every instance across touched files. Amendment: no objective recorded. Dependencies: none.",
+   "touches": [
+    "packages/core/commands/verify-command-surface.test.js"
    ]
   }
  ],
  "open_questions": [
-  "OQ-1: How the owner declares the serving checkout. Assumed: copied from the owner's own text for the environment (verification.md §1/§2, verification-notes.md, the TRD), never inferred; no new verification.md column; absent means empty string and unchanged behaviour. Owner-only."
+  "OQ-1: How the owner declares the serving checkout. Assumed: copied from the owner's own text for the environment (verification.md section 1/2, verification-notes.md, the TRD), never inferred; no new verification.md column; absent means empty string and unchanged behaviour. Owner-only: yes."
  ],
  "could_not_verify": [
-  "A live end-to-end Forge verification run (setup agent gathering the ancestry fact against /Users/james/dev/forge) is not run here: that is another product's production service and its run belongs to Forge. The decision is proven on the recorded payload; the agent's prompt is proven only by its text, so nothing shows a live setup agent emits servedFrom and ancestry correctly."
+  "Not checked by the audit, live run: a live end-to-end Forge verification run (a setup agent gathering the ancestry fact against /Users/james/dev/forge) was not run. That is another product's production service, listed nowhere in verification.md section 1, and its run belongs to Forge. The decision is proven on the recorded payload; the agent's prompt is proven only by its text, so nothing shows a live setup agent emits servedFrom and ancestry correctly.",
+  "Not checked by the audit, product fidelity: the TRD has no PRD (it comes from the brief docs/plans/fix-setup-check-served-checkout/brief.md), so the audit checked the code against this TRD only. Whether the TRD captures everything the brief asked for, or dropped something, was not checked."
  ]
 }
