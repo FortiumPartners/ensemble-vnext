@@ -1,0 +1,15 @@
+{
+  "version": 2,
+  "fix-brief": {
+    "path": "docs/plans/fix-sunstone-conformance-followups/brief.md",
+    "url": "",
+    "updated_at": "2026-12-03T20:08:20.161Z",
+    "command": "/plan-fix"
+  },
+  "workplan-input": {
+    "path": "docs/plans/fix-sunstone-conformance-followups/workplan-input.json",
+    "url": "",
+    "updated_at": "2026-12-03T20:10:54.484Z",
+    "command": "create-workplan"
+  }
+}
