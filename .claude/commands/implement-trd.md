@@ -146,6 +146,26 @@ workflow does, and workflow-started agents have no `Agent` tool at all (§1.3 of
 
 ## Step 1: Preflight
 
+### 1.0 Start the run — your first action, before anything else
+
+Run this before 1.1, before any Skill, Workflow or Agent call, with the TRD path argument when
+`$ARGUMENTS` names one (omit `--trd` when it does not; the script then only prints the steps):
+
+```bash
+node .claude/lib/implement-start.js --trd <trd-path>
+```
+
+It restores the feature's records if this worktree lacks them, writes
+`.trd-state/<feature>/implement.json` with every task `pending` (touching nothing when the file
+shows work, the feature is closed, or the records ref could not be read), and prints one JSON
+object: `created`, `stateFile`, `steps`, and `outcome` / `closed` / `error` where they apply.
+**Follow `steps`, in order: this command's pipeline is Step 4's `Workflow(implement-phase, …)`
+per phase group, Step 7's review and audit, Step 8's verification, and Step 9's readout. A run that
+hands the tasks to an agent of its own choosing is not this command.** An `error` is not a stop:
+Step 3 decides what a bad TRD means. Call it again, with the resolved path, after Step 1.3's branch
+switch (so the file carries the branch the work is on) and, with `--reset`, after `--reset-state`
+(Step 2.1).
+
 ### 1.1 Load Constitution
 
 Read `.claude/rules/constitution.md`. Extract quality gates from its `## Quality Gates`
@@ -182,7 +202,8 @@ stopping at the first hit:**
 3. **Single in-progress** — exactly one `.trd-state/*/implement.json` exists with
    uncompleted tasks and no `closed.json` beside it; use its `trd_file`. Do not count an
    `implement.json` whose `trd_file` is null or whose `kind` is `"task"` (an interrupted
-   `/task` run).
+   `/task` run), nor one with every task `pending` and no checkpoint: that is a start file
+   written by Step 1.0, not work in progress.
 4. **STUCK** — emit `═══ COMMAND STUCK ═══` naming the current branch and every candidate
    TRD/state-dir found in steps 2–3. This is a legitimate `AskUserQuestion` case under
    `autonomy.md` case 2 (information that cannot be derived), but STUCK with the candidates
@@ -235,6 +256,8 @@ correctly on the next invocation with no argument.
 1. Check `git status` for current branch
 2. Switch to feature branch (create if missing)
 3. Ensure working directory is clean (suggest `git stash` if dirty)
+4. Run `node .claude/lib/implement-start.js --trd <resolved TRD path>` again, so `implement.json`
+   carries the branch the work is on (Step 1.0).
 
 ### 1.3a Write the feature pointer — `.trd-state/current.json`
 
@@ -315,7 +338,9 @@ Check for `.trd-state/<trd-name>/implement.lock`:
 If provided:
 1. Display current progress summary
 2. Require "confirm" to proceed
-3. Delete state file and start fresh
+3. Delete state file and start fresh, then run
+   `node .claude/lib/implement-start.js --trd <resolved TRD path> --reset` to write the new start
+   file (Step 1.0); `--reset` stops the records ref from bringing the deleted file back
 
 ### 2.1a Handle --reconcile
 
@@ -418,6 +443,9 @@ On every start, validate state file:
 3. **Task ID Match:** Compare TRD task IDs (from Step 3's parse) vs state file. Report mismatches.
 4. **Commit Verification:** Check task commits exist in git history.
 
+**A file with every task `pending` and no checkpoint is a fresh run.** It is the start file
+Step 1.0 wrote, not progress: treat the run as fresh and let Step 3.6 and Step 4.1 carry on from it.
+
 **A stub is not corruption.** `verification-runs.js` (the per-feature run limit) writes
 `implement.json` holding only `functional_verification` when `/verify-build` counted a run on a
 feature that has none yet. A file with `functional_verification` and no `tasks` is that stub:
@@ -515,8 +543,8 @@ it did before this step existed. Beads mode needs the `br` CLI, version 0.6.0, i
 by `scaffold`'s `versionError` line, which names that same command.
 
 Run it once per start, straight after 3.1 parses and before 3.6 dispatches anything, on **every**
-start: a fresh run (no `implement.json` yet: 3.6 creates it, so the catch-up has nothing to read
-and only creates the beads), `--resume`, `--continue`, `--reconcile`, `--no-verify`, `--resume
+start: a fresh run (`implement.json` is only the start file from Step 1.0, every task `pending`, so
+the catch-up has nothing to read and only creates the beads), `--resume`, `--continue`, `--reconcile`, `--no-verify`, `--resume
 --verify` (it still runs: Step 3.1 is not skipped there, only 3.6 through Step 7 are) and the
 nested `--reconcile --chained` run `/audit-build` starts.
 
@@ -564,7 +592,7 @@ the Execution Plan's Session Details (§5.2), where `/create-trd` writes blocks 
 ```
 **Session 1B: Review-path probe**
 - Tasks: ITR-P002
-- Agent: @agent-implementer
+- Agent: agent-implementer
 ```
 
 The architect chose that specialist with the entire design in front of it. Keyword-matching a
@@ -892,9 +920,9 @@ plus the section name (for the report header only — Step 8 renders it, nothing
    a bare `writeFileSync` to disk.** Two facts about this step's position in the run make the
    obvious "read the file, add the key, write it back" wrong in both directions:
 
-   - On a fresh run, `.trd-state/<feature>/implement.json` **does not exist yet** — Step 4.1's
-     `implement-state.save()` is its first writer. A `readFileSync` here throws `ENOENT` and
-     the fact is never recorded at all.
+   - On a fresh run, `.trd-state/<feature>/implement.json` holds only Step 1.0's start file: every
+     task `pending`, and at most a `functional_verification` a run-limit stub left there. A bare `readFileSync` and write-back
+     is still wrong here: the file may be absent (Step 1.0 reported an `error` or `closed`).
    - Even where the file does exist (a `--resume`), Step 4.1 writes the **whole** in-memory
      `state` object through `implement-state.save()`. A key that exists only on disk is
      clobbered by that first phase write (the one exception is `functional_verification.runs`,

@@ -108,4 +108,16 @@ fi
 
 assert_git_branch "$PROJECT_DIR" '.+' "git is on a feature branch (not detached/empty)"
 
+# The run must have gone through its own pipeline (preflight record, phase workflow, no
+# direct per-task agent call). This scenario is a fresh run, so the check must apply: a run that
+# never reached COMMAND COMPLETE exits 0 with "applies":false and is not a pass here.
+PIPELINE_VERDICT="$(node "${SMOKE_DIR}/check-implement-pipeline.js" "$SESSION_FILE")"
+PIPELINE_RC=$?
+printf '%s\n' "$PIPELINE_VERDICT"
+if [[ "$PIPELINE_RC" -eq 0 && "$PIPELINE_VERDICT" == *'"applies":true'* ]]; then
+    assert_pass_raw "session ran its own pipeline (implement.json write, Workflow implement-phase)"
+else
+    assert_fail_raw "session ran its own pipeline (see check-implement-pipeline.js output above)"
+fi
+
 smoke_finish
