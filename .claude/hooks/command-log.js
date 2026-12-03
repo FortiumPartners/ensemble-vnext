@@ -60,7 +60,6 @@ function loadLifecycle() {
 const RUNTIME_PREDATES_NOTE =
   "Ensemble lifecycle hooks are on (ensemble.sunstoneMetrics) but this project's runtime predates them; run /rebase-project.";
 const SESSION_ENDED_REASON = 'No completion signal was received before the session ended.';
-const HANDLER_BUDGET_MS = 45000;
 
 function messageReply(lines) {
   return lines.length ? { systemMessage: lines.join('\n') } : undefined;
@@ -121,7 +120,7 @@ async function runStop(data) {
   if (!fs.existsSync(marker)) return undefined;
   const lc = loadLifecycle();
   if (!lc) return undefined;
-  const lines = await lc.deliverPendingEnd({ root, sessionId: data.session_id, deadline: Date.now() + HANDLER_BUDGET_MS });
+  const lines = await lc.deliverPendingEnd({ root, sessionId: data.session_id, deadline: Date.now() + lc.HANDLER_BUDGET_MS });
   return messageReply(lines);
 }
 
@@ -129,11 +128,14 @@ async function runSessionEnd(data) {
   const root = resolveProjectRoot(data);
   const on = lifecycleOn(root);
   const lc = on ? loadLifecycle() : null;
-  const deadline = Date.now() + HANDLER_BUDGET_MS;
+  const deadline = lc ? Date.now() + lc.HANDLER_BUDGET_MS : undefined;
   const lines = [];
   if (lc) lines.push(...(await lc.deliverPendingEnd({ root, sessionId: data.session_id, deadline })));
-  const cancelled = log.cancelOpenRun({ root, sessionId: data.session_id });
-  if (lc && cancelled) {
+  log.cancelOpenRun({ root, sessionId: data.session_id });
+  // Not gated on the run log having an open run: an in-flight file can outlive the run log's
+  // pointer (its end was recorded but the marker is missing or unreadable), and lifecycleEnd is
+  // a no-op when there is no in-flight file, so this ends every run still open at session end.
+  if (lc) {
     lines.push(
       ...(await lc.lifecycleEnd({ root, sessionId: data.session_id, outcome: 'cancelled', reason: SESSION_ENDED_REASON, deadline }))
     );

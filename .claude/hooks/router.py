@@ -980,6 +980,7 @@ def resolve_marker_fields(
 def main() -> None:
     """Main entry point for the router hook."""
     config = load_config()
+    start_reply = {}
     try:
         if config.disabled:
             log_debug(config, "ROUTER_DISABLE set; emitting empty context")
@@ -1007,7 +1008,6 @@ def main() -> None:
         # an unusable session id, and a command line is still wanted ("" session).
         record_command_usage(cwd, raw_session_id, prompt)
 
-        start_reply = {}
         state, command, feature, session_marker = resolve_marker_fields(
             prompt, cwd, raw_session_id, start_reply
         )
@@ -1043,12 +1043,17 @@ def main() -> None:
         )
         output = build_output(context)
         # Start reply keys go at the top level beside hookSpecificOutput. (The
-        # except path below emits an empty context and drops any reply.)
+        # except path below emits an empty context and keeps only a block.)
         output.update(start_reply)
         write_output(output)
-    except Exception as e:  # never block the prompt
+    except Exception as e:  # a router error never blocks the prompt
         log_error(f"Unexpected error: {type(e).__name__}: {e}")
-        write_output(build_output(""))
+        output = build_output("")
+        # A start handler that already blocked has delivered the command's failed
+        # end and closed its run; letting the prompt through would run it anyway.
+        if start_reply.get("decision") == "block":
+            output.update(start_reply)
+        write_output(output)
 
     sys.exit(0)
 
