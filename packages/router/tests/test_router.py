@@ -1420,15 +1420,23 @@ class TestRecordCommandUsage:
             results.append((out, state))
         assert results[0] == results[1]
 
-    def test_failing_node_leaves_output_unchanged(self, proj, monkeypatch):
+    def test_failing_node_leaves_output_unchanged(self, proj, tmp_path, monkeypatch):
         before = self.run_main(proj, "/implement-trd x")
-        real_run = subprocess.run
+        assert len(read_usage(proj)) == 1
+
+        # The router runs as a real subprocess, so make `node` unfindable there:
+        # an empty PATH means the telemetry hand-off raises inside main().
+        no_node = tmp_path / "empty-bin"
+        no_node.mkdir()
+        payload = {"prompt": "/implement-trd x", "cwd": str(proj), "session_id": "sess-1"}
+        after = run_hook(
+            json.dumps(payload), {"CLAUDE_PROJECT_DIR": "", "PATH": str(no_node)}
+        )
+        assert before == after
+        assert len(read_usage(proj)) == 1  # no line written without node
 
         def boom(*a, **k):
             raise FileNotFoundError("node")
 
         monkeypatch.setattr(subprocess, "run", boom)
         record_command_usage(str(proj), "sess-1", "/implement-trd x")  # must not raise
-        monkeypatch.setattr(subprocess, "run", real_run)
-        after = self.run_main(proj, "/implement-trd x")
-        assert before == after

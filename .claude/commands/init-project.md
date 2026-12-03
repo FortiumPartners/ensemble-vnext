@@ -899,7 +899,7 @@ Vendored Runtime Created:
     rules/        - constitution.md, stack.md, process.md
     skills/       - [N] stack-relevant skills
     commands/     - 17 workflow commands
-    hooks/        - 10 hook scripts (11 event registrations)
+    hooks/        - 11 hook scripts (12 event registrations)
     settings.json - Permissions and hook configuration
 
 Documentation:
