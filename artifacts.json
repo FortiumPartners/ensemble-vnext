@@ -5,5 +5,11 @@
     "url": "",
     "updated_at": "2026-12-03T09:41:16.229Z",
     "command": "/plan"
+  },
+  "audit-build": {
+    "path": ".trd-state/span-traces-in-sunstone-form/audit-build-report.md",
+    "url": "",
+    "updated_at": "2026-12-03T10:05:18.139Z",
+    "command": "/audit-build"
   }
 }
