@@ -1018,6 +1018,8 @@ describe('(Nh) estimate suffixes on Description cells (AC-F5.4)', () => {
     a.tasks.forEach((t, i) => {
       expect(t.description).toMatch(/ \(\d+(?:\.\d+)?h\)$/);
       expect(t.description.replace(/ \(\d+(?:\.\d+)?h\)$/, '')).toBe(b.tasks[i].description);
+      expect(t.rawDescription).toMatch(/ \(\d+(?:\.\d+)?h\)$/);
+      expect(t.rawDescription.replace(/ \(\d+(?:\.\d+)?h\)$/, '')).toBe(b.tasks[i].rawDescription);
     });
   });
 });
