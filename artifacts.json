@@ -5,5 +5,11 @@
     "url": "",
     "updated_at": "2026-12-03T16:02:44.732Z",
     "command": "/plan"
+  },
+  "audit-build": {
+    "path": ".trd-state/review-wall-time-cohort/audit-build-report.md",
+    "url": "",
+    "updated_at": "2026-12-03T16:30:24.894Z",
+    "command": "/audit-build"
   }
 }
