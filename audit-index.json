@@ -1,0 +1,554 @@
+{
+ "requirements": [
+  {
+   "id": "AC-F1.1",
+   "statement": "ensemble.beads is false in both template settings files, and an owner's value survives refresh and rebase (same backfill rule as ensemble.sunstoneMetrics).",
+   "source": "PRD F1; TRD Objectives",
+   "served_by": [
+    "BEADS-B002"
+   ]
+  },
+  {
+   "id": "AC-F1.2",
+   "statement": "Mode on/off is read through one place in code, not re-derived per command.",
+   "source": "PRD F1; TRD Objectives",
+   "served_by": [
+    "BEADS-B003"
+   ]
+  },
+  {
+   "id": "AC-F1.3",
+   "statement": "With ensemble.beads absent or false, no br process is spawned by any command or hook.",
+   "source": "PRD F1; TRD Objectives (must pass)",
+   "served_by": [
+    "BEADS-B003"
+   ]
+  },
+  {
+   "id": "AC-F1.4",
+   "statement": "Beads works independently of ensemble.sunstoneMetrics (beads on with Sunstone output off still mirrors).",
+   "source": "PRD F1, OQ-6; TRD Objectives",
+   "served_by": [
+    "BEADS-B003"
+   ]
+  },
+  {
+   "id": "AC-F2.1",
+   "statement": "Existing beads listed once; title prefix is the only idempotency key.",
+   "source": "PRD F2; TRD Objectives",
+   "served_by": [
+    "BEADS-B003"
+   ]
+  },
+  {
+   "id": "AC-F2.2",
+   "statement": "One epic per TRD, type epic, titled [trd:<slug>] Implement TRD: <title>.",
+   "source": "PRD F2; TRD Objectives",
+   "served_by": [
+    "BEADS-B001"
+   ]
+  },
+  {
+   "id": "AC-F2.3",
+   "statement": "One feature bead per phase titled [trd:<slug>:phase:<N>] Phase <N>: <name>; implicit single phase gets Phase 1: Implementation.",
+   "source": "PRD F2; TRD Objectives",
+   "served_by": [
+    "BEADS-B001"
+   ]
+  },
+  {
+   "id": "AC-F2.4",
+   "statement": "One task bead per task row, type task, Sunstone checklist-line title form.",
+   "source": "PRD F2; TRD Objectives",
+   "served_by": [
+    "BEADS-B001"
+   ]
+  },
+  {
+   "id": "AC-F2.5",
+   "statement": "Slug rule; titles clamped to 480 code points with Full title: prefix on clamped task beads.",
+   "source": "PRD F2; TRD Objectives",
+   "served_by": [
+    "BEADS-B001"
+   ]
+  },
+  {
+   "id": "AC-F2.6",
+   "statement": "blocks edges: phase blocks epic, task blocks phase, dependency task blocks dependent task; existing edge not an error.",
+   "source": "PRD F2; TRD Objectives",
+   "served_by": [
+    "BEADS-B001",
+    "BEADS-B003"
+   ]
+  },
+  {
+   "id": "AC-F2.7",
+   "statement": "Every bead carries exactly one label, the TRD slug, added after creation.",
+   "source": "PRD F2; TRD Objectives",
+   "served_by": [
+    "BEADS-B003"
+   ]
+  },
+  {
+   "id": "AC-F2.8",
+   "statement": "Every bead description carries a References block; phase description ends with its contained-task count sentence.",
+   "source": "PRD F2; TRD Objectives",
+   "served_by": [
+    "BEADS-B001"
+   ]
+  },
+  {
+   "id": "AC-F2.9",
+   "statement": "Scaffold ends with br sync --flush-only --json.",
+   "source": "PRD F2; TRD Objectives",
+   "served_by": [
+    "BEADS-B003"
+   ]
+  },
+  {
+   "id": "AC-F2.10",
+   "statement": "Two-phase, four-task fixture gives 1 epic, 2 phase beads, 4 task beads with exact titles, types, labels, edges; second run creates nothing.",
+   "source": "PRD F2; TRD Objectives (must pass)",
+   "served_by": [
+    "BEADS-B003",
+    "BEADS-T002"
+   ]
+  },
+  {
+   "id": "AC-F3.1",
+   "statement": "Task bead moved to in_progress when its implementer starts.",
+   "source": "PRD F3; TRD Objectives (must pass)",
+   "served_by": [
+    "BEADS-B004",
+    "BEADS-B006",
+    "BEADS-T002"
+   ]
+  },
+  {
+   "id": "AC-F3.2",
+   "statement": "Successful task bead closed (no --reason), then sync.",
+   "source": "PRD F3; TRD Objectives",
+   "served_by": [
+    "BEADS-B004",
+    "BEADS-T002"
+   ]
+  },
+  {
+   "id": "AC-F3.3",
+   "statement": "Same-phase tasks returning at different times get distinct closed_at values, each after its created_at.",
+   "source": "PRD F3, R1; TRD Objectives",
+   "served_by": [
+    "BEADS-T002"
+   ]
+  },
+  {
+   "id": "AC-F3.4",
+   "statement": "A failed task is not closed; its bead returns to open.",
+   "source": "PRD F3; TRD Objectives",
+   "served_by": [
+    "BEADS-B004",
+    "BEADS-B006"
+   ]
+  },
+  {
+   "id": "AC-F3.5",
+   "statement": "Only open, in_progress and closed statuses are written.",
+   "source": "PRD F3; TRD Objectives (must pass)",
+   "served_by": [
+    "BEADS-B004",
+    "BEADS-T002"
+   ]
+  },
+  {
+   "id": "AC-F4.1",
+   "statement": "After each phase gate, phase bead gets a Sunstone-form comment Quality gate result: PASS|FAIL | unit | integration | strategy, from stored coverage.",
+   "source": "PRD F4; TRD Objectives",
+   "served_by": [
+    "BEADS-B004",
+    "BEADS-B006"
+   ]
+  },
+  {
+   "id": "AC-F4.2",
+   "statement": "A figure Ensemble does not have (unreported coverage or strategy) is left empty, never imitated.",
+   "source": "PRD F4; owner ruling (session brief); TRD Objectives",
+   "served_by": [
+    "BEADS-B004"
+   ]
+  },
+  {
+   "id": "AC-F4.3",
+   "statement": "Passing phase closed after its comment; failing phase keeps FAIL comment and stays open.",
+   "source": "PRD F4; TRD Objectives",
+   "served_by": [
+    "BEADS-B004",
+    "BEADS-B006"
+   ]
+  },
+  {
+   "id": "AC-F4.4",
+   "statement": "Epic closed (then sync) when /implement-trd closes the feature.",
+   "source": "PRD F4, OQ-5; TRD Objectives",
+   "served_by": [
+    "BEADS-B004",
+    "BEADS-B006",
+    "BEADS-T002"
+   ]
+  },
+  {
+   "id": "AC-F4.5",
+   "statement": "Every phase bead carries the gate comment after a fixture build.",
+   "source": "PRD F4; TRD Objectives",
+   "served_by": [
+    "BEADS-T002"
+   ]
+  },
+  {
+   "id": "AC-F5.1",
+   "statement": "Mode on: every task row written by /create-trd or /plan ends its Description with (<N>h), matching Sunstone's estimate pattern.",
+   "source": "PRD F5; TRD Objectives",
+   "served_by": [
+    "BEADS-B005",
+    "BEADS-T001"
+   ]
+  },
+  {
+   "id": "AC-F5.2",
+   "statement": "Estimate reaches the task bead title once via the description text, no second copy.",
+   "source": "PRD F5; TRD Objectives",
+   "served_by": [
+    "BEADS-B001"
+   ]
+  },
+  {
+   "id": "AC-F5.3",
+   "statement": "Mode off: /create-trd and /plan write no estimate.",
+   "source": "PRD F5; TRD Objectives (must pass)",
+   "served_by": [
+    "BEADS-B005",
+    "BEADS-T001"
+   ]
+  },
+  {
+   "id": "AC-F5.4",
+   "statement": "A TRD with (Nh) suffixes parses as before apart from the suffix; no table shape changes.",
+   "source": "PRD F5; TRD Objectives",
+   "served_by": [
+    "BEADS-B001"
+   ]
+  },
+  {
+   "id": "AC-F5.5",
+   "statement": "create-trd no-timing-estimate rule and checklist line reworded so beads-mode estimates do not fail them; plan keeps its rule; mode off unchanged.",
+   "source": "PRD F5; TRD Objectives",
+   "served_by": [
+    "BEADS-B005"
+   ]
+  },
+  {
+   "id": "AC-F6.1",
+   "statement": "Mode on: before scaffold, br version checked; missing or not 0.6.0 stops the build before any task with one line naming cargo install beads_rust --version 0.6.0 --locked.",
+   "source": "PRD F6, OQ-1; TRD Objectives",
+   "served_by": [
+    "BEADS-B003",
+    "BEADS-B006"
+   ]
+  },
+  {
+   "id": "AC-F6.2",
+   "statement": "Install command stated wherever ensemble.beads is documented.",
+   "source": "PRD F6; TRD Objectives",
+   "served_by": [
+    "BEADS-B004"
+   ]
+  },
+  {
+   "id": "AC-F6.3",
+   "statement": "Once build is under way, a failing br call is reported as one ISSUES line and the build continues.",
+   "source": "PRD F6; TRD Objectives (must pass)",
+   "served_by": [
+    "BEADS-B003",
+    "BEADS-B004",
+    "BEADS-B006"
+   ]
+  },
+  {
+   "id": "AC-F6.4",
+   "statement": "beads_rust 0.6.0 exists on crates.io, not yanked.",
+   "source": "PRD F6; TRD Objectives (already met, crates.io probe 2026-12-02)",
+   "served_by": []
+  },
+  {
+   "id": "AC-F7.1",
+   "statement": "Jest compares the generated br command plan for a fixture TRD against Sunstone's scaffold-plan fixture shape, with no live br.",
+   "source": "PRD F7; TRD Objectives",
+   "served_by": [
+    "BEADS-B001"
+   ]
+  },
+  {
+   "id": "AC-F7.2",
+   "statement": "With br 0.6.0, headless /implement-trd on the fixture, then Sunstone estimate-actual and trd-cli status unchanged, report four tasks and correct bead counts (live, deferred).",
+   "source": "PRD F7; TRD Objectives",
+   "served_by": [
+    "BEADS-T002"
+   ]
+  },
+  {
+   "id": "AC-F7.3",
+   "statement": "Sunstone consumers run from a fresh read-only clone at the pinned commit, never a modified copy.",
+   "source": "PRD F7; TRD Objectives",
+   "served_by": [
+    "BEADS-T002"
+   ]
+  },
+  {
+   "id": "AC-F7.4",
+   "statement": "Sunstone workstream-status, unchanged, consumes the br list output and groups the four task beads under the slug (live, deferred).",
+   "source": "PRD F7; TRD Objectives",
+   "served_by": [
+    "BEADS-T002"
+   ]
+  },
+  {
+   "id": "AC-N1",
+   "statement": "Every file ported or copied from Sunstone carries attribution; LICENSE and NOTICE beside copied fixtures.",
+   "source": "PRD NFR-1; TRD Objectives",
+   "served_by": [
+    "BEADS-B001"
+   ]
+  },
+  {
+   "id": "AC-N2",
+   "statement": "No write, push or PR against Sunstone-Partners/ensemble.",
+   "source": "PRD NFR-2; TRD Objectives",
+   "served_by": [
+    "BEADS-B001",
+    "BEADS-T002"
+   ]
+  },
+  {
+   "id": "AC-N3",
+   "statement": "Vendored .claude/ copies are byte-identical to their packages/core sources.",
+   "source": "PRD NFR-3; constitution Vendored Runtime; TRD Objectives",
+   "served_by": [
+    "BEADS-B003",
+    "BEADS-B004",
+    "BEADS-B005",
+    "BEADS-B006"
+   ]
+  },
+  {
+   "id": "O-OQ3",
+   "statement": "Ensemble commits nothing under .beads/; checkpoint commits do not stage it.",
+   "source": "PRD OQ-3 (stated assumption, open to owner); TRD Objectives",
+   "served_by": [
+    "BEADS-B006"
+   ]
+  },
+  {
+   "id": "O-R1",
+   "statement": "Where a task bead cannot close at its task's return, it closes later and the readout names the distortion.",
+   "source": "PRD R1 fallback (OWNER-CALL 2026-12-02); TRD Objectives",
+   "served_by": [
+    "BEADS-B004",
+    "BEADS-B006"
+   ]
+  },
+  {
+   "id": "O-COV-U",
+   "statement": "Unit test coverage at or above 60% for the code this feature adds.",
+   "source": "constitution.md Quality Gates; TRD Objectives",
+   "served_by": []
+  },
+  {
+   "id": "O-COV-I",
+   "statement": "Integration test coverage at or above 50%, where integration tests apply.",
+   "source": "constitution.md Quality Gates; TRD Objectives",
+   "served_by": []
+  },
+  {
+   "id": "NFR-1 (PRD)",
+   "statement": "Anything ported from Sunstone keeps Apache-2.0 and NOTICE attribution.",
+   "source": "PRD section 5",
+   "served_by": [
+    "BEADS-B001"
+   ]
+  },
+  {
+   "id": "NFR-2 (PRD)",
+   "statement": "Sunstone-Partners/ensemble is read only.",
+   "source": "PRD section 5",
+   "served_by": [
+    "BEADS-T002"
+   ]
+  },
+  {
+   "id": "NFR-3 (PRD)",
+   "statement": "Vendored .claude/ runtime kept in step with every packages/core change.",
+   "source": "PRD section 5",
+   "served_by": [
+    "BEADS-B003",
+    "BEADS-B004",
+    "BEADS-B005",
+    "BEADS-B006"
+   ]
+  }
+ ],
+ "tasks": [
+  {
+   "id": "BEADS-P001",
+   "description": "Merge origin/main (at or after 767c59f7) into feature/140-optional-beads-tracking with a merge commit; resolve nothing by dropping PRD files. Serves D1. Deps: none.",
+   "touches": [
+    "none authored by hand (merge brings in origin/main history only)"
+   ]
+  },
+  {
+   "id": "BEADS-B001",
+   "description": "Write packages/core/lib/beads-plan.js (pure): buildPlan, operations, ported clampTitle, buildReferencesBlock, extractTitle, extractSummary, Apache-2.0 header. Serves D2,D5,D6,D7,D20, AC-F2.2,2.3,2.4,2.5,2.6,2.8, AC-F5.2,5.4, AC-F7.1, AC-N1,N2,N3. Deps: P001.",
+   "touches": [
+    "packages/core/lib/beads-plan.js (new)",
+    "packages/core/lib/beads-plan.test.js (new)",
+    "test/fixtures/beads/two-phase-four-task.md (new)",
+    "test/fixtures/sunstone/beads/cli-plan_scaffold_plan.json (new)",
+    "test/fixtures/sunstone/README.md (new)",
+    "NOTICE (new)",
+    "packages/core/lib/trd-parser.test.js (edited)",
+    ".claude/lib/beads-plan.js (new copy)",
+    "packages/full/lib/beads-plan.js (new)"
+   ]
+  },
+  {
+   "id": "BEADS-B002",
+   "description": "Add \"beads\": false to ensemble in packages/core/templates/claude-directory/settings.json and packages/full/.claude/settings.json (not this repo's .claude/settings.json, D4); ensemble.setdefault(\"beads\", False) beside sunstoneMetrics in scaffold-project.sh. Serves D4, AC-F1.1. Deps: P001.",
+   "touches": [
+    "packages/core/templates/claude-directory/settings.json",
+    "packages/full/.claude/settings.json",
+    "packages/core/scripts/scaffold-project.sh",
+    "packages/core/lib/sunstone-mode.test.js (or new beads template-settings test beside it)",
+    "packages/core/scripts/scaffold-project.test.sh",
+    "packages/core/scripts/rebase-engine.test.sh (not named in task row)"
+   ]
+  },
+  {
+   "id": "BEADS-B003",
+   "description": "Write packages/core/lib/beads.js: beadsEnabled(root), br runner and failure log (D10), version gate (D9), id map read/write (D11, extract featureDir from dispatch-ledger ledgerPath). Serves D3,D8,D9,D10,D11,D16, AC-F1.2,1.3,1.4, AC-F2.1,2.6,2.7,2.9,2.10, AC-F6.1,6.3, AC-N3. Deps: B001.",
+   "touches": [
+    "packages/core/lib/beads.js (new)",
+    "packages/core/lib/beads.test.js (new)",
+    "packages/core/hooks/lib/dispatch-ledger.js (export featureDir)",
+    ".claude/hooks/lib/dispatch-ledger.js (vendored copy)",
+    "packages/core/hooks/dispatch-ledger.test.js (case for export)",
+    ".claude/lib/beads.js (copy)",
+    "packages/full/lib/beads.js (symlink to core)"
+   ]
+  },
+  {
+   "id": "BEADS-B004",
+   "description": "Add lifecycle verbs claim, settle, phase, close-epic to beads.js (D13-D15, D17). Extract gateLine from sunstone-reqs.js qualityGate. Move labelFromMeta from hooks to lib. Serves D10,D12,D13,D14,D15,D17, AC-F3.1-3.5, AC-F4.1-4.4, AC-F6.2,6.3, O-R1, AC-N3. Deps: B003, B002.",
+   "touches": [
+    "packages/core/lib/beads.js (add verbs)",
+    "packages/core/lib/beads.test.js",
+    "packages/core/lib/sunstone-reqs.js (extract gateLine)",
+    ".claude/lib/sunstone-reqs.js",
+    "packages/core/hooks/lib/dispatch-ledger.js (add/export labelFromMeta)",
+    ".claude/hooks/lib/dispatch-ledger.js",
+    "packages/core/hooks/dispatch-ledger.js (delete local labelFromMeta, MAX_META_BYTES)",
+    ".claude/hooks/dispatch-ledger.js",
+    "packages/core/hooks/beads-lifecycle.js (new)",
+    "packages/core/hooks/beads-lifecycle.test.js (new)",
+    ".claude/hooks/beads-lifecycle.js",
+    "packages/full/hooks/beads-lifecycle.js (generator symlink)",
+    "packages/core/hooks/hooks.manifest.json",
+    "packages/core/templates/claude-directory/settings.json",
+    "packages/full/.claude/settings.json",
+    ".claude/settings.json (generator rewrites)"
+   ]
+  },
+  {
+   "id": "BEADS-B005",
+   "description": "Estimates in beads mode only (D18): add section 3.5 to contracts/trd-authoring.md; create-trd.js appends BEADS MODE: on only when args.beads === true; reword create-trd.md no-estimate rule and checklist, and plan.md. Serves D18, AC-F5.1,5.3,5.5, AC-N3. Deps: B003.",
+   "touches": [
+    "packages/core/contracts/trd-authoring.md",
+    ".claude/contracts/trd-authoring.md",
+    "packages/core/workflows/create-trd.js",
+    ".claude/workflows/create-trd.js",
+    "packages/core/workflows/create-trd.test.js",
+    "packages/core/commands/create-trd.md",
+    ".claude/commands/create-trd.md",
+    "packages/core/commands/plan.md",
+    ".claude/commands/plan.md",
+    "packages/full/agents-lib/technical-architect.md",
+    "vendored .claude/agents/technical-architect.md (not identical, see Careful)",
+    "packages/core/commands/create-trd-design-prose.test.js (new prose test)"
+   ]
+  },
+  {
+   "id": "BEADS-B006",
+   "description": "Edit packages/core/commands/implement-trd.md per section 3.4: new Step 3.1b (scaffold; versionError to STUCK before dispatch; noFeature to one ISSUES line; keep startedAt), Step 3.5 claim line, Step 4.4 beads-mode save then settle and FAIL comment. Serves D9,D13,D14,D15,D17,D19, AC-F3.1,3.4, AC-F4.1,4.3,4.4, AC-F6.1,6.3, O-OQ3, O-R1, AC-N3. Deps: B004.",
+   "touches": [
+    "packages/core/commands/implement-trd.md",
+    "packages/core/commands/implement-trd-beads-prose.test.js (new)",
+    ".claude/commands/implement-trd.md (byte-identical to source today)"
+   ]
+  },
+  {
+   "id": "BEADS-T001",
+   "description": "[LIVE] Headless /plan in a fixtures slot, twice: ensemble.beads true and false, same small change request. Record both TRDs and slot settings as evidence. Serves AC-F5.1, AC-F5.3. Deps: B005.",
+   "touches": [
+    "no source file; writes under .trd-state/optional-beads-tracking/evidence/live/BEADS-T001/ and evidence/live-manifest.jsonl, plus a slot under evidence/live/work/slot-<n>"
+   ]
+  },
+  {
+   "id": "BEADS-T002",
+   "description": "[LIVE] With br 0.6.0 installed: scaffold slot, beads true, headless /implement-trd on two-phase-four-task fixture, run twice; save br list and br show output and Sunstone consumer output. Serves AC-F2.10, AC-F3.1,3.2,3.3,3.5, AC-F4.4,4.5, AC-F7.2,7.3,7.4, AC-N2. Deps: B006, T001. Needs br 0.6.0 and a Rust toolchain, neither present on this machine as of 2026-12-02 (PRD R3).",
+   "touches": [
+    "no source file; writes under .trd-state/optional-beads-tracking/evidence/live/BEADS-T002/ and evidence/live-manifest.jsonl",
+    "slot under evidence/live/work/slot-<n> holding docs/TRD/two-phase-four-task.md copied from test/fixtures/beads/ (B001)",
+    "read-only Sunstone clone at c9a147fe outside the checkout"
+   ]
+  }
+ ],
+ "open_questions": [
+  "TRD OQ-T1 (Full title rule applies to clamped task beads only; epic and phase not prefixed): assumed Sunstone's behaviour (task beads only). If wrong: two more lines in buildPlan.",
+  "TRD OQ-T2 (which PASS/FAIL goes in the gate comment: Ensemble's phase gate result, or qualityGate coverage floors): assumed Ensemble's gate result (D15). If wrong: a phase accepted by the build but failing coverage floors would stay open and block epic close.",
+  "TRD OQ-T3 (do deferred-by-design tasks get beads): assumed yes; their open beads keep counts truthful but block their phase and epic from closing. If wrong: skip them, or drop the task-blocks-story edge.",
+  "TRD OQ-T4 (the in_progress claim is run by the implementer model, not a hook): assumed acceptable; if implementers skip the claim, AC-F3.1 is met only as reliably as they follow the line. Revisit if a Claude Code release exposes the label in SubagentStart.",
+  "TRD OQ-T5 (checkpoints would stage .beads/ today via git add -A): assumed exclude .beads from the checkpoint pathspec in beads mode only (D19). Consequence: ?? .beads/ shows as one ISSUES line per beads-mode feature in ship-build readout.",
+  "TRD OQ-T6 (AC-F5.5 names only create-trd.md, but technical-architect agent also forbids estimates): assumed scope the agent's two lines too (D18); spec-planner.md left alone.",
+  "TRD OQ-T7 (catch-up D16 also comments and closes already-checkpointed phases, not only tasks): assumed phases too, because trd-cli bead counts include phase beads.",
+  "TRD OQ-T8 (a Phase N heading with no name): assumed title [trd:<slug>:phase:<N>] Phase <N> with no colon; cosmetic.",
+  "TRD OQ-T9 (PRD Requirement: lines in References need Sunstone REQ- ids, which Serves does not carry): assumed omit them and list AC- ids under PRD ACs:; description fidelity only.",
+  "PRD OQ-1 (missing br at build start: block or warn?): assumed both hold at different moments. Preflight version check stops the build before any task runs; a failing br call mid-build is reported and the build continues. If the owner meant never stop: the preflight becomes a warning and the build runs with no mirror.",
+  "PRD OQ-2 (who creates the store when no .beads/ exists?): assumed the mirror runs br init with br's default prefix and reports it. If the owner wants a named prefix or creates the store by hand: one argument, or report and stop.",
+  "PRD OQ-3 (is the .beads/ store committed?): assumed Ensemble commits nothing under .beads/; checkpoints do not stage it. If the owner wants it shared: a staging step like Sunstone's beads-stage, scoped to the TRD's lines.",
+  "PRD OQ-4 (what goes in the gate comment's strategy field, and unit/integration when no coverage was reported?): assumed each left empty in its position per the owner's never-imitate ruling. If a strategy value exists in TRDs or gate output, the TRD maps it.",
+  "PRD OQ-5 (when does the epic close?): assumed when /implement-trd closes the feature (audit passed, verification satisfied or skipped). A feature closed later by /audit-build or /close-feature leaves its epic open. If the owner wants every closer to close the epic: two more call sites.",
+  "PRD OQ-6 (does beads mode need ensemble.sunstoneMetrics on?): assumed no, they are separate switches. If the owner wants beads to imply Sunstone mode: one check.",
+  "PRD OQ-7 (does /amend or /refine-trd add an estimate to amendment rows in beads mode?): assumed no; such rows are counted under withoutEstimate, as Sunstone treats unestimated tasks. If the owner wants them estimated: the same rule in /amend and /refine-trd.",
+  "PRD OQ-8 (beads mode switched on for a feature whose build already started): assumed the scaffold is idempotent and runs on every start including --resume; already-complete tasks are created and closed in the same run so counts are right, but their actual time is near zero. If the owner prefers clean estimate data: skip them, at the cost of wrong counts.",
+  "PRD OQ-9 (does the epic title include the TRD: label from the H1 '# TRD: <name>'?): assumed title derived by Sunstone's parser rule, pinned by reading Sunstone's title extraction. Cosmetic.",
+  "PRD OQ-10 (task title text: raw Description cell or parser description with markup stripped?): assumed the parser's description, whitespace collapsed. If byte-identity after the prefix matters to a consumer: use the raw cell.",
+  "PRD OQ-11 (a Dependencies cell with a range token such as DISC-P001..P004): assumed no edge is wired; reported once. The parser already treats ranges as unexpandable.",
+  "PRD OQ-12 (how much of Sunstone's task description body is rendered?): assumed the References block is required and the rest is mapped from columns (Serves to Satisfies, Acceptance Criteria to Implementation AC, Dependencies to Dependencies). Low risk: no metric reads the body.",
+  "PRD OQ-13 (should br 0.6.0 be recorded in stack.md as an optional dependency?): not recorded by this feature (stack.md is owner-governed). Owner call left open; the audit recommends listing it as one line under stack.md Optional, added by the owner."
+ ],
+ "could_not_verify": [
+  "TRD CNV (br, not installed): br 0.6.0 behaviours read in crate source but not run: close takes no time argument; update --status open on a closed bead clears closed_at (update.rs:1822-1824); claiming a bead with an open blocker is refused (update.rs:1266-1272); closing with an open blocks blocker is refused without --force (close.rs:1088-1110); --version prints 'br 0.6.0'; init with no prefix derives one from the directory name; writers wait on a write lock. Check: run each with br 0.6.0 installed.",
+  "TRD CNV: br dep add on an existing edge is a no-op or recognisable refusal (formats-beads.md 1.1 says no-op; source path not read). Check: br dep add twice on the same pair.",
+  "TRD CNV: br list --all --limit 0 --json entries carry labels and status (read by D8 label backfill and D13/D16 'not closed' test). Check: one br list on a store with a labelled, closed bead.",
+  "TRD CNV: br close on an already-closed bead is a no-op or error (a --resume or retry re-closes). Check: br close twice on one bead.",
+  "TRD CNV (risk TR1): br's default write-lock wait vs the hook's 5 s timeout in a wide parallel wave. D12 states the spawn budget and late-close fallback, but the number is unknown. Check: read config::lock_timeout_from_layer, or time parallel closes.",
+  "TRD CNV: the .meta.json is created after the SubagentStart hook row in 31 of 31 measured cases (17 to 226 ms later); whether Claude Code writes it only after the start hook returns was not established. Check: instrument a SubagentStart hook that polls for the file.",
+  "TRD CNV: whether settle can see a task's bead still open while its stop-hook close is in flight (false late close). Check: BEADS-T002 run, comparing lateCloses with hook log lines.",
+  "TRD CNV: Sunstone source read at c9a147fe (extractTitle, extractSummary, clampTitle, buildReferencesBlock, Full title rule, scaffold-plan fixture key order) was read, not run. Not read: estimate-actual.js, trd-cli.js counts and status, workstream-status.js, so PRD CNV-1 (for those files), CNV-2 and CNV-8 stay open. Check: BEADS-T002 runs those consumers over a real store.",
+  "TRD CNV / PRD CNV-7: cargo install beads_rust --version 0.6.0 --locked succeeds on a working Rust toolchain (crate exists; build not verified; local toolchain broken, PRD R3). Check: run on a machine with a working toolchain.",
+  "PRD CNV-1: every statement about Sunstone's code (title forms, 480-code-point clamp, slug rule, estimate pattern and /i flag, getBeadCounts, workstream-status, References shape, adapter argv, comment tokens trd-cli req-status reads) is taken from formats-beads.md; Sunstone's source was not opened. Check: shallow-clone Sunstone at c9a147fe and read the cited lines.",
+  "PRD CNV-2: Sunstone consumers accept task ids not TRD-prefixed (ours are FIX-001, AMEND-001, PREFIX-CATSEQ); title-prefix pattern task:([^\\]]+) suggests yes. Check: run estimate-actual.js and trd-cli status from the pinned clone over a br list JSON with FIX-001-style ids.",
+  "PRD CNV-3: whether br close or br update at 0.6.0 accepts an explicit timestamp (would let lifecycle calls be issued after the fact without distorting closed_at; R1). Check: br close --help with br 0.6.0 installed.",
+  "PRD CNV-4: whether a SubagentStart/SubagentStop hook can identify the task a workflow-dispatched agent runs (dispatch-ledger.js:98-113 says unknown). Check: inspect label/extra fields of dispatch.jsonl from a real /implement-trd run after roadmap item 1 lands.",
+  "PRD CNV-5: exact output of br --version at 0.6.0 (the version check parses it; eval stubs print 'br 0.6.0 (stub)', real text unseen). Check: br --version with br 0.6.0 installed.",
+  "PRD CNV-6: br init with no --prefix succeeds and picks a default prefix (OQ-2). Check: br init --help, or a trial br init in a scratch directory.",
+  "PRD CNV-8 (added by this audit with AC-F7.4): Sunstone's workstream-status accepts br list --all --limit 0 --json output directly. Check: trd-cli workstream-status --issues-json <file> from the pinned clone over saved br list output."
+ ]
+}

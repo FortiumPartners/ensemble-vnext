@@ -188,6 +188,25 @@
       "commit": null,
       "started_at": null,
       "completed_at": null
+    },
+    "AMEND-001": {
+      "description": "[test-gap] No test checks that the .claude/ copies of BEADS-B005's files (create-trd.md, plan.md, trd-authoring.md, create-trd.js) are byte-identical to their packages/core sources, as B005's acceptance requires — promoted from a gap discovery found by audit-build — find and fix every instance of this weakness across the feature's touched files, and list each one fixed (observed: packages/core/commands/create-trd-beads-prose.test.js has no equality check; test/integration/tests/runtime-integrity.test.sh:63 lists another TRD's files only; cmp confirmed identical 2026-12-03)",
+      "phase": 6,
+      "status": "success",
+      "cycle_position": "debug",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [
+        "packages/core/commands/create-trd-beads-prose.test.js",
+        "packages/core/lib/beads-plan.test.js",
+        "packages/core/lib/run-trace-writer.test.js",
+        "packages/core/hooks/dispatch-ledger.test.js"
+      ],
+      "commit": "e646952ecc83ebbe344c8021779259e00cf689c7",
+      "started_at": "2026-12-03T13:11:50.750Z",
+      "completed_at": "2026-12-03T13:12:11.503Z",
+      "dispatched_at": "2026-12-03T13:11:34.791Z",
+      "last_advanced": "2026-12-03T13:14:17.227Z"
     }
   },
   "checkpoints": [
@@ -266,11 +285,31 @@
         "reason": "phase 6 changed no code; its live task produced evidence only"
       },
       "timestamp": "2026-12-03T12:55:08.611Z"
+    },
+    {
+      "phase": {
+        "phase": 7,
+        "commit": "e646952ecc83ebbe344c8021779259e00cf689c7",
+        "coverage": {
+          "unit": null,
+          "integration": null,
+          "reason": "jest ran without --coverage"
+        },
+        "note": "audit fix run: AMEND-001"
+      },
+      "commit": null,
+      "review": null,
+      "coverage": {
+        "unit": null,
+        "integration": null,
+        "reason": "no coverage reported"
+      },
+      "timestamp": "2026-12-03T13:16:09.183Z"
     }
   ],
   "recovery": {
     "last_healthy_checkpoint": "2033c9be50efbd8909a721dff2c5beb47af96341",
-    "last_checkpoint_timestamp": "2026-12-03T12:55:08.611Z",
+    "last_checkpoint_timestamp": "2026-12-03T13:16:09.183Z",
     "interrupted": false,
     "interrupt_reason": null
   },

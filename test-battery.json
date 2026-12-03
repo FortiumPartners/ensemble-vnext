@@ -28,19 +28,19 @@
   },
   "runs": {
     "unit": {
-      "tree": "2033c9be50efbd8909a721dff2c5beb47af96341+5ba93c9db0cf",
+      "tree": "8d6dd344d686a6a3e094053539a4fcaec192ff74+d4250b5b8c60",
       "status": "fail",
       "command": "npx jest",
-      "durationSeconds": 400,
+      "durationSeconds": 115,
       "failures": [
-        ".trd-state/optional-beads-tracking/evidence/live/work/slot-1/.claude/skills/design-setup/__tests__/skill-md.test.js",
-        ".trd-state/optional-beads-tracking/evidence/live/work/slot-1/.claude/skills/ship-setup/__tests__/skill-md.test.js",
-        ".trd-state/optional-beads-tracking/evidence/live/work/slot-1/.claude/skills/verification-setup/__tests__/skill-md.test.js",
-        ".trd-state/optional-beads-tracking/evidence/live/work/slot-2/.claude/skills/design-setup/__tests__/skill-md.test.js",
-        ".trd-state/optional-beads-tracking/evidence/live/work/slot-2/.claude/skills/ship-setup/__tests__/skill-md.test.js",
-        ".trd-state/optional-beads-tracking/evidence/live/work/slot-2/.claude/skills/verification-setup/__tests__/skill-md.test.js"
+        "packages/core/lib/design-criteria.test.js > CLI exits 1 with the message on stderr for an over-cap map",
+        "packages/core/lib/design-criteria.test.js > comparisonRows on the 12-board fixture keeps the row for a deleted PNG and lists it in missing",
+        "packages/core/lib/design-criteria.test.js > comparisonRows on the 12-board fixture throws on an over-cap map",
+        "packages/skills/design-setup/__tests__/skill-md.test.js > packages/skills/design-setup/SKILL.md template.md (D5) cp -RL (the scaffolding mechanism) dereferences it into a real file, never a link",
+        "packages/skills/ship-setup/__tests__/skill-md.test.js > template.md and the workflow link cp -RL dereferences both into real files",
+        "packages/skills/verification-setup/__tests__/skill-md.test.js > packages/skills/verification-setup/SKILL.md template.md (D5) cp -RL (the scaffolding mechanism) dereferences it into a real file, never a link"
       ],
-      "at": "2026-12-03T12:54:22.324Z"
+      "at": "2026-12-03T13:15:59.164Z"
     },
     "integration": {
       "tree": "644b71c1c3aafcbc645b1c23a60e86701578fc8f+9e6f88835137",
