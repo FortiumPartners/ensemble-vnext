@@ -12,6 +12,23 @@ the work is actually released.
 
 ## [Unreleased]
 
+## [4.17.14] - 2026-12-02
+
+Two changes since 4.17.13: the functional-verification setup check accepts a product served from its own declared checkout (#237), and in-range security dependency bumps (#234).
+
+### Fixed
+
+- **The verification setup check can pass for a product served from a checkout other than the feature's (PR #237).** Forge serves itself from its production checkout while features are built in separate worktrees, so the check could never pass: the running build's commit had to equal the feature's HEAD, and a port held by another checkout was refused. An environment may now declare `servedFrom`, the checkout that serves it. With it declared, a running build that contains the feature's HEAD reads `matches`, and a listener in that checkout reads `declared-checkout`. Environments that declare nothing behave exactly as before.
+
+### Security
+
+- **In-range dependency bumps (PR #234).** Lockfile-only `npm audit fix` in the root and `packages/core/hooks`: `cross-spawn` 7.1.2 (an osv-scanner critical), plus `js-yaml`, `browserslist`, `brace-expansion` and `minimatch` for the open Dependabot highs, and the Fly.io skill example's Django to 5.2.17. The hooks' dev test runner moved from jest 30.2.0 to 30.5.2 inside its declared range; 18 moderate advisories remain there through jest's own dependencies (#235).
+
+### Known open
+
+- #238 (setup check): no live Forge verification run has used `servedFrom` yet; the TRD came from a brief, not a PRD; the second audit round was limited to the first round's defects.
+- #235: 18 moderate npm advisories in `packages/core/hooks` via jest 30.5.
+
 ## [4.17.13] - 2026-11-28
 
 Four fixes since 4.17.12: the Jest battery on a clean `main` (#207), the critical Dependabot alerts (#215), a documentation-only `/plan` that could not be closed (#223), and the merge step's sync-head check (#225).
