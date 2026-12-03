@@ -1,0 +1,40 @@
+{
+  "requirements": [
+    {
+      "id": "O1",
+      "statement": "A requirement served by an implementation task with no test of its own counts, as its tests, the tasks that touch a test file and list that implementation task in their Dependencies (must pass)",
+      "source": "TRD, Objectives table",
+      "served_by": [
+        "FIX-001"
+      ]
+    },
+    {
+      "id": "O2",
+      "statement": "On the add-truncate TRD with both tasks done, the summary is SATISFIED: 4 and NOT_PLANNED: 0",
+      "source": "TRD, Objectives table",
+      "served_by": [
+        "FIX-001"
+      ]
+    },
+    {
+      "id": "O3",
+      "statement": "The output's keys and their order stay identical to Sunstone's req-status, and a TASK that already has a test of its own (or a -TEST sibling) contributes the same tests as today (must pass)",
+      "source": "TRD, Objectives table",
+      "served_by": [
+        "FIX-001"
+      ]
+    }
+  ],
+  "tasks": [
+    {
+      "id": "FIX-001",
+      "description": "Count a dependent task's tests in requirementStatus, with Jest cases and the as-built doc row. Acceptance criteria (Master Task List): a Jest case with the add-truncate shape gives O1 to O3 the test FIX-002 and SATISFIED: 4 and fails on today's code; with FIX-002 pending those three read PENDING, in_progress reads IN_PROGRESS; FIX-002 with no test-file Touches or without its dependency on FIX-001 gives NOT_PLANNED; transitive-only dependents do not count; self-tested tasks and tasks with a -TEST sibling contribute only today's tests when a dependent touches a test file; a requirement served by tested task A (done) and untested task B whose dependent C holds tests (pending) lists A and C and reads IN_PROGRESS; the case asserts top-level and per-requirement key order; existing byte comparison with Sunstone's capture still passes; both copies of the library are byte-identical. Serves O1, O2, O3.",
+      "touches": [
+        "packages/core/lib/sunstone-reqs.js",
+        ".claude/lib/sunstone-reqs.js",
+        "packages/core/lib/sunstone-reqs.test.js",
+        "docs/TRD/requirement-and-completion-figures-in-sunstone-form.md"
+      ]
+    }
+  ]
+}

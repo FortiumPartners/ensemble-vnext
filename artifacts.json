@@ -5,5 +5,17 @@
     "url": "",
     "updated_at": "2026-12-03T20:14:33.070Z",
     "command": "/plan"
+  },
+  "audit-build": {
+    "path": ".trd-state/requirement-status-counts-separate-test-tasks/audit-build-report.md",
+    "url": "",
+    "updated_at": "2026-12-03T20:30:46.998Z",
+    "command": "/audit-build"
+  },
+  "success-definition": {
+    "path": ".trd-state/requirement-status-counts-separate-test-tasks/success-definition.md",
+    "url": "",
+    "updated_at": "2026-12-03T20:30:47.049Z",
+    "command": "/implement-trd"
   }
 }
