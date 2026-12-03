@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "baseline": null,
+  "runs": {
+    "unit": {
+      "tree": "312d1d17dbb86b15d513be2c876585fb7fb2f54f+47b65a4a16bb",
+      "status": "pass",
+      "command": "npx jest packages/core/scripts/pr-metrics.test.js test/helpers/sunstone-form.test.js",
+      "durationSeconds": 9,
+      "failures": [],
+      "at": "2026-12-03T08:28:28.265Z"
+    }
+  }
+}

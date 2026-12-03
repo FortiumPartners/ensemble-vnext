@@ -1,0 +1,121 @@
+{
+  "version": "4.0.0",
+  "trd_file": "docs/TRD/pr-cohort-review-metrics.md",
+  "trd_hash": "42ec2ab4c35f5a262f1c5a2213debffdd87b506ab95e79e814a1d483859f260d",
+  "branch": "feature/110-pr-cohort-review-metrics",
+  "strategy": "tdd",
+  "phase_cursor": 2,
+  "tasks": {
+    "FIX-001": {
+      "description": "Port computeMetrics, compareCohorts and their helpers, and Sunstone's redact, into packages/core/scripts/pr-metrics.js with the metrics and metrics-compare subcommands and Sunstone's CLI exit behaviour (exit code through process.exitCode); add Sunstone's committed review baseline as a fixture input; write and run cohort-capture-rich.js against the read-only clone and commit its inputs and captures; update the fixture README and the form test's SKIP; tests in pr-metrics.test.js",
+      "phase": 1,
+      "status": "success",
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [
+        "packages/core/scripts/pr-metrics.js",
+        "packages/core/scripts/pr-metrics.test.js",
+        "test/fixtures/sunstone/capture/cohort-capture-rich.js",
+        "test/fixtures/sunstone/capture/inputs/review-baseline-2026-10-27.json",
+        "test/fixtures/sunstone/capture/inputs/metrics-input-rich.json",
+        "test/fixtures/sunstone/README.md",
+        "test/helpers/sunstone-form.test.js"
+      ],
+      "commit": null,
+      "dispatched_at": "2026-12-03T08:10:05.665Z",
+      "started_at": "2026-12-03T08:10:23.281Z",
+      "completed_at": "2026-12-03T08:17:57.862Z",
+      "last_advanced": "2026-12-03T08:18:56.216Z"
+    },
+    "FIX-002": {
+      "description": "Add the first-review-latency and open-to-merge subcommands in the runbook's form",
+      "phase": 1,
+      "status": "success",
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [
+        "packages/core/scripts/pr-metrics.js",
+        "packages/core/scripts/pr-metrics.test.js"
+      ],
+      "commit": null,
+      "dispatched_at": "2026-12-03T08:10:05.665Z",
+      "started_at": "2026-12-03T08:17:57.948Z",
+      "completed_at": "2026-12-03T08:18:56.205Z",
+      "last_advanced": "2026-12-03T08:18:56.217Z"
+    },
+    "FIX-003": {
+      "description": "Add the read-only collect subcommand",
+      "phase": 1,
+      "status": "success",
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [
+        "packages/core/scripts/pr-metrics.js",
+        "packages/core/scripts/pr-metrics.test.js"
+      ],
+      "commit": null,
+      "dispatched_at": "2026-12-03T08:10:05.665Z",
+      "started_at": "2026-12-03T08:18:56.445Z",
+      "completed_at": "2026-12-03T08:25:10.227Z",
+      "last_advanced": "2026-12-03T08:18:56.217Z"
+    }
+  },
+  "checkpoints": [
+    {
+      "phase": 1,
+      "commit": "783390231edd20218983e06d3d455be1ca3430e5",
+      "review": {
+        "findings": 0
+      },
+      "coverage": {
+        "unit": 48.69,
+        "integration": null,
+        "reason": "pr-metrics.js statements; most tests drive it as a subprocess, which jest does not instrument; integration suites need claude sessions"
+      },
+      "timestamp": "2026-12-03T08:35:33.252Z"
+    }
+  ],
+  "recovery": {
+    "last_healthy_checkpoint": "783390231edd20218983e06d3d455be1ca3430e5",
+    "last_checkpoint_timestamp": "2026-12-03T08:35:33.252Z",
+    "interrupted": false,
+    "interrupt_reason": null
+  },
+  "functional_verification": {
+    "prd_resolved": true,
+    "source_kind": "intended-change",
+    "prd_path": "docs/TRD/pr-cohort-review-metrics.md § Intended Change",
+    "derive_dispatched": true,
+    "runs": [],
+    "target": {
+      "environment": "local",
+      "source": "trd"
+    },
+    "environments": {
+      "local": {
+        "status": "usable",
+        "reason": "working tree; jest, node and gh present"
+      },
+      "fixtures": {
+        "status": "usable",
+        "reason": "declared; not needed by this work"
+      },
+      "claude-artifacts": {
+        "status": "usable",
+        "reason": "always authorized"
+      },
+      "github-live-test": {
+        "status": "usable",
+        "reason": "declared; not needed by this work"
+      },
+      "production": {
+        "status": "unusable",
+        "reason": "must not be touched"
+      }
+    }
+  },
+  "run_started_at": "2026-12-03T08:09:09.568Z"
+}
