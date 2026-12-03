@@ -108,5 +108,7 @@ A test that walks this tree comparing writer output must skip these:
   `reference/development/toolchain/state-dir.js` (Sunstone `packages/development/lib/run-trace.js`,
   `.../toolchain/run-id.js`, `.../toolchain/state-dir.js`), same commit, unchanged, byte for byte
   (the `toolchain/` subfolder is kept so `run-trace.js`'s requires resolve);
-  `packages/core/scripts/run-trace-summary.test.js` pins each by SHA-256
+  `test/helpers/sunstone-run-trace-reference.js` pins each by SHA-256 and loads `run-trace.js` only
+  when all three match, so the differential tests (`packages/core/scripts/run-trace-summary.test.js`,
+  `packages/core/lib/run-trace-writer.test.js`) refuse to compare against an altered copy
 - By extension: any `.md`, `.diff`, `.txt` (this README, `LICENSE`, `NOTICE`, the traceability report, diffs, text renderings)

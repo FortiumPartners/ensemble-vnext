@@ -1,27 +1,37 @@
 'use strict';
 // Pins the vendored Sunstone run-trace reference (packages/development/lib at commit c9a147fe)
-// by SHA-256 and proves it loads and reproduces Sunstone's captured summary output.
+// by SHA-256 and proves it loads and reproduces Sunstone's captured summary output. Every
+// comparison loads the reference through loadPinnedRunTrace, which throws when any vendored
+// file differs from its pin, so an altered copy is never compared against.
 const fs = require('fs');
 const path = require('path');
-const crypto = require('crypto');
+const { REF, PINNED, sha256: sha, pinMismatches, loadPinnedRunTrace } = require('../../../test/helpers/sunstone-run-trace-reference');
 
-const REF = path.resolve(__dirname, '../../../test/fixtures/sunstone/reference/development');
 const SAMPLES = path.resolve(__dirname, '../../../test/fixtures/sunstone/conformance-samples');
-const sha = (f) => crypto.createHash('sha256').update(fs.readFileSync(f)).digest('hex');
-
-const PINNED = {
-  'run-trace.js': '48668120d042ccf1893e2d8b0dc640bdc5e88084af314bd2681515416da8e77e',
-  'toolchain/run-id.js': '512b44052c300cb9691b9a2d665aeff7da8c4d86219b11e5dd4db405b1818492',
-  'toolchain/state-dir.js': '132d42aa3ca428be71b1fa87e21c8f366a18deed20ce54ea292e80efe38e3fb8',
-};
 
 describe('vendored Sunstone run-trace reference', () => {
   test.each(Object.entries(PINNED))('%s matches the Sunstone commit byte for byte', (rel, hash) => {
     expect(sha(path.join(REF, rel))).toBe(hash);
   });
 
+  test('a copy altered by one byte is refused before any comparison', () => {
+    const dir = fs.mkdtempSync(path.join(require('os').tmpdir(), 'rts-pin-'));
+    try {
+      for (const rel of Object.keys(PINNED)) {
+        fs.mkdirSync(path.dirname(path.join(dir, rel)), { recursive: true });
+        fs.writeFileSync(path.join(dir, rel), fs.readFileSync(path.join(REF, rel)));
+      }
+      expect(pinMismatches(dir)).toEqual([]);
+      fs.appendFileSync(path.join(dir, 'run-trace.js'), '\n');
+      expect(pinMismatches(dir)).toHaveLength(1);
+      expect(() => loadPinnedRunTrace(dir)).toThrow(/^refusing to compare .*\n {2}run-trace\.js: sha256 [0-9a-f]{64}, pinned 48668120/);
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
   test('summarize over trace-run-sample-1.jsonl reproduces the captured ---JSON block', () => {
-    const rt = require(path.join(REF, 'run-trace.js'));
+    const rt = loadPinnedRunTrace();
     const out = fs.readFileSync(path.join(SAMPLES, 'trace-summary-outputs.txt'), 'utf8');
     const m = out.match(/---JSON\n([^\n]*)\n/);
     expect(m).not.toBeNull();
@@ -42,7 +52,7 @@ const os = require('os');
 const { spawnSync } = require('child_process');
 
 const SCRIPT = path.resolve(__dirname, 'run-trace-summary.js');
-const sunstone = () => require(path.join(REF, 'run-trace.js'));
+const sunstone = () => loadPinnedRunTrace();
 
 // The recipe of Sunstone's `toolchain-cli trace summarize`, run with the vendored module.
 function sunstoneRecipe(root, runId, mode) {
@@ -123,11 +133,14 @@ describe('run-trace-summary.js differential against the vendored Sunstone module
     fs.writeFileSync(path.join(dir, `trace-${runId}.jsonl`), text);
   };
   beforeAll(() => {
+    // Refuse to compare at all when the vendored reference differs from its pin: this throws,
+    // and every test in this block then fails without running a comparison.
+    loadPinnedRunTrace();
     tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'rts-'));
     put('sample', fs.readFileSync(path.join(SAMPLES, 'trace-run-sample-1.jsonl'), 'utf8'));
     put('tricky', TRICKY);
   });
-  afterAll(() => fs.rmSync(tmp, { recursive: true, force: true }));
+  afterAll(() => tmp && fs.rmSync(tmp, { recursive: true, force: true }));
 
   const SUMMARY_KEYS = [
     'run_id', 'path', 'wall_start', 'wall_end', 'wall_ms', 'phases', 'unaccounted_ms', 'unaccounted_pct',

@@ -5,7 +5,7 @@ const path = require('path');
 const { spawnSync } = require('child_process');
 const { buildTrace, collect, writeRunTrace } = require('./run-trace-writer');
 const { expectSameForm } = require('../../../test/helpers/sunstone-form');
-const REF = require('../../../test/fixtures/sunstone/reference/development/run-trace.js');
+const { loadPinnedRunTrace } = require('../../../test/helpers/sunstone-run-trace-reference');
 
 const SAMPLE = path.resolve(__dirname, '../../../test/fixtures/sunstone/conformance-samples/trace-run-sample-1.jsonl');
 const SUMMARY = path.resolve(__dirname, '../scripts/run-trace-summary.js');
@@ -229,6 +229,8 @@ describe('run-trace-writer', () => {
   });
 
   test("Sunstone's summarize over the written file equals run-trace-summary.js --json byte for byte", () => {
+    // Throws, refusing the comparison, when the vendored reference differs from its SHA-256 pin.
+    const REF = loadPinnedRunTrace();
     const { root, text } = written();
     const file = tracePath(root);
     const trace = REF.readTrace(file);
