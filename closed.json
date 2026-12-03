@@ -1,0 +1,17 @@
+{
+  "feature": "task-sunstone-dashboard-conformance-run",
+  "trd": null,
+  "closedAt": "2026-12-03T17:27:34Z",
+  "closedBy": "task",
+  "note": null,
+  "audit": null,
+  "reason": "task-complete",
+  "outputs": [".trd-state/sunstone-metrics-conformance/report.md"],
+  "followups": [
+    { "summary": "Re-run a full /implement-trd in a fixtures slot that follows its pipeline (phase workflow, beads, end-of-run /code-review), then exercise the review-run format with pr-review-timing.js and repeat the beads and req-status checks on a live build", "evidence": "report.md format 3 FAIL (no final.json or review trace written); evidence/live/implement.jsonl" },
+    { "summary": "Find out why a headless /implement-trd on a two-task light TRD bypassed its command and dispatched one agent-implementer (no implement.json, no beads, no review, audit or verification)", "evidence": "evidence/live/implement.jsonl lines 9-15; the command was listed in slash_commands and Workflow and Skill were available" },
+    { "summary": "Make requirement status plausible when tests sit in a separate task: /plan gives each implementation task its tests or a -TEST task, or req-status counts a test task that names the implementation task", "evidence": "report.md format 9: summary {SATISFIED:1, NOT_PLANNED:3} for a fully tested change; slot TRD lines 83-84; sunstone-reqs.js:351" },
+    { "summary": "Decide whether eval coverage must be readable by Sunstone's coverage.js (packages/<pkg>/skills/ layout and evals/skills/<skill>/eval.json) or recorded as reported only through sunstone-evals.js coverage", "evidence": "report.md format 11: Sunstone computeCoverage over this checkout returns total 0" },
+    { "summary": "Minor: keep backticks in bead task titles so they equal Sunstone's verbatim checklist line", "evidence": "report.md formats 6-8; packages/core/lib/trd-parser.js:116, beads-plan.js:247" }
+  ]
+}

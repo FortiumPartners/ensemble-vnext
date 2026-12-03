@@ -1,0 +1,98 @@
+{
+  "version": 1,
+  "kind": "task",
+  "trd_file": null,
+  "brief": null,
+  "phase_cursor": 1,
+  "tasks": {
+    "STEP-001": {
+      "description": "Prerequisites: fresh read-only shallow clone of Sunstone-Partners/ensemble at c9a147fe outside this checkout; br 0.6.0 installed (cargo install beads_rust --version 0.6.0 --locked)",
+      "status": "success",
+      "started_at": "2026-12-03T17:14:49.170Z",
+      "completed_at": "2026-12-03T17:20:34.886Z",
+      "cycle_position": "implement",
+      "retry_count": 0,
+      "files_changed": [
+        "/private/tmp/claude-501/sunstone-ref/ensemble/package.json",
+        "/Users/james/.cargo/bin/br"
+      ],
+      "current_problem": null
+    },
+    "STEP-002": {
+      "description": "Fixtures slot: scaffold a slot with ensemble.sunstoneMetrics and ensemble.beads on, and run one real small feature end to end (/plan, /implement-trd, a review round) headless",
+      "status": "deferred",
+      "started_at": "2026-12-03T17:20:34.935Z",
+      "completed_at": null,
+      "cycle_position": "implement",
+      "retry_count": 0,
+      "current_problem": "/plan ran (light TRD, 57 s), but the headless /implement-trd run did not follow its command: one agent-implementer call built both tasks in about 40 s, with no implement.json, phase workflow, beads scaffold, end-of-run /code-review, audit or verification; no review run was written. /task runs a step once, so it was not re-run. Beads, req-status and the build trace were then driven from the real TRD and build with our own writers (evidence/live/beads-driven)."
+    },
+    "STEP-003": {
+      "description": "Produce the remaining inputs: one eval in Sunstone form and a PR cohort read",
+      "status": "success",
+      "started_at": "2026-12-03T17:25:04.754Z",
+      "completed_at": "2026-12-03T17:25:04.755Z",
+      "cycle_position": "implement",
+      "retry_count": 0,
+      "files_changed": [
+        ".trd-state/sunstone-metrics-conformance/evidence/eval/root/evals/results/default-2026-12-03T17-18-12-962Z.json",
+        ".trd-state/sunstone-metrics-conformance/evidence/eval/root/evals/baselines/claude/frontend-design.json",
+        ".trd-state/sunstone-metrics-conformance/evidence/pr-cohort/cohort-input.json",
+        ".trd-state/sunstone-metrics-conformance/evidence/review-cohort/baseline-cohort.json"
+      ],
+      "current_problem": null
+    },
+    "STEP-004": {
+      "description": "Run Sunstone's consumers unchanged over what we wrote: ensemble-stats.js, run-trace.js summarize, pr-review-timing.js, pr-review-walltime.js, pr-review-metrics, estimate-actual.js, trd-cli status, workstream-status, trd-cli req-status, evals compare.js and coverage.js, and a recording lifecycle handler",
+      "status": "success",
+      "started_at": "2026-12-03T17:19:00.000Z",
+      "completed_at": "2026-12-03T17:25:04.857Z",
+      "cycle_position": "implement",
+      "retry_count": 0,
+      "files_changed": [
+        ".trd-state/sunstone-metrics-conformance/evidence/live/consumers/ensemble-stats.json",
+        ".trd-state/sunstone-metrics-conformance/evidence/live/consumers/estimate-actual.json",
+        ".trd-state/sunstone-metrics-conformance/evidence/live/consumers/trd-cli-status.json",
+        ".trd-state/sunstone-metrics-conformance/evidence/live/consumers/workstream-status.json",
+        ".trd-state/sunstone-metrics-conformance/evidence/live/consumers/req-status-sunstone.json",
+        ".trd-state/sunstone-metrics-conformance/evidence/eval/consumers/compare.json",
+        ".trd-state/sunstone-metrics-conformance/evidence/pr-cohort/sunstone-metrics.json",
+        ".trd-state/sunstone-metrics-conformance/evidence/review-cohort/sunstone-summarize.json",
+        ".trd-state/sunstone-metrics-conformance/evidence/lifecycle/events-ours.jsonl"
+      ],
+      "current_problem": null
+    },
+    "STEP-005": {
+      "description": "Write .trd-state/sunstone-metrics-conformance/report.md: one row per format with pass or fail and evidence; each fail names format, field and consumer output",
+      "status": "success",
+      "started_at": "2026-12-03T17:26:33.925Z",
+      "completed_at": "2026-12-03T17:26:33.926Z",
+      "cycle_position": "implement",
+      "retry_count": 0,
+      "files_changed": [
+        ".trd-state/sunstone-metrics-conformance/report.md"
+      ],
+      "current_problem": null
+    }
+  },
+  "checkpoints": [
+    {
+      "phase": 1,
+      "commit": null,
+      "review": null,
+      "coverage": {
+        "unit": null,
+        "integration": null,
+        "reason": "no coverage reported"
+      },
+      "timestamp": "2026-12-03T17:26:33.926Z"
+    }
+  ],
+  "created_at": "2026-12-03T17:14:42.988Z",
+  "recovery": {
+    "last_healthy_checkpoint": null,
+    "last_checkpoint_timestamp": "2026-12-03T17:26:33.926Z",
+    "interrupted": false,
+    "interrupt_reason": null
+  }
+}
