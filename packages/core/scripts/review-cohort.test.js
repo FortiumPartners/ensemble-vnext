@@ -127,6 +127,11 @@ describe('baselineCohort', () => {
     const early = cohort.baselineCohort(root, { base: 'main', before: T.b });
     expect(early.doc.runs.map((r) => r.id)).toEqual(['pr11-first-feat-a-1', 'pr11-re-review-feat-a-2']);
   });
+
+  test('an unparseable --before is refused, not read as an empty cohort', () => {
+    expect(cohort.baselineCohort(root, { base: 'main', before: 'garbage' })).toEqual({ ok: false, reason: '--before "garbage" is not a date and time' });
+    expect(cohort.currentCohort(root, { base: 'main', before: 'garbage' })).toEqual({ ok: false, reason: '--before "garbage" is not a date and time' });
+  });
 });
 
 // ---- current --------------------------------------------------------------------------------

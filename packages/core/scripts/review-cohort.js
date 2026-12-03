@@ -87,7 +87,7 @@ function trdTaskCount(ctx, slug, merge) {
   let md = file ? read(file) : null;
   if (md === null) {
     const changed = !merge ? [] : lines(git(root, ['diff', '--name-only', `${merge}^1`, merge, '--', 'docs/TRD/'])).filter((f) => /^docs\/TRD\/[^/]+\.md$/.test(f));
-    if (changed.length !== 1) return { reason: `${changed.length === 0 ? 'no TRD' : 'more than one TRD'} found for ${slug || 'this review'} (docs/TRD/<slug>.md is not on ${base} and the merge commit changed ${changed.length})` };
+    if (changed.length !== 1) return { reason: `${changed.length === 0 ? 'no TRD' : 'more than one TRD'} found for ${slug || 'this review'} (${slug ? `docs/TRD/${slug}.md is not on ${base}` : 'the review names no feature'} and the merge commit changed ${changed.length})` };
     file = changed[0];
     md = read(file);
     if (md === null) return { reason: `${file} cannot be read at ${base}` };
@@ -105,14 +105,24 @@ const tierOf = (tasks) => (tasks <= 3 ? 'low' : tasks <= 9 ? 'medium' : 'high');
  */
 function assemble(ctx, reviews, excluded) {
   const byPr = new Map();
+  const unresolved = [];
   for (const r of reviews) {
     const known = r.pr ? ctx.line.find((c) => prFromSubject(c.subject) === r.pr) : null;
-    const found = r.pr ? { pr: r.pr, merge: known ? known.hash : null } : resolvePr(ctx, r.head, r.slug);
-    if (!found) { excluded.push({ what: r.label, reason: `no merged PR on ${ctx.base} contains head ${r.head}` }); continue; }
+    if (r.pr && !known) { excluded.push({ what: r.label, reason: `PR #${r.pr} has no merge commit on ${ctx.base}` }); continue; }
+    const found = r.pr ? { pr: r.pr, merge: known.hash } : resolvePr(ctx, r.head, r.slug);
+    if (!found) { excluded.push({ what: r.label, reason: `no merged PR on ${ctx.base} contains head ${r.head}` }); unresolved.push(r); continue; }
     r.pr = found.pr;
     r.merge = found.merge;
     if (!byPr.has(r.pr)) byPr.set(r.pr, []);
     byPr.get(r.pr).push(r);
+  }
+  // A review whose head no longer resolves (rebased away) still happened: when its feature resolved to exactly one
+  // PR, it keeps its place in that PR's order, so the review after it is not mislabelled `first`. It gives no row.
+  const prsOfSlug = new Map();
+  for (const [pr, group] of byPr) for (const r of group) if (r.slug) prsOfSlug.set(r.slug, (prsOfSlug.get(r.slug) || new Set()).add(pr));
+  for (const r of unresolved) {
+    const prs = r.slug ? prsOfSlug.get(r.slug) : undefined;
+    if (prs && prs.size === 1) byPr.get([...prs][0]).push({ start: r.start, placeholder: true });
   }
   const runs = [];
   for (const [pr, group] of [...byPr].sort((a, b) => a[0] - b[0])) {
@@ -121,15 +131,17 @@ function assemble(ctx, reviews, excluded) {
     let notes = null;
     const problems = [];
     for (const r of group) {
+      if (r.placeholder) continue;
       const trd = trdTaskCount(ctx, r.slug, r.merge);
       if (trd.tasks) { tier = tierOf(trd.tasks); notes = `${TIER_NOTE}: ${trd.tasks} tasks in ${trd.file}`; break; }
       problems.push(trd.reason);
     }
     if (!tier) {
-      for (const r of group) excluded.push({ what: r.label, reason: problems[0] });
+      for (const r of group) if (!r.placeholder) excluded.push({ what: r.label, reason: problems[0] });
       continue;
     }
     group.forEach((r, i) => {
+      if (r.placeholder) return;
       const built = r.build(pr, tier, i === 0 ? 'first' : 're-review', notes);
       if (built.ok) runs.push({ start: r.start, row: built.row });
       else excluded.push({ what: r.label, reason: built.reason });
@@ -177,9 +189,14 @@ function document(root, kind, rows, starts, excluded, provenance, extra) {
 }
 
 const startedBefore = (ms, before) => before === undefined || before === null || ms < Date.parse(before);
+/** An unparseable --before would drop every run (any time < NaN is false) and print an empty cohort; refuse it. */
+const badBefore = (before) => before !== undefined && before !== null && !Number.isFinite(Date.parse(before))
+  ? { ok: false, reason: `--before ${JSON.stringify(before)} is not a date and time` } : null;
 
 // ---- baseline -------------------------------------------------------------------------------
 function baselineCohort(root, opts = {}) {
+  const invalid = badBefore(opts.before);
+  if (invalid) return invalid;
   const base = opts.base || 'origin/main';
   const ctx = { root, base, line: firstParentLine(root, base) };
   const excluded = [];
@@ -208,7 +225,7 @@ function baselineCohort(root, opts = {}) {
           const row = {
             id: `pr${pr}-${round}-${slug}-${k + 1}`, pr, tier, round, origin: 'real',
             wall_min: wall > 0 ? wall : null,
-            ...(wall > 0 ? {} : { wall_min_reason: result ? 'the result row carries the same timestamp as the pending row' : WALL_REASON }),
+            ...(wall > 0 ? {} : { wall_min_reason: result ? 'the result row is under 30 ms after the pending row, so the wall time rounds to zero minutes' : WALL_REASON }),
             chains: 1, gate_runs: null, gate_runs_reason: GATE_REASON,
             source: `${RECORDS_PREFIX}${slug}:discovered.jsonl, review-pending row ${p.ts}${result ? ` to result row ${result.ts}` : ', no result row'}`,
             notes,
@@ -232,6 +249,8 @@ function readJson(file) {
 }
 
 function currentCohort(root, opts = {}) {
+  const invalid = badBefore(opts.before);
+  if (invalid) return invalid;
   const base = opts.base || 'origin/main';
   const ctx = { root, base, line: firstParentLine(root, base) };
   const excluded = [];
@@ -249,12 +268,13 @@ function currentCohort(root, opts = {}) {
       continue;
     }
     const spans = lines(traceText).map((l) => { try { return JSON.parse(l); } catch { return null; } }).filter((s) => s && s.type === 'span_start');
-    if (spans.some((s) => s.name === 'review.verdict')) { excluded.push({ what: label, reason: SHIP_ROUND_REASON }); continue; }
-    if (!final.headSha) { excluded.push({ what: label, reason: NO_HEAD_REASON }); continue; }
     const review = spans.find((s) => s.name === 'review');
     const start = review ? Date.parse(review.start_ts) : NaN;
+    // A run that started after the cutoff is outside the cohort: it is neither a row nor an exclusion.
+    if (Number.isFinite(start) && !startedBefore(start, opts.before)) continue;
+    if (spans.some((s) => s.name === 'review.verdict')) { excluded.push({ what: label, reason: SHIP_ROUND_REASON }); continue; }
+    if (!final.headSha) { excluded.push({ what: label, reason: NO_HEAD_REASON }); continue; }
     if (!Number.isFinite(start)) { excluded.push({ what: label, reason: 'the trace has no review span with a start' }); continue; }
-    if (!startedBefore(start, opts.before)) continue;
     const prAttr = review.attrs && Number.isSafeInteger(review.attrs.pr) && review.attrs.pr > 0 ? review.attrs.pr : null;
     const m = /^(.*)-[0-9a-f]{12}-\d+$/.exec(runId);
     const slug = m && !/^pr\d+$/.test(m[1]) ? m[1] : null;
@@ -280,7 +300,7 @@ function main(argv, out = process.stdout) {
   const flags = { '--cwd': 'cwd', '--base': 'base', '--before': 'before', '--out': 'out' };
   const opts = {};
   for (let i = 0; i < rest.length; i += 2) {
-    if (!flags[rest[i]] || rest[i + 1] === undefined) {
+    if (!flags[rest[i]] || rest[i + 1] === undefined || rest[i + 1].startsWith('--')) {
       out.write(`${JSON.stringify({ error: `unknown or incomplete option ${JSON.stringify(rest[i])}. Usage: review-cohort <current|baseline> [--cwd <root>] [--base <ref>] [--before <ISO>] [--out <file>]` })}\n`);
       return 1;
     }

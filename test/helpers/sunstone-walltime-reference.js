@@ -9,7 +9,6 @@
  * (sunstone-agent-stats-reference.js). loadPinnedWalltime() checks every hash and throws, naming the
  * file and both hashes, when any differs; only then does it require pr-review-walltime.js.
  */
-const fs = require('fs');
 const path = require('path');
 const timingRef = require('./sunstone-review-timing-reference');
 const statsRef = require('./sunstone-agent-stats-reference');
