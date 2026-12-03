@@ -57,6 +57,59 @@ describe('usage-telemetry.js', () => {
     expect(Object.keys(x)).toEqual(Object.keys(y));
   });
 
+  describe('extract branches: outcome equals the vendored record.js for the same payload', () => {
+    const post = (tool_name, tool_input) => (cwd) => ({ hook_event_name: 'PostToolUse', session_id: 'sess-1', cwd, tool_name, tool_input });
+    const prompt = (text) => (cwd) => ({ hook_event_name: 'UserPromptSubmit', session_id: 'sess-1', cwd, prompt: text });
+    const long = 'a'.repeat(101);
+    const cases = [
+      ['Task with subagent_type records an agent', post('Task', { subagent_type: 'backend-implementer' }), { kind: 'agent', name: 'backend-implementer' }],
+      ['Skill with only tool_input.name records a skill', post('Skill', { name: 'pytest' }), { kind: 'skill', name: 'pytest' }],
+      ['Skill with both skill and name: skill wins', post('Skill', { skill: 'jest', name: 'pytest' }), { kind: 'skill', name: 'jest' }],
+      ['Skill with invalid skill falls back to a valid name', post('Skill', { skill: '../x', name: 'pytest' }), { kind: 'skill', name: 'pytest' }],
+      ['Skill with neither skill nor name writes nothing', post('Skill', {}), null],
+      ['Skill with invalid skill and invalid name writes nothing', post('Skill', { skill: '../x', name: '-bad' }), null],
+      ['Skill with non-string skill and name writes nothing', post('Skill', { skill: 5, name: ['x'] }), null],
+      ['Skill name of 101 chars writes nothing', post('Skill', { skill: long }), null],
+      ['Skill name of 100 chars is kept', post('Skill', { skill: 'a'.repeat(100) }), { kind: 'skill', name: 'a'.repeat(100) }],
+      ['Task with invalid subagent_type writes nothing', post('Task', { subagent_type: 'bad name!' }), null],
+      ['Agent with invalid subagent_type writes nothing', post('Agent', { subagent_type: '../x' }), null],
+      ['Task with no subagent_type writes nothing', post('Task', { description: 'x' }), null],
+      ['Agent with non-string subagent_type writes nothing', post('Agent', { subagent_type: 7 }), null],
+      ['Task ignores a skill-style name field', post('Task', { name: 'pytest' }), null],
+      ['Skill with null tool_input writes nothing', post('Skill', null), null],
+      ['Task with string tool_input writes nothing', post('Task', 'backend'), null],
+      ['Skill with missing tool_input writes nothing', (cwd) => ({ hook_event_name: 'PostToolUse', cwd, tool_name: 'Skill' }), null],
+      ['unknown hook_event_name writes nothing', (cwd) => ({ hook_event_name: 'Stop', cwd, tool_name: 'Skill', tool_input: { skill: 'jest' } }), null],
+      ['missing hook_event_name writes nothing', (cwd) => ({ cwd, tool_name: 'Skill', tool_input: { skill: 'jest' } }), null],
+      ['command with leading whitespace records a command', prompt('   /plan do it'), { kind: 'command', name: 'plan' }],
+      ['command keeps only the first word', prompt('/ensemble:create-prd some text'), { kind: 'command', name: 'ensemble:create-prd' }],
+      ['prompt without a leading slash writes nothing', prompt('please /plan'), null],
+      ['non-string prompt writes nothing', (cwd) => ({ hook_event_name: 'UserPromptSubmit', cwd, prompt: 12 }), null],
+      ['missing prompt writes nothing', (cwd) => ({ hook_event_name: 'UserPromptSubmit', cwd }), null],
+      ['bare slash writes nothing', prompt('/'), null],
+    ];
+    test.each(cases)('%s', (_n, make, expected) => {
+      const a = tmpProject();
+      const b = tmpProject();
+      const mine = run(HOOK, a, JSON.stringify(make(a)), { ENSEMBLE_TELEMETRY: '1' });
+      const ref = run(REF_RECORD, b, JSON.stringify(make(b)), { ENSEMBLE_TELEMETRY: '1' });
+      expect(mine.status).toBe(0);
+      expect(mine.stdout).toBe('');
+      expect(ref.status).toBe(0);
+      if (expected === null) {
+        expect(fs.existsSync(path.join(a, USAGE))).toBe(false);
+        expect(fs.existsSync(path.join(b, USAGE))).toBe(false);
+        return;
+      }
+      expect(lines(a)).toHaveLength(1);
+      const [x] = lines(a);
+      const [y] = lines(b);
+      expect({ ...x, ts: 'T' }).toEqual({ ...y, ts: 'T' });
+      expect({ ...x, ts: 'T' }).toEqual({ ts: 'T', session_id: make(a).session_id || '', ...expected });
+      expect(Object.keys(x)).toEqual(['ts', 'session_id', 'kind', 'name']);
+    });
+  });
+
   test('file passes expectSameForm against the conformance sample', () => {
     const dir = tmpProject();
     for (const k of ['command', 'skill', 'agent']) run(HOOK, dir, JSON.stringify(payloadFor[k](dir)), { ENSEMBLE_TELEMETRY: '1' });

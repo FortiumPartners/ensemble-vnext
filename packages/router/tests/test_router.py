@@ -1396,6 +1396,56 @@ class TestRecordCommandUsage:
         assert len(lines) == 1
         assert lines[0]["session_id"] == ""
 
+    def test_unsafe_session_id_still_records_raw_id_and_writes_no_run_state(self, proj):
+        code, _out = self.run_main(proj, "/implement-trd x", session_id="../x")
+        assert code == 0
+        lines = read_usage(proj)
+        assert len(lines) == 1
+        assert lines[0]["kind"] == "command"
+        assert lines[0]["name"] == "implement-trd"
+        assert lines[0]["session_id"] == "../x"
+        runs = proj / ".trd-state" / "_command-runs"
+        assert not runs.exists() or list(runs.iterdir()) == []
+        assert not (proj / ".trd-state" / "x.json").exists()
+
+    def test_long_session_id_is_cut_to_100_characters(self, proj):
+        self.run_main(proj, "/implement-trd x", session_id="a" * 150)
+        lines = read_usage(proj)
+        assert len(lines) == 1
+        assert lines[0]["session_id"] == "a" * 100
+
+    def test_non_string_session_id_records_empty_session(self, proj):
+        self.run_main(proj, "/implement-trd x", session_id=12345)
+        lines = read_usage(proj)
+        assert len(lines) == 1
+        assert lines[0]["session_id"] == ""
+
+    def test_empty_string_session_id_records_empty_session(self, proj):
+        self.run_main(proj, "/implement-trd x", session_id="")
+        lines = read_usage(proj)
+        assert [l["session_id"] for l in lines] == [""]
+
+    def test_hook_script_absent_records_nothing(self, scaffolded_project):
+        add_framework_command(scaffolded_project, "implement-trd")
+        self.run_main(scaffolded_project, "/implement-trd x")
+        assert read_usage(scaffolded_project) == []
+        assert not (scaffolded_project / ".ensemble").exists()
+
+    def test_unscaffolded_project_records_nothing(self, tmp_path):
+        install_usage_telemetry(tmp_path)
+        code, _out = self.run_main(tmp_path, "/implement-trd x")
+        assert code == 0
+        assert read_usage(tmp_path) == []
+
+    def test_empty_prompt_records_nothing(self, proj):
+        self.run_main(proj, "   ")
+        assert read_usage(proj) == []
+
+    def test_each_prompt_appends_one_line(self, proj):
+        self.run_main(proj, "/implement-trd a")
+        self.run_main(proj, "/implement-trd b")
+        assert len(read_usage(proj)) == 2
+
     def test_recording_off_writes_nothing(self, proj, monkeypatch):
         monkeypatch.delenv("ENSEMBLE_TELEMETRY")
         self.run_main(proj, "/implement-trd x")
