@@ -1,0 +1,149 @@
+{
+  "version": "4.0.0",
+  "trd_file": "docs/TRD/usage-telemetry-in-sunstone-form.md",
+  "trd_hash": "ef7d4b16e2ad2838b33e36a7dec950064758869c16c202c1de7c55e9fd6ac4a2",
+  "branch": "feature/50-usage-telemetry-in-sunstone-form",
+  "strategy": "tdd",
+  "phase_cursor": 2,
+  "tasks": {
+    "FIX-001": {
+      "description": "Usage telemetry hook usage-telemetry.js (port of Sunstone record.js extract + line), registered on PostToolUse Skill|Task|Agent through the manifest; regenerate hook artifacts; vendor Sunstone's record.js and ensemble-stats.js as pinned test references",
+      "phase": 1,
+      "status": "success",
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [
+        "packages/core/hooks/usage-telemetry.js",
+        "packages/core/hooks/usage-telemetry.test.js",
+        ".claude/hooks/usage-telemetry.js",
+        "packages/full/hooks/usage-telemetry.js",
+        "packages/core/hooks/hooks.manifest.json",
+        ".claude/settings.json",
+        "packages/core/templates/claude-directory/settings.json",
+        "packages/full/.claude/settings.json",
+        "packages/core/commands/init-project.md",
+        ".claude/commands/init-project.md",
+        "packages/full/commands/plugin-only/init-project.md",
+        "packages/core/commands/rebase-project.md",
+        ".claude/commands/rebase-project.md",
+        "packages/full/commands/plugin-only/rebase-project.md",
+        "test/fixtures/sunstone/reference/telemetry/record.js",
+        "test/fixtures/sunstone/reference/telemetry/ensemble-stats.js"
+      ],
+      "commit": null,
+      "dispatched_at": "2026-12-03T08:05:32.410Z",
+      "started_at": "2026-12-03T08:07:13.921Z",
+      "completed_at": "2026-12-03T08:17:12.845Z",
+      "last_advanced": "2026-12-03T08:17:12.848Z"
+    },
+    "FIX-002": {
+      "description": "router.py records a command use for a typed framework slash command through usage-telemetry.js",
+      "phase": 1,
+      "status": "success",
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [
+        "packages/router/hooks/router.py",
+        ".claude/hooks/router.py",
+        "packages/router/tests/test_router.py"
+      ],
+      "commit": null,
+      "dispatched_at": "2026-12-03T08:05:32.410Z",
+      "started_at": "2026-12-03T08:17:12.933Z",
+      "completed_at": "2026-12-03T08:17:43.685Z",
+      "last_advanced": "2026-12-03T08:17:12.849Z"
+    },
+    "FIX-003": {
+      "description": "packages/core/scripts/usage-stats.js: port of ensemble-stats.js, inventory from this repository",
+      "phase": 1,
+      "status": "success",
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [
+        "packages/core/scripts/usage-stats.js",
+        "packages/core/scripts/usage-stats.test.js"
+      ],
+      "commit": null,
+      "dispatched_at": "2026-12-03T08:05:32.410Z",
+      "started_at": "2026-12-03T08:17:12.934Z",
+      "completed_at": "2026-12-03T08:17:40.502Z",
+      "last_advanced": "2026-12-03T08:17:12.849Z"
+    },
+    "FIX-004": {
+      "description": "Documentation: docs/reference/hooks.md gains the hook; the fixtures README lists the two vendored references under \"Not outputs\" with their source paths and commit; the rebase-engine guard counts move by the one new registration",
+      "phase": 1,
+      "status": "success",
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [
+        "docs/reference/hooks.md",
+        "test/fixtures/sunstone/README.md",
+        "packages/core/scripts/rebase-engine.test.sh"
+      ],
+      "commit": null,
+      "dispatched_at": "2026-12-03T08:05:32.410Z",
+      "started_at": "2026-12-03T08:17:43.756Z",
+      "completed_at": "2026-12-03T08:23:29.410Z",
+      "last_advanced": "2026-12-03T08:17:12.849Z"
+    }
+  },
+  "checkpoints": [
+    {
+      "phase": 1,
+      "commit": "ab214ffbba68b63d5c78a54b5144517df5082e74",
+      "review": {
+        "findings": 0
+      },
+      "coverage": {
+        "unit": null,
+        "integration": null,
+        "reason": "Jest, pytest and BATS here report no coverage percentage"
+      },
+      "timestamp": "2026-12-03T08:37:16.456Z"
+    }
+  ],
+  "recovery": {
+    "last_healthy_checkpoint": "ab214ffbba68b63d5c78a54b5144517df5082e74",
+    "last_checkpoint_timestamp": "2026-12-03T08:37:16.456Z",
+    "interrupted": false,
+    "interrupt_reason": null
+  },
+  "functional_verification": {
+    "prd_resolved": true,
+    "source_kind": "intended-change",
+    "prd_path": "docs/TRD/usage-telemetry-in-sunstone-form.md § Intended Change",
+    "derive_dispatched": true,
+    "runs": [],
+    "target": {
+      "environment": "local",
+      "source": "trd"
+    },
+    "environments": {
+      "local": {
+        "status": "usable",
+        "reason": "declared may-write; jest, bats, pytest installed (§4)"
+      },
+      "fixtures": {
+        "status": "usable",
+        "reason": "declared; headless claude CLI installed — model-spending, not needed by this TRD"
+      },
+      "claude-artifacts": {
+        "status": "usable",
+        "reason": "always authorized"
+      },
+      "github-live-test": {
+        "status": "usable",
+        "reason": "declared; gh logged in — not needed by this TRD"
+      },
+      "production": {
+        "status": "unusable",
+        "reason": "must not be touched"
+      }
+    }
+  },
+  "run_started_at": "2026-12-03T08:04:57.088Z"
+}

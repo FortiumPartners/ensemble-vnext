@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "baseline": null,
+  "runs": {
+    "unit": {
+      "tree": "9905ef788e45009c210f64fd23189593c023ec22+082029007cf6",
+      "status": "fail",
+      "command": "npx jest",
+      "durationSeconds": 30,
+      "failures": [
+        "design-criteria.test.js",
+        "design-setup skill-md.test.js",
+        "ship-setup skill-md.test.js",
+        "verification-setup skill-md.test.js"
+      ],
+      "at": "2026-12-03T08:29:17.066Z"
+    },
+    "integration": {
+      "tree": "9905ef788e45009c210f64fd23189593c023ec22+082029007cf6",
+      "status": "fail",
+      "command": "bats packages/core/scripts/rebase-engine.test.sh; pytest -q packages/router/tests",
+      "durationSeconds": 20,
+      "failures": [
+        "rebase-engine generate --check 17",
+        "rebase-engine generate --check 22"
+      ],
+      "at": "2026-12-03T08:29:17.236Z"
+    }
+  }
+}

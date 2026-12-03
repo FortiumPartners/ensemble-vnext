@@ -1,0 +1,14 @@
+[
+ {
+  "id": "O1",
+  "text": "When recording is on, each use appends exactly one line to `<project root>/.ensemble/telemetry/usage.jsonl` in the form Sunstone's `packages/telemetry/hooks/record.js` (c9a147fe) writes: `JSON.stringify({ts, session_id, kind, name})` compact, keys in that order, `\\n` after every line; `ts` from `new Date().toISOString()`; `session_id` the payload's string cut to 100 characters, `\"\"` when it is not a string (never null); `kind` `skill` from a PostToolUse on `Skill` (`tool_input.skill`, else `tool_input.name`), `agent` from a PostToolUse on `Agent` or `Task` (`tool_input.subagent_type`), `command` from a typed framework slash command; `name` verbatim and matching `^[A-Za-z0-9][A-Za-z0-9_.:-]{0,99}$`, else no line"
+ },
+ {
+  "id": "O2",
+  "text": "Recording is on when `ensemble.sunstoneMetrics` is `true`, OR the environment has `ENSEMBLE_TELEMETRY` exactly `1`, OR `<project root>/.ensemble/telemetry/enabled` exists (Sunstone's own switches, `record.js:68`). With none of the three, nothing is written and no `.ensemble/` directory is created"
+ },
+ {
+  "id": "O4",
+  "text": "`packages/core/scripts/usage-stats.js` prints what Sunstone's `packages/telemetry/bin/ensemble-stats.js` prints: same arguments (`--dir`, `--inventory`, `--repo`, `--json`), same text table and JSON shape, same counting, name normalisation and ordering; the zero-use inventory comes from this repository's commands (`packages/core/commands/*.md`), agents (`packages/full/agents-lib/*.md`, where the 13 agent definitions live) and `packages/skills/framework-skills.txt`. Over Sunstone's captured `usage.jsonl`, with an inventory holding the same names as the capture's, its text and JSON output equal Sunstone's captured `ensemble-stats-inventory.txt` and `.json` byte for byte"
+ }
+]
