@@ -100,5 +100,8 @@ None.
 
 ## Could Not Verify
 
-- The original fixture slot is gone; the reproduction uses a rebuilt copy with a minimal `implement.json`.
-- The evidence folder is only on local `main` (commit 441ab379), not on this branch.
+- No PRD was supplied to the build audit, so checking the delivered code against product requirements was not done.
+- The original fixture slot is gone, so the original run record was not checked. The build audit ran the reproduction on a
+  rebuilt copy with a minimal `implement.json`: the old code and the new code gave the Actual and Expected results above.
+- The evidence TRD was read from commit 441ab379, which is only on local `main`, not on this branch or any remote branch
+  known here. Whether another clone can read it was not checked.
