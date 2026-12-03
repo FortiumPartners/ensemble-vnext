@@ -44,7 +44,7 @@ function main(mode, data) {
     log.endRun({ root, sessionId: process.env.CLAUDE_SESSION_ID, status: data.status, summary: data.summary });
   } else if (data.hook_event_name === 'SessionEnd') {
     const root = resolveProjectRoot(data);
-    log.cancelOpenRun({ root, sessionId: data.session_id });
+    log.cancelOpenRun({ root, sessionId: data.session_id, transcriptPath: data.transcript_path });
   }
 }
 
