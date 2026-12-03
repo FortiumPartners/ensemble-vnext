@@ -101,8 +101,10 @@ describe('check-implement-pipeline', () => {
 
 describe('check-implement-pipeline command', () => {
   const run = (...args) => spawnSync(process.execPath, [CLI, ...args], { encoding: 'utf8' });
+  let dir;
+  beforeEach(() => { dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cip-')); });
+  afterEach(() => { fs.rmSync(dir, { recursive: true, force: true }); });
   const logFile = (records) => {
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cip-'));
     const f = path.join(dir, 'session.jsonl');
     fs.writeFileSync(f, records.map((r) => JSON.stringify(r)).join('\n') + '\n');
     return f;
@@ -111,7 +113,9 @@ describe('check-implement-pipeline command', () => {
   it('exits 1 on the recorded log and prints the verdict', () => {
     const r = run(FIXTURE);
     expect(r.status).toBe(1);
-    expect(JSON.parse(r.stdout)).toMatchObject({ applies: true, ok: false });
+    const v = JSON.parse(r.stdout);
+    expect(v).toMatchObject({ applies: true, ok: false });
+    expect(v.problems.join('\n')).toMatch(/Workflow\(implement-phase\)[\s\S]*implement\.json write[\s\S]*agent-implementer/);
   });
 
   it('exits 0 on a log with the start script and a phase workflow', () => {
@@ -132,6 +136,8 @@ describe('check-implement-pipeline command', () => {
   });
 
   it('exits 2 with no argument', () => {
-    expect(run().status).toBe(2);
+    const r = run();
+    expect(r.status).toBe(2);
+    expect(r.stderr).toMatch(/^usage:/);
   });
 });
