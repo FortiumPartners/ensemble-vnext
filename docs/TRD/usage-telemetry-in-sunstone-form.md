@@ -118,15 +118,15 @@ None apply — this change writes a local JSONL file and prints a text/JSON repo
 
 ### AMEND-001
 
-- **Careful:** no `file` was recorded for this discovery, so no `Touches` field is written here — the file-conflict guard in `task-graph.js` cannot protect this task from a concurrent one until an owner fills in `Touches` by hand. Until then this task has no inferred conflict edges and may be scheduled alongside anything.
+- **Touches:** `packages/core/hooks/usage-telemetry.test.js` (filled in after the build; the discovery recorded no `file`)
 
 ### AMEND-002
 
-- **Careful:** no `file` was recorded for this discovery, so no `Touches` field is written here — the file-conflict guard in `task-graph.js` cannot protect this task from a concurrent one until an owner fills in `Touches` by hand. Until then this task has no inferred conflict edges and may be scheduled alongside anything.
+- **Touches:** `packages/router/tests/test_router.py` (filled in after the build; the discovery recorded no `file`)
 
 ## Could Not Verify
 
-State after `/audit-build` (2026-12-03, 5 of 5 verifiers reporting). Two untested branches it found (the `Task` tool and the `tool_input.name` fallback in the hook, O1; an unsafe session id reaching the router, O3) are findings for the next build pass, not entries here.
+State after `/audit-build` (2026-12-03, 5 of 5 verifiers reporting). Two untested branches it found (the `Task` tool and the `tool_input.name` fallback in the hook, O1; an unsafe session id reaching the router, O3) were recorded as AMEND-001 and AMEND-002 and are now covered by tests, so they are not entries here.
 
 - **Product requirements were not checked.** No PRD was supplied to the audit (this TRD's source is roadmap item 5 of `docs/plans/sunstone-metrics/roadmap.md`), so it checked only that the code matches this TRD, not that this TRD matches what the owner asked for. Whether anything in the roadmap item was dropped or narrowed is unchecked.
 - A live Claude Code session firing the new PostToolUse hook: out of scope for a local-only audit. The tests drive the hook with the documented payload shape (Sunstone's own capture recipe does the same), not a real session.

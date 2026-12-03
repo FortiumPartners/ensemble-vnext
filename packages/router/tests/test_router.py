@@ -1414,6 +1414,13 @@ class TestRecordCommandUsage:
         assert len(lines) == 1
         assert lines[0]["session_id"] == "a" * 100
 
+    def test_long_unsafe_session_id_is_recorded_raw_and_cut_to_100(self, proj):
+        raw = "../" + "b" * 150
+        self.run_main(proj, "/implement-trd x", session_id=raw)
+        lines = read_usage(proj)
+        assert len(lines) == 1
+        assert lines[0]["session_id"] == raw[:100]
+
     def test_non_string_session_id_records_empty_session(self, proj):
         self.run_main(proj, "/implement-trd x", session_id=12345)
         lines = read_usage(proj)
@@ -1432,6 +1439,9 @@ class TestRecordCommandUsage:
         assert not (scaffolded_project / ".ensemble").exists()
 
     def test_unscaffolded_project_records_nothing(self, tmp_path):
+        # A framework command file is present, so only the is_scaffolded gate can
+        # keep this from recording (no .claude/rules, no .trd-state).
+        add_framework_command(tmp_path, "implement-trd")
         install_usage_telemetry(tmp_path)
         code, _out = self.run_main(tmp_path, "/implement-trd x")
         assert code == 0
