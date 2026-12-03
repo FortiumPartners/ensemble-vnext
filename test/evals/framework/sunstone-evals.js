@@ -11,7 +11,7 @@
  * https://www.apache.org/licenses/LICENSE-2.0
  *
  * This file reproduces behaviour of these Sunstone files at commit c9a147fe, and they were
- * modified here (one CLI with three verbs; write-log is ours):
+ * modified here (one CLI with four verbs; write-log and coverage-tree are ours):
  *   evals/compare.js    (the `compare` verb: argument parsing, output, --json object, exit codes)
  *   evals/coverage.js   (the `coverage` verb: output and exit codes, plus --out)
  */
@@ -27,6 +27,10 @@
  *   coverage [--json] [--strict] [--out FILE]
  *       every skill in packages/skills/framework-skills.txt as evaluated, exempt or missing. Exit 0, 1 (--strict and a
  *       missing skill) or 2.
+ *   coverage-tree [--dir DIR]
+ *       write the generated copy of the skill layout and the eval.json files that let Sunstone's own computeCoverage read our
+ *       coverage (default DIR evals/sunstone-tree; evals/skills/<skill> for each evaluated skill). Writes only with
+ *       ensemble.sunstoneMetrics on; never overwrites or deletes a file it did not generate. Exit 0 or 2.
  * Roots: EVALS_REPO_ROOT, EVALS_RESULTS_DIR, EVALS_BASELINES_DIR (Sunstone's names).
  */
 
@@ -39,9 +43,10 @@ const cmp = require('./sunstone/compare');
 const coverage = require('./sunstone/coverage');
 const limitsLib = require('./sunstone/limits');
 const suite = require('./sunstone/suite');
+const coverageTree = require('./sunstone/coverage-tree');
 
 const OFF = 'sunstoneMetrics is off';
-const USAGE = 'usage: sunstone-evals.js <write-log|compare|coverage> ...';
+const USAGE = 'usage: sunstone-evals.js <write-log|compare|coverage|coverage-tree> ...';
 
 function parseFlags(argv, spec) {
   const o = {};
@@ -133,7 +138,27 @@ function coverageVerb(argv, env, io) {
   return opts.strict && cov.counts.missing > 0 ? 1 : 0;
 }
 
-const VERBS = { 'write-log': writeLog, compare, coverage: coverageVerb };
+/** coverage-tree: the folders Sunstone's computeCoverage reads, generated from ours. Returns the exit code. */
+function coverageTreeVerb(argv, env, io) {
+  let opts;
+  try { opts = parseFlags(argv, { bool: [], value: ['--dir'] }); } catch (e) { io.err(results.stripControl(e.message)); return 2; }
+  if (opts.rest.length) { io.err('usage: sunstone-evals.js coverage-tree [--dir DIR]'); return 2; }
+  let paths;
+  try { paths = suite.sunstonePaths(env); } catch (e) { io.err(e.message); return 2; }
+  if (!sunstoneEnabled(paths.root)) { io.out(`${OFF}: nothing written`); return 0; }
+  try {
+    const r = coverageTree.generate({ root: paths.root, dir: opts.o.dir, exemptionsFile: paths.exemptionsFile });
+    io.out(`wrote ${r.dir}: ${r.skills} skill(s); ${r.evaluated.length} evaluated eval.json folder(s) under evals/skills${r.evaluated.length ? `: ${r.evaluated.join(', ')}` : ''}`);
+    for (const p of r.removed) io.out(`removed generated folder ${p}`);
+    for (const n of r.notes) io.out(results.stripControl(n));
+    return 0;
+  } catch (e) {
+    io.err(results.stripControl(e.message));
+    return 2;
+  }
+}
+
+const VERBS = { 'write-log': writeLog, compare, coverage: coverageVerb, 'coverage-tree': coverageTreeVerb };
 
 /** Run a verb; returns the exit code. `io` = { out(line), err(line) } (default: the console). */
 function main(argv = process.argv.slice(2), env = process.env, io = { out: (t) => console.log(t), err: (t) => console.error(t) }) {
@@ -144,4 +169,4 @@ function main(argv = process.argv.slice(2), env = process.env, io = { out: (t) =
 
 if (require.main === module) process.exitCode = main();
 
-module.exports = { main, writeLog, compare, coverageVerb, VERBS };
+module.exports = { main, writeLog, compare, coverageVerb, coverageTreeVerb, VERBS };

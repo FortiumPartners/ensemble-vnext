@@ -55,3 +55,6 @@ compare.js, arms.js, limits.js, coverage.js and suite.js, and test/evals/framewo
 carries its own Apache-2.0 header naming the Sunstone files it follows. Unchanged copies of
 Sunstone's evals/compare.js, evals/coverage.js and the evals/lib files they load are under
 test/fixtures/sunstone/reference/evals/ and are used by tests only.
+The coverage-tree writer (test/evals/framework/sunstone/coverage-tree.js) writes the folder layout
+that Sunstone's evals/lib/coverage.js and eval-def.js read, follows eval-def.js in its small value checks
+(stringValues, isNonEmptyString, isPositiveInt and the prompt, bar and "TODO:" rules) and carries the same header.
