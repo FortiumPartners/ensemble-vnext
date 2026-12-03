@@ -11,5 +11,17 @@
     "url": "",
     "updated_at": "2026-12-03T11:14:32.056Z",
     "command": "/audit-build"
+  },
+  "success-definition": {
+    "path": ".trd-state/command-lifecycle-events-in-sunstone-form/success-definition.md",
+    "url": "",
+    "updated_at": "2026-12-03T11:14:44.231Z",
+    "command": "/implement-trd"
+  },
+  "verification-report": {
+    "path": ".trd-state/command-lifecycle-events-in-sunstone-form/verification-report.md",
+    "url": "",
+    "updated_at": "2026-12-03T11:25:27.071Z",
+    "command": "/implement-trd"
   }
 }
