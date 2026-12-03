@@ -1,0 +1,84 @@
+{
+  "version": "4.0.0",
+  "trd_file": "docs/TRD/bead-title-backticks.md",
+  "trd_hash": "61d88f4633dd6affa7e846fdc2ed738577735584b26b1fadd5559790e6f46037",
+  "branch": "feature/17-fix-sunstone-conformance-followups-5",
+  "strategy": "bug-fix",
+  "phase_cursor": 2,
+  "run_started_at": "2026-12-03T20:18:24.128Z",
+  "tasks": {
+    "FIX-001": {
+      "description": "Expose the raw description cell from the parser and build bead task titles from it, with tests",
+      "phase": 1,
+      "status": "success",
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [
+        "packages/core/lib/trd-parser.js",
+        "packages/core/lib/beads-plan.js",
+        ".claude/lib/trd-parser.js",
+        ".claude/lib/beads-plan.js",
+        "packages/core/lib/trd-parser.test.js",
+        "packages/core/lib/beads-plan.test.js"
+      ],
+      "commit": "c9ac8af61474c2dd653e32e57fc8949899cae12d",
+      "files_deleted": [],
+      "completed_at": "2026-12-03T20:18:24.128Z"
+    }
+  },
+  "checkpoints": [
+    {
+      "phase": 1,
+      "commit": "c9ac8af61474c2dd653e32e57fc8949899cae12d",
+      "review": {
+        "findings": 0
+      },
+      "coverage": {
+        "unit": null,
+        "integration": null,
+        "reason": "the full run used --coverage=false, so no figure was printed"
+      },
+      "timestamp": "2026-12-03T20:27:01.388Z"
+    }
+  ],
+  "recovery": {
+    "last_healthy_checkpoint": "c9ac8af61474c2dd653e32e57fc8949899cae12d",
+    "last_checkpoint_timestamp": "2026-12-03T20:27:01.388Z",
+    "interrupted": false,
+    "interrupt_reason": null
+  },
+  "functional_verification": {
+    "prd_resolved": true,
+    "source_kind": "reproduction",
+    "prd_path": "docs/TRD/bead-title-backticks.md § Reproduction",
+    "derive_dispatched": true,
+    "runs": [],
+    "target": {
+      "environment": "local",
+      "source": "trd"
+    },
+    "environments": {
+      "local": {
+        "status": "usable",
+        "reason": "runs from this working tree; jest and node are present"
+      },
+      "fixtures": {
+        "status": "usable",
+        "reason": "declared in section 1; not needed by this work"
+      },
+      "claude-artifacts": {
+        "status": "unusable",
+        "reason": "the Artifact tool is not available in this session; not needed by this work"
+      },
+      "github-live-test": {
+        "status": "usable",
+        "reason": "gh login present; not needed by this work"
+      },
+      "production": {
+        "status": "unusable",
+        "reason": "must not be touched"
+      }
+    }
+  }
+}

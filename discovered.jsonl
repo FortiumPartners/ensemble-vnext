@@ -1,0 +1,2 @@
+{"ts":"2026-12-03T20:27:01.389Z","kind":"gap","foundBy":"code-review","phase":1,"summary":"[review-pending] /code-review on c9ac8af61474c2dd653e32e57fc8949899cae12d","blocksFeature":false}
+{"ts":"2026-12-03T20:27:01.389Z","kind":"bug","foundBy":"FIX-001","phase":1,"summary":"3 design-criteria tests fail with EPERM when fixture folders are setgid","blocksFeature":false,"file":"packages/core/lib/design-criteria.test.js","evidence":"old code plus setgid folders fails 3 of 21; new code in a clean checkout passes 21 of 21"}
