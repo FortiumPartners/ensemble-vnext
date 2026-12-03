@@ -108,5 +108,9 @@ none
 
 ## Could Not Verify
 
-- The live `collect | metrics` run is checked by hand at verification time: Jest never calls the real `gh`.
-- That jq and JavaScript print every possible hours value identically: checked [ran] for typical values on jq 1.8.1. They differ in exponent case, which hours from whole-second timestamps never reach. jq 1.6 printed 17 significant digits and could differ.
+State after the delivered-code audit of 2026-12-03 (`/audit-build`, 5 of 5 verifiers reporting).
+
+- **Fidelity to product requirements: unchecked.** No PRD exists for this work (its source is roadmap item 11 of `docs/plans/sunstone-metrics/roadmap.md`), and the audit was given none, so it checked only that the delivered code matches this TRD, not that this TRD matches what the plan asked for.
+- **The live `collect | metrics` run (O6, FIX-003 live criterion): not checked by the audit.** Jest never calls the real `gh`; the audit ran no live GitHub read. It is checked by hand at verification time.
+- **That jq and JavaScript print every possible hours value identically: out of the audit's scope.** Checked [ran] at authoring for typical values on jq 1.8.1. They differ in exponent case, which hours from whole-second timestamps never reach. jq 1.6 printed 17 significant digits and could differ.
+- **Citations into Sunstone (`pr-review-metrics.js`, `pr-review-state.js`, `pr-review-cli.js`, `docs/guides/pr-review-cycle-time-pilot.md`, `docs/guides/pr-review-metrics.md`) resolve only in the read-only clone at c9a147fe, outside this repository.** The audit spot-checked several line ranges there (`sameNumber` at 321, `checkAgainstBaseline` at 336, `computeMetrics` at 233, `compareCohorts` at 548, `TOKEN_PATTERNS` at `pr-review-state.js:48`), not every range. The clone sits in a session scratchpad; re-create it as the FIX-001 Reuse line says to re-check the rest.
