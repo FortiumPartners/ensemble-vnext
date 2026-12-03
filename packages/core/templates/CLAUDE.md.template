@@ -129,6 +129,7 @@ claude --teleport session_018oKtL6CSbVA9gNttj41T13
 ## Learnings
 
 *Run `/update-project` to capture learnings here. Nothing writes this section
-automatically — the framework's one `SessionEnd` hook (`command-log.js`) only writes the
-command run log and stages or commits nothing (see the Architecture Invariants in
+automatically — the framework's one `SessionEnd` hook (`command-log.js`) writes the
+command run log and, only when `ensemble.sunstoneMetrics` is `true`, runs the project's trusted
+lifecycle handlers; it stages or commits nothing (see the Architecture Invariants in
 `.claude/rules/constitution.md` for why the learning-capture session-end hook was retired).*

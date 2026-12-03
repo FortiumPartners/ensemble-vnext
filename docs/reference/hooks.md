@@ -10,10 +10,13 @@ page is the mechanism.
 *model* — a model's judgement decides it.
 *you* — the owner decides it (an env var you set, a command you run).
 
-Nine of the ten hooks are *code*. One, the Stop discipline judge, is *model*. None of the
-*code* hooks can block anything: every event hook exits 0 on every path, including its own
-errors. The tenth *code* entry, `notify-complete.sh`, is not an event hook at all (§7), so its
-exit code reaches only the command that ran it.
+Eleven of the twelve entries are *code*. One, the Stop discipline judge, is *model*. Every event
+hook exits 0 on every path, including its own errors, and only two things can stop anything:
+the judge (§6), and `router.py` when `ensemble.sunstoneMetrics` is `true` and a command
+lifecycle start handler in `.ensemble/hooks.yaml` blocks the command (§10c; the router still
+exits 0, the block is in its output). The twelfth entry, `notify-complete.sh`, is not an event
+hook at all (§7), so its exit code reaches only the command that ran it. The lifecycle `trust`
+command (§10c) is not a hook either: you run it in a terminal, and it has its own exit code.
 
 ---
 
@@ -50,7 +53,7 @@ survives. What it does is in §6.4.
 
 | Hook | Event (order) | Type | Timeout | Can block? | Reads | Writes | Puts into model context |
 |---|---|---|---|---|---|---|---|
-| `router.py` | UserPromptSubmit (1) | command | 10 s | no | the prompt, `cwd`, `session_id`; `.trd-state/_command-runs/<session>.json`; `current.json`; `<feature>/closed.json` and `implement.json`; on a stale `active` record for a framework-owned command, a tail of `dispatch.jsonl`/`_dispatch.jsonl` | `_command-runs/<session>.json` = `active`, only on a slash-command prompt; on a framework-owned one, a `start` line in `.trd-state/_command-log.jsonl` (through `command-log.js start`, §10a) | the `ENSEMBLE_COMMAND` marker line (the run-state signal the Stop judge reads) on every qualifying prompt; on non-slash prompts only, the orientation hint, plus the in-flight addendum when a feature is unfinished. All three are described in §5 |
+| `router.py` | UserPromptSubmit (1) | command | 60 s | only when a lifecycle start handler blocks (§10c) | the prompt, `cwd`, `session_id`; `.trd-state/_command-runs/<session>.json`; `current.json`; `<feature>/closed.json` and `implement.json`; on a stale `active` record for a framework-owned command, a tail of `dispatch.jsonl`/`_dispatch.jsonl` | `_command-runs/<session>.json` = `active`, only on a slash-command prompt; on a framework-owned one, a `start` line in `.trd-state/_command-log.jsonl` (through `command-log.js start`, §10a); passes the start reply on (a `systemMessage`, or a block's `decision` and `reason`) and, on a block, writes the run state back to `none` | the `ENSEMBLE_COMMAND` marker line (the run-state signal the Stop judge reads) on every qualifying prompt; on non-slash prompts only, the orientation hint, plus the in-flight addendum when a feature is unfinished. All three are described in §5 |
 | `formatter.sh` | PostToolUse on `Edit\|Write\|MultiEdit` (1) | command | 30 s | no | the hook payload | the edited file, reformatted in place | nothing |
 | `usage-telemetry.js` | PostToolUse on `Skill\|Task\|Agent` (2) | command | 5 s | no | the hook payload, `ensemble.sunstoneMetrics` in `.claude/settings.json`, `ENSEMBLE_TELEMETRY`, `.ensemble/telemetry/enabled` | one line in `.ensemble/telemetry/usage.jsonl`, only when a switch is on (§10b) | nothing |
 | `dispatch-ledger.js` | SubagentStart (1) | command | 5 s | no | `current.json` | a `start` row in `.trd-state/<feature>/dispatch.jsonl` | nothing |
@@ -59,12 +62,13 @@ survives. What it does is in §6.4.
 | `discipline-stop` | Stop (1) | **prompt**, `claude-sonnet-5` | 60 s | **yes** | the Stop payload and the conversation, including every `ENSEMBLE_COMMAND` line | nothing | on a block, the reason, which the session must answer |
 | `notify.sh` | Stop (4) | command | 60 s (your command: 30 s) | no | `$NOTIFY_ON_STOP`, the payload | whatever your command does | nothing |
 | `session-context.js` | SessionStart (1) | command | 5 s | no | `current.json`, the state file it names, `<feature>/closed.json` | `export CLAUDE_SESSION_ID=…` into `$CLAUDE_ENV_FILE` | the in-flight feature brief |
-| `command-log.js` | SessionEnd (1) | command | 5 s | no | `session_id`, `cwd`; `.trd-state/_command-log-open/<session>.json` | one `end` line (`cancelled`, reason `session-end`) in `.trd-state/_command-log.jsonl`; deletes the pointer; commits nothing | nothing |
+| `command-log.js` | SessionEnd (1) | command | 60 s | no | `session_id`, `cwd`; `.trd-state/_command-log-open/<session>.json`; with `ensemble.sunstoneMetrics` on, also `.ensemble/hooks.yaml`, `~/.ensemble/trusted-hooks.json`, `.ensemble/lifecycle-state/<safe>.json` and `.trd-state/_lifecycle-pending/<session>.json` | one `end` line (`cancelled`, reason `session-end`) in `.trd-state/_command-log.jsonl`; deletes the pointer; commits nothing. With the setting on: runs the trusted end handlers (under a 45 s budget) for a recorded or cancelled end, deletes both lifecycle files, prints a `systemMessage` when a handler failed | nothing |
+| `command-log.js` | Stop (2) | command | 60 s | no | `ensemble.sunstoneMetrics` first, and nothing else when it is off. With it on and a pending end: `.trd-state/_lifecycle-pending/<session>.json`, `.ensemble/lifecycle-state/<safe>.json`, `.ensemble/hooks.yaml`, `~/.ensemble/trusted-hooks.json` | deletes the marker and the in-flight file before any handler runs, then runs the end handlers under a 45 s budget (§10c); prints a `systemMessage` when a handler failed | nothing |
 | `runtime-refresh.sh` | SessionStart (2) | command | 10 s | no | `~/.claude/plugins/installed_plugins.json`, `ensemble.version` in `.claude/settings.json`, every `implement.json` | the vendored `.claude/` components, through `scaffold-project.sh --refresh` | one line: refreshed, deferred, or failed |
 | `precompact.js` | PreCompact (1) | command | 5 s | no | `current.json`, `implement.json` | appends a checkpoint to `.trd-state/<feature>/session-log.md`; a `_session-log.md` is also written, locally only, to `refs/ensemble/records/_shared` | nothing (PreCompact accepts no context) |
 | `notify-complete.sh` | none: a command runs it | script | none | no | `$CLAUDE_SESSION_ID`, `current.json`, git, tmux | `_command-runs/<session>.json` = `none`; the open run's `end` line in `.trd-state/_command-log.jsonl` (through `command-log.js end`, §10a); then runs `$NOTIFY_ON_COMPLETE` | nothing |
 
-The order numbers have gaps (Stop has 1 and 4) because retired hooks left them. **Order is the
+The order numbers have gaps (Stop has 1, 2 and 4) because retired hooks left them. **Order is the
 order the entries are written in `settings.json`, not a promise that one finishes before the
 next starts.** Claude Code runs the hooks matched on one event in parallel, so nothing here
 should rely on it; see the note at the end on `dispatch-ledger.js`.
@@ -104,7 +108,7 @@ neither waits for the other.
 | 3 | Each subagent stop also runs `status.js` (§9) | *code* | `status.js` `main()` |
 | 4 | Before the platform compacts the conversation, `precompact.js` appends a checkpoint (§10) | *code* | `precompact.js` `main()` |
 | 5 | On its final turn, a workflow command runs `.claude/hooks/notify-complete.sh "<cmd>" "<complete\|stuck>" "<summary>"` itself; it is not an event hook. That closes the run record (§7) | *model* follows the command's prose; the script is *code* | `.claude/rules/command-status.md` "Path B"; all 27 command files call it (a chained run skips it, because it marks the run finished) |
-| 6 | Every turn end fires Stop: the judge (§6), then `notify.sh` (§7) | *model* / *code* | manifest entries `discipline-stop.js`, `notify.sh` |
+| 6 | Every turn end fires Stop: the judge (§6), `command-log.js` (§10c; it does nothing unless `ensemble.sunstoneMetrics` is `true` and a command just ended) and `notify.sh` (§7). They run in parallel | *model* / *code* | manifest entries `discipline-stop.js`, `command-log.js`, `notify.sh` |
 
 ---
 
@@ -470,8 +474,11 @@ one JSON object per line, gitignored. `command-log.js` writes it from three plac
 runs `command-log.js start` when one of this framework's own slash commands opens (others are not
 logged), `notify-complete.sh` runs it with `end`
 on a COMMAND COMPLETE or STUCK turn, and the `SessionEnd` hook runs it with no subcommand to
-close whatever run is still open. It prints nothing, always exits 0 and never throws, so a
-logging failure cannot break a command or a session. It commits and stages nothing.
+close whatever run is still open. The same file is also registered on `Stop` (§10c), but that
+mode never writes the log. With `ensemble.sunstoneMetrics` off it prints nothing, always exits 0 and
+never throws, so a logging failure cannot break a command or a session. With the setting on it
+still always exits 0 and never throws, but prints a reply JSON on `start`, on `Stop` and on
+`SessionEnd` when there is something to say (§10c). It commits and stages nothing.
 
 **Line shapes.** A `start` line: `event` (`start`), `run_id`, `command`, `arguments`,
 `session_id`, `cwd`, `ts`. An `end` line: `event` (`end`), `run_id`, `command` (the command
@@ -515,6 +522,124 @@ repository ships that was never used. It is a port of Sunstone's `ensemble-stats
 Sunstone references the tests compare against are in
 `test/fixtures/sunstone/reference/telemetry/` (see that fixtures README).
 
+## 10c. Command lifecycle hooks (`sunstone-lifecycle.js`)
+
+Sunstone Partners' lifecycle hooks let a project run its own shell handlers when a command
+starts and when it ends, for example to post to a dashboard. This framework delivers them in
+Sunstone's form: the same hooks file, trust record and event payload, so a handler written for
+Sunstone runs here unchanged. The code is `packages/core/hooks/lib/sunstone-lifecycle.js`
+(vendored to `.claude/hooks/lib/`); `command-log.js` (§10a) decides when each part runs, driven
+by the run log's own start and end, so both always agree on the run id. A handler never gets to
+shape a command: it sees an event on stdin and can only succeed, fail, or (at start) block.
+
+**The switch.** `ensemble.sunstoneMetrics: true` in `.claude/settings.json` is the only way
+on, unlike usage telemetry's three switches (§10b), and `command-log.js` has no kill-switch
+environment variable. With it off, nothing is delivered, nothing is written under `.ensemble/`
+or anywhere new, and the run log behaves as before. What does not depend on the setting: the
+`Stop` registration starts a node process at every turn end that reads the setting and exits,
+and the `router.py` and `SessionEnd` timeouts are 60 s.
+
+**The hooks file.** `.ensemble/hooks.yaml` names handlers and selects them per command, in
+Sunstone's format (`commands:` keyed by the framework command name, `start` and `end` lists, a
+per-handler `timeout_ms` defaulting to 5000, and `on_error: continue|block`). A command is named
+`ensemble:<name>`, so `/plan` and `/ensemble-vnext:plan` both match `ensemble:plan`. The file is
+read with the repository's own small YAML reader (`parseYaml` in `lib/ci-baseline.js`), because a
+scaffolded project has no `node_modules`. A prompt handler is not run; it reports Sunstone's
+failure.
+
+**Trust.** A hooks file runs nothing until you trust it. Handlers are code, so trust is recorded
+by you, in a terminal, never by a hook:
+
+```
+node .claude/hooks/lib/sunstone-lifecycle.js trust [project root]
+```
+
+It validates the file (listing the errors if invalid), prints what each handler would run, asks
+`Type yes to trust: `, and records a digest only on `yes`. It refuses without a terminal, and it
+refuses when `ensemble.sunstoneMetrics` is not `true` for that project, so with the setting off
+nothing is written anywhere. The record is `~/.ensemble/trusted-hooks.json`, in Sunstone's own
+format (pretty JSON, file mode 0600, directory 0700, keyed by the project's real path, digest
+domain `ensemble-lifecycle-hooks-trust/v1`). A project trusted by either tool is trusted by the
+other. Editing the hooks file, or a file a handler names, changes the digest and un-trusts it:
+the next start prints a notice telling you to run the command above again.
+
+**Start.** `router.py` runs `command-log.js start` for a framework command the run log opens. With
+the setting on, it adds `deadline_ms` (epoch ms, now plus 45 s) to the payload and waits up to
+45 s; with it off it adds nothing and waits 3 s as before. The library runs the start handlers
+in order, each in its own process group with a scrubbed environment and the event on stdin. A
+failed handler adds a line to the user-facing message; a failed handler marked `on_error: block`
+blocks the command: the router prints `decision: block` with the reason, writes the run state to
+`none`, and the prompt is not sent. A blocked start also delivers a `failed` end straight away
+(no in-flight file exists yet) and writes no marker.
+
+**The in-flight file.** When a start is not blocked, the library writes
+`.ensemble/lifecycle-state/<safe>.json` (Sunstone's file, name and key order) so the end can be
+paired with it. It is written only when the hooks file is valid, trusted and selects this
+command, so a project that declared nothing never gets a `.ensemble/` directory from this.
+
+**End, and why it waits for Stop.** `notify-complete.sh` runs `command-log.js end` inside the
+model's own Bash call, which holds the model while it runs and has no way to show the user a
+message. So that call runs no handler. When the run log closed a run and an in-flight file
+exists, it writes a pending-end marker, `.trd-state/_lifecycle-pending/<session>.json`:
+`{"outcome":"succeeded"|"failed","reason":...,"ended_at":<epoch ms>}`. COMPLETE gives
+`succeeded`; STUCK gives `failed` with the STUCK summary (redacted) as `reason`. At the `Stop`
+that ends the same turn, `command-log.js` finds the marker, deletes it and the in-flight file
+before running any handler (one end per start), runs the end handlers, and prints their
+problems as a `systemMessage`. The event is stamped with the time the command ended (`ended_at`),
+not the time the turn did. If no `Stop` arrives, the next command's start or `SessionEnd`
+delivers the recorded outcome from the marker, not `cancelled`.
+
+**True-end semantics.** `Stop` never decides an outcome; it only delivers one that COMPLETE or
+STUCK recorded. A command that spans several turns is therefore one run, not one per turn. A
+command that is abandoned is ended as `cancelled` by the next framework command in the same
+session or by `SessionEnd`, with Sunstone's reason strings. There is no mapping from a failed
+turn (`StopFailure`).
+
+**The time budget.** Every run of handlers has a 45 s budget (`deadline_ms` on start, set by the
+router; the `Stop` and `SessionEnd` paths set their own), under a 60 s hook timeout. Before each
+handler the library gives it `min(timeout_ms, time left - 1000)`, so its process group is killed
+before the deadline, which Python's or Claude Code's own timeout cannot do for a detached child.
+A handler left with no time is not started and is reported as `Ensemble lifecycle hook "<h>"
+failed at <start|end> of <cmd>: not started, the hook's time budget was spent`; it counts as
+failed, so a start handler with `on_error: block` that did not run still blocks. This is why the
+`router.py` `UserPromptSubmit`, `command-log.js` `Stop` and `SessionEnd` timeouts are 60 s (the
+first was 10 s and the last 5 s).
+
+**What the host showed.** In a headless `--print` run of Claude Code, a command hook's top-level
+`systemMessage` on `UserPromptSubmit` and `Stop` appeared as an informational line; one on
+`SessionEnd` did not appear, so an end delivered at session end may run its handlers without the
+user seeing the problem lines. A `UserPromptSubmit` output with `decision: "block"` and a
+`reason` stopped the prompt before any turn.
+
+**Where this departs from Sunstone.**
+
+| | Sunstone | Here | Why |
+|---|---|---|---|
+| Where a COMPLETE or STUCK end runs (D5) | at the first `Stop` | recorded in the Bash call, delivered at `Stop`, stamped with the recorded time | the Bash call cannot show a message and the first `Stop` is not the end |
+| In-flight `arguments` (D7) | stored unredacted, redacted when the event is built | stored already redacted | the run log already refuses to keep secrets on disk; the payload is byte-identical |
+| The refusal notice (D9) | names `node <plugin>/bundle/lifecycle.cjs trust` | names `node .claude/hooks/lib/sunstone-lifecycle.js trust` | the notice must name a command that exists here |
+| Which events end a run (D10) | first `Stop`; `StopFailure` gives `failed` | COMPLETE, STUCK, the next command, `SessionEnd`; no `StopFailure` | `command.end` marks the true end of a command |
+| `trust` with the setting off (D13) | not applicable | refuses with one line | with the setting off nothing is written under `~/.ensemble/` |
+| Which runs are delivered (D15) | any non-empty session id and any command | only framework commands the run log opens, under the run log's session-id rule (`^[A-Za-z0-9_.-]+$`, not `unknown`); a command started through the Skill tool opens none | start and end share the run log's run id |
+| Handler time (D19) | no total cap | a 45 s budget per run and a not-started line | a detached handler survives the hook's timeout unless the library ends it |
+
+**Not supported: Sunstone's own lifecycle plugin in the same project.** Running Sunstone's own lifecycle plugin
+alongside this is unsupported. Both write `.ensemble/lifecycle-state/<safe>.json`, and Sunstone's
+`Stop` and `SessionEnd` close whatever pending file exists for the session. With both installed,
+Sunstone would end our run as `succeeded` at the first `Stop`, and our own `Stop` would find no
+in-flight file. Use one or the other.
+
+**A project whose runtime predates the library.** If the setting is on but `.claude/hooks/lib/sunstone-lifecycle.js` is
+missing (`--refresh` never adds a hook library that was not already there), the first start of a
+run prints one `systemMessage` saying so and naming `/rebase-project`; end, `Stop` and
+`SessionEnd` stay silent.
+
+**Handler output is never written to disk.** The marker holds only an outcome, a redacted
+reason and a time, and is deleted when its end is delivered. Tests compare against Sunstone's
+own committed bundle, vendored under `test/fixtures/sunstone/reference/lifecycle/` (see that
+fixtures README); it is only a test reference and is never run by the hooks. Design:
+`docs/TRD/command-lifecycle-events-in-sunstone-form.md`.
+
 ---
 
 ## 11. Files the hooks touch
@@ -524,6 +649,9 @@ Sunstone references the tests compare against are in
 | `.trd-state/current.json` | commands (`/create-prd`, `/create-trd`, `/close-feature`, `/task` when no feature is in flight…), never a hook | `session-context.js`, `router.py`, `dispatch-ledger.js`, `precompact.js`, `notify-complete.sh` |
 | `.trd-state/_command-runs/<session>.json` (gitignored) | `router.py` (`active`), `notify-complete.sh` (`none`) | `router.py` |
 | `.trd-state/_command-log.jsonl` (gitignored) | `command-log.js`: `start` from `router.py`, `end` from `notify-complete.sh`, `end` (cancelled) on the next command or at SessionEnd | nobody; no reader exists yet |
+| `.ensemble/lifecycle-state/<safe>.json` | `sunstone-lifecycle.js` (through `command-log.js start`), only with `ensemble.sunstoneMetrics` on and a trusted hooks file selecting the command; removed when the end is delivered | `sunstone-lifecycle.js` (`Stop`, `SessionEnd`, next `start`) |
+| `.trd-state/_lifecycle-pending/<session>.json` (gitignored) | `command-log.js end`, only with the setting on and an in-flight file present | `command-log.js` on `Stop`, `SessionEnd` and the next `start`; removed by the first of them |
+| `~/.ensemble/trusted-hooks.json` | `node .claude/hooks/lib/sunstone-lifecycle.js trust`, run by you; shared with Sunstone's own tool | `sunstone-lifecycle.js` before each delivery |
 | `.trd-state/_command-log-open/<session>.json` (gitignored) | `command-log.js` (open-run pointer) | `command-log.js` |
 | `.ensemble/telemetry/usage.jsonl` | `usage-telemetry.js` (also for `router.py`'s command lines), only when recording is on | `usage-stats.js` |
 | `.trd-state/<feature>/implement.json` | `/implement-trd`, `/amend`, `/task` (as `.trd-state/task-<slug>/implement.json`, `"kind": "task"`); `status.js` as a safety net | `session-context.js`, `status.js`, `precompact.js`, `runtime-refresh.sh`, `router.py` |

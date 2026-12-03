@@ -104,4 +104,8 @@ A test that walks this tree comparing writer output must skip these:
   and `reference/telemetry/ensemble-stats.js` (Sunstone `packages/telemetry/bin/ensemble-stats.js`),
   both at Sunstone commit `c9a147fedb5b1ec25a51e6e3b29930bc99f701ac`, unchanged, byte for byte;
   `packages/core/hooks/usage-telemetry.test.js` pins each by SHA-256
+  and `reference/lifecycle/lifecycle.cjs` (Sunstone `packages/lifecycle-claude/bundle/lifecycle.cjs`, same commit,
+  unchanged, byte for byte) with `reference/lifecycle/js-yaml.LICENSE` beside it: the bundle bundles js-yaml,
+  whose MIT licence text is that file. `packages/core/hooks/lifecycle.seam.test.js` pins the bundle by SHA-256.
+  The `reference/` directory exists only in this copy, not in `docs/plans/sunstone-metrics/samples/`
 - By extension: any `.md`, `.diff`, `.txt` (this README, `LICENSE`, `NOTICE`, the traceability report, diffs, text renderings)

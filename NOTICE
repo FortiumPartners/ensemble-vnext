@@ -8,3 +8,13 @@ That material is the output fixtures under test/fixtures/sunstone/, the format
 definitions derived from Sunstone's writers, and any code later ported from it.
 The licence text is test/fixtures/sunstone/LICENSE and Sunstone's own notice is
 test/fixtures/sunstone/NOTICE.
+
+Ported code. These files carry Sunstone's header and reproduce or adapt Sunstone source,
+under the same licence and copyright as above:
+  packages/core/hooks/lib/sunstone-lifecycle.js
+  packages/core/hooks/lib/command-log.js
+  packages/core/hooks/usage-telemetry.js
+  packages/core/lib/sunstone-mode.js
+  packages/core/scripts/pr-metrics.js
+  packages/core/scripts/usage-stats.js
+Each file's header names the Sunstone files it was ported from.
