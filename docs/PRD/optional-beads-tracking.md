@@ -1,6 +1,6 @@
 # PRD: Optional beads tracking — mirror a TRD into a beads store the way Sunstone does
 
-**Version**: 1.0.0
+**Version**: 1.0.2
 **Status**: Draft
 **Created**: 2026-12-02
 **Last Updated**: 2026-12-02
@@ -15,6 +15,8 @@
 
 | Version | Date | Changes | Author |
 |---------|------|---------|--------|
+| 1.0.2 | 2026-12-02 | Two audit questions settled as OWNER-CALLs (taken by Forge in the owner's absence; not yet reviewed by the owner). (1) The R1 contingency's "stop and ask the owner before shipping" step is removed: no source asks for it. If `br` cannot record a separate close time per task, the build ships and each run's readout names the shared-`closed_at` distortion. (2) OQ-13 (list `br` and the Rust toolchain in stack.md) stays open for the owner, with the recommendation to list it; no owner-governed rule file is edited. | Forge (OWNER-CALL) |
+| 1.0.1 | 2026-12-02 | `/audit-prd` findings applied. AC-F5.1 now quotes the estimate pattern with its case-insensitive flag. NG12's rationale is corrected: `trd-cli req-status` does read `req-verified:` tokens. The R1 contingency's stop is marked as needing owner confirmation. The §8 lifecycle row says it resolves an ambiguity in the source. AC-F7.4 is added (workstream-status, live, deferred), as is AC-F5.5 (scoping `/create-trd`'s "no timing estimates" rule). F6 gets a stack note, and OQ-13 and CNV-8 are added. Could Not Verify is rewritten. | /audit-prd |
 | 1.0.0 | 2026-12-02 | Initial PRD. Settles the open choice the roadmap left to it: the hour estimate is an `(Nh)` suffix at the end of a task's Description cell, not an Est column (§8). | @product-manager |
 
 ---
@@ -157,7 +159,7 @@ journey
 
 | ID | Goal | Success Metric | Priority |
 |----|------|----------------|----------|
-| G1 | Sunstone's bead metrics run unchanged on a store Ensemble wrote | Sunstone's `estimate-actual.js` and `trd-cli` bead counts, run unchanged from the pinned commit over `br list --all --limit 0 --json`, report a fixture TRD's four tasks with their estimates and the correct counts (AC-F7.2) | P0 |
+| G1 | Sunstone's bead metrics run unchanged on a store Ensemble wrote | Sunstone's `estimate-actual.js` and `trd-cli` bead counts, run unchanged from the pinned commit over `br list --all --limit 0 --json`, report a fixture TRD's four tasks with their estimates and the correct counts (AC-F7.2); `workstream-status`, run unchanged over the same output, consumes it and groups the four tasks (AC-F7.4) | P0 |
 | G2 | The mode is optional and off by default; off means no change | With `ensemble.beads` absent or `false`, no `br` call is made and no TRD carries an estimate (AC-F1.3, AC-F5.3) | P0 |
 | G3 | Hour estimates exist only inside beads mode | `/create-trd` and `/plan` add an `(Nh)` estimate to every task only when the mode is on (AC-F5.1, AC-F5.3) | P0 |
 | G4 | The mirror never costs a build | A failing `br` call during a build is reported and the build goes on (AC-F6.3) | P0 |
@@ -177,7 +179,7 @@ journey
 | NG9 | Sunstone's synthesized test beads (`[trd:<slug>:task:<ID>-TEST-S<k>]`, one per test-keyword sub-item) | Not in roadmap item 14's bead list (epic, phases, tasks); our task rows have no sub-item lines for Sunstone's rule to read |
 | NG10 | Sunstone's PR-format story beads (`[trd:<slug>:pr:<N>] PR <N>: ...`) | Not in item 14; our TRDs group tasks by Phase, not by PR |
 | NG11 | Sunstone's TRD checkbox sync at epic closure (`- [ ]` → `- [x]` and the `docs(TRD): sync checkboxes...` commit) | Not in item 14; our TRDs have no checkbox lines, and the TRD stays authoritative (NG1) |
-| NG12 | The `context-read:` comment Sunstone's build wave adds when claiming a task, the `blocked:missing-references` failure comment, epic `req-verified:` tokens, and stale inter-phase edge removal | Not in item 14's lifecycle list; formats-beads.md §1.4 records that no Sunstone library parses bead comments, so no metric reads them |
+| NG12 | The `context-read:` comment Sunstone's build wave adds when claiming a task, the `blocked:missing-references` failure comment, epic `req-verified:` tokens, and stale inter-phase edge removal | Not in item 14's lifecycle list. For the `context-read:` and `blocked:` comments, no metric item 14 names reads them (formats-beads.md §1.3, §4.1–§4.3). The epic `req-verified:` tokens are different: `trd-cli req-status` does read them, from a `--comments-json` input (formats-beads.md §4.4). They are still excluded, because requirement status in Sunstone form is roadmap item 12, produced from our own records, and item 15 compares req-status against that line, not against bead comments. Revisit if item 12 or 15 is changed to read requirement status from the bead store |
 | NG13 | Propagating a later change of a task's text to its existing bead, or deleting beads for tasks removed from the TRD | Sunstone's own scaffold does neither (formats-beads.md §2, "Idempotency / re-sync"); doing it would diverge from what Sunstone's metrics see |
 | NG14 | Setting br's `priority`, `external_ref` or `estimated_minutes` fields | Sunstone's scaffold sets none of them (formats-beads.md §0.3, §5); `estimate-actual.js` ignores `estimated_minutes` (§4.1) |
 | NG15 | Sunstone's "flag 8h+ tasks for breakdown" rule from its TRD template | Not asked for; the owner asked only for the estimates |
@@ -328,13 +330,25 @@ description, hour estimate (Nh)" (formats-beads.md §5).
 **Acceptance Criteria**:
 - [ ] AC-F5.1: With the mode on, every task row that `/create-trd` or `/plan` writes ends its
   Description cell with `(<N>h)`, `<N>` a number of hours in the form Sunstone's estimate pattern
-  reads (`\(\s*(?:est(?:imate)?\s*:?\s*)?(\d+(?:\.\d+)?)\s*h\b`, formats-beads.md §4.1).
+  reads (`/\(\s*(?:est(?:imate)?\s*:?\s*)?(\d+(?:\.\d+)?)\s*h\b/i`, case-insensitive, formats-beads.md
+  §4.1 — so `(3H)` and `(Est: 3H)` also match). The mirror writes the lower-case form `(<N>h)`.
 - [ ] AC-F5.2: The estimate reaches the task bead's title through the description text, with no
   second copy added by the mirror — the title ends in the same `(<N>h)`.
 - [ ] AC-F5.3: With the mode off, `/create-trd` and `/plan` write no estimate (roadmap item 14
   acceptance: "TRDs carry no estimates").
 - [ ] AC-F5.4: A TRD carrying `(Nh)` suffixes parses exactly as before apart from the suffix
   appearing in each task's `description`; no existing TRD table changes shape.
+- [ ] AC-F5.5: The `/create-trd` command already forbids estimates, which conflicts with F5. Line 84
+  of `packages/core/commands/create-trd.md` reads "**IMPORTANT**: Execution plans contain NO timing
+  estimates or duration predictions.", and its checklist (line 837) reads "No timing estimates in
+  execution plan". Both are mirrored at the same lines in `.claude/commands/create-trd.md`. Both
+  are reworded so that, in beads mode, a task row's `(<N>h)` estimate fails neither of them. The
+  execution plan (phases and work sessions) keeps its rule of no timing or duration predictions in
+  both modes, and with the mode off the rule is unchanged. The owner's words decide which
+  wins: estimates "only as part of this option" (roadmap fence). That rules them in inside beads
+  mode and out everywhere else. `/plan`'s command text has no such rule: a grep of
+  `packages/core/commands/plan.md` for `estimate|duration|timing` found nothing, and of all
+  `packages/core` files only `create-trd.md` carries "timing estimates".
 
 **Dependencies**: F1.
 
@@ -344,6 +358,13 @@ description, hour estimate (Nh)" (formats-beads.md §5).
 **Description**: `br` is pinned at 0.6.0, the version every Sunstone capture and stub was taken
 with (formats-beads.md §0.6, §3). It is not installed on the machine this PRD was written on
 (session brief: `which br` → not found). Its install is stated, not performed (NG8).
+
+**Stack note.** With the mode on, `br`, and the Rust toolchain `cargo` needs to build it, become an
+optional runtime dependency. `.claude/rules/stack.md` does not list it: its Runtime Dependencies
+are Claude Code CLI, Node.js 18+, Git 2.x+ and Python 3.x, with jq and OpenTelemetry under
+Optional, and it lists no Rust language. The install route itself is sourced (roadmap OWNER-CALL
+on item 14). stack.md is owner-governed (NG17), so this PRD does not edit it. Whether to record
+`br` there is the owner's call (OQ-13). With the mode off, the default build is unaffected.
 
 **Acceptance Criteria**:
 - [ ] AC-F6.1: With the mode on, before the scaffold, the `br` version is checked. If `br` is
@@ -378,6 +399,13 @@ with (formats-beads.md §0.6, §3). It is not installed on the machine this PRD 
   with their estimates and the correct bead counts (roadmap item 14 acceptance).
 - [ ] AC-F7.3: Sunstone's consumers are run from a fresh read-only clone at the pinned commit,
   outside this checkout, never from a modified copy (session brief; roadmap item 15 OWNER-CALL).
+- [ ] AC-F7.4 (live, deferred): In the same run as AC-F7.2, Sunstone's `workstream-status`, run
+  **unchanged** over the same `br list --all --limit 0 --json` output, consumes it without error and
+  groups the fixture TRD's four task beads under its slug with their statuses (roadmap item 14
+  brief: workstream-status is among the consumers that must "run unchanged on our store"; its
+  ready/blocked split is crude by Sunstone's own design, formats-beads.md §4.3, and is not checked).
+  The roadmap's item 14 acceptance line names only estimate-actual and the trd-cli bead counts,
+  so this criterion checks a requirement the brief states; it adds no new behaviour.
 
 **Dependencies**: F2–F6; roadmap item 4 (`test/fixtures/sunstone/`, form helper).
 
@@ -429,6 +457,7 @@ No performance, size or timing figure is required by any source; none is set.
 | AC-F5.2 | F5 | Estimate reaches the title once | Unit test |
 | AC-F5.3 | F5 | Mode off → no estimates written | Prompt surface test; headless `/plan` |
 | AC-F5.4 | F5 | Suffix changes nothing else in parsing | Unit test (trd-parser) |
+| AC-F5.5 | F5 | `/create-trd`'s "no timing estimates" rule and checklist line scoped so beads-mode task estimates do not fail them | Prompt surface test (Jest) |
 | AC-F6.1 | F6 | Missing or wrong `br` → stop before any task, one line with the install command | Unit test with a stub `br` |
 | AC-F6.2 | F6 | Install command stated where the setting is documented | Manual / doc test |
 | AC-F6.3 | F6 | Mid-build `br` failure reported, build continues | Unit test with a failing stub |
@@ -436,6 +465,7 @@ No performance, size or timing figure is required by any source; none is set.
 | AC-F7.1 | F7 | Generated plan matches Sunstone's scaffold-plan fixture shape | Unit test (Jest) |
 | AC-F7.2 | F7 | Sunstone's estimate-actual and trd-cli, unchanged, report the four tasks correctly | Live, deferred until `br` 0.6.0 is installed |
 | AC-F7.3 | F7 | Consumers run from a fresh clone at the pinned commit | Manual (live check procedure) |
+| AC-F7.4 | F7 | Sunstone's `workstream-status`, unchanged, consumes the store and groups the four tasks | Live, deferred until `br` 0.6.0 is installed |
 
 ### Non-Functional Acceptance Criteria
 
@@ -457,10 +487,13 @@ No performance, size or timing figure is required by any source; none is set.
 | R4 | **The scaffold-plan fixture is not in the captured samples.** `docs/plans/sunstone-metrics/samples/` holds no beads material (checked 2026-12-02), and roadmap item 4 vendors only those samples. | Certain | Low | AC-F7.1 copies `cli-plan_scaffold_plan.json` from a fresh read-only clone at the pinned commit, with attribution. |
 | R5 | **An earlier parenthesised hour figure in a description is read instead of the suffix.** Sunstone's estimate pattern takes the first match in the title (formats-beads.md §4.1); a description that already contains something like `(2h)` before the suffix would be misread. | Low | Low | The TRD authoring step writes the estimate only as the final suffix; a unit test can flag a description with more than one match. |
 
-**R1 Contingency**: if no point in the build can call `br` at each task's own start and return,
-and `br` 0.6.0 cannot be given an explicit time, stop and raise it with the owner before shipping
-the lifecycle half: a store whose task end times are all equal within a phase would put
-non-comparable numbers on the shared dashboard, which is the outcome this feature exists to prevent.
+**R1 fallback** (OWNER-CALL 2026-12-02, taken by Forge in the owner's absence; not yet reviewed
+by the owner): no stop. If no point in the build can call `br` at each task's own start and
+return, and `br` 0.6.0 cannot be given an explicit time, the lifecycle half ships with whatever
+close times the build can give, and each run's readout names the distortion: every task in a phase
+shares one `closed_at`, so estimate-actual's actual time is wrong for multi-task phases. No source
+asks for a stop here; the roadmap's only hard stop for item 14 is the `br` version check at build
+start (AC-F6.1). AC-F3.3 (distinct per-task `closed_at`) stays the target the TRD must try to meet.
 
 ---
 
@@ -474,7 +507,7 @@ non-comparable numbers on the shared dashboard, which is the outcome this featur
 | Install `br` via Homebrew | Not possible | Homebrew has no `beads_rust` formula (roadmap OWNER-CALL); cargo is the documented route | A `beads_rust` Homebrew formula at 0.6.0 exists |
 | Use a newer `br` (0.7.x) | Rejected | 0.6.0 is the version every Sunstone capture and stub was taken with (formats-beads.md §3) | Sunstone re-pins its captures to a newer `br` |
 | Reach `br` through a port of Sunstone's toolchain adapter layer (`toolchain-cli.js`, `adapter.yaml`) | Rejected | Metrics see only the store; the adapter adds nothing they read. Consistent with the precedent of not porting Sunstone's whole surface (`docs/PRD/implement-trd-rework.md` NG1) | A second tracker besides beads is wanted |
-| Issue lifecycle `br` calls from `/implement-trd` after each phase returns | Rejected | Gives every task in a phase one shared `closed_at` (R1) | `br` is shown to accept an explicit close time |
+| Issue lifecycle `br` calls from `/implement-trd` after each phase returns | Rejected. **This resolves an ambiguity in the source and is the PRD's own reasoning, not a roadmap OWNER-CALL** (unlike the rows above). Recorded as an OWNER-CALL for the owner to review | Roadmap item 14 says `br update` "when a task's implementer starts" and `br close` "when it returns (from the per-task start and end times)". That can be read as calls made at those moments, or as calls made later using item 1's recorded stamps. The second reading only gives correct data if `br` accepts an explicit time: br stamps `closed_at` when `br close` runs, and estimate-actual reads `closed_at − created_at` (formats-beads.md §4.1). Without that, every task in a phase gets one shared `closed_at` (R1). So this PRD takes the first reading unless CNV-3 shows `br` takes a timestamp | `br` is shown to accept an explicit close time (CNV-3); the after-the-fact reading then works and is equally valid |
 | Drive the build from beads | Rejected (roadmap fence) | The TRD and `implement.json` stay authoritative | Never under this plan: it would require the owner to move authority from the TRD to the store |
 
 ### Confirmed grounding — do not re-litigate
@@ -502,15 +535,23 @@ non-comparable numbers on the shared dashboard, which is the outcome this featur
 | OQ-10 | Task title text: the raw Description cell, or the parser's `description` (markup stripped, Task-title column prepended when present, `trd-parser.js:413-421`)? | The parser's `description`, whitespace collapsed. Sunstone's title is "the whole task line with annotations removed" (formats-beads.md §2); both forms end in the `(Nh)` suffix and carry the exact prefix, which is all the metrics read. | Exact title text | If byte-identity of the text after the prefix matters to a consumer: use the raw cell |
 | OQ-11 | A Dependencies cell holding a range token (e.g. `DISC-P001..P004`) | No edge is wired for a range; it is reported once. The parser already treats ranges as unexpandable (`trd-parser.js:24-27`). | A missing `blocks` edge | Only `workstream-status` reads edges, and crudely (formats-beads.md §4.3) |
 | OQ-12 | How much of Sunstone's task description body (`## Task: <ID>`, `Satisfies:`, `Implementation AC:`, `Dependencies:`) is rendered? | The References block is required (roadmap item 14); the rest is mapped from our columns (Serves → `Satisfies:`, Acceptance Criteria → `Implementation AC:`, Dependencies → `Dependencies:`) as the TRD defines. Metrics read the description only for an estimate when the title has none (formats-beads.md §4.1). | Description fidelity | Low: no metric reads the body |
+| OQ-13 | Should `br` 0.6.0 (and a Rust toolchain to install it) be recorded in `stack.md` as an optional runtime dependency? | Not recorded by this feature: stack.md is owner-governed and changes only with the owner's confirmation (NG17); the dependency is stated where `ensemble.beads` is documented (AC-F6.2) and in F6's stack note. | stack.md drives skill selection and is the declared inventory of what the project needs | Open for the owner's later review (OWNER-CALL 2026-12-02: left open, no rule file edited). **Recommendation: list it** — one line under stack.md "Optional" (`br` 0.6.0, installed with `cargo`), added by the owner through their own command |
 
 ## Could Not Verify
 
-| Claim | How I'd check it |
-|-------|------------------|
-| CNV-1. Every statement about Sunstone's code (title forms, the 480-code-point clamp, slug rule, the estimate pattern, `getBeadCounts`, `workstream-status`, References block shape, adapter argv) is taken from `formats-beads.md`; I did not open Sunstone's source. | Shallow-clone Sunstone-Partners/ensemble at c9a147fe and read the lines formats-beads.md cites (`lib/scaffold-planner.js`, `lib/bead-refs.js`, `lib/estimate-actual.js`, `lib/trd-cli.js`, `lib/workstream-status.js`, `skills/adapter-tracker-beads/adapter.yaml`) |
-| CNV-2. Sunstone's consumers accept task ids that are not `TRD-`-prefixed (ours are `FIX-001`, `AMEND-001`, `<PREFIX>-<CAT><SEQ>`). The title-prefix pattern `task:([^\]]+)` (formats-beads.md §2) suggests yes. | Run `estimate-actual.js` and `trd-cli status` from the pinned clone over a `br list` JSON whose task titles use `FIX-001`-style ids |
-| CNV-3. Whether `br close` (or `br update`) at 0.6.0 accepts an explicit timestamp, which would let lifecycle calls be issued after the fact without distorting `closed_at` (R1). | `br close --help` with br 0.6.0 installed |
-| CNV-4. Whether a SubagentStart / SubagentStop hook can identify the task a workflow-dispatched agent is running (`dispatch-ledger.js:98-113` says this is unknown). | Inspect the `label` / `extra` fields of `dispatch.jsonl` rows from a real `/implement-trd` run after roadmap item 1 lands |
-| CNV-5. The exact output of `br --version` at 0.6.0, which the version check parses. Sunstone's eval stubs print `br 0.6.0 (stub)` (formats-beads.md §3); the real binary's text was not seen. | `br --version` with br 0.6.0 installed |
-| CNV-6. `br init` with no `--prefix` succeeds and picks a default prefix (OQ-2). | `br init --help` / a trial `br init` in a scratch directory with br 0.6.0 |
-| CNV-7. `cargo install beads_rust --version 0.6.0 --locked` succeeds on a working toolchain (crate existence is verified; the build is not). | Run it on a machine with a working Rust toolchain |
+State after `/audit-prd` on 2026-12-02. All three verifiers reported (source fidelity, grounding,
+conformance), and the source, `docs/plans/sunstone-metrics/roadmap.md`, was supplied. No claim
+below was resolved by this audit. Each is still open, and the third column says why the audit
+could not settle it. The audit read `formats-beads.md` and this repository, but not Sunstone's
+source, and it had no `br` binary or working Rust toolchain.
+
+| Claim | How I'd check it | Why this audit did not check it |
+|-------|------------------|---------------------------------|
+| CNV-1. Every statement about Sunstone's code (title forms, the 480-code-point clamp, slug rule, the estimate pattern and its `/i` flag, `getBeadCounts`, `workstream-status`, References block shape, adapter argv, which comment tokens `trd-cli req-status` reads) is taken from `formats-beads.md`; Sunstone's source was not opened. | Shallow-clone Sunstone-Partners/ensemble at c9a147fe and read the lines formats-beads.md cites (`lib/scaffold-planner.js`, `lib/bead-refs.js`, `lib/estimate-actual.js`, `lib/trd-cli.js`, `lib/workstream-status.js`, `skills/adapter-tracker-beads/adapter.yaml`) | Out of scope: the verifiers checked the PRD against formats-beads.md, not against Sunstone's code, and no clone was made |
+| CNV-2. Sunstone's consumers accept task ids that are not `TRD-`-prefixed (ours are `FIX-001`, `AMEND-001`, `<PREFIX>-<CAT><SEQ>`). The title-prefix pattern `task:([^\]]+)` (formats-beads.md §2) suggests yes. | Run `estimate-actual.js` and `trd-cli status` from the pinned clone over a `br list` JSON whose task titles use `FIX-001`-style ids | Needs Sunstone's consumers run from a clone; not done in this audit |
+| CNV-3. Whether `br close` (or `br update`) at 0.6.0 accepts an explicit timestamp, which would let lifecycle calls be issued after the fact without distorting `closed_at` (R1, §8 lifecycle row). | `br close --help` with br 0.6.0 installed | `br` is not installed on this machine |
+| CNV-4. Whether a SubagentStart / SubagentStop hook can identify the task a workflow-dispatched agent is running (`dispatch-ledger.js:98-113` says this is unknown). | Inspect the `label` / `extra` fields of `dispatch.jsonl` rows from a real `/implement-trd` run after roadmap item 1 lands | Roadmap item 1 is not built, so no such run exists yet |
+| CNV-5. The exact output of `br --version` at 0.6.0, which the version check parses. Sunstone's eval stubs print `br 0.6.0 (stub)` (formats-beads.md §3); the real binary's text was not seen. | `br --version` with br 0.6.0 installed | `br` is not installed on this machine |
+| CNV-6. `br init` with no `--prefix` succeeds and picks a default prefix (OQ-2). | `br init --help` / a trial `br init` in a scratch directory with br 0.6.0 | `br` is not installed on this machine |
+| CNV-7. `cargo install beads_rust --version 0.6.0 --locked` succeeds on a working toolchain (crate existence is verified; the build is not). | Run it on a machine with a working Rust toolchain | This machine's Rust toolchain is broken (R3) |
+| CNV-8. Sunstone's `workstream-status` accepts `br list --all --limit 0 --json` output directly, as AC-F7.4 assumes (formats-beads.md §4 says all consumers take `tracker.list` data or a file of it). | Run `trd-cli workstream-status --issues-json <file>` from the pinned clone over a saved `br list` output | Added by this audit with AC-F7.4; needs Sunstone's consumers and `br`, neither available |
