@@ -311,6 +311,23 @@ describe('--run-tests', () => {
     expect(rowOf(none, 'REQ-001').test_result).toBe('no_test_files_declared');
   });
 
+  test('COMPLETE: every requirement verified by a passing run', () => {
+    const root = selfTestedRoot({ index: { requirements: [{ id: 'O2', served_by: ['T-1'] }, { id: 'O3', served_by: ['T-1'] }] } });
+    const result = reqs.buildChain(inputsOf(root, 'self'), { runTests: true, exec: () => {} });
+    expect(result.chain.map((c) => c.verdict)).toEqual(['verified', 'verified', 'verified']);
+    expect(result.verdict).toBe('COMPLETE');
+  });
+
+  test('NO_CHAIN: every requirement is not_planned', () => {
+    const root = selfTestedRoot();
+    const trd = path.join(root, 'docs', 'TRD', 'self.md');
+    fs.writeFileSync(trd, fs.readFileSync(trd, 'utf8').replace('| O1 | None', '|  | None').replace('| O2 | None', '|  | None'));
+    const result = reqs.buildChain(inputsOf(root, 'self'));
+    expect(result.chain.length).toBeGreaterThan(0);
+    expect(result.chain.every((c) => c.verdict === 'not_planned')).toBe(true);
+    expect(result.verdict).toBe('NO_CHAIN');
+  });
+
   test('a primary test task shared by several rows is run once', () => {
     const root = selfTestedRoot({ index: { requirements: [{ id: 'O3', served_by: ['T-1'] }] } });
     const calls = [];
@@ -689,5 +706,59 @@ describe('gate verb', () => {
     const r = cli(WIDGET, ['gate', '--phase', '1', '--coverage', '{nope']);
     expect(r.code).toBe(1);
     expect(JSON.parse(r.out).error).toMatch(/--coverage/);
+  });
+});
+
+describe('Step 9.0 / 5.1 wiring, as the command runs it (no model session)', () => {
+  const git = (cwd, args) => {
+    const r = spawnSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.com', '-c', 'commit.gpgsign=false', ...args], { cwd, encoding: 'utf8' });
+    if (r.status !== 0) throw new Error(`git ${args.join(' ')}: ${r.stderr}`);
+    return r.stdout;
+  };
+  const W = ['write', '--trd', 'docs/TRD/widget.md', '--run-tests', '--suite-result', 'PASS', '--suite-command', 'npx jest', '--state-dir', '.trd-state/widget', '--date', '2026-12-03'];
+
+  test('committing the two reported paths by pathspec leaves no .trd-state/ path in the commit or the index', () => {
+    const root = prioritisedWidget(ALL_CLOSED);
+    git(root, ['init', '-q']);
+    git(root, ['add', '-A']);
+    git(root, ['commit', '-q', '-m', 'base']);
+    // run records changed after the base commit, as a run leaves them (tracked-and-modified plus untracked)
+    fs.appendFileSync(path.join(root, '.trd-state', 'widget', 'implement.json'), '\n');
+    fs.writeFileSync(path.join(root, '.trd-state', 'widget', 'closed.json'), '{}');
+
+    const out = JSON.parse(cli(root, W).out);
+    expect(out.written).toBe(true);
+    git(root, ['add', '--', out.traceability, out.completion]);
+    expect(git(root, ['diff', '--cached', '--name-only']).split('\n').filter(Boolean).sort()).toEqual([out.completion, out.traceability].sort());
+    git(root, ['commit', '-q', '-m', 'docs(widget): requirement traceability and completion reports']);
+
+    expect(git(root, ['show', '--name-only', '--format=', 'HEAD']).split('\n').filter(Boolean).sort()).toEqual([out.completion, out.traceability].sort());
+    expect(git(root, ['diff', '--cached', '--name-only'])).toBe('');
+    expect(git(root, ['show', '--name-only', '--format=', 'HEAD'])).not.toMatch(/\.trd-state/);
+  });
+
+  test('the write verb never creates or touches a .trd-state/ file', () => {
+    const root = prioritisedWidget(ALL_CLOSED);
+    const snap = () => ['implement.json'].map((f) => fs.readFileSync(path.join(root, '.trd-state', 'widget', f), 'utf8'));
+    const before = snap();
+    const listing = fs.readdirSync(path.join(root, '.trd-state', 'widget')).sort();
+    cli(root, W);
+    expect(snap()).toEqual(before);
+    expect(fs.readdirSync(path.join(root, '.trd-state', 'widget')).sort()).toEqual(listing);
+  });
+
+  test('the gate commit string is a usable git commit message on a passing phase', () => {
+    const root = widgetRoot();
+    git(root, ['init', '-q']);
+    git(root, ['add', '-A']);
+    git(root, ['commit', '-q', '-m', 'base']);
+    fs.writeFileSync(path.join(root, 'product.txt'), 'x');
+    const g = JSON.parse(cli(root, ['gate', '--phase', '1', '--coverage', JSON.stringify({ unit: 80, integration: 60 }), '--strategy', 'tdd', '--unit-floor', '60', '--int-floor', '50', '--battery', 'green']).out);
+    expect(g.enabled).toBe(true);
+    expect(g.commit).toBe('chore(phase 1): checkpoint (tests pass; unit 80%, int 60%)');
+    git(root, ['add', '-A', '--', '.', ':(exclude).trd-state']);
+    git(root, ['commit', '-q', '-m', g.commit]);
+    expect(git(root, ['log', '-1', '--format=%s'])).toBe(g.commit + '\n');
+    expect(git(root, ['show', '--name-only', '--format=', 'HEAD']).trim()).toBe('product.txt');
   });
 });

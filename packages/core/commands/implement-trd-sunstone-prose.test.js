@@ -34,6 +34,21 @@ describe('implement-trd Sunstone wiring (FIX-004)', () => {
     expect(s90).toContain('git commit -m "docs(<feature>): requirement traceability and completion reports"');
   });
 
+  test('9.0 writes only when the setting is on, not chained, and the held-back close will be attempted', () => {
+    expect(s90).toMatch(/only with `ensemble\.sunstoneMetrics` on, not under `--chained`/);
+    expect(s90).toMatch(/only when the held-back close below will be attempted/);
+    expect(s90).toContain('`audit.return` is `passed, close deferred`');
+    expect(s90.indexOf('only when the held-back close below will be attempted')).toBeLessThan(s90.indexOf('sunstone-reqs.js write'));
+  });
+
+  test('9.0 re-runs the battery on the final tree to get --suite-result, and a failure never changes the close', () => {
+    expect(s90).toMatch(/`--suite-result` comes from running the battery command Step 4 resolved once more, now, on the tree as it stands/);
+    expect(s90).toMatch(/`PASS` when green .* `FAIL` when red, `NONE` \(and nothing run\) when no battery resolves/);
+    expect(s90).toMatch(/A failed `write` or commit is one ISSUES line and never changes the close or the banner/);
+    expect(s90).toMatch(/Reports go before the push/);
+    expect(s90.indexOf('git commit -m "docs(<feature>)')).toBeLessThan(s90.indexOf('git push -u origin'));
+  });
+
   test('the .claude copies are byte-identical to packages/core', () => {
     const same = (a, b) => expect(fs.readFileSync(path.join(root, a)).equals(fs.readFileSync(path.join(root, b)))).toBe(true);
     same('.claude/commands/implement-trd.md', 'packages/core/commands/implement-trd.md');

@@ -1,6 +1,6 @@
 # TRD: requirement-and-completion-figures-in-sunstone-form
 
-**Source PRD**: None — small change decided in the owner's plan: item 12 of `docs/plans/sunstone-metrics/roadmap.md` (workplan sunstone-metrics, feature F-12), 2026-12-02
+**Source PRD**: None — small change decided in the owner's plan: item 12 of `docs/plans/sunstone-metrics/roadmap.md` (workplan sunstone-metrics, feature F-12, as named in `docs/plans/sunstone-metrics/workplan-input.json`), 2026-12-02
 
 ## Objectives
 
@@ -121,6 +121,8 @@ None apply — this change has no UI, no screen journey and no rendered screen d
 | FIX-003 | Store an optional `quality_gate` string on the checkpoint record in `implement-state.js` (and its `.claude/lib` copy), with tests | O4, O5 | None | `checkpoint(state, 1, {commit, coverage, qualityGate: 'Quality gate result: …'})` stores `quality_gate` with that string; without `qualityGate`, or with a blank one, the checkpoint's keys are exactly `phase, commit, review, coverage, timestamp`, as today |
 | FIX-004 | Wire `/implement-trd`: the gate call at Step 5.1/5.2 and the report write and commit before §9.0's push, only with the setting on; vendor `sunstone-reqs.js` into `.claude/lib/` and `packages/full/lib/`; prose test | O4, O5, O6 | FIX-002, FIX-003 | `implement-trd.md` still contains the unchanged off-path commit line `chore(phase {N}): checkpoint (battery {green\|red\|skipped}; verify-app {status})`; it names `sunstone-reqs.js gate` at 5.1 with the rule that only `enabled: true` with a non-null `commit` changes the message, `qualityGate` at 5.2, and `sunstone-reqs.js write` with `--run-tests` and `--suite-result` before §9.0's `git push`; the `.claude/` copies are byte-identical to `packages/core/`; `packages/full/lib/sunstone-reqs.js` is a symlink to `../../core/lib/sunstone-reqs.js`; a prose test asserts all of this |
 | FIX-005 | Exclude `docs/req-traceability/` and `docs/reports/` from `/audit-docs` review in `docs-audit-assemble.js` (and its `.claude/lib` copy), with a test | O7 | None | `classify('docs/reports/x-completion-2026-12-03.md', …)` and `classify('docs/req-traceability/x-2026-12-03.md', …)` return `generated: true` and are reviewed by no batch; `docs/guides/x.md` is still a loose doc reviewed as today |
+| AMEND-001 | [test-gap] The chain-level verdicts COMPLETE and NO_CHAIN from buildChain are implemented but no test asserts them; add a passing --run-tests case reaching COMPLETE and an all-not_planned case reaching NO_CHAIN — promoted from a gap discovery found by audit-build — find and fix every instance of this weakness across the feature's touched files, and list each one fixed (observed: packages/core/lib/sunstone-reqs.js:516-523; packages/core/lib/sunstone-reqs.test.js asserts chain .verdict only as 'EMPTY' (line 225) and 'PARTIAL' (line 143); no NO_CHAIN hit) | amendment — no objective recorded | None | [test-gap] The chain-level verdicts COMPLETE and NO_CHAIN from buildChain are implemented but no test asserts them; add a passing --run-tests case reaching COMPLETE and an all-not_planned case reaching NO_CHAIN no longer holds |
+| AMEND-002 | [test-gap] /implement-trd writing and committing both reports at close is proven only by substring checks on the command prose; real proof is the headless fixtures-slot run the TRD gives to the verification loop — promoted from a gap discovery found by audit-build — find and fix every instance of this weakness across the feature's touched files, and list each one fixed (observed: packages/core/commands/implement-trd-sunstone-prose.test.js:14-35) | amendment — no objective recorded | None | [test-gap] /implement-trd writing and committing both reports at close is proven only by substring checks on the command prose; real proof is the headless fixtures-slot run the TRD gives to the verification loop no longer holds |
 
 ## Task Grounding
 
@@ -133,7 +135,7 @@ None apply — this change has no UI, no screen journey and no rendered screen d
 
 ### FIX-002
 - **Touches:** `packages/core/lib/sunstone-reqs.js`, `packages/core/lib/sunstone-reqs.test.js`
-- **Reuse:** FIX-001's `loadInputs` and mappings [inferred]; `normalizeCoverage` from `packages/core/lib/implement-state.js:438` [read]; the template text of Sunstone `packages/development/skills/completion-verification/SKILL.md:83-98,207-282` and the gate wording of `packages/development/skills/ensemble-beads-build/references/phase-3-quality-gate.md:15-26` at c9a147fe [read]; the eval regex in Sunstone `evals/checks/completion-verification.js:20-56` [read]
+- **Reuse:** FIX-001's `loadInputs` and mappings [inferred]; `normalizeCoverage` from `packages/core/lib/implement-state.js:439` [read]; the template text of Sunstone `packages/development/skills/completion-verification/SKILL.md:83-98,207-282` and the gate wording of `packages/development/skills/ensemble-beads-build/references/phase-3-quality-gate.md:15-26` at c9a147fe [read]; the eval regex in Sunstone `evals/checks/completion-verification.js:20-56` [read]
 - **Replaces:** nothing [ran]
 - **Follow:** gap classes and order exactly as the template: PARSE-FAILURE, REQ-PRIORITY-UNPARSED, TASK-OPEN, TEST-GAP, REQ-UNSATISFIED, TEST-SUITE-FAILURE, each heading `### <CLASS> (<count>)` even at 0; TASK-OPEN for each non-test task not `success`; TEST-GAP when `<id>-TEST` exists and is not `success`; REQ-UNSATISFIED for a Must or Should requirement with no `success` serving task; PARSE-FAILURE skips the other checks, as the template says; the verdict line is the last line, followed by one newline
 - **Careful:** `write` must not create `docs/` when the setting is off; `lstat` `docs`, `docs/req-traceability` and `docs/reports` before writing; `--suite-command` is only echoed into the report, never executed by this module
@@ -159,8 +161,24 @@ None apply — this change has no UI, no screen journey and no rendered screen d
 - **Follow:** the existing `classify` tests in `packages/core/lib/docs-audit-assemble.test.js` [inferred]; keep the `.claude/lib` copy byte-identical
 - **Careful:** read how `generated: true` items are kept out of batches before relying on it; a generated file must not be deleted or edited by `/audit-docs`
 
+### AMEND-001
+
+- **Touches:** `packages/core/lib/sunstone-reqs.test.js`
+- **Reuse:** `buildChain` overall verdict rule at `packages/core/lib/sunstone-reqs.js:516-523` [read]; the existing `--run-tests` test, which injects a test runner [inferred]
+- **Careful:** tests only; change `sunstone-reqs.js` only if a test shows a real defect, and then keep `.claude/lib/sunstone-reqs.js` byte-identical.
+
+### AMEND-002
+
+- **Touches:** `packages/core/commands/implement-trd-sunstone-prose.test.js`, `packages/core/lib/sunstone-reqs.test.js`
+- **Reuse:** the `write` and `gate` CLI verbs of `packages/core/lib/sunstone-reqs.js` [read]; the prose test at `packages/core/commands/implement-trd-sunstone-prose.test.js:14-35` [read]
+- **Careful:** never start a `claude` session; the model-followed run is the verification loop's job. Prove what code can: with the setting on in a temp git repo, the `write` verb's two files exist and committing exactly those two paths by pathspec leaves no `.trd-state/` path staged, and `gate`'s `commit` string is what Step 5.1 would use. Also tighten the prose test to assert the gating conditions (setting on, held-back close attempted, not under `--chained`) and the battery re-run before `write`.
+
 ## Could Not Verify
 
-- That a Sunstone dashboard reads our requirement ids (`O1`) as it reads `REQ-NNN`: Sunstone's `evals/checks/ensemble-verify-requirements.js` matches table rows by `REQ-\d{3,}` only, so that eval check would not see rows for our ids. The req-status line carries ids as plain strings. The end-to-end consumer check is roadmap item 15.
-- A feature whose TRD names one of our own PRDs will get a `REQ-PRIORITY-UNPARSED` gap in every completion report, because our PRDs carry no MoSCoW tags (OQ-2).
-- The Step 5 commit message (O4) and the report step (O6) are prose a model follows; only the verification loop's headless run in a fixtures slot can show them happening.
+State after `/audit-build` (2026-12-03). All five verifiers reported; no PRD exists for this change.
+
+- **Product-requirement fidelity was not checked.** This change has no PRD (its source is item 12 of `docs/plans/sunstone-metrics/roadmap.md`), so the audit checked the delivered code against this TRD only, never against a product requirement. Nothing was found missing or added; nothing could be.
+- **Sunstone's own source files were not re-read by this audit.** The citations to `trd-cli.js`, `trd-checks.js`, `verify-requirements-evidence.js`, `prd-parser.js`, the `completion-verification` skill, the `phase-3-quality-gate.md` reference and the eval checks point into `Sunstone-Partners/ensemble` at c9a147fe, which is not in this repository. The evidence that the port matches is the byte-for-byte and line-for-line tests against the captured fixtures in `test/fixtures/sunstone/capture-reqs/`, not a fresh comparison with Sunstone's code.
+- That a Sunstone dashboard reads our requirement ids (`O1`) as it reads `REQ-NNN`: Sunstone's `evals/checks/ensemble-verify-requirements.js` matches table rows by `REQ-\d{3,}` only, so that eval check would not see rows for our ids. The req-status line carries ids as plain strings. Out of scope here: the end-to-end consumer check is roadmap item 15.
+- A feature whose TRD names one of our own PRDs will get a `REQ-PRIORITY-UNPARSED` gap in every completion report, because our PRDs carry no MoSCoW tags (OQ-2, an owner question). Not checked against a real PRD-sourced feature.
+- That `/implement-trd` actually writes and commits the reports (O6) and uses the gate's commit message (O4) during a run. The audit confirmed only that the command's prose names these steps in the right order (`packages/core/commands/implement-trd-sunstone-prose.test.js`); the steps are prose a model follows, and only the verification loop's headless run in a `fixtures` slot can show them happening.
