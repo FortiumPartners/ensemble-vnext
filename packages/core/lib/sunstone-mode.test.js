@@ -80,6 +80,7 @@ describe('off: nothing is written', () => {
     writeText: (r, o) => M.writeText(r, '.ensemble/t/x.txt', 'a', o),
     writeAtomic: (r, o) => M.writeAtomic(r, '.ensemble/t/x.json', 'a', 0o600, o),
     mkdirp: (r, o) => M.mkdirp(r, '.ensemble/t', 0o700, o),
+    writeOnce: (r, o) => M.writeOnce(r, '.ensemble/t/x.txt', 'a', o),
     ensureStateDir: (r, o) => M.ensureStateDir(r, '.ensemble/state', o),
     ensureLifecycleStateDir: (r, o) => M.ensureLifecycleStateDir(r, o),
   };
@@ -167,6 +168,41 @@ describe('on', () => {
     const root = mkRoot(true);
     M.writeText(root, '.ensemble/lifecycle-state/p.json', 'abc');
     expect(fs.readFileSync(path.join(root, '.ensemble/lifecycle-state/p.json'), 'utf8')).toBe('abc');
+  });
+});
+
+describe('writeOnce', () => {
+  test('creates the file once (0600 by default, directories 0700) and leaves an existing one alone', () => {
+    const root = mkRoot(true);
+    const file = path.join(root, '.ensemble', 'pr-review', '.gitignore');
+    const first = M.writeOnce(root, '.ensemble/pr-review/.gitignore', '*\n');
+    expect(first).toEqual({ written: true, path: file });
+    expect(fs.readFileSync(file, 'utf8')).toBe('*\n');
+    expect(mode(file)).toBe(0o600);
+    expect(mode(path.dirname(file))).toBe(0o700);
+    fs.writeFileSync(file, 'custom\n');
+    expect(M.writeOnce(root, '.ensemble/pr-review/.gitignore', '*\n')).toEqual({ written: false, reason: 'exists' });
+    expect(fs.readFileSync(file, 'utf8')).toBe('custom\n');
+  });
+  test('opts.mode sets the file mode', () => {
+    const root = mkRoot(true);
+    M.writeOnce(root, '.ensemble/pr-review/x', 'a', { mode: 0o640 });
+    expect(mode(path.join(root, '.ensemble', 'pr-review', 'x'))).toBe(0o640);
+  });
+  test('refuses a path outside .ensemble/, a symlinked directory and a symlinked file', () => {
+    const root = mkRoot(true);
+    expect(M.writeOnce(root, 'x.txt', 'a').reason).toMatch(/outside/);
+    const elsewhere = fs.mkdtempSync(path.join(os.tmpdir(), 'sunstone-elsewhere-'));
+    roots.push(elsewhere);
+    fs.mkdirSync(path.join(root, '.ensemble'));
+    fs.symlinkSync(elsewhere, path.join(root, '.ensemble', 'pr-review'));
+    expect(M.writeOnce(root, '.ensemble/pr-review/.gitignore', '*\n').reason).toMatch(/symlink/);
+    expect(fs.readdirSync(elsewhere)).toEqual([]);
+    fs.rmSync(path.join(root, '.ensemble', 'pr-review'));
+    fs.mkdirSync(path.join(root, '.ensemble', 'pr-review'));
+    fs.symlinkSync(path.join(elsewhere, 'target'), path.join(root, '.ensemble', 'pr-review', '.gitignore'));
+    expect(M.writeOnce(root, '.ensemble/pr-review/.gitignore', '*\n').reason).toMatch(/symlink/);
+    expect(fs.readdirSync(elsewhere)).toEqual([]);
   });
 });
 

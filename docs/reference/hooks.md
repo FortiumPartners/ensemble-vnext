@@ -531,6 +531,33 @@ parser refuses unknown keys); `node packages/core/scripts/token-usage.js --by ag
 Sunstone's own `parseAgentStats`, vendored unmodified under
 `test/fixtures/sunstone/reference/development/`, accepts every payload written.
 
+**Review runs.** The same detached writer, after the command trace, calls `review-run-writer.js`
+(`packages/core/lib/`) with the records it just collected (collected once and shared; each writer is in
+its own `try`, so one failing never stops the other). With the setting on, every review the closed run
+held leaves `.ensemble/pr-review/run/<runId>/final.json` (mode `0600`, directories `0700`) in the form of
+Sunstone's `final.json`, and a review trace `.ensemble/state/toolchain/trace-<runId>.jsonl` in the stage
+contract of Sunstone's `pr-review-timing.js`. A review is (a) an end-of-run `/code-review`: a dispatch-ledger
+agent of the run's session, started inside the run, whose last `stop` row's label begins `/code-review`
+(one review run per such agent, also inside a `/ship-build` fix round's chained build); or (b) in a
+`/ship-build` run, each findings round of `shipped.json`: pass *p* of a `collect-findings` step with the
+`fix-findings` step of the same repeat or loop body at pass *p*. `shipped.json` now logs each `next` and
+`record` call as `{call, step, pass, startedAt, endedAt}` under `calls` (always, whatever the setting: it is
+a run record), so a round's `wallMs`, `runnerCalls` and `runnerMs` are Sunstone's `computeMetrics` over
+measured calls. A `/code-review`'s `wallMs` is its agent's own ledger span (the one deviation: it calls no
+runner). Top-level keys with no counterpart in our review (mode, tier, depth, gate, votes, security and the
+rest) are `null`; `prState` and a ship round's `baseSha` are `null`; `headSha` comes from the
+`[review-pending] /code-review on <sha>` row of `discovered.jsonl` (a review) or the `collect-findings`
+result's `judgedHead` (a round). Agents counted: the `/code-review` agent as one `reviewer`; in a round,
+`code-reviewer` agents that started inside the `collect-findings` step (`verifier`) or the `fix-findings`
+step (`reviewer`). Fixing-only agents (`app-debugger`, a chained build's implementers) are not counted and
+their time falls in `orchestratorOnlyMs`. Sunstone's critical path is reported missing for every review this
+writes (a `/code-review` has no verifier or verdict; a clean round no reviewer; a round with findings runs
+its verifier before its reviewer): honest, not a defect. `node packages/core/scripts/review-timing.js <runId>
+[--cwd <root>] [--json]` prints Sunstone's timing report for a review trace; its host-load line names Sunstone's
+sampler, which this repo does not ship. An existing `final.json` or trace is never overwritten, a review still
+running at close has no `stop` row and gets no run, and `.ensemble/pr-review/.gitignore` (`*`) is written
+once. With the setting off, nothing is written and `.ensemble/` is not created.
+
 ## 10b. Usage telemetry (`usage-telemetry.js`)
 
 `usage-telemetry.js` (PostToolUse, matcher `Skill|Task|Agent`, 5 s, never blocks, prints nothing,
