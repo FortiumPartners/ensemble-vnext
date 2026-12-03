@@ -1,0 +1,80 @@
+{
+  "requirements": [
+    {
+      "id": "O1",
+      "statement": "A bead task title carries the task's description exactly as the TRD table cell has it, backticks included, as Sunstone's scaffold does (must pass)",
+      "source": "TRD Objectives, O1",
+      "served_by": [
+        "FIX-001"
+      ]
+    },
+    {
+      "id": "O2",
+      "statement": "Every other user of the parser still gets the stripped description it gets today",
+      "source": "TRD Objectives, O2",
+      "served_by": [
+        "FIX-001"
+      ]
+    },
+    {
+      "id": "AC-R1",
+      "statement": "The Reproduction command prints exactly the Expected titles (FIX-001 with backticks around truncate(text, max), src/text.js and truncate; FIX-002 with backticks around truncate, test/text.test.js)",
+      "source": "TRD Reproduction, Expected; TRD Master Task List FIX-001 acceptance criteria",
+      "served_by": [
+        "FIX-001"
+      ]
+    },
+    {
+      "id": "AC-R2",
+      "statement": "A Jest case in beads-plan.test.js asserts an exact title with backticks and fails on the old code",
+      "source": "TRD Master Task List, FIX-001 acceptance criteria",
+      "served_by": [
+        "FIX-001"
+      ]
+    },
+    {
+      "id": "AC-R3",
+      "statement": "Parser Jest cases assert rawDescription keeps backticks and bold while description stays stripped, covering a Description column alone, a title column alone and both",
+      "source": "TRD Master Task List, FIX-001 acceptance criteria; TRD Decision",
+      "served_by": [
+        "FIX-001"
+      ]
+    },
+    {
+      "id": "AC-R4",
+      "statement": "All existing cases in beads-plan.test.js, beads.test.js and trd-parser.test.js pass (baseline 176 tests pass in the three files)",
+      "source": "TRD Master Task List, FIX-001 acceptance criteria; TRD Task Grounding Careful line",
+      "served_by": [
+        "FIX-001"
+      ]
+    },
+    {
+      "id": "AC-R5",
+      "statement": "The .claude/lib copies (trd-parser.js, beads-plan.js) are byte-identical to packages/core/lib",
+      "source": "TRD Master Task List, FIX-001 acceptance criteria",
+      "served_by": [
+        "FIX-001"
+      ]
+    },
+    {
+      "id": "NG-1",
+      "statement": "Non-goal: no change to stripMarkup, task ids, open questions or any other stripped field; no rewrite of beads already created; no change to epic or phase titles or bead description sections",
+      "source": "TRD Non-Goals",
+      "served_by": []
+    }
+  ],
+  "tasks": [
+    {
+      "id": "FIX-001",
+      "description": "Expose the raw description cell from the parser (rawDescription beside description) and build bead task titles from it, with tests. Serves O1, O2. No dependencies.",
+      "touches": [
+        "packages/core/lib/trd-parser.js",
+        "packages/core/lib/beads-plan.js",
+        ".claude/lib/trd-parser.js",
+        ".claude/lib/beads-plan.js",
+        "packages/core/lib/trd-parser.test.js",
+        "packages/core/lib/beads-plan.test.js"
+      ]
+    }
+  ]
+}
