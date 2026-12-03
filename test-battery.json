@@ -28,10 +28,10 @@
   },
   "runs": {
     "unit": {
-      "tree": "5cb1f335242157fbad0d584b015d77c48cd75e2b+dd88b8794df7",
-      "status": "fail",
+      "tree": "644b71c1c3aafcbc645b1c23a60e86701578fc8f+68119606e592",
+      "status": "pass",
       "command": "npx jest",
-      "durationSeconds": 115,
+      "durationSeconds": 93,
       "failures": [
         "packages/core/lib/design-criteria.test.js > CLI exits 1 with the message on stderr for an over-cap map",
         "packages/core/lib/design-criteria.test.js > comparisonRows on the 12-board fixture keeps the row for a deleted PNG and lists it in missing",
@@ -40,18 +40,18 @@
         "packages/skills/ship-setup/__tests__/skill-md.test.js > template.md and the workflow link cp -RL dereferences both into real files",
         "packages/skills/verification-setup/__tests__/skill-md.test.js > packages/skills/verification-setup/SKILL.md template.md (D5) cp -RL (the scaffolding mechanism) dereferences it into a real file, never a link"
       ],
-      "at": "2026-12-03T12:04:32.012Z"
+      "at": "2026-12-03T12:36:35.094Z"
     },
     "integration": {
-      "tree": "a9f74f0edcdbbc2637ad7b5c7a5d0cda41d0a14c+02dbb3608945",
+      "tree": "644b71c1c3aafcbc645b1c23a60e86701578fc8f+9e6f88835137",
       "status": "fail",
-      "command": "bats scaffold-project+rebase-engine",
-      "durationSeconds": 130,
+      "command": "bats packages/core/scripts/rebase-engine.test.sh",
+      "durationSeconds": 60,
       "failures": [
         "rebase-engine.test.sh > generate --check: a retired entry covers a listed path no render ships",
         "rebase-engine.test.sh > generate --check: exits 0 on the committed files"
       ],
-      "at": "2026-12-03T11:49:25.739Z"
+      "at": "2026-12-03T12:34:10.370Z"
     }
   }
 }

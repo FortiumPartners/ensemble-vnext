@@ -4,7 +4,7 @@
   "trd_hash": "5211573448330700795214d06b6b25b569cc4bb74a4452283534a68b86f41d2c",
   "branch": "feature/140-optional-beads-tracking",
   "strategy": "tdd",
-  "phase_cursor": 4,
+  "phase_cursor": 5,
   "tasks": {
     "BEADS-P001": {
       "description": "Merge origin/main (at or after 767c59f7) into feature/140-optional-beads-tracking with a merge commit; resolve nothing by dropping this branch's PRD files.",
@@ -100,26 +100,46 @@
     "BEADS-B004": {
       "description": "Add the lifecycle verbs claim, settle, phase and close-epic to beads.js (D13–D15, D17). Extract gateLine({passed, coverage, strategy, missing}) from sunstone-reqs.js qualityGate (which keeps passing 'n/a'). Move labelFromMeta from hooks/dispatch-ledger.js into hooks/lib/dispatch-ledger.js, export it and use it from both hooks. Write packages/core/hooks/beads-lifecycle.js (D12), register it in hooks.manifest.json on SubagentStop with the 5 s timeout of its siblings and a description that states the install command, and run generate-hooks-artifacts.sh so the three settings files and both command hook lists pick it up. Add its row to docs/reference/hooks.md, with a short ensemble.beads section there stating the install command. Split from BEADS-B003 for size: scaffold and lifecycle are separately verifiable. Mirror every file to .claude/, symlink new ones from packages/full/.",
       "phase": 4,
-      "status": "pending",
-      "cycle_position": "implement",
+      "status": "success",
+      "cycle_position": "complete",
       "current_problem": null,
       "retry_count": 0,
-      "files_changed": [],
-      "commit": null,
-      "started_at": null,
-      "completed_at": null
+      "files_changed": [
+        "packages/core/lib/beads.js",
+        "packages/core/hooks/beads-lifecycle.js",
+        "packages/core/hooks/beads-lifecycle.test.js",
+        ".claude/hooks/beads-lifecycle.js",
+        "packages/full/hooks/beads-lifecycle.js",
+        "packages/core/hooks/hooks.manifest.json",
+        "docs/reference/hooks.md",
+        "test/helpers/br-stub.js",
+        "packages/core/hooks/lib/dispatch-ledger.js"
+      ],
+      "commit": "2fdaf6707f2e80ced83702824728c4c4868c82ad",
+      "started_at": "2026-12-03T12:05:02.317Z",
+      "completed_at": "2026-12-03T12:26:04.086Z",
+      "dispatched_at": "2026-12-03T12:04:44.064Z",
+      "last_advanced": "2026-12-03T12:34:18.052Z"
     },
     "BEADS-B005": {
       "description": "Estimates in beads mode only (D18): add the §3.5 section to packages/core/contracts/trd-authoring.md; make packages/core/workflows/create-trd.js append BEADS MODE: on to the author prompt only when args.beads === true; in packages/core/commands/create-trd.md, resolve and pass beads to the Workflow call and reword line 84 and the line-837 checklist item so they govern the execution plan and name the beads-mode task-row exception; in packages/core/commands/plan.md, pass beads to 5b's Workflow(create-trd) and add the conditional rule beside 5a's Master Task List template; add the beads-mode sentence to create-trd.md's Fallback. paragraph; reword packages/full/agents-lib/technical-architect.md lines 162 and 186 the same way. Keep .claude/ copies in step; bring .claude/agents/technical-architect.md in step with scaffold-project.sh --refresh, not cp (D18).",
       "phase": 4,
-      "status": "pending",
-      "cycle_position": "implement",
+      "status": "success",
+      "cycle_position": "complete",
       "current_problem": null,
-      "retry_count": 0,
-      "files_changed": [],
-      "commit": null,
-      "started_at": null,
-      "completed_at": null
+      "retry_count": 1,
+      "files_changed": [
+        "packages/core/commands/plan.md",
+        ".claude/commands/plan.md",
+        "packages/core/commands/create-trd-beads-prose.test.js",
+        "packages/core/contracts/trd-authoring.md",
+        "packages/core/workflows/create-trd.js"
+      ],
+      "commit": "2fdaf6707f2e80ced83702824728c4c4868c82ad",
+      "started_at": "2026-12-03T12:34:48.751Z",
+      "completed_at": "2026-12-03T12:34:58.395Z",
+      "dispatched_at": "2026-12-03T12:34:36.602Z",
+      "last_advanced": "2026-12-03T12:34:18.055Z"
     },
     "BEADS-B006": {
       "description": "Edit packages/core/commands/implement-trd.md per §3.4: new Step 3.1b (scaffold, versionError → STUCK before dispatch, noFeature → one ISSUES line, keep startedAt), the Step 3.5 claim line, Step 4.4's beads-mode save() then settle and FAIL comment over the group's phases, Step 5.1 .beads exclusion, Step 5.2 PASS comment and close, Step 9 epic close, and the readout's ISSUES lines; state that every one of these is skipped when beads.js reports enabled: false. Document beads.json and beads-log.jsonl beside the State File Schema. Keep .claude/commands/implement-trd.md in step.",
@@ -195,11 +215,24 @@
         "reason": "Jest run without --coverage; no coverage figure reported."
       },
       "timestamp": "2026-12-03T12:04:41.741Z"
+    },
+    {
+      "phase": 4,
+      "commit": "2fdaf6707f2e80ced83702824728c4c4868c82ad",
+      "review": {
+        "findings": 0
+      },
+      "coverage": {
+        "unit": null,
+        "integration": null,
+        "reason": "npx jest was run without --coverage, so the runner reported no coverage percentages."
+      },
+      "timestamp": "2026-12-03T12:40:57.944Z"
     }
   ],
   "recovery": {
-    "last_healthy_checkpoint": "644b71c1c3aafcbc645b1c23a60e86701578fc8f",
-    "last_checkpoint_timestamp": "2026-12-03T12:04:41.741Z",
+    "last_healthy_checkpoint": "2fdaf6707f2e80ced83702824728c4c4868c82ad",
+    "last_checkpoint_timestamp": "2026-12-03T12:40:57.944Z",
     "interrupted": false,
     "interrupt_reason": null
   },
