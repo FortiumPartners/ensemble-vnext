@@ -119,7 +119,17 @@
     "source_kind": "intended-change",
     "prd_path": "docs/TRD/persistent-command-run-log.md § Intended Change",
     "derive_dispatched": true,
-    "runs": [],
+    "runs": [
+      {
+        "n": 1,
+        "command": "/implement-trd",
+        "started_at": "2026-12-03T06:50:31.538Z",
+        "scope": "full",
+        "outcome": "satisfied",
+        "finished_at": "2026-12-03T06:55:40.637Z",
+        "open": []
+      }
+    ],
     "target": {
       "environment": "fixtures",
       "source": "trd"
@@ -146,5 +156,10 @@
         "reason": "must not be touched"
       }
     }
+  },
+  "audit": {
+    "return": "passed, close deferred",
+    "runId": "wf_8764b0e3-346",
+    "calls": 1
   }
 }

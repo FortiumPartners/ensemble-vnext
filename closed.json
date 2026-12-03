@@ -1,0 +1,13 @@
+{
+  "feature": "persistent-command-run-log",
+  "trd": "docs/TRD/persistent-command-run-log.md",
+  "closedAt": "2026-12-03T06:56:04Z",
+  "closedBy": "audit",
+  "note": null,
+  "audit": {
+    "verdict": "VERDICT: proceed with these caveats: no source supplied — fidelity and omission unchecked; one requirement has thin proof: no test checks that the repo's own root .gitignore ignores the run log (the behaviour is correct); the Sunstone redaction source could not be compared because it lives in an external repository with no local checkout",
+    "report": ".trd-state/persistent-command-run-log/audit-build-report.md",
+    "auditedCommit": "5514e159ae709311288fe1295fbf73217656d7a1",
+    "anchorCommit": "b07f6be95b4c2f9e640f00d3c18c5edae895bf39"
+  }
+}

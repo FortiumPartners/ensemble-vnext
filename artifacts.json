@@ -5,5 +5,11 @@
     "url": "",
     "updated_at": "2026-12-03T06:50:08.611Z",
     "command": "/audit-build"
+  },
+  "verification-report": {
+    "path": ".trd-state/persistent-command-run-log/verification-report.md",
+    "url": "",
+    "updated_at": "2026-12-03T06:56:15.046Z",
+    "command": "/implement-trd"
   }
 }
