@@ -115,4 +115,7 @@ A test that walks this tree comparing writer output must skip these:
   unchanged, byte for byte) with `reference/lifecycle/js-yaml.LICENSE` beside it: the bundle bundles js-yaml,
   whose MIT licence text is that file. `packages/core/hooks/lifecycle.seam.test.js` pins the bundle by SHA-256.
   The `reference/` directory exists only in this copy, not in `docs/plans/sunstone-metrics/samples/`
+- Vendored references: everything under `reference/evals/` (17 `.js` files: Sunstone `evals/compare.js`,
+  `evals/coverage.js` and the `evals/lib` files they load), at the same commit, unchanged, byte for byte;
+  `test/evals/framework/sunstone-reference.test.js` pins each by SHA-256 and they referee the eval writer
 - By extension: any `.md`, `.diff`, `.txt` (this README, `LICENSE`, `NOTICE`, the traceability report, diffs, text renderings)
