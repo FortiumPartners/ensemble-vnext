@@ -448,7 +448,8 @@ EOF
 # and deleted in 4.1.0, so both were asserting against a hook that does not
 # exist. Deleted 2026-08-21 rather than rewritten: notify.sh being last in the
 # Stop chain is already covered by notify-on-complete.test.sh, which compares
-# the whole chain against hooks.manifest.json.
+# the whole chain (discipline-stop.js, command-log.js, notify.sh) against
+# hooks.manifest.json.
 
 # =============================================================================
 # Performance Tests

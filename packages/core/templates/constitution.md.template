@@ -168,9 +168,10 @@ Tasks marked with `[LIVE]` in the TRD override this default and require live ver
 3. **No implicit knowledge** - Workflows must be explicit in commands
 4. **No blocking hooks** - Hooks never block unless explicitly required
 5. **No auto-commit in SessionEnd** - Stage only, let user/system handle commits. There is
-   one `SessionEnd` hook in this framework (`command-log.js`), and it only writes the command
-   run log: it stages or commits nothing, so nothing writes to git without the user or a
-   command asking — this rule is what keeps that true
+   one `SessionEnd` hook in this framework (`command-log.js`). It writes the command run log
+   and, only when `ensemble.sunstoneMetrics` is `true`, runs the project's trusted lifecycle
+   handlers and removes their two state files; it stages or commits nothing, so nothing
+   writes to git without the user or a command asking — this rule is what keeps that true
 6. **No false async claims** - See `.claude/rules/async-discipline.md`. An agent claiming
    "I'll let you know when done" / "running in the background" / "I'll report back" without
    using `Agent({run_in_background: true})`, `ScheduleWakeup`, `Monitor`, or `/goal` in the
