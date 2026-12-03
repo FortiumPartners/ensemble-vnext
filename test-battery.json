@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "baseline": {
+    "base": "78ae9015b80300f34a018efc56c9ae720046d3e7",
+    "capturedAt": "2026-12-03T10:45:22.956Z",
+    "suites": {
+      "integration": {
+        "command": "bats packages/core/scripts/rebase-engine.test.sh",
+        "durationSeconds": 60,
+        "failures": [
+          "generate --check: a retired entry covers a listed path no render ships",
+          "generate --check: exits 0 on the committed files"
+        ]
+      }
+    }
+  },
+  "runs": {
+    "unit": {
+      "tree": "14d51858751f93461a20e1cf40fca90adffb6b88+ff01a49b7770",
+      "status": "pass",
+      "command": "npx jest packages/core/hooks; pytest packages/router/tests",
+      "durationSeconds": 12,
+      "failures": [],
+      "at": "2026-12-03T10:41:51.640Z"
+    },
+    "integration": {
+      "tree": "14d51858751f93461a20e1cf40fca90adffb6b88+ff01a49b7770",
+      "status": "fail",
+      "command": "bats rebase-engine + notify-on-complete",
+      "durationSeconds": 150,
+      "failures": [
+        "packages/core/scripts/rebase-engine.test.sh: generate --check: a retired entry covers a listed path no render ships",
+        "packages/core/scripts/rebase-engine.test.sh: generate --check: exits 0 on the committed files"
+      ],
+      "at": "2026-12-03T10:41:51.730Z"
+    }
+  }
+}

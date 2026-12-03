@@ -1,0 +1,163 @@
+{
+  "version": "4.0.0",
+  "trd_file": "docs/TRD/command-lifecycle-events-in-sunstone-form.md",
+  "trd_hash": "64ba71d23d24f182245bb345495d5e78b207f9256c13b55e8b693e6be947b6d7",
+  "branch": "feature/60-command-lifecycle-events-in-sunstone-form",
+  "strategy": "tdd",
+  "phase_cursor": 2,
+  "tasks": {
+    "LCE-B001": {
+      "description": "LCE-B001",
+      "phase": 1,
+      "status": "success",
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [
+        "packages/core/hooks/lib/sunstone-lifecycle.js",
+        "packages/core/hooks/sunstone-lifecycle.test.js",
+        ".claude/hooks/lib/sunstone-lifecycle.js"
+      ],
+      "commit": null,
+      "dispatched_at": "2026-12-03T10:05:08.833Z",
+      "started_at": "2026-12-03T10:05:23.842Z",
+      "completed_at": "2026-12-03T10:11:05.544Z",
+      "last_advanced": "2026-12-03T10:11:05.544Z"
+    },
+    "LCE-B003": {
+      "description": "LCE-B003",
+      "phase": 1,
+      "status": "success",
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [
+        "packages/router/hooks/router.py",
+        "packages/router/tests/test_router.py",
+        ".claude/hooks/router.py"
+      ],
+      "commit": null,
+      "dispatched_at": "2026-12-03T10:05:08.833Z",
+      "started_at": "2026-12-03T10:05:24.521Z",
+      "completed_at": "2026-12-03T10:06:18.594Z",
+      "last_advanced": "2026-12-03T10:11:05.545Z"
+    },
+    "LCE-P001": {
+      "description": "LCE-P001",
+      "phase": 1,
+      "status": "success",
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [
+        "packages/core/hooks/hooks.manifest.json",
+        ".gitignore",
+        "packages/core/templates/gitignore-framework.txt",
+        "test/integration/tests/notify-on-complete.test.sh"
+      ],
+      "commit": null,
+      "dispatched_at": "2026-12-03T10:05:08.833Z",
+      "started_at": "2026-12-03T10:05:24.521Z",
+      "completed_at": "2026-12-03T10:25:24.533Z",
+      "last_advanced": "2026-12-03T10:11:05.545Z"
+    },
+    "LCE-B002": {
+      "description": "LCE-B002",
+      "phase": 2,
+      "status": "in_progress",
+      "cycle_position": "implement",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [],
+      "commit": null,
+      "dispatched_at": "2026-12-03T10:45:23.177Z",
+      "started_at": null,
+      "completed_at": null
+    },
+    "LCE-T001": {
+      "description": "LCE-T001",
+      "phase": 3,
+      "status": "pending",
+      "cycle_position": "implement",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [],
+      "commit": null
+    },
+    "LCE-D001": {
+      "description": "LCE-D001",
+      "phase": 3,
+      "status": "pending",
+      "cycle_position": "implement",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [],
+      "commit": null
+    },
+    "LCE-T002": {
+      "description": "LCE-T002",
+      "phase": 4,
+      "status": "pending",
+      "cycle_position": "implement",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [],
+      "commit": null
+    }
+  },
+  "checkpoints": [
+    {
+      "phase": 1,
+      "commit": "5266e0b9cbc83efee3fd5df42aece715d90b40f8",
+      "review": {
+        "findings": 0
+      },
+      "coverage": {
+        "unit": 94.01,
+        "integration": null,
+        "reason": "BATS reports no coverage"
+      },
+      "timestamp": "2026-12-03T10:45:23.176Z"
+    }
+  ],
+  "recovery": {
+    "last_healthy_checkpoint": "5266e0b9cbc83efee3fd5df42aece715d90b40f8",
+    "last_checkpoint_timestamp": "2026-12-03T10:45:23.176Z",
+    "interrupted": false,
+    "interrupt_reason": null
+  },
+  "run_started_at": "2026-12-03T10:04:16.123Z",
+  "functional_verification": {
+    "prd_resolved": true,
+    "source_kind": "prd",
+    "prd_path": ".trd-state/command-lifecycle-events-in-sunstone-form/derive-source.md (owner brief + investigation objectives)",
+    "derive_dispatched": true,
+    "runs": [],
+    "target": {
+      "environment": "local",
+      "source": "trd"
+    },
+    "environments": {
+      "local": {
+        "status": "usable",
+        "reason": "working tree; jest, bats, pytest installed"
+      },
+      "fixtures": {
+        "status": "usable",
+        "reason": "headless claude sessions in scaffolded slots; claude CLI logged in"
+      },
+      "claude-artifacts": {
+        "status": "usable",
+        "reason": "always authorized"
+      },
+      "github-live-test": {
+        "status": "usable",
+        "reason": "gh logged in; not needed by this feature"
+      },
+      "production": {
+        "status": "unusable",
+        "reason": "must not be touched"
+      }
+    }
+  }
+}
