@@ -335,6 +335,22 @@
     "prd_resolved": true,
     "source_kind": "prd",
     "prd_path": "docs/plan/eval-results-in-sunstone-form.investigation.md",
-    "derive_dispatched": true
+    "derive_dispatched": true,
+    "runs": [
+      {
+        "n": 1,
+        "command": "/implement-trd",
+        "started_at": "2026-12-03T11:15:12.085Z",
+        "scope": "full",
+        "outcome": "satisfied",
+        "finished_at": "2026-12-03T11:39:34.640Z",
+        "open": []
+      }
+    ]
+  },
+  "audit": {
+    "return": "passed, close deferred",
+    "runId": "wf_49384cae-62e",
+    "calls": 1
   }
 }
