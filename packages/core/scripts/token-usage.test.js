@@ -1,6 +1,10 @@
 'use strict';
 
-const { aggregate, groupKey, blank, add } = require('./token-usage');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const { spawnSync } = require('child_process');
+const { aggregate, groupKey, blank, add, usdOf, priceRow, loadPrices } = require('./token-usage');
 
 const usage = (o = {}) => ({
   output_tokens: o.out || 0,
@@ -124,5 +128,160 @@ describe('aggregate deduplicates by message.id', () => {
     const since = T('2026-01-01T00:00:00Z');
     const { total } = aggregate([row('a', { usage: usage({ out: 7 }) }), row('a', { usage: usage({ out: 99 }), ts: T('2025-12-01T00:00:00Z') })], 'model', since);
     expect(total.output).toBe(7);
+  });
+});
+
+// ---------------------------------------------------------------------------------------------
+// subagent transcripts, --by agent and the USD estimate
+// ---------------------------------------------------------------------------------------------
+
+const CLI = path.join(__dirname, 'token-usage.js');
+const PRICES = loadPrices();
+
+describe('the price table', () => {
+  test('every row carries its source URL and the date it was read; the file says it is an estimate', () => {
+    expect(Object.keys(PRICES.models).length).toBeGreaterThan(10);
+    for (const [model, row] of Object.entries(PRICES.models)) {
+      expect([model, row.source]).toEqual([model, 'https://platform.claude.com/docs/en/about-claude/pricing']);
+      expect([model, row.as_of]).toEqual([model, '2026-12-03']);
+    }
+    expect(PRICES.note).toMatch(/ESTIMATE/);
+  });
+});
+
+describe('usdOf', () => {
+  const u = (o) => ({ input_tokens: o.in || 0, output_tokens: o.out || 0, cache_creation_input_tokens: o.cw || 0, cache_read_input_tokens: o.cr || 0, ...(o.split ? { cache_creation: o.split } : {}) });
+
+  test('sonnet 5.5: 1M input is 2, 1M output is 10, 1M cache read is 0.10, 1M cache write (all 5-minute) is 2.50', () => {
+    expect(usdOf(PRICES, 'claude-sonnet-5-5', u({ in: 1e6 }))).toBe(2);
+    expect(usdOf(PRICES, 'claude-sonnet-5-5', u({ out: 1e6 }))).toBe(10);
+    expect(usdOf(PRICES, 'claude-sonnet-5-5', u({ cr: 1e6 }))).toBeCloseTo(0.1, 10);
+    expect(usdOf(PRICES, 'claude-sonnet-5-5', u({ cw: 1e6 }))).toBeCloseTo(2.5, 10);
+  });
+
+  test('a cache write with a 5m/1h split is priced by the split', () => {
+    // 100k 5-minute at 5/M = 0.50, 100k 1-hour at 8/M = 0.80 (opus 5.5)
+    expect(usdOf(PRICES, 'claude-opus-5-5', u({ cw: 2e5, split: { ephemeral_5m_input_tokens: 1e5, ephemeral_1h_input_tokens: 1e5 } }))).toBeCloseTo(1.3, 10);
+  });
+
+  test("haiku 5.5's long-context row applies above 100,000 prompt tokens, not at 100,000", () => {
+    // at 100,000: 100000*0.10/1e6 = 0.01; at 100,001 (long context): 100001*0.50/1e6 = 0.0500005
+    expect(usdOf(PRICES, 'claude-haiku-5-5', u({ in: 1e5 }))).toBeCloseTo(0.01, 10);
+    expect(usdOf(PRICES, 'claude-haiku-5-5', u({ in: 100001 }))).toBeCloseTo(0.0500005, 10);
+    // the threshold counts input + cache-create + cache-read together
+    expect(usdOf(PRICES, 'claude-haiku-5-5', u({ in: 40000, cw: 30000, cr: 30001 }))).toBeCloseTo(40000 * 0.5 / 1e6 + 30000 * 0.625 / 1e6 + 30001 * 0.05 / 1e6, 10);
+  });
+
+  test('a model id followed by -YYYYMMDD finds its row; an unknown, synthetic or missing model is null, not 0', () => {
+    expect(priceRow(PRICES, 'claude-haiku-4-5-20251001')).toBe(PRICES.models['claude-haiku-4-5']);
+    expect(usdOf(PRICES, 'claude-haiku-4-5-20251001', u({ in: 1e6 }))).toBe(1);
+    // a bracketed context-window suffix (as written in real subagent transcripts) finds the same row
+    expect(priceRow(PRICES, 'claude-opus-5-5[1m]')).toBe(PRICES.models['claude-opus-5-5']);
+    expect(priceRow(PRICES, 'claude-haiku-4-5-20251001[1m]')).toBe(PRICES.models['claude-haiku-4-5']);
+    expect(usdOf(PRICES, 'claude-made-up-9', u({ in: 1e6 }))).toBeNull();
+    expect(usdOf(PRICES, '<synthetic>', u({ in: 1e6 }))).toBeNull();
+    expect(usdOf(PRICES, undefined, u({ in: 1e6 }))).toBeNull();
+    expect(usdOf(PRICES, 'toString', u({ in: 1e6 }))).toBeNull();
+    expect(usdOf(null, 'claude-sonnet-5-5', u({ in: 1e6 }))).toBeNull();
+  });
+});
+
+describe('aggregate with prices', () => {
+  const row = (id, model, o) => ({ id, model, dir: 'd', ts: T('2026-01-02T00:00:00Z'), usage: usage(o), agentType: 'x' });
+  test('USD and unpriced live beside the token classes, which keep their shape; an unpriced row adds 0 USD', () => {
+    const { total, extra, totalExtra } = aggregate(
+      [row('a', 'claude-sonnet-5-5', { in: 1e6 }), row('b', 'claude-made-up-9', { in: 5e6 })], 'model', undefined, PRICES);
+    expect(total).toEqual({ output: 0, input: 6e6, cacheCreate: 0, cacheRead: 0, msgs: 2 });
+    expect(totalExtra).toEqual({ usd: 2, unpriced: 1, durationMs: 0 });
+    expect(extra['claude-made-up-9']).toEqual({ usd: 0, unpriced: 1, durationMs: 0 });
+  });
+  test('by agent groups on agentType, `unknown` when empty', () => {
+    expect(groupKey('agent', { agentType: 'verify-app' })).toBe('verify-app');
+    expect(groupKey('agent', {})).toBe('unknown');
+  });
+});
+
+describe('the CLI over a temp projects tree', () => {
+  let root;
+  const line = (ts, extra) => JSON.stringify({ type: 'assistant', timestamp: ts, ...extra });
+  const msg = (id, model, ts, o) => line(ts, { message: { id, model, usage: { input_tokens: o.in || 0, output_tokens: o.out || 0, cache_creation_input_tokens: o.cw || 0, cache_read_input_tokens: o.cr || 0, ...(o.split ? { cache_creation: o.split } : {}) } } });
+  const user = (ts) => JSON.stringify({ type: 'user', timestamp: ts, message: { role: 'user', content: 'x' } });
+  const put = (rel, lines) => { const f = path.join(root, rel); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, lines.join('\n') + '\n'); };
+  const run = (...args) => {
+    const r = spawnSync(process.execPath, [CLI, '--root', root, '--days', '36500', ...args], { encoding: 'utf8' });
+    expect(r.status).toBe(0);
+    return r.stdout;
+  };
+
+  beforeAll(() => {
+    root = fs.mkdtempSync(path.join(os.tmpdir(), 'tu-'));
+    const P = '-Users-x-proj';
+    // main session, 09:00:00 to 09:30:00 (1,800,000 ms): sonnet 5.5, in 1M, out 100k, cache write 400k (5-minute), cache read 2M = 4.20
+    put(`${P}/sess1.jsonl`, [user('2026-12-03T09:00:00.000Z'), msg('msg_main', 'claude-sonnet-5-5', '2026-12-03T09:30:00.000Z', { in: 1e6, out: 1e5, cw: 4e5, cr: 2e6 })]);
+    // backend-implementer, 10:00:00 to 10:05:30 (330,000 ms): one opus 5.5 message written as two lines
+    // (the second, complete one wins): in 500k = 2.00, out 50k = 1.00, cache write 100k 5m = 0.50 + 100k 1h = 0.80 -> 4.30
+    put(`${P}/sess1/subagents/agent-a1.jsonl`, [
+      user('2026-12-03T10:00:00.000Z'),
+      msg('msg_a1', 'claude-opus-5-5', '2026-12-03T10:05:00.000Z', { in: 1, out: 1 }),
+      msg('msg_a1', 'claude-opus-5-5', '2026-12-03T10:05:30.000Z', { in: 5e5, out: 5e4, cw: 2e5, split: { ephemeral_5m_input_tokens: 1e5, ephemeral_1h_input_tokens: 1e5 } }),
+    ]);
+    fs.writeFileSync(path.join(root, P, 'sess1/subagents/agent-a1.meta.json'), JSON.stringify({ agentType: 'backend-implementer' }));
+    // workflow agent with no meta file, 10:10:00 to 10:10:10 (10,000 ms): haiku 5.5 long context
+    // in 120k at 0.50 = 0.06, out 1M at 2.50 = 2.50 -> 2.56; and one message from a model with no price row
+    put(`${P}/sess1/subagents/workflows/wf1/agent-a2.jsonl`, [
+      user('2026-12-03T10:10:00.000Z'),
+      msg('msg_a2', 'claude-haiku-5-5', '2026-12-03T10:10:05.000Z', { in: 120000, out: 1e6 }),
+      msg('msg_a2u', 'claude-made-up-9', '2026-12-03T10:10:10.000Z', { out: 1000 }),
+    ]);
+  });
+
+  test('totals count the main session, a subagent and a workflow subagent, each message once', () => {
+    const out = JSON.parse(run('--by', 'project', '--json'));
+    // output 100,000 + 50,000 + 1,000,000 + 1,000; input 1M + 500k + 120k; cache write 400k + 200k; cache read 2M; 4 messages
+    expect(out.total).toMatchObject({ output: 1151000, input: 1620000, cacheCreate: 600000, cacheRead: 2000000, msgs: 4 });
+    // the subagent rows group under their project
+    expect(Object.keys(out.groups)).toEqual(['proj']);
+    expect(out.groups.proj.msgs).toBe(4);
+  });
+
+  test('--by agent has main, the meta file agent type and unknown, each with agent time', () => {
+    const out = JSON.parse(run('--by', 'agent', '--json'));
+    expect(Object.keys(out.groups).sort()).toEqual(['backend-implementer', 'main', 'unknown']);
+    expect(out.groups.main).toMatchObject({ msgs: 1, output: 1e5, usdEstimate: 4.2, durationMs: 1800000 });
+    expect(out.groups['backend-implementer']).toMatchObject({ msgs: 1, output: 5e4, usdEstimate: 4.3, durationMs: 330000 });
+    expect(out.groups.unknown).toMatchObject({ msgs: 2, output: 1001000, usdEstimate: 2.56, unpriced: 1, durationMs: 10000 });
+  });
+
+  test('USD sits only under keys containing Estimate, beside the price table source and date; unpriced is counted', () => {
+    const out = JSON.parse(run('--by', 'agent', '--json'));
+    expect(out.priceTable).toMatchObject({ source: 'https://platform.claude.com/docs/en/about-claude/pricing', as_of: '2026-12-03' });
+    expect(out.total.usdEstimate).toBe(11.06);
+    expect(out.total.unpriced).toBe(1);
+    const walk = (o, key) => {
+      if (typeof o === 'number' && /usd/i.test(key)) expect(key).toMatch(/Estimate/);
+      else if (o && typeof o === 'object') for (const [k, v] of Object.entries(o)) walk(v, k);
+    };
+    walk(out, '');
+  });
+
+  test('the text output shows the same USD value on a line containing estimate, and every USD or $ line says estimate', () => {
+    const text = run('--by', 'agent');
+    const lines = text.split('\n');
+    expect(lines.some((l) => l.startsWith('main') && l.includes('$4.20') && l.includes('estimate'))).toBe(true);
+    expect(lines.some((l) => l.startsWith('backend-implementer') && l.includes('$4.30') && l.includes('estimate'))).toBe(true);
+    for (const l of lines.filter((x) => /\$|USD/.test(x))) expect(l).toMatch(/estimate/);
+    expect(text).not.toMatch(/NO PRICING|No dollar figures/);
+    expect(text).toMatch(/1 message\(s\) have no price row/);
+  });
+
+  test('--by model and --by day keep their columns and add the estimate', () => {
+    for (const by of ['model', 'day']) {
+      const text = run('--by', by);
+      expect(text).toMatch(/GROUP\s+OUTPUT\s+INPUT\s+CACHE-WR\s+CACHE-RD\s+MSGS\s+USD \(estimate\)/);
+    }
+    const byModel = JSON.parse(run('--by', 'model', '--json'));
+    expect(byModel.groups['claude-sonnet-5-5'].usdEstimate).toBe(4.2);
+    expect(byModel.groups['claude-made-up-9'].usdEstimate).toBe(0);
+    expect(byModel.groups['claude-made-up-9'].unpriced).toBe(1);
   });
 });

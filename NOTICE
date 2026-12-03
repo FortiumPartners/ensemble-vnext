@@ -14,6 +14,7 @@ under the same licence and copyright as above:
   packages/core/hooks/lib/sunstone-lifecycle.js
   packages/core/hooks/lib/command-log.js
   packages/core/hooks/usage-telemetry.js
+  packages/core/lib/agent-stats.js
   packages/core/lib/run-trace-writer.js
   packages/core/lib/sunstone-mode.js
   packages/core/scripts/pr-metrics.js
@@ -25,6 +26,12 @@ packages/core/lib/run-trace-writer.js reproduces the span trace file form (span_
 span_end lines, run-id charset) of packages/development/lib/run-trace.js, and
 packages/core/hooks/lib/command-log.js starts it when a command run closes; spans are built
 after the fact from measured records rather than opened and closed live.
+
+packages/core/lib/agent-stats.js reproduces the agent figures form (figure names and order, the
+short-name patterns, the one-line reason rules) of packages/development/lib/pr-review-run-support.js
+(lines 647-716, parseAgentStats); the figures are measured from the subagent's own transcript, and
+run-trace-writer.js stamps them on each agent span end. The unmodified Sunstone parser and the seven
+files it requires are kept under test/fixtures/sunstone/reference/development/ and pinned by SHA-256.
 
 Also ported: the scaffold-plan form (title prefixes, title clamp, References block, task
 description layout, TRD title and summary readers) in packages/core/lib/beads-plan.js, from
