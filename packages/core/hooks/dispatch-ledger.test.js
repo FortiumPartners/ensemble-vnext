@@ -313,8 +313,9 @@ describe('hook main()', () => {
     expect(lib.readRows(projectRoot)).toEqual([]);
   });
 
-  test('does not throw on an empty payload', () => {
-    expect(() => hook.main({})).not.toThrow();
+  test('does not throw on an empty payload, and writes no row', () => {
+    expect(hook.main({})).toBeNull();
+    expect(lib.readRows(projectRoot)).toEqual([]);
   });
 });
 
@@ -352,5 +353,163 @@ describe('reportOpen', () => {
     hook.main(withRoot(START_ALPHA, projectRoot));
     const out = hook.reportOpen(['--session', 'some-other-session', '--json'], projectRoot);
     expect(JSON.parse(out)).toEqual([]);
+  });
+});
+
+// --- label from the sibling .meta.json ---------------------------------------
+
+describe('label from .meta.json', () => {
+  function stopWithMeta(metaContent, id = 'am1') {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ensemble-meta-'));
+    const transcript = path.join(dir, `agent-${id}.jsonl`);
+    fs.writeFileSync(transcript, '');
+    if (metaContent !== null) {
+      fs.writeFileSync(path.join(dir, `agent-${id}.meta.json`), metaContent);
+    }
+    hook.main(withRoot({ ...STOP_ALPHA, agent_id: id, agent_transcript_path: transcript }, projectRoot));
+    fs.rmSync(dir, { recursive: true, force: true });
+    return lib.readRows(projectRoot).find((r) => r.agent_id === id);
+  }
+
+  test('records the meta description as label', () => {
+    const row = stopWithMeta(JSON.stringify({ agentType: 'backend-implementer', description: 'task:FIX-001' }));
+    expect(row.label).toBe('task:FIX-001');
+  });
+
+  test('a payload label wins over the meta file', () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ensemble-meta-'));
+    const t = path.join(dir, 'a.jsonl');
+    fs.writeFileSync(path.join(dir, 'a.meta.json'), JSON.stringify({ description: 'task:X' }));
+    hook.main(withRoot({ ...STOP_ALPHA, agent_id: 'pl1', agent_transcript_path: t, label: 'gate:y' }, projectRoot));
+    fs.rmSync(dir, { recursive: true, force: true });
+    expect(lib.readRows(projectRoot).find((r) => r.agent_id === 'pl1').label).toBe('gate:y');
+  });
+
+  test('missing meta file: row written without label', () => {
+    const row = stopWithMeta(null, 'am2');
+    expect(row).toBeDefined();
+    expect(row).not.toHaveProperty('label');
+  });
+
+  test('malformed meta file: row written without label', () => {
+    const row = stopWithMeta('{not json', 'am3');
+    expect(row).toBeDefined();
+    expect(row).not.toHaveProperty('label');
+  });
+
+  test('oversized meta file is ignored', () => {
+    const row = stopWithMeta(JSON.stringify({ description: 'task:BIG', pad: 'x'.repeat(100000) }), 'am4');
+    expect(row).toBeDefined();
+    expect(row).not.toHaveProperty('label');
+  });
+
+  test('non-.jsonl transcript path is not read', () => {
+    hook.main(withRoot({ ...STOP_ALPHA, agent_id: 'am5', agent_transcript_path: '/nonexistent/x.txt' }, projectRoot));
+    expect(lib.readRows(projectRoot).find((r) => r.agent_id === 'am5')).not.toHaveProperty('label');
+  });
+
+  test('label survives the last-resort trim', () => {
+    const fields = { agent_id: 'big1', agent_type: 't', session_id: 's', label: 'task:KEEP', prompt_id: 'p'.repeat(3000) };
+    expect(lib.appendEvent(projectRoot, 'stop', fields)).toBe(true);
+    const row = lib.readRows(projectRoot).find((r) => r.agent_id === 'big1');
+    expect(row.truncated).toBe(true);
+    expect(row.label).toBe('task:KEEP');
+  });
+});
+
+// --- taskTimes ---------------------------------------------------------------
+
+describe('taskTimes', () => {
+  const NULLS = { started_at: null, completed_at: null };
+  function row(ev, id, ts, label) {
+    lib.appendEvent(projectRoot, ev, { agent_id: id, session_id: 's', ...(label ? { label } : {}) }, ts);
+  }
+
+  test('returns the start and stop ts of the labelled agent', () => {
+    row('start', 'a', '2026-01-01T00:00:00.000Z');
+    row('stop', 'a', '2026-01-01T00:05:00.000Z', 'task:T1');
+    expect(lib.taskTimes(projectRoot, 'T1')).toEqual({
+      started_at: '2026-01-01T00:00:00.000Z',
+      completed_at: '2026-01-01T00:05:00.000Z',
+    });
+  });
+
+  test('ignores rows before since', () => {
+    row('start', 'a', '2026-01-01T00:00:00.000Z');
+    row('stop', 'a', '2026-01-01T00:05:00.000Z', 'task:T1');
+    expect(lib.taskTimes(projectRoot, 'T1', { since: '2026-01-01T01:00:00.000Z' })).toEqual(NULLS);
+  });
+
+  test('picks the latest stop when two exist', () => {
+    row('start', 'a', '2026-01-01T00:00:00.000Z');
+    row('stop', 'a', '2026-01-01T00:05:00.000Z', 'task:T1');
+    row('start', 'b', '2026-01-01T02:00:00.000Z');
+    row('stop', 'b', '2026-01-01T02:09:00.000Z', 'task:T1');
+    expect(lib.taskTimes(projectRoot, 'T1')).toEqual({
+      started_at: '2026-01-01T02:00:00.000Z',
+      completed_at: '2026-01-01T02:09:00.000Z',
+    });
+  });
+
+  test('started_at is null when no start row matches', () => {
+    row('stop', 'a', '2026-01-01T00:05:00.000Z', 'task:T1');
+    expect(lib.taskTimes(projectRoot, 'T1')).toEqual({ started_at: null, completed_at: '2026-01-01T00:05:00.000Z' });
+  });
+
+  test('finds rows in the rotated .1 file', () => {
+    row('start', 'a', '2026-01-01T00:00:00.000Z');
+    row('stop', 'a', '2026-01-01T00:05:00.000Z', 'task:T1');
+    const f = lib.ledgerPath(projectRoot);
+    fs.renameSync(f, f + '.1');
+    row('start', 'z', '2026-01-02T00:00:00.000Z');
+    expect(lib.taskTimes(projectRoot, 'T1')).toEqual({
+      started_at: '2026-01-01T00:00:00.000Z',
+      completed_at: '2026-01-01T00:05:00.000Z',
+    });
+  });
+
+  test('unknown task returns nulls', () => {
+    row('stop', 'a', '2026-01-01T00:05:00.000Z', 'task:T1');
+    expect(lib.taskTimes(projectRoot, 'NOPE')).toEqual(NULLS);
+  });
+
+  test('read error returns nulls', () => {
+    expect(lib.taskTimes(null, 'T1')).toEqual(NULLS);
+  });
+
+  test('missing task id returns nulls even when a labelled row exists', () => {
+    row('stop', 'a', '2026-01-01T00:05:00.000Z', 'task:T1');
+    // Rows whose labels a missing id would build, so only the !taskId guard yields nulls.
+    row('stop', 'b', '2026-01-01T00:06:00.000Z', 'task:');
+    row('stop', 'c', '2026-01-01T00:07:00.000Z', 'task:undefined');
+    expect(lib.taskTimes(projectRoot, '')).toEqual(NULLS);
+    expect(lib.taskTimes(projectRoot, undefined)).toEqual(NULLS);
+  });
+
+  test('no ledger file at all returns nulls', () => {
+    expect(lib.taskTimes(projectRoot, 'T1')).toEqual(NULLS);
+  });
+
+  test('a start before since is ignored: started_at null, completed_at kept', () => {
+    row('start', 'a', '2026-01-01T00:00:00.000Z');
+    row('stop', 'a', '2026-01-01T02:00:00.000Z', 'task:T1');
+    expect(lib.taskTimes(projectRoot, 'T1', { since: '2026-01-01T01:00:00.000Z' })).toEqual({
+      started_at: null,
+      completed_at: '2026-01-01T02:00:00.000Z',
+    });
+  });
+
+  test('a row with a non-string ts is skipped', () => {
+    const f = lib.ledgerPath(projectRoot);
+    fs.mkdirSync(path.dirname(f), { recursive: true });
+    fs.writeFileSync(f, JSON.stringify({ ts: 5, event: 'stop', agent_id: 'a', label: 'task:T1' }) + '\n');
+    expect(lib.taskTimes(projectRoot, 'T1')).toEqual(NULLS);
+  });
+
+  test('openAgents still reads only the current file', () => {
+    row('start', 'old', '2026-01-01T00:00:00.000Z');
+    const f = lib.ledgerPath(projectRoot);
+    fs.renameSync(f, f + '.1');
+    expect(lib.openAgents(projectRoot)).toEqual([]);
   });
 });

@@ -11,7 +11,9 @@ const { reconcile,
   save,
   advance,
   recordResult,
+  markDispatched,
   checkpoint,
+  normalizeCoverage,
 } = require('./implement-state');
 
 const FIXTURE_PATH = path.join(__dirname, '__fixtures__/implement-trd-rework/implement.json');
@@ -400,6 +402,58 @@ describe('checkpoint()', () => {
   });
 });
 
+describe('checkpoint() coverage', () => {
+  const cov = (c) => {
+    const state = {};
+    checkpoint(state, 1, c === undefined ? {} : { coverage: c });
+    return state.checkpoints[0].coverage;
+  };
+
+  it('stores reported numbers as given', () => {
+    expect(cov({ unit: 87.5, integration: 62, reason: null })).toEqual({ unit: 87.5, integration: 62, reason: null });
+  });
+  it('keeps the reason given with null values', () => {
+    expect(cov({ unit: null, integration: null, reason: 'no coverage tool' })).toEqual({
+      unit: null, integration: null, reason: 'no coverage tool',
+    });
+  });
+  it('records nulls and the default reason when coverage is absent', () => {
+    expect(cov(undefined)).toEqual({ unit: null, integration: null, reason: 'no coverage reported' });
+  });
+  it('treats an empty reason as missing', () => {
+    expect(cov({ unit: null, integration: 40, reason: '' })).toEqual({
+      unit: null, integration: 40, reason: 'no coverage reported',
+    });
+  });
+  it('keeps 0 and nulls out-of-range or non-numeric values with a reason', () => {
+    expect(cov({ unit: 0, integration: 0 })).toEqual({ unit: 0, integration: 0, reason: null });
+    for (const bad of [-1, 101, '87%', NaN, Infinity]) {
+      const c = cov({ unit: bad, integration: 50 });
+      expect(c.unit).toBeNull();
+      expect(c.reason).toBeTruthy();
+    }
+  });
+  it('treats a whitespace-only reason as missing', () => {
+    expect(cov({ unit: null, integration: null, reason: '   ' }).reason).toBe('no coverage reported');
+  });
+  it('keeps a given reason when both values are numbers', () => {
+    expect(normalizeCoverage({ unit: 1, integration: 2, reason: 'note' }).reason).toBe('note');
+  });
+  it('does not throw on malformed coverage', () => {
+    expect(() => cov('oops')).not.toThrow();
+    expect(cov(null).unit).toBeNull();
+  });
+  it('leaves old checkpoints untouched and loads pre-change state', () => {
+    const file = path.join(__dirname, '__fixtures__', 'implement-trd-rework', 'implement.json');
+    const state = load(file);
+    const before = JSON.stringify(state.checkpoints || []);
+    checkpoint(state, 9, { commit: 'x', coverage: { unit: 70, integration: 55 } });
+    const cps = state.checkpoints;
+    expect(JSON.stringify(cps.slice(0, -1))).toBe(before);
+    expect(cps[cps.length - 1].coverage).toEqual({ unit: 70, integration: 55, reason: null });
+  });
+});
+
 describe('end-to-end: load -> advance -> recordResult -> save round trip', () => {
   it('persists a full implement -> checks -> success cycle atomically', () => {
     const filePath = path.join(tmpDir, 'implement.json');
@@ -684,5 +738,181 @@ describe('load(): falls back to the records ref', () => {
     } finally {
       fs.rmSync(outside, { recursive: true, force: true });
     }
+  });
+});
+
+describe('markDispatched + ledger-measured times', () => {
+  const ledgerFile = () => path.join(tmpDir, '.trd-state', '_dispatch.jsonl');
+  const writeRows = (rows) => {
+    fs.mkdirSync(path.join(tmpDir, '.trd-state'), { recursive: true });
+    fs.writeFileSync(ledgerFile(), rows.map((r) => JSON.stringify(r)).join('\n') + '\n');
+  };
+  const mk = (ids) => ({ tasks: Object.fromEntries(ids.map((i) => [i, { status: 'pending' }])) });
+  const ok = { status: 'success' };
+
+  it('gives two dispatched tasks their own distinct stamps', () => {
+    const state = mk(['A', 'B']);
+    markDispatched(state, ['A', 'B']);
+    const since = state.tasks.A.dispatched_at;
+    const t = (n) => new Date(Date.parse(since) + n * 1000).toISOString();
+    writeRows([
+      { ts: t(1), event: 'start', agent_id: 'a1', label: 'task:A' },
+      { ts: t(5), event: 'stop', agent_id: 'a1', label: 'task:A' },
+      { ts: t(2), event: 'start', agent_id: 'b1', label: 'task:B' },
+      { ts: t(9), event: 'stop', agent_id: 'b1', label: 'task:B' },
+    ]);
+    recordResult(state, 'A', ok, { projectRoot: tmpDir });
+    recordResult(state, 'B', ok, { projectRoot: tmpDir });
+    expect(state.tasks.A.started_at).toBe(t(1));
+    expect(state.tasks.A.completed_at).toBe(t(5));
+    expect(state.tasks.B.started_at).toBe(t(2));
+    expect(state.tasks.B.completed_at).toBe(t(9));
+    expect(state.tasks.A.started_at < state.tasks.A.completed_at).toBe(true);
+  });
+
+  it('yields nulls for a dispatched task with no ledger row', () => {
+    const state = mk(['A']);
+    markDispatched(state, 'A');
+    recordResult(state, 'A', ok, { projectRoot: tmpDir });
+    expect(state.tasks.A.status).toBe('success');
+    expect(state.tasks.A.started_at).toBeNull();
+    expect(state.tasks.A.completed_at).toBeNull();
+  });
+
+  it('ignores a stop row older than dispatched_at', () => {
+    const state = mk(['A']);
+    markDispatched(state, 'A');
+    const old = new Date(Date.parse(state.tasks.A.dispatched_at) - 60000).toISOString();
+    writeRows([
+      { ts: old, event: 'start', agent_id: 'a0', label: 'task:A' },
+      { ts: old, event: 'stop', agent_id: 'a0', label: 'task:A' },
+    ]);
+    recordResult(state, 'A', ok, { projectRoot: tmpDir });
+    expect(state.tasks.A.started_at).toBeNull();
+    expect(state.tasks.A.completed_at).toBeNull();
+  });
+
+  it('records started_at only on a failed result', () => {
+    const state = mk(['A']);
+    markDispatched(state, 'A');
+    const since = state.tasks.A.dispatched_at;
+    const ts = new Date(Date.parse(since) + 1000).toISOString();
+    writeRows([
+      { ts, event: 'start', agent_id: 'a1', label: 'task:A' },
+      { ts, event: 'stop', agent_id: 'a1', label: 'task:A' },
+    ]);
+    recordResult(state, 'A', { status: 'failed', error: 'x' }, { projectRoot: tmpDir });
+    expect(state.tasks.A.started_at).toBe(ts);
+    expect(state.tasks.A.completed_at).toBeNull();
+  });
+
+  it('markDispatched nulls a prior started_at and completed_at', () => {
+    const state = mk(['A']);
+    state.tasks.A.started_at = 'old';
+    state.tasks.A.completed_at = 'old';
+    markDispatched(state, ['A']);
+    expect(state.tasks.A).toMatchObject({
+      status: 'in_progress', cycle_position: 'implement', started_at: null, completed_at: null,
+    });
+    expect(typeof state.tasks.A.dispatched_at).toBe('string');
+  });
+
+  it('keeps a hand-set started_at and stamps completed_at = now without dispatched_at', () => {
+    const state = mk(['A']);
+    state.tasks.A.started_at = '2026-01-01T00:00:00.000Z';
+    recordResult(state, 'A', ok, { projectRoot: tmpDir });
+    expect(state.tasks.A.started_at).toBe('2026-01-01T00:00:00.000Z');
+    expect(Date.now() - Date.parse(state.tasks.A.completed_at)).toBeLessThan(5000);
+  });
+
+  it('loads the pre-change fixture and records a success without any ledger lookup', () => {
+    const state = load(FIXTURE_PATH);
+    const id = Object.keys(state.tasks)[0];
+    expect(state.tasks[id].dispatched_at).toBeUndefined();
+    state.tasks[id].status = 'in_progress';
+    state.tasks[id].started_at = '2026-01-01T00:00:00.000Z';
+    const before = Date.now();
+    const taskTimes = jest.fn(() => ({ started_at: 'LEDGER', completed_at: 'LEDGER' }));
+    // recordResult requires the ledger lazily, so the call must run inside isolateModules
+    // while the mock is registered; called after it, a lookup would hit the real module
+    // and the not-called assertion below would pass vacuously.
+    jest.isolateModules(() => {
+      jest.doMock('../hooks/lib/dispatch-ledger', () => ({ taskTimes }));
+      require('./implement-state').recordResult(state, id, { status: 'success' }, { projectRoot: tmpDir });
+    });
+    jest.dontMock('../hooks/lib/dispatch-ledger');
+    expect(taskTimes).not.toHaveBeenCalled();
+    expect(state.tasks[id].status).toBe('success');
+    expect(state.tasks[id].started_at).toBe('2026-01-01T00:00:00.000Z');
+    const c = state.tasks[id].completed_at;
+    expect(new Date(c).toISOString()).toBe(c);
+    expect(Date.parse(c)).toBeGreaterThanOrEqual(before);
+    expect(Date.parse(c)).toBeLessThanOrEqual(Date.now());
+  });
+
+  it('records a failed result on the pre-change fixture: retry_count up, times untouched', () => {
+    const state = load(FIXTURE_PATH);
+    const id = Object.keys(state.tasks)[0];
+    const prev = state.tasks[id].retry_count || 0;
+    const { started_at, completed_at } = state.tasks[id];
+    recordResult(state, id, { status: 'failed', error: 'x' }, { projectRoot: tmpDir });
+    expect(state.tasks[id].status).toBe('failed');
+    expect(state.tasks[id].retry_count).toBe(prev + 1);
+    expect(state.tasks[id].current_problem).toBeTruthy();
+    expect(state.tasks[id].started_at).toBe(started_at);
+    expect(state.tasks[id].completed_at).toBe(completed_at);
+  });
+});
+
+describe('ledgerTimes degrade-to-nulls guard', () => {
+  const LEDGER = '../hooks/lib/dispatch-ledger';
+  afterEach(() => {
+    jest.dontMock(LEDGER);
+    jest.resetModules();
+  });
+
+  function runWith(mockFactory) {
+    let out;
+    jest.isolateModules(() => {
+      if (mockFactory) jest.doMock(LEDGER, mockFactory, { virtual: false });
+      const { markDispatched: md, recordResult: rr } = require('./implement-state');
+      const state = { tasks: { A: { status: 'pending' } } };
+      md(state, 'A');
+      expect(() => rr(state, 'A', { status: 'success' }, { projectRoot: tmpDir })).not.toThrow();
+      out = state.tasks.A;
+    });
+    return out;
+  }
+
+  function expectNulls(t) {
+    expect(t.status).toBe('success');
+    expect(t.started_at).toBeNull();
+    expect(t.completed_at).toBeNull();
+  }
+
+  it('(a) ledger module fails to load', () => {
+    expectNulls(runWith(() => { throw new Error('Cannot find module'); }));
+  });
+
+  it('(b) taskTimes is not a function', () => {
+    expectNulls(runWith(() => ({ taskTimes: 'nope' })));
+  });
+
+  it('(b2) ledger module exports nothing usable', () => {
+    expectNulls(runWith(() => null));
+  });
+
+  it('(c) taskTimes throws', () => {
+    const taskTimes = jest.fn(() => { throw new Error('boom'); });
+    expectNulls(runWith(() => ({ taskTimes })));
+    expect(taskTimes).toHaveBeenCalledTimes(1);
+  });
+
+  it('passes the task id and dispatched_at to taskTimes and uses its values', () => {
+    const taskTimes = jest.fn(() => ({ started_at: 'S', completed_at: 'C' }));
+    const t = runWith(() => ({ taskTimes }));
+    expect(taskTimes).toHaveBeenCalledWith(tmpDir, 'A', { since: t.dispatched_at });
+    expect(t.started_at).toBe('S');
+    expect(t.completed_at).toBe('C');
   });
 });
