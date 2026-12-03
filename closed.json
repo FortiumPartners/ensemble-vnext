@@ -1,0 +1,13 @@
+{
+  "feature": "span-traces-in-sunstone-form",
+  "trd": "docs/TRD/span-traces-in-sunstone-form.md",
+  "closedAt": "2026-12-03T10:18:50Z",
+  "closedBy": "audit",
+  "note": null,
+  "audit": {
+    "verdict": "VERDICT: proceed with these caveats: no source supplied — fidelity and omission unchecked (the TRD has no PRD, so only TRD-to-code traceability was checked); no live /implement-trd session has been traced end to end (the fixture run stands in for one, per the TRD's Could Not Verify)",
+    "report": ".trd-state/span-traces-in-sunstone-form/audit-build-report.md",
+    "auditedCommit": "6afc73268b9395819f501279413fb493d91a943e",
+    "anchorCommit": "97411ce1518f8a694e119c5b687dd301b015cb8e"
+  }
+}

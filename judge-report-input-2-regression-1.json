@@ -1,0 +1,525 @@
+{
+  "feature": "span-traces-in-sunstone-form",
+  "prd": "docs/TRD/span-traces-in-sunstone-form.md § Intended Change",
+  "definitionPath": ".trd-state/span-traces-in-sunstone-form/success-definition.md",
+  "outcome": "exit-satisfied",
+  "reason": "no gaps remain — every criterion is met, not verifiable here, or settled as an evidence gap",
+  "criteria": [
+    {
+      "id": "FS-1",
+      "statement": "With `ensemble.sunstoneMetrics` literally `true` in `<root>/.claude/settings.json`, a framework command run closed through `endRun` (called from `notify-complete.sh`) leaves one file `<root>/.ensemble/state/toolchain/trace-<runId>.jsonl`, where `<runId>` is the run id the run log recorded for that run",
+      "cites": "§Intended Change lines 11-18",
+      "status": "met",
+      "artifact": ".trd-state/span-traces-in-sunstone-form/evidence/regression-1/fs1-fs2-fs5-live.txt",
+      "reason": "A /plan run closed through endRun with the setting on left exactly one file in the toolchain dir, trace-49729fb8-7c84-44a5-8497-a809badc8991.jsonl, whose id equals the run id on the run log end line; the real-hook pairing (fs1-fs8-pairing.txt) shows the same for a complete and a stuck run (name matches run id: true).",
+      "cause": null,
+      "provenAt": 2,
+      "attempts": 2,
+      "blocker": null,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null,
+      "regression": 1
+    },
+    {
+      "id": "FS-2",
+      "statement": "With the setting on, a run closed by `cancelOpenRun` on SessionEnd leaves one trace file named for that run's id, and the writer is handed the SessionEnd payload's `transcript_path` (so the trace's human-wait spans come from that session file)",
+      "cites": "§Intended Change lines 11-17",
+      "status": "met",
+      "artifact": ".trd-state/span-traces-in-sunstone-form/evidence/regression-1/fs1-fs2-fs5-live.txt",
+      "reason": "A SessionEnd cancel of an open /implement-trd run left one trace-b8274acf-....jsonl named for the logged run id, and its human-wait.ask-user-question span carries tool_use_id toolu_SE1, which comes from the transcript passed as transcript_path.",
+      "cause": null,
+      "provenAt": 2,
+      "attempts": 2,
+      "blocker": null,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null,
+      "regression": 1
+    },
+    {
+      "id": "FS-3",
+      "statement": "With the setting on, when `startRun` cancels a still-open run because a next command started, the cancelled run gets its trace, and the writer is started only after the new run's `start` line and open-run pointer are written",
+      "cites": "§Intended Change lines 11-18 (\"In `startRun` this happens only after the new run's `start` line and pointer are written\")",
+      "status": "met",
+      "artifact": ".trd-state/span-traces-in-sunstone-form/evidence/regression-1/fs3-fs4-spawn-order.txt",
+      "reason": "When /amend started while /plan was open, the writer was spawned once for the cancelled /plan run (outcome cancelled); at the moment of spawn the run log already held start:amend and the open-run pointer existed.",
+      "cause": null,
+      "provenAt": 2,
+      "attempts": 2,
+      "blocker": null,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null,
+      "regression": 1
+    },
+    {
+      "id": "FS-4",
+      "statement": "The run log never waits on the trace writer: it is started as a detached background process (`detached: true`, `stdio: 'ignore'`, `unref()`)",
+      "cites": "§Intended Change lines 13-15",
+      "status": "met",
+      "artifact": ".trd-state/span-traces-in-sunstone-form/evidence/regression-1/fs3-fs4-spawn-order.txt",
+      "reason": "The recorded spawn call carries options detached: true and stdio: ignore, and unref() was called on the child.",
+      "cause": null,
+      "provenAt": 2,
+      "attempts": 2,
+      "blocker": null,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null,
+      "regression": 1
+    },
+    {
+      "id": "FS-5",
+      "statement": "On first use the writer creates `<root>/.ensemble/state/.gitignore` with content `*` followed by a newline, as Sunstone's `ensureStateDir` does",
+      "cites": "§Intended Change lines 18-20",
+      "status": "met",
+      "artifact": ".trd-state/span-traces-in-sunstone-form/evidence/regression-1/fs1-fs2-fs5-live.txt",
+      "reason": "od -c of <root>/.ensemble/state/.gitignore after the first trace shows exactly two bytes, \"*\" and a newline.",
+      "cause": null,
+      "provenAt": 2,
+      "attempts": 2,
+      "blocker": null,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null,
+      "regression": 1
+    },
+    {
+      "id": "FS-6",
+      "statement": "A trace written from a fixture `/implement-trd` run (root, two phases, tasks including a retried and a failed attempt, a gate, an unrelated subagent, an answered and an unanswered `AskUserQuestion`) has the same line form as Sunstone's `trace-run-sample-1.jsonl`: it passes `expectSameForm` against that sample with each line's `attrs` emptied on both sides",
+      "cites": "§Intended Change lines 21-26",
+      "status": "met",
+      "artifact": ".trd-state/span-traces-in-sunstone-form/evidence/regression-1/fixture-trace-checks.txt",
+      "reason": "The fixture /implement-trd trace (two phases, a retried task, a gate, an unrelated subagent, an answered and an unanswered AskUserQuestion) passes expectSameForm against trace-run-sample-1.jsonl with attrs emptied on both sides: PASS.",
+      "cause": null,
+      "provenAt": 2,
+      "attempts": 2,
+      "blocker": null,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null,
+      "regression": 1
+    },
+    {
+      "id": "FS-7",
+      "statement": "In that fixture trace every `attrs` value is a string, and each span carries the attrs keys the span table lists for its kind (root: `command`, `session_id`, `outcome`; phase: `phase`; task: `task_id`, `agent`, `agent_id`, and `phase` when known; gate: `gate`, `agent`, `agent_id`, and `phase` when known; subagent: `agent`, `agent_id`, and `label` when present; human wait: `tool_use_id`)",
+      "cites": "§Intended Change lines 24-26, 37-47",
+      "status": "met",
+      "artifact": ".trd-state/span-traces-in-sunstone-form/evidence/regression-1/fixture-trace-checks.txt",
+      "reason": "Every attrs value in the fixture trace is a string, and the key sets per kind match the span table: root command/session_id/outcome; phase phase; task task_id/agent/agent_id/phase; gate gate/agent/agent_id/phase; subagent agent/agent_id (no label present); human wait tool_use_id.",
+      "cause": null,
+      "provenAt": 2,
+      "attempts": 2,
+      "blocker": null,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null,
+      "regression": 1
+    },
+    {
+      "id": "FS-8",
+      "statement": "The root span is named for the bare command (e.g. `implement-trd`), kind `phase`, parent `null`; its start and end times are the run log's start and end `ts` for a `complete` or `stuck` run; `command`, `session_id` and `outcome` are on its `span_start`; its `span_end.status` is `ok` for `complete` and `error` for `stuck`",
+      "cites": "§Intended Change line 42; lines 54-55",
+      "status": "met",
+      "artifact": ".trd-state/span-traces-in-sunstone-form/evidence/regression-1/fs1-fs8-pairing.txt",
+      "reason": "Through the real hook scripts, a complete and a stuck /implement-trd run each produced a root span named implement-trd, kind phase, with start_ts and end_ts equal to the run log start and end ts, attrs command/session_id/outcome on span_start, and span_end.status ok for complete and error for stuck.",
+      "cause": null,
+      "provenAt": 2,
+      "attempts": 2,
+      "blocker": null,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null,
+      "regression": 1
+    },
+    {
+      "id": "FS-9",
+      "statement": "A `cancelled` run's root span is written unfinished: a `span_start` (with `outcome` `cancelled`) and no `span_end`",
+      "cites": "§Intended Change line 42",
+      "status": "met",
+      "artifact": ".trd-state/span-traces-in-sunstone-form/evidence/regression-1/fixture-trace-checks.txt",
+      "reason": "The cancelled fixture run root span_start carries outcome cancelled and there is no root span_end.",
+      "cause": null,
+      "provenAt": 2,
+      "attempts": 2,
+      "blocker": null,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null,
+      "regression": 1
+    },
+    {
+      "id": "FS-10",
+      "statement": "Each `/implement-trd` phase span (name and kind `phase`, parent root) starts at the earliest start among its task and gate spans and ends at the time `implement-state.js` `checkpoint()` stamped for that phase; a phase with no in-run checkpoint is unfinished",
+      "cites": "§Intended Change line 43",
+      "status": "met",
+      "artifact": ".trd-state/span-traces-in-sunstone-form/evidence/regression-1/fixture-trace-checks.txt",
+      "reason": "Phase 1 starts at 10:01, the earliest of its child spans (task a1), and ends at 10:20, its checkpoint stamp in implement.json; phase 2 has no in-run checkpoint and has no span_end (end null).",
+      "cause": null,
+      "provenAt": 2,
+      "attempts": 2,
+      "blocker": null,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null,
+      "regression": 1
+    },
+    {
+      "id": "FS-11",
+      "statement": "Each task attempt is its own `task` span (kind `agent`, parent its phase span, else root), timed by the dispatch-ledger `start` and `stop` rows of one agent whose stop row is labelled `task:<id>`; a retried task and a failed attempt each appear with their own measured times",
+      "cites": "§Intended Change line 44",
+      "status": "met",
+      "artifact": ".trd-state/span-traces-in-sunstone-form/evidence/regression-1/fixture-trace-checks.txt",
+      "reason": "Four task spans, one per labelled agent, kind agent, parented to their phase, each timed by its ledger rows; the retried TRD-001 appears twice (a1 10:01-10:05 and a2 10:06-10:12).",
+      "cause": null,
+      "provenAt": 2,
+      "attempts": 2,
+      "blocker": null,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null,
+      "regression": 1
+    },
+    {
+      "id": "FS-12",
+      "statement": "A phase gate is a `gate` span (kind `gate`, parent its phase span, else root), timed by the ledger `start` and `stop` rows of one agent labelled `gate:<name>`; its phase is the phase of the earliest in-run checkpoint stamped at or after the gate's stop time",
+      "cites": "§Intended Change line 45; lines 50-51",
+      "status": "met",
+      "artifact": ".trd-state/span-traces-in-sunstone-form/evidence/regression-1/fixture-trace-checks.txt",
+      "reason": "The gate span (kind gate, attrs.gate phase-gate) runs 10:13-10:18 from the ledger rows, and its parent and attrs.phase are phase 1, whose checkpoint (10:20) is the first at or after the gate stop.",
+      "cause": null,
+      "provenAt": 2,
+      "attempts": 2,
+      "blocker": null,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null,
+      "regression": 1
+    },
+    {
+      "id": "FS-13",
+      "statement": "A subagent that is not a task or gate is a `subagent` span (kind `agent`, parent root), timed by its `agent_id`'s ledger `start` and `stop` rows; one with no stop row is written unfinished",
+      "cites": "§Intended Change line 46",
+      "status": "met",
+      "artifact": ".trd-state/span-traces-in-sunstone-form/evidence/regression-1/fixture-trace-checks.txt",
+      "reason": "Unrelated agents are subagent spans (kind agent, parent root) timed by their ledger rows (s1 10:14-10:15); agent nostop, which has no stop row, has a span_start and no span_end.",
+      "cause": null,
+      "provenAt": 2,
+      "attempts": 2,
+      "blocker": null,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null,
+      "regression": 1
+    },
+    {
+      "id": "FS-14",
+      "statement": "Each `AskUserQuestion` is a `human-wait.ask-user-question` span (kind `human-wait`, parent root) starting at the session file's timestamp of the assistant entry holding the `tool_use` and ending at the timestamp of the user entry holding its `tool_result`; an unanswered one is written unfinished",
+      "cites": "§Intended Change line 47",
+      "status": "met",
+      "artifact": ".trd-state/span-traces-in-sunstone-form/evidence/regression-1/fixture-trace-checks.txt",
+      "reason": "The answered AskUserQuestion (toolu_A) is a human-wait span parented to root, 10:02:00-10:03:30 from the tool_use and tool_result entries; the unanswered one (toolu_B) has a span_start and no span_end.",
+      "cause": null,
+      "provenAt": 2,
+      "attempts": 2,
+      "blocker": null,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null,
+      "regression": 1
+    },
+    {
+      "id": "FS-15",
+      "statement": "A span with no measured start is not written: a phase with no task or gate span produces no phase span, and a ledger agent with a `stop` row but no `start` row produces no span",
+      "cites": "§Intended Change line 43 (\"no task or gate span → not written\"); lines 49-50 (a record belongs to the run by its start time)",
+      "status": "met",
+      "artifact": ".trd-state/span-traces-in-sunstone-form/evidence/regression-1/fixture-trace-checks.txt",
+      "reason": "The empty phase-5 checkpoint produced no phase span, and the orphan ledger stop row with no start produced no span.",
+      "cause": null,
+      "provenAt": 2,
+      "attempts": 2,
+      "blocker": null,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null,
+      "regression": 1
+    },
+    {
+      "id": "FS-16",
+      "statement": "Only records belonging to the run are in its trace: a record whose start time falls outside the run-log start-to-end window (inclusive), or a ledger row whose `session_id` is not the run's, produces no span",
+      "cites": "§Intended Change lines 49-50",
+      "status": "met",
+      "artifact": ".trd-state/span-traces-in-sunstone-form/evidence/regression-1/fixture-trace-checks.txt",
+      "reason": "Rows before the run (before1, toolu_BEFORE), after it (after1, toolu_AFTER) and from another session (oth) are all absent from the trace, while the record starting exactly at the run end (edge) is present, so the window is inclusive.",
+      "cause": null,
+      "provenAt": 2,
+      "attempts": 2,
+      "blocker": null,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null,
+      "regression": 1
+    },
+    {
+      "id": "FS-17",
+      "statement": "Trace lines are in time order, with ties broken as starts before ends, a parent's start before its child's, and a child's end before its parent's; each line's `mono_ms` is the epoch milliseconds of that line's own timestamp; `pid` is the writer process's pid; the file is written by one append",
+      "cites": "§Intended Change lines 52-55",
+      "status": "met",
+      "artifact": ".trd-state/span-traces-in-sunstone-form/evidence/regression-1/fixture-trace-checks.txt",
+      "reason": "Lines are time-ordered with no end before a start at equal time, parents start before children and the edge child ends before the root at 11:00; mono_ms equals Date.parse of each line timestamp; the 23-line file ends with a newline; the live run shows the pid field (19297) equals the writer child process pid.",
+      "cause": null,
+      "provenAt": 2,
+      "attempts": 2,
+      "blocker": null,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null,
+      "regression": 1
+    },
+    {
+      "id": "FS-18",
+      "statement": "For our fixture trace, `node packages/core/scripts/run-trace-summary.js --run-id <id>` prints the same bytes as a byte-for-byte vendored copy of Sunstone's `run-trace.js` run through the same CLI recipe, in each of the 3 output forms: `--json`, `--brief` and text",
+      "cites": "§Intended Change lines 27-31",
+      "status": "met",
+      "artifact": ".trd-state/span-traces-in-sunstone-form/evidence/regression-1/fs18-19-21-differential.txt",
+      "reason": "For the fixture trace run-fix-1, run-trace-summary.js output is byte-identical to the SHA-pinned vendored Sunstone run-trace.js in all three forms: json (2171 bytes), brief (339) and text (1388).",
+      "cause": null,
+      "provenAt": 2,
+      "attempts": 2,
+      "blocker": null,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null,
+      "regression": 1
+    },
+    {
+      "id": "FS-19",
+      "statement": "For Sunstone's captured `trace-run-sample-1.jsonl`, `run-trace-summary.js` prints the same bytes as the vendored Sunstone code, and reproduces the captured `trace-summary-outputs.txt` once the capture's absolute path is substituted",
+      "cites": "§Intended Change lines 30-33",
+      "status": "met",
+      "artifact": ".trd-state/span-traces-in-sunstone-form/evidence/regression-1/fs18-19-21-differential.txt",
+      "reason": "For trace-run-sample-1 our output is byte-identical to the vendored code in json, brief and text, and equals the captured trace-summary-outputs.txt in all three forms once the capture path is substituted.",
+      "cause": null,
+      "provenAt": 2,
+      "attempts": 2,
+      "blocker": null,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null,
+      "regression": 1
+    },
+    {
+      "id": "FS-20",
+      "statement": "The vendored copy of Sunstone's `run-trace.js` used by the differential test is pinned by SHA-256: the test refuses to compare if the file's hash differs from the pin",
+      "cites": "§Intended Change lines 28-30",
+      "status": "met",
+      "artifact": ".trd-state/span-traces-in-sunstone-form/evidence/fs20-pin-jest-iter2.txt",
+      "reason": "Every differential comparison now loads the vendored reference through loadPinnedRunTrace (test/helpers/sunstone-run-trace-reference.js). It checks the SHA-256 of run-trace.js, run-id.js and state-dir.js and throws before requiring run-trace.js when any differs. The differential describe block calls it in beforeAll, and the writer test loads it the same way. No other code loads the vendored file directly. Jest output: all three files match their pins, and the test 'a copy altered by one byte is refused before any comparison' passes (31 of 31 tests).",
+      "cause": null,
+      "provenAt": 2,
+      "attempts": 2,
+      "blocker": null,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null
+    },
+    {
+      "id": "FS-21",
+      "statement": "`run-trace-summary.js --run-id <id> --project-root <dir>` reads the trace from `<dir>/.ensemble/state/toolchain/trace-<id>.jsonl`",
+      "cites": "§Intended Change line 27",
+      "status": "met",
+      "artifact": ".trd-state/span-traces-in-sunstone-form/evidence/regression-1/fs18-19-21-differential.txt",
+      "reason": "With the working directory in the repo and --project-root pointing at a separate scratch root, the script read and summarised <root>/.ensemble/state/toolchain/trace-run-sample-1.jsonl (the path is shown in its text output).",
+      "cause": null,
+      "provenAt": 2,
+      "attempts": 2,
+      "blocker": null,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null,
+      "regression": 1
+    },
+    {
+      "id": "FS-22",
+      "statement": "With `ensemble.sunstoneMetrics` not literally `true`, the same fixture run starts no writer, writes no trace and creates no `.ensemble/` directory, for each of the 3 off values: setting absent, `false`, and the string `\"true\"`",
+      "cites": "§Intended Change lines 12-13 (\"literally `true`\"); lines 34-35",
+      "status": "met",
+      "artifact": ".trd-state/span-traces-in-sunstone-form/evidence/regression-1/fs22-off-values.txt",
+      "reason": "For the setting absent, false and the string \"true\", the real hooks left no .ensemble/ in the fixture root (only .claude and .trd-state) and still wrote both log lines; the Jest test confirms the launcher is never called and the writer writes no file for each of the three values.",
+      "cause": null,
+      "provenAt": 2,
+      "attempts": 2,
+      "blocker": null,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null,
+      "regression": 1
+    },
+    {
+      "id": "FS-23",
+      "statement": "With the setting off, the run log writes its `start` and `end` lines to `.trd-state/_command-log.jsonl` and its open-run pointer exactly as before the change",
+      "cites": "domain-derived: a switch whose off state is the default must leave existing behaviour untouched when off; the source's Before paragraph (lines 3-7) fixes that behaviour as one `start` and one `end` line per run plus the pointer, and nothing else",
+      "status": "met",
+      "artifact": ".trd-state/span-traces-in-sunstone-form/evidence/regression-1/fs23-off-vs-precommit.txt",
+      "reason": "For each of the three off values, the command log lines and the open-run pointer from the current code equal those from pre-change commit 94353e44 after ids and timestamps are normalised (no differences).",
+      "cause": null,
+      "provenAt": 2,
+      "attempts": 2,
+      "blocker": null,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null,
+      "regression": 1
+    }
+  ],
+  "finalEnvironmentRun": {
+    "command": "",
+    "status": "skipped"
+  },
+  "mustPass": [
+    "FS-1",
+    "FS-2",
+    "FS-3",
+    "FS-6",
+    "FS-8",
+    "FS-9",
+    "FS-10",
+    "FS-11",
+    "FS-12",
+    "FS-13",
+    "FS-14",
+    "FS-15",
+    "FS-18",
+    "FS-19",
+    "FS-20",
+    "FS-22",
+    "FS-23"
+  ],
+  "evidenceOnly": [],
+  "mustPassUncovered": [],
+  "causes": [
+    {
+      "key": "differential-tests-not-gated-on-sha-pin",
+      "representative": "FS-20",
+      "members": [
+        "FS-20"
+      ],
+      "status": "closed",
+      "closedAt": 2
+    }
+  ],
+  "regression": {
+    "rounds": [
+      {
+        "round": 1,
+        "iteration": 2,
+        "scope": [
+          {
+            "id": "FS-1",
+            "reason": "no-covers"
+          },
+          {
+            "id": "FS-2",
+            "reason": "no-covers"
+          },
+          {
+            "id": "FS-3",
+            "reason": "no-covers"
+          },
+          {
+            "id": "FS-4",
+            "reason": "no-covers"
+          },
+          {
+            "id": "FS-5",
+            "reason": "no-covers"
+          },
+          {
+            "id": "FS-6",
+            "reason": "no-covers"
+          },
+          {
+            "id": "FS-7",
+            "reason": "no-covers"
+          },
+          {
+            "id": "FS-8",
+            "reason": "no-covers"
+          },
+          {
+            "id": "FS-9",
+            "reason": "no-covers"
+          },
+          {
+            "id": "FS-10",
+            "reason": "no-covers"
+          },
+          {
+            "id": "FS-11",
+            "reason": "no-covers"
+          },
+          {
+            "id": "FS-12",
+            "reason": "no-covers"
+          },
+          {
+            "id": "FS-13",
+            "reason": "no-covers"
+          },
+          {
+            "id": "FS-14",
+            "reason": "no-covers"
+          },
+          {
+            "id": "FS-15",
+            "reason": "no-covers"
+          },
+          {
+            "id": "FS-16",
+            "reason": "no-covers"
+          },
+          {
+            "id": "FS-17",
+            "reason": "no-covers"
+          },
+          {
+            "id": "FS-18",
+            "reason": "no-covers"
+          },
+          {
+            "id": "FS-19",
+            "reason": "no-covers"
+          },
+          {
+            "id": "FS-21",
+            "reason": "no-covers"
+          },
+          {
+            "id": "FS-22",
+            "reason": "no-covers"
+          },
+          {
+            "id": "FS-23",
+            "reason": "no-covers"
+          }
+        ],
+        "counts": {
+          "no-covers": 22
+        },
+        "scopeWord": "targeted",
+        "caught": []
+      }
+    ],
+    "notRewalked": [
+      "FS-20"
+    ],
+    "unclaimedChanges": [
+      "packages/core/lib/run-trace-writer.test.js",
+      "packages/core/scripts/run-trace-summary.test.js",
+      "test/fixtures/sunstone/README.md",
+      "test/helpers/sunstone-run-trace-reference.js"
+    ],
+    "gateBeforeEdits": false
+  }
+}
