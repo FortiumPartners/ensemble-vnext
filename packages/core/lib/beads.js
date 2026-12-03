@@ -9,11 +9,14 @@
  *
  *   node .claude/lib/beads.js enabled [--text] [--root R]
  *   node .claude/lib/beads.js scaffold --trd <trd> --state-dir <dir> [--root R]
- *   node .claude/lib/beads.js failures --since <ISO> [--root R]
+ *   node .claude/lib/beads.js failures --since <ISO> [--state-dir <dir>] [--root R]
  *   node .claude/lib/beads.js claim --task <ID> [--root R]
  *   node .claude/lib/beads.js settle --phase <N>[,<N>...] --state <implement.json> [--root R]
  *   node .claude/lib/beads.js phase --phase <N>[,<N>...] --result PASS|FAIL [--coverage <json>] [--strategy <s>] [--root R]
- *   node .claude/lib/beads.js close-epic [--root R]
+ *   node .claude/lib/beads.js close-epic [--state-dir <dir>] [--root R]
+ *
+ * `--state-dir` on `failures` and `close-epic` names the feature directly. Both run after a passing
+ * audit has cleared `.trd-state/current.json`, so without it they would find no feature.
  *
  * Files under `.trd-state/<feature>/`: `beads.json` (the id map, D11) and `beads-log.jsonl`
  * (one line per failed `br` call, D10). With no resolvable feature the log is the shared
@@ -120,7 +123,12 @@ function createRunner(root, file) {
     }
     return result;
   }
-  return { run, failures: () => failures };
+  /** Log a failure found after a call that `br` itself reported as a success; counted like one. */
+  function note(entry) {
+    failures += 1;
+    logFailure(file, entry);
+  }
+  return { run, note, failures: () => failures };
 }
 
 /** `null` when `br` is the pinned version, else the one-line version error (D9). */
@@ -144,7 +152,8 @@ function versionError(root) {
 function readMap(dir) {
   try {
     const map = JSON.parse(fs.readFileSync(path.join(dir, 'beads.json'), 'utf8'));
-    return map && map.version === 1 ? map : null;
+    const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+    return isObj(map) && map.version === 1 && isObj(map.tasks) && isObj(map.phases) ? map : null;
   } catch {
     return null;
   }
@@ -292,7 +301,7 @@ function scaffold({ root, trd, stateDir }) {
   const listed = run(['list', '--all', '--limit', '0', '--json'], { verb: 'list' });
   const entries = listed.ok ? listEntries(listed.json) : null;
   if (!entries) {
-    if (listed.ok) logFailure(file, { verb: 'list', args: ['list'], exit: 0, error: 'unrecognised list output' });
+    if (listed.ok) runner.note({ verb: 'list', args: ['list'], exit: 0, error: 'unrecognised list output' });
     return result({ ok: false });
   }
   const beadsByPrefix = new Map();
@@ -307,7 +316,7 @@ function scaffold({ root, trd, stateDir }) {
     const r = run(['create', '--title', e.title, '--type', e.type, '-d', e.description, '--json'],
       { verb: 'create', task: taskOf.get(e.titlePrefix) || e.titlePrefix });
     const id = r.ok ? beadId(r.json) : null;
-    if (r.ok && !id) logFailure(file, { verb: 'create', task: taskOf.get(e.titlePrefix), args: ['create'], exit: 0, error: 'create printed no id' });
+    if (r.ok && !id) runner.note({ verb: 'create', task: taskOf.get(e.titlePrefix), args: ['create'], exit: 0, error: 'create printed no id' });
     if (!id) continue;
     beadsByPrefix.set(e.titlePrefix, { id, status: 'open', labels: [] });
     if (e.type === 'epic') created.epic += 1;
@@ -339,7 +348,7 @@ function scaffold({ root, trd, stateDir }) {
   for (const s of plan.stories) if (idOf(s.titlePrefix)) map.phases[s.phaseN] = idOf(s.titlePrefix);
   for (const t of plan.tasks) if (idOf(t.titlePrefix)) map.tasks[t.id] = idOf(t.titlePrefix);
   try { writeMap(dir, map); } catch (e) {
-    logFailure(file, { verb: 'write-map', args: [], error: e.message });
+    runner.note({ verb: 'write-map', args: [], error: e.message });
   }
   return result({ lateCloses });
 }
@@ -348,8 +357,26 @@ function scaffold({ root, trd, stateDir }) {
 // failures
 // ---------------------------------------------------------------------------
 
-function failures({ root, since }) {
-  const file = logFile(root);
+/**
+ * The feature directory a `--state-dir` names, or null. It must be `<root>/.trd-state/<name>`
+ * with `<name>` a plain directory name, so a caller cannot steer a read or write elsewhere.
+ */
+function explicitFeatureDir(root, stateDir) {
+  if (typeof stateDir !== 'string' || !stateDir) return null;
+  const abs = path.resolve(root, stateDir);
+  const name = path.basename(abs);
+  if (!name || name === '.' || name === '..' || name.startsWith('_')) return null;
+  return abs === path.join(path.resolve(root), '.trd-state', name) ? abs : null;
+}
+
+/** `stateDir` given: that feature's directory (null when invalid); absent: `current.json`'s. */
+function resolveFeatureDir(root, stateDir) {
+  return stateDir === undefined ? featureDir(root) : explicitFeatureDir(root, stateDir);
+}
+
+function failures({ root, since, stateDir }) {
+  const dir = resolveFeatureDir(root, stateDir);
+  const file = dir ? path.join(dir, 'beads-log.jsonl') : logFile(root);
   const floor = Date.parse(since);
   let lines = [];
   try {
@@ -368,13 +395,16 @@ function failures({ root, since }) {
  * The feature directory, its id map and a runner, or `{noFeature: true}` after one line in the
  * shared log (D11): no resolvable feature, or no readable map, means the verb spawns nothing.
  */
-function lifecycleContext(root, verb) {
-  const dir = featureDir(root);
+function lifecycleContext(root, verb, stateDir) {
+  const dir = resolveFeatureDir(root, stateDir);
   const map = dir ? readMap(dir) : null;
   if (!dir || !map) {
-    logFailure(logFile(root), {
+    const noFeature = stateDir === undefined
+      ? 'beads mirror skipped: .trd-state/current.json names no feature'
+      : `beads mirror skipped: --state-dir ${JSON.stringify(stateDir)} is not a .trd-state/<feature> directory`;
+    logFailure(dir ? path.join(dir, 'beads-log.jsonl') : logFile(root), {
       verb, task: null, args: [], exit: null,
-      error: dir ? `beads mirror skipped: no beads.json in ${path.relative(root, dir)}` : 'beads mirror skipped: .trd-state/current.json names no feature',
+      error: dir ? `beads mirror skipped: no beads.json in ${path.relative(root, dir)}` : noFeature,
     });
     return { fail: { enabled: true, ok: false, noFeature: !dir, noMap: !!dir } };
   }
@@ -476,8 +506,8 @@ function phaseGate({ root, phases, result, coverage, strategy }) {
 }
 
 /** D17: close the epic bead. */
-function closeEpic({ root }) {
-  const ctx = lifecycleContext(root, 'close-epic');
+function closeEpic({ root, stateDir }) {
+  const ctx = lifecycleContext(root, 'close-epic', stateDir);
   if (ctx.fail) return ctx.fail;
   if (!ctx.map.epic) return finish(ctx.runner, { ok: false, error: 'no epic bead in beads.json' });
   const r = ctx.runner.run(['close', ctx.map.epic, '--json'], { verb: 'close-epic', task: 'epic' });
@@ -492,11 +522,11 @@ function closeEpic({ root }) {
 const USAGE = [
   'usage: beads.js enabled [--text] [--root R]',
   '       beads.js scaffold --trd <trd> --state-dir <dir> [--root R]',
-  '       beads.js failures --since <ISO> [--root R]',
+  '       beads.js failures --since <ISO> [--state-dir <dir>] [--root R]',
   '       beads.js claim --task <ID> [--root R]',
   '       beads.js settle --phase <N>[,<N>...] --state <implement.json> [--root R]',
   '       beads.js phase --phase <N>[,<N>...] --result PASS|FAIL [--coverage <json>] [--strategy <s>] [--root R]',
-  '       beads.js close-epic [--root R]',
+  '       beads.js close-epic [--state-dir <dir>] [--root R]',
 ].join('\n');
 
 function parseFlags(argv, valueFlags) {
@@ -522,11 +552,11 @@ function parsePhases(text) {
 const SPECS = {
   enabled: { flags: ['root'], need: [] },
   scaffold: { flags: ['root', 'trd', 'state-dir'], need: ['trd', 'state-dir'] },
-  failures: { flags: ['root', 'since'], need: ['since'] },
+  failures: { flags: ['root', 'since', 'state-dir'], need: ['since'] },
   claim: { flags: ['root', 'task'], need: ['task'] },
   settle: { flags: ['root', 'phase', 'state'], need: ['phase', 'state'] },
   phase: { flags: ['root', 'phase', 'result', 'coverage', 'strategy'], need: ['phase', 'result'] },
-  'close-epic': { flags: ['root'], need: [] },
+  'close-epic': { flags: ['root', 'state-dir'], need: [] },
 };
 
 function main(argv, out = (s) => process.stdout.write(`${s}\n`)) {
@@ -540,6 +570,7 @@ function main(argv, out = (s) => process.stdout.write(`${s}\n`)) {
     for (const n of spec.need) if (typeof flags[n] !== 'string') throw new Error(`--${n} is required`);
     if (flags.phase !== undefined) phases = parsePhases(flags.phase);
     if (flags.result !== undefined && !['PASS', 'FAIL'].includes(flags.result)) throw new Error('--result must be PASS or FAIL');
+    if (flags.since !== undefined && Number.isNaN(Date.parse(flags.since))) throw new Error(`--since must be an ISO time, got ${JSON.stringify(flags.since)}`);
   } catch (e) {
     process.stderr.write(`beads.js: ${e.message}\n${USAGE}\n`);
     return 2;
@@ -559,7 +590,7 @@ function main(argv, out = (s) => process.stdout.write(`${s}\n`)) {
   } else if (verb === 'scaffold') {
     out(JSON.stringify(scaffold({ root, trd: flags.trd, stateDir: flags['state-dir'] })));
   } else if (verb === 'failures') {
-    out(JSON.stringify(failures({ root, since: flags.since })));
+    out(JSON.stringify(failures({ root, since: flags.since, stateDir: flags['state-dir'] })));
   } else if (verb === 'claim') {
     out(JSON.stringify(claim({ root, task: flags.task })));
   } else if (verb === 'settle') {
@@ -569,7 +600,7 @@ function main(argv, out = (s) => process.stdout.write(`${s}\n`)) {
     try { coverage = flags.coverage === undefined ? undefined : JSON.parse(flags.coverage); } catch { coverage = undefined; }
     out(JSON.stringify(phaseGate({ root, phases, result: flags.result, coverage, strategy: flags.strategy })));
   } else {
-    out(JSON.stringify(closeEpic({ root })));
+    out(JSON.stringify(closeEpic({ root, stateDir: flags['state-dir'] })));
   }
   return 0;
 }

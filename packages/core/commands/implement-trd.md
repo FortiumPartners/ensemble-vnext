@@ -2684,7 +2684,9 @@ write below carries `closed.json`. Print its one RETURN line as text, as at §7.
 
 **Beads epic close (only with `ensemble.beads` on, not under `--chained`).** Only on the
 `closed; PR <opened|updated|skipped|failed>: …` branch above, run
-`node .claude/lib/beads.js close-epic`. Not on `stale`, `nothing to close` or any STUCK; not under
+`node .claude/lib/beads.js close-epic --state-dir .trd-state/<feature>`. The `--state-dir` is
+required: the close has just cleared `.trd-state/current.json`, so without it `close-epic` finds no
+feature and closes nothing. Not on `stale`, `nothing to close` or any STUCK; not under
 `--chained`; and never by `/audit-build` or `/close-feature` on their own. A failed call is one
 ISSUES line and changes neither the close nor the banner. With `ensemble.beads` off it is not run.
 
@@ -2800,8 +2802,9 @@ ISSUES
     policy does not parse (`{raw}`), so verification was not run — fix it with
     `/verification-setup`."}
   {blocking discoveries this run found and did not do — promoted or not, and which}
-  {only in beads mode: run `node .claude/lib/beads.js failures --since <startedAt from Step 3.1b>`
-   (the scaffold's `startedAt`, not `state.run_started_at`); a non-zero `count` is one line:
+  {only in beads mode: run `node .claude/lib/beads.js failures --since <startedAt from Step 3.1b> --state-dir .trd-state/<feature>`
+   (the scaffold's `startedAt`, not `state.run_started_at`; `--state-dir` because a close has
+   cleared `current.json` by now); a non-zero `count` is one line:
    "<n> beads calls failed; the build went on (see `.trd-state/<feature>/beads-log.jsonl`)."
    Each task that `scaffold` or `settle` reported as closed late is one line naming the tasks whose
    bead `closed_at` is later than their real finish. A `noFeature` from Step 3.1b is its own

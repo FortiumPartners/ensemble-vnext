@@ -459,6 +459,23 @@ describe('failures', () => {
     const r = spawnSync(process.execPath, [BEADS_JS, 'failures', '--root', root], { encoding: 'utf8' });
     expect(r.status).toBe(2);
   });
+
+  test('an unparseable --since is a usage error, not a silent zero', () => {
+    makeProject();
+    const r = spawnSync(process.execPath, [BEADS_JS, 'failures', '--since', 'yesterday', '--root', root], { encoding: 'utf8' });
+    expect(r.status).toBe(2);
+  });
+
+  test('--state-dir reads that feature\'s log after current.json was cleared by a close', () => {
+    makeProject();
+    const before = new Date(Date.now() - 1000).toISOString();
+    scaffold({ env: { BR_STUB_FAIL_CREATE: 'FX-B003' } });
+    write('.trd-state/current.json', JSON.stringify({ prd: null, trd: null, status: null, branch: null }));
+    expect(cli(['failures', '--since', before]).count).toBe(0);
+    const out = cli(['failures', '--since', before, '--state-dir', STATE_DIR]);
+    expect(out.count).toBe(1);
+    expect(out.log).toBe(path.join(STATE_DIR, 'beads-log.jsonl'));
+  });
 });
 
 describe('runner', () => {
@@ -675,6 +692,30 @@ describe('lifecycle verbs (D13-D15, D17)', () => {
     const out = cli(['close-epic']);
     expect(out).toMatchObject({ enabled: true, ok: true, id: ids.epic });
     expect(calls()).toEqual([['close', ids.epic, '--json'], ['sync', '--flush-only', '--json']]);
+  });
+
+  test('close-epic --state-dir closes the epic after the close cleared current.json', () => {
+    scaffolded();
+    for (const k of ['p1', 'p2']) setStatus(ids[k], 'closed');
+    write('.trd-state/current.json', JSON.stringify({ prd: null, trd: null, status: null, branch: null }));
+    const out = cli(['close-epic', '--state-dir', STATE_DIR]);
+    expect(out).toMatchObject({ enabled: true, ok: true, id: ids.epic });
+    expect(calls()).toEqual([['close', ids.epic, '--json'], ['sync', '--flush-only', '--json']]);
+  });
+
+  test.each([['../elsewhere'], ['.trd-state'], ['.trd-state/_shared'], ['/tmp/x']])(
+    'close-epic --state-dir %s outside .trd-state/<feature> spawns nothing', (dir) => {
+      scaffolded();
+      expect(cli(['close-epic', '--state-dir', dir])).toMatchObject({ ok: false, noFeature: true });
+      expect(calls()).toEqual([]);
+    });
+
+  test('a beads.json without tasks or phases objects reads as no map, and the verbs still exit 0', () => {
+    scaffolded();
+    write(`${STATE_DIR}/beads.json`, JSON.stringify({ version: 1, slug: SLUG, epic: ids.epic }));
+    expect(cli(['claim', '--task', 'FX-B001'])).toMatchObject({ ok: false, noMap: true });
+    expect(cli(['phase', '--phase', '1', '--result', 'PASS'])).toMatchObject({ ok: false, noMap: true });
+    expect(calls()).toEqual([]);
   });
 
   test('with no feature the lifecycle verbs spawn nothing and log to the shared file', () => {
