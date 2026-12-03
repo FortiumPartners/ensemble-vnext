@@ -1,0 +1,108 @@
+{
+  "version": "4.0.0",
+  "trd_file": "docs/TRD/fix-setup-check-served-checkout.md",
+  "trd_hash": "33adc1a55543fcf5c8e2d3aedb787b0a8af8be63b4d8494c0db0d080ec638d55",
+  "branch": "feature/13-fix-setup-check-served-checkout",
+  "strategy": "bug-fix",
+  "phase_cursor": 2,
+  "tasks": {
+    "FIX-001": {
+      "description": "decideSetup: servedFrom + identity.ancestry; contains-HEAD route; declared-checkout holder",
+      "phase": 1,
+      "status": "success",
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [
+        "packages/core/lib/functional-verification.js",
+        "packages/core/lib/functional-verification.test.js"
+      ],
+      "commit": null,
+      "started_at": null,
+      "completed_at": "2026-12-03T02:47:49.361Z"
+    },
+    "FIX-002": {
+      "description": "verify-functional.js: servedFrom on setupTargets; setup prompt gathers ancestry",
+      "phase": 1,
+      "status": "success",
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [
+        "packages/core/workflows/verify-functional.js",
+        "packages/core/workflows/verify-functional.test.js"
+      ],
+      "commit": null,
+      "started_at": null,
+      "completed_at": "2026-12-03T02:47:49.361Z"
+    },
+    "FIX-003": {
+      "description": "implement-trd.md step 7 servedFrom; preflight TRD revisit notes; .claude mirrors",
+      "phase": 1,
+      "status": "success",
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [
+        "packages/core/commands/implement-trd.md",
+        "docs/TRD/verification-preflight.md",
+        ".claude/commands/implement-trd.md",
+        ".claude/lib/functional-verification.js",
+        ".claude/workflows/verify-functional.js"
+      ],
+      "commit": null,
+      "started_at": null,
+      "completed_at": "2026-12-03T02:47:49.361Z"
+    }
+  },
+  "checkpoints": [
+    {
+      "phase": 1,
+      "commit": "23b696f1eedd9a80e9a223733407d14dbbe84bf6",
+      "review": {
+        "findings": 0
+      },
+      "timestamp": "2026-12-03T02:51:02.410Z"
+    }
+  ],
+  "recovery": {
+    "last_healthy_checkpoint": "23b696f1eedd9a80e9a223733407d14dbbe84bf6",
+    "last_checkpoint_timestamp": "2026-12-03T02:51:02.410Z",
+    "interrupted": false,
+    "interrupt_reason": null
+  },
+  "run_started_at": "2026-12-03T02:30:51.627Z",
+  "functional_verification": {
+    "prd_resolved": true,
+    "source_kind": "reproduction",
+    "prd_path": "docs/TRD/fix-setup-check-served-checkout.md § Reproduction",
+    "derive_dispatched": true,
+    "runs": [],
+    "target": {
+      "environment": "local",
+      "source": "trd"
+    },
+    "environments": {
+      "local": {
+        "status": "usable",
+        "reason": "working tree; jest, bats, pytest installed"
+      },
+      "fixtures": {
+        "status": "usable",
+        "reason": "claude CLI and scaffold script present"
+      },
+      "claude-artifacts": {
+        "status": "usable",
+        "reason": "always authorized"
+      },
+      "github-live-test": {
+        "status": "usable",
+        "reason": "gh login present"
+      },
+      "production": {
+        "status": "unusable",
+        "reason": "verification.md marks it must not be touched"
+      }
+    }
+  }
+}

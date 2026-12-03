@@ -1,5 +1,5 @@
 {
-  "forge_feature_id": null,
-  "branch": "main",
+  "forge_feature_id": "8fe34684-e838-454d-9d97-3df1e7c0c74b",
+  "branch": "feature/13-fix-setup-check-served-checkout",
   "slug": "fix-setup-check-served-checkout"
 }
