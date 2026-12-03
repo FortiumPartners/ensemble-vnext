@@ -183,8 +183,8 @@ function appendEvent(projectRoot, event, fields, nowIso) {
     if (Buffer.byteLength(line) > MAX_LINE_BYTES) {
       // Last resort: keep ONLY the fields openAgents() needs to track state, so the
       // row still lands and the agent is not stranded.
-      const { ts, event, agent_id, agent_type, session_id } = row;
-      line = JSON.stringify({ ts, event, agent_id, agent_type, session_id, truncated: true });
+      const { ts, event, agent_id, agent_type, session_id, label } = row;
+      line = JSON.stringify({ ts, event, agent_id, agent_type, session_id, label, truncated: true });
       if (Buffer.byteLength(line) > MAX_LINE_BYTES) return false;
     }
   }
@@ -198,13 +198,14 @@ function appendEvent(projectRoot, event, fields, nowIso) {
 }
 
 /**
- * Read all rows (current file only; a rotated `.1` is history, not state).
+ * Read all rows (current file by default; a rotated `.1` is history, not state,
+ * and is read only when a caller names it, as taskTimes does).
  * Malformed lines are skipped rather than throwing — a truncated final line
  * from a killed process must not blind the reader to every row before it.
  */
-function readRows(projectRoot) {
+function readRows(projectRoot, file) {
   try {
-    const raw = fs.readFileSync(ledgerPath(projectRoot), 'utf-8');
+    const raw = fs.readFileSync(file || ledgerPath(projectRoot), 'utf-8');
     const rows = [];
     for (const line of raw.split('\n')) {
       if (!line.trim()) continue;
@@ -246,9 +247,9 @@ function openAgents(projectRoot, sessionId) {
     open.push({
       agent_id: agentId,
       agent_type: row.agent_type || null,
-      // Carried so --open can name a workflow agent by what it DOES. Inside a
-      // workflow every agent_type is "workflow-subagent", so without this the
-      // open-set report cannot distinguish a task agent from a phase gate.
+      // Carried so --open can name a workflow agent by what it DOES: agent_type
+      // alone cannot distinguish a task agent from a phase gate. (The label is
+      // written on stop rows, so it is present here only when a payload carried it.)
       label: row.label || null,
       started_at: firstSeen.get(agentId) || row.ts || null,
       last_event: row.event,
@@ -261,7 +262,36 @@ function openAgents(projectRoot, sessionId) {
   return open;
 }
 
+/**
+ * Measured start and completion times of a workflow task agent, from the hook
+ * rows (never a model-written figure). Matches stop rows labelled `task:<id>`
+ * (the label comes from the subagent's .meta.json), at or after `since` when
+ * given; takes the latest such stop, and the start row of the same agent_id.
+ * Reads the current ledger and the rotated `.1`. Any failure → both null.
+ */
+function taskTimes(projectRoot, taskId, opts) {
+  const none = { started_at: null, completed_at: null };
+  try {
+    if (!projectRoot || !taskId) return none;
+    const since = opts && opts.since ? String(opts.since) : null;
+    const file = ledgerPath(projectRoot);
+    const rows = [...readRows(projectRoot, file + '.1'), ...readRows(projectRoot, file)];
+    const inRange = (r) => typeof r.ts === 'string' && (!since || r.ts >= since);
+    const label = `task:${taskId}`;
+    let stop = null;
+    for (const r of rows) {
+      if (r.event === 'stop' && r.label === label && inRange(r) && (!stop || r.ts >= stop.ts)) stop = r;
+    }
+    if (!stop) return none;
+    const start = rows.find((r) => r.event === 'start' && r.agent_id === stop.agent_id && inRange(r));
+    return { started_at: start ? start.ts : null, completed_at: stop.ts };
+  } catch {
+    return none;
+  }
+}
+
 module.exports = {
+  taskTimes,
   ledgerPath,
   appendEvent,
   readRows,

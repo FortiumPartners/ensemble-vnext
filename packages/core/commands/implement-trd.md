@@ -1156,12 +1156,16 @@ under `--chained` this command never owns the run's own terminator.
 
 ### 4.1 Mark phase tasks in progress (state-write-before-dispatch)
 
-Before calling `Workflow`, for every task in phase N not already `status: "success"`:
+Before calling `Workflow`, for every task of the phase GROUP (Step 4.0) not already
+`status: "success"`:
 
 ```javascript
-task.status = "in_progress";
-task.cycle_position = "implement";
+implement-state.markDispatched(state, ids);  // in_progress + implement, stamps dispatched_at,
+                                             // resets started_at / completed_at to null
 ```
+
+`dispatched_at` is the lower bound `recordResult` uses to find this attempt's rows in the dispatch
+ledger (Step 4.4); a re-dispatch of the phase (Step 4.4's retry branch) goes back through this step.
 
 Write `implement.json` (`implement-state.save()`) **before** the `Workflow` call. The
 `SubagentStop` hook (`status.js`) advances every `in_progress` task by one `CYCLE_ORDER` step
@@ -1312,7 +1316,10 @@ the context cold.
 {verifyApp, simplify, review: {findings}, coverage: {unit, integration, reason}}, status: "complete"|"failed" }`.
 
 For every task in the result: `implement-state.recordResult(state, id, {status, filesChanged,
-filesDeleted, error})`.
+filesDeleted, error}, {projectRoot})`. For a task that `markDispatched` stamped, `recordResult`
+takes `started_at` and `completed_at` from the dispatch ledger's measured `start` and `stop` rows
+for that task's subagent (`task:<id>`); a row it cannot find leaves that time `null`. Never write
+either time yourself.
 
 **Then branch on the state `recordResult` wrote, NEVER on the status the workflow returned.**
 They disagree exactly when it matters: the attestation check inside `recordResult` flips a
@@ -1427,7 +1434,7 @@ baseline-only failures once in the checkpoint's notes as "already failing on <ba
 retry itself (§3.4's Error Handling — retry policy is durable state and belongs to this
 command). Increment a phase-level retry counter (stored per failed task's `retry_count`,
 already incremented by `recordResult`). If every failed task's `retry_count < 3`: re-dispatch
-the **whole phase** (AC-F16.6 — "a retried phase re-runs its whole task set", including tasks
+the **whole phase** (back through Step 4.1, so `markDispatched` runs again) (AC-F16.6 — "a retried phase re-runs its whole task set", including tasks
 that succeeded on the prior attempt, since `implement-phase.js` has no partial-retry input).
 If any failed task's `retry_count >= 3`: STUCK (Step 10.1), naming the task, the phase, and
 whether the failure matches a documented risk (Step 1.6).
@@ -1562,8 +1569,9 @@ the durable companion to `implement.json` — state records *what* happened, the
       "retry_count": 0,
       "files_changed": [],
       "commit": "sha or null",
-      "started_at": "ISO8601 or null",
-      "completed_at": "ISO8601 or null"
+      "dispatched_at": "ISO8601 - set by markDispatched (Step 4.1) before each dispatch",
+      "started_at": "ISO8601 or null - the task subagent's ledger start row",
+      "completed_at": "ISO8601 or null - its ledger stop row, on success"
     }
   },
   "checkpoints": [
