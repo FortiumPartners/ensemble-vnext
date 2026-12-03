@@ -197,7 +197,7 @@ none
 
 ### TRD-002
 - **Touches:** `packages/core/lib/agent-stats.js`, `packages/core/lib/agent-stats.test.js`, `.claude/lib/agent-stats.js`, `packages/full/lib/agent-stats.js`, `test/fixtures/subagent-transcripts/`, `NOTICE`
-- **Reuse:** Sunstone's `STAT_FIGURES` order and patterns, copied as constants with an Apache-2.0 attribution line naming `pr-review-run-support.js:647-700` [read]
+- **Reuse:** Sunstone's `STAT_FIGURES` order and patterns, copied as constants with an Apache-2.0 attribution line naming `pr-review-run-support.js:647-716` [read]
 - **Replaces:** nothing [ran]
 - **Follow:** a `packages/core/lib/` module is mirrored by a byte copy in `.claude/lib/` and a relative symlink in `packages/full/lib/` (`run-trace-writer.js` is the pattern: `packages/full/lib/run-trace-writer.js -> ../../core/lib/run-trace-writer.js`) [ran]. Real sample sources: any `~/.claude/projects/*/*/subagents/agent-*.jsonl`; a 429 example is in `~/.claude/projects/-private-tmp-storybook-feature-2-editor-pass-research-based-review-that-improves-the-draft-on-screen/6d0014df-c01d-46cb-aa60-2ea0713a36d9/subagents/workflows/wf_d9a65ce4-c4e/agent-aba0c8ed336f4c882.jsonl` [ran]
 - **Careful:** transcripts hold prompts, file contents and command output; the committed samples must keep no text, tool input, path under a home directory, email address or token. Reasons must be single-line and 1-300 characters or Sunstone's parser refuses the payload. A transcript path may belong to another OS user and be unreadable: that is a `null` with the read reason, never a throw [ran]
@@ -218,11 +218,22 @@ none
 
 ## Could Not Verify
 
-- The figure rules are drawn from transcripts written by Claude Code 2.1.335 on this machine; a
+Rewritten by `/audit-build` on 2026-12-03 (5 of 5 verifiers reported; 6 objectives and 4 tasks
+checked, every one found built and tested). What remains is what that audit could not or did not
+check:
+
+- **No source PRD.** This TRD came from `/plan` on owner rulings in the sunstone-metrics roadmap
+  (item 8), so the audit checked the code against this TRD only. Whether the TRD's objectives
+  match what the owner wanted, and whether anything the owner asked for was left out, was not
+  checked.
+- Out of scope for a code audit (a property of Claude Code, not of the delivered code): the
+  figure rules are drawn from transcripts written by Claude Code 2.1.335 on this machine; a
   later Claude Code that renames `effort`, `isApiErrorMessage` or `apiErrorStatus` would turn
   those figures into nulls with a reason (the safe direction), and nothing here detects it.
-- Whether a 429 that Claude Code retried internally appears in the subagent transcript at all,
-  or only the final failure does: the 188 measured 429 lines are all final failures (weekly
-  limit), so `rate_limits` may undercount transient 429s.
-- The USD estimate ignores fast mode, US-only inference (1.1x), Batch and partner-platform
-  prices; for a subscription plan it is not what was paid.
+- Out of scope for a code audit (needs a transient 429 to occur during a live run): whether a
+  429 that Claude Code retried internally appears in the subagent transcript at all, or only the
+  final failure does. The 188 measured 429 lines are all final failures (weekly limit), so
+  `rate_limits` may undercount transient 429s.
+- A stated limit, not a gap (see Non-Goals): the USD estimate ignores fast mode, US-only
+  inference (1.1x), Batch and partner-platform prices; for a subscription plan it is not what
+  was paid.
