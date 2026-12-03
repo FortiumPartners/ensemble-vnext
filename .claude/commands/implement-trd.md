@@ -1462,15 +1462,19 @@ does push, but only the feature's records ref, never the branch.)
 
 ```bash
 node -e '
-  const { checkpoint, save } = require("./.claude/lib/implement-state");
-  const state = require(process.argv[1]);
-  checkpoint(state, Number(process.argv[2]), { commit: process.argv[3], review: JSON.parse(process.argv[4]), coverage: process.argv[5] ? JSON.parse(process.argv[5]) : undefined });
+  const { load, checkpoint, save } = require("./.claude/lib/implement-state");
+  const parse = (s) => { if (!s) return undefined; try { return JSON.parse(s); } catch (e) { return undefined; } };
+  const state = load(process.argv[1]);
+  checkpoint(state, Number(process.argv[2]), { commit: process.argv[3], review: parse(process.argv[4]), coverage: parse(process.argv[5]) });
   save(process.argv[1], state);
 ' ".trd-state/<trd-name>/implement.json" "$N" "$COMMIT_SHA" "$REVIEW_JSON" "$COVERAGE_JSON"
 ```
 
-`$COVERAGE_JSON` is the JSON of the workflow's `gate.coverage`. An empty argument leaves
-`checkpoint()` to record nulls with its default reason.
+`$COVERAGE_JSON` is the JSON of the workflow's `gate.coverage` (`$REVIEW_JSON` likewise of
+`gate.review`). An empty or unparsable argument never aborts the checkpoint: a bad coverage
+argument leaves `checkpoint()` to record nulls with its default reason, a bad review one is
+stored as `null`. The state file is read with `load()`, not `require()`, because `require`
+treats a path starting `.trd-state/` as a package name and fails.
 
 Advance `phase_cursor`.
 
@@ -1605,7 +1609,7 @@ the durable companion to `implement.json` — state records *what* happened, the
 }
 ```
 
-**On `checkpoints[].coverage`:** the unit and integration percentages the phase gate reported, as the test runner printed them; a figure the project does not report is `null` with a `reason`. Checkpoints written before this field existed lack it.
+**On `checkpoints[].coverage`:** the unit and integration percentages the phase gate reported, as the test runner printed them; a figure the project does not report is `null` with a `reason`. Checkpoints written before this field existed either lack it or carry an ad-hoc `{unit, integration}` with no `reason`, written as a fraction from 0 to 1 (`0.959` meant 95.9%) and with `0` standing for "not measured"; a reader must not treat those as percentages (no `reason` key marks them).
 
 **On `functional_verification` (present whenever verification runs — i.e. absent
 `--no-verify` — FV-B005):**

@@ -432,6 +432,9 @@ describe('checkpoint() coverage', () => {
       expect(c.reason).toBeTruthy();
     }
   });
+  it('treats a whitespace-only reason as missing', () => {
+    expect(cov({ unit: null, integration: null, reason: '   ' }).reason).toBe('no coverage reported');
+  });
   it('keeps a given reason when both values are numbers', () => {
     expect(normalizeCoverage({ unit: 1, integration: 2, reason: 'note' }).reason).toBe('note');
   });

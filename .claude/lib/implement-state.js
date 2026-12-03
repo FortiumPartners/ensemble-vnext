@@ -373,7 +373,7 @@ const NO_COVERAGE_REASON = 'no coverage reported';
  * A value that is not a finite number from 0 to 100 becomes `null`; 0 is a real value and is
  * kept. Values are stored as reported (no rounding). One `reason` covers both values: a null
  * value always carries a non-empty reason (default "no coverage reported"); when both are
- * numbers a reason is kept only if the gate gave a non-empty one, else `null`. Never throws.
+ * numbers a reason is kept only if the gate gave a non-blank one, else `null`. Never throws.
  *
  * @example
  * normalizeCoverage({ unit: 87.5, integration: 62 }); // { unit: 87.5, integration: 62, reason: null }
@@ -387,7 +387,7 @@ function normalizeCoverage(raw) {
   const num = (v) => (typeof v === 'number' && Number.isFinite(v) && v >= 0 && v <= 100 ? v : null);
   const unit = num(src.unit);
   const integration = num(src.integration);
-  const given = typeof src.reason === 'string' && src.reason !== '' ? src.reason : null;
+  const given = typeof src.reason === 'string' && src.reason.trim() !== '' ? src.reason : null;
   const reason = unit === null || integration === null ? given || NO_COVERAGE_REASON : given;
   return { unit, integration, reason };
 }
