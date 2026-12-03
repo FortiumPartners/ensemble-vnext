@@ -13,7 +13,8 @@
 #   STUB_EXIT        exit status (default 0)
 #   STUB_WRITE       "name:content" file created in the working directory
 #   STUB_IS_ERROR=1  result line carries is_error:true
-cat >/dev/null
+# Drain a piped prompt, but never wait on an open pipe that is not closed (a node spawn leaves stdin open).
+read -r -t 1 _ || true
 [[ -n "${STUB_STDERR:-}" ]] && echo "$STUB_STDERR" >&2
 [[ -n "${STUB_WRITE:-}" ]] && printf '%s\n' "${STUB_WRITE#*:}" > "${STUB_WRITE%%:*}"
 echo "{\"type\":\"system\",\"subtype\":\"init\",\"model\":\"${STUB_MODEL:-stub-model-1}\",\"skills\":[],\"plugins\":[]}"
