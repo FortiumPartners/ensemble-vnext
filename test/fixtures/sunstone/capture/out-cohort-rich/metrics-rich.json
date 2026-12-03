@@ -1,0 +1,101 @@
+{
+  "ok": true,
+  "cohort": {
+    "prCount": 67,
+    "earliestCreatedAt": "2026-08-03T19:40:22Z",
+    "latestCreatedAt": "2026-10-12T08:36:53Z",
+    "spanDays": 69,
+    "meetsMinPrs": true,
+    "meetsMinSpanDays": true,
+    "bots": [
+      "github-actions",
+      "coderabbitai",
+      "dependabot",
+      "copilot-pull-request-reviewer",
+      "renovate"
+    ]
+  },
+  "metrics": {
+    "humanApprovalsPerPr": {
+      "median": 1,
+      "p95": 1,
+      "prsWithAny": 35
+    },
+    "humanComments": {
+      "total": 98,
+      "medianPerPr": 1,
+      "p95PerPr": 4,
+      "prsWithAny": 53
+    },
+    "waitOnHumanHours": {
+      "median": 5.783333333333333,
+      "p95": 26.5,
+      "prsWithHumanResponse": 59,
+      "prsWithNoHumanResponse": 8
+    },
+    "roundsToPass": {
+      "median": 1,
+      "p95": 5,
+      "mean": 1.626865671641791,
+      "max": 7,
+      "prsCommitDataTruncated": [
+        304,
+        305
+      ]
+    },
+    "shareNeeding5PlusRounds": {
+      "count": 4,
+      "share": 0.05970149253731343
+    },
+    "noiseRate": {
+      "value": 0.4375,
+      "reason": "3 of 16 responses carry no recognised class and are counted as neither fixed nor noise",
+      "counts": {
+        "fixed": 6,
+        "wrong": 3,
+        "intentional": 1,
+        "unimportant": 3,
+        "unclassified": 3
+      },
+      "presented": 16
+    },
+    "reverts": {
+      "revertPrsInCohort": 4,
+      "revertCommitsOnDefaultBranch": 3
+    },
+    "incidents": {
+      "value": 2,
+      "reason": null
+    },
+    "byTier": [
+      {
+        "tier": "high",
+        "prs": 14,
+        "humanApprovalsMedian": 0,
+        "roundsMedian": 3,
+        "waitHoursMedian": 7.233333333333333
+      },
+      {
+        "tier": "low",
+        "prs": 16,
+        "humanApprovalsMedian": 1,
+        "roundsMedian": 0,
+        "waitHoursMedian": 3
+      },
+      {
+        "tier": "medium",
+        "prs": 20,
+        "humanApprovalsMedian": 1,
+        "roundsMedian": 1.5,
+        "waitHoursMedian": 4.325
+      },
+      {
+        "tier": "untiered",
+        "prs": 17,
+        "humanApprovalsMedian": 1,
+        "roundsMedian": 1,
+        "waitHoursMedian": 10.583333333333334
+      }
+    ]
+  }
+}

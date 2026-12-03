@@ -1,0 +1,16 @@
+{
+  "ok": false,
+  "reason": "baseline: metrics carries neither the computed nor the baseline-file field names",
+  "cohortOk": false,
+  "insufficient": [],
+  "targets": [],
+  "targetsMet": false,
+  "guardrail": "unknown",
+  "guardrailBreaches": [],
+  "guardrailUnknown": [],
+  "byTier": {
+    "baseline": [],
+    "current": []
+  },
+  "met": false
+}

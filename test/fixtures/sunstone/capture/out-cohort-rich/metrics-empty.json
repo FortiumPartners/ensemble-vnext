@@ -1,0 +1,63 @@
+{
+  "ok": true,
+  "cohort": {
+    "prCount": 0,
+    "earliestCreatedAt": null,
+    "latestCreatedAt": null,
+    "spanDays": 0,
+    "meetsMinPrs": false,
+    "meetsMinSpanDays": false,
+    "bots": [
+      "github-actions",
+      "coderabbitai",
+      "dependabot",
+      "copilot-pull-request-reviewer",
+      "renovate"
+    ]
+  },
+  "metrics": {
+    "humanApprovalsPerPr": {
+      "median": null,
+      "p95": null,
+      "prsWithAny": 0
+    },
+    "humanComments": {
+      "total": 0,
+      "medianPerPr": null,
+      "p95PerPr": null,
+      "prsWithAny": 0
+    },
+    "waitOnHumanHours": {
+      "median": null,
+      "p95": null,
+      "prsWithHumanResponse": 0,
+      "prsWithNoHumanResponse": 0
+    },
+    "roundsToPass": {
+      "median": null,
+      "p95": null,
+      "mean": null,
+      "max": null,
+      "prsCommitDataTruncated": []
+    },
+    "shareNeeding5PlusRounds": {
+      "count": 0,
+      "share": null
+    },
+    "noiseRate": {
+      "value": null,
+      "reason": "no per-finding author-response records were supplied; the noise rate is not estimated",
+      "counts": null,
+      "presented": 0
+    },
+    "reverts": {
+      "revertPrsInCohort": 0,
+      "revertCommitsOnDefaultBranch": null
+    },
+    "incidents": {
+      "value": null,
+      "reason": "no incident count was supplied; it is never asserted"
+    },
+    "byTier": []
+  }
+}
