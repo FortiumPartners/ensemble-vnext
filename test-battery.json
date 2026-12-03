@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "baseline": {
+    "base": "9959cb7a",
+    "capturedAt": "2026-12-03T08:17:47.375Z",
+    "suites": {
+      "unit": {
+        "command": "npx jest",
+        "durationSeconds": 93,
+        "failures": [
+          "CLI › exits 1 with the message on stderr for an over-cap map",
+          "comparisonRows on the 12-board fixture › keeps the row for a deleted PNG and lists it in missing",
+          "comparisonRows on the 12-board fixture › throws on an over-cap map",
+          "template.md and the workflow link › cp -RL dereferences both into real files"
+        ]
+      }
+    }
+  },
+  "runs": {
+    "unit": {
+      "tree": "f83025c7834043d323e8323a692c93c875487ff4+30b61bd56ea8",
+      "status": "fail",
+      "command": "npx jest",
+      "durationSeconds": 93,
+      "failures": [
+        "CLI › exits 1 with the message on stderr for an over-cap map",
+        "comparisonRows on the 12-board fixture › keeps the row for a deleted PNG and lists it in missing",
+        "comparisonRows on the 12-board fixture › throws on an over-cap map",
+        "template.md and the workflow link › cp -RL dereferences both into real files"
+      ],
+      "at": "2026-12-03T08:17:47.315Z"
+    }
+  }
+}
