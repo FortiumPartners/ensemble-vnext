@@ -4424,6 +4424,88 @@ describe('decideSetup (§3.1)', () => {
       expect(() => decideSetup(input({ debugRefresh: { exitCode: 1 } }))).toThrow(/debugRefresh/);
     });
   });
+
+  describe('servedFrom (declared serving checkout)', () => {
+    const FH = '479529c032c077900c49458aea066587c680593c';
+    const TOK = '930b2d23f71ca7f347c5dafec1d60e35c6211f0f';
+    const SERVED = '/Users/james/dev/forge';
+    const prod = (over = {}) => fact({
+      environment: 'production',
+      refreshable: false,
+      servedFrom: SERVED,
+      reach: { ok: true, detail: '200' },
+      identity: { command: `git -C ${SERVED} rev-parse HEAD`, output: `${TOK}\n`, exitCode: 0, ancestry: [{ token: TOK, exitCode: 0 }] },
+      holderCheck: 'ran',
+      listeners: [{ port: 9800, pid: 123, toplevel: SERVED }],
+      ...over,
+    });
+    const run = (f) => decideSetup(input({ head: FH, checkout: '/private/tmp/forge-vnext-feature-50-fix-slow-plan-read', facts: [f] }));
+    const withAncestry = (ancestry) => prod({ identity: { ...prod().identity, ancestry } });
+
+    test('contains-HEAD ancestry and a declared-checkout listener proceed', () => {
+      const r = run(prod());
+      expect(r.action).toBe('proceed');
+      expect(r.problems).toEqual([]);
+      expect(r.environments[0]).toMatchObject({ build: 'matches', holder: 'declared-checkout' });
+    });
+
+    test('exit 1 differs, naming why and the deploy fix', () => {
+      const r = run(withAncestry([{ token: TOK, exitCode: 1 }]));
+      expect(r.action).toBe('setup-failure');
+      expect(r.environments[0].build).toBe('differs');
+      expect(r.problems[0].problem).toContain('does not contain HEAD');
+      expect(r.problems[0].fix).toBe(`deploy the branch to ${SERVED}, then run verification again`);
+    });
+
+    test.each([[128], [null]])('exit %s or absent ancestry could not be shown, still a problem', (code) => {
+      for (const f of [withAncestry([{ token: TOK, exitCode: code }]), withAncestry(undefined)]) {
+        const r = run(f);
+        expect(r.environments[0].build).toBe('differs');
+        expect(r.problems[0].problem).toContain('could not be shown');
+        expect(r.problems[0].fix).toContain('deploy');
+        expect(r.action).toBe('setup-failure');
+      }
+    });
+
+    test('servedFrom removed: ancestry ignored, pre-fix result', () => {
+      const r = run(prod({ servedFrom: '' }));
+      expect(r.environments[0]).toMatchObject({ build: 'differs', holder: 'other-checkout' });
+      expect(r.problems).toHaveLength(2);
+      expect(r.action).toBe('setup-failure');
+    });
+
+    test('servedFrom set to a different path: the listener is still another checkout', () => {
+      const r = run(prod({ servedFrom: '/somewhere/else' }));
+      expect(r.environments[0].holder).toBe('other-checkout');
+      expect(r.action).toBe('setup-failure');
+    });
+
+    test('ancestry for a token not in the identity output does not count', () => {
+      const r = run(withAncestry([{ token: 'deadbeefdeadbeef', exitCode: 0 }]));
+      expect(r.environments[0].build).toBe('differs');
+    });
+
+    test('a listener in a third checkout is still other-checkout', () => {
+      const r = run(prod({ listeners: [
+        { port: 9800, pid: 1, toplevel: SERVED },
+        { port: 9801, pid: 2, toplevel: '/third/checkout' },
+      ] }));
+      expect(r.environments[0].holder).toBe('other-checkout');
+      expect(r.problems.some((p) => p.problem.includes('/third/checkout'))).toBe(true);
+    });
+
+    test('a listener in this checkout stays this-checkout when servedFrom equals it', () => {
+      const r = decideSetup(input({ head: FH, checkout: SERVED, facts: [prod()] }));
+      expect(r.environments[0].holder).toBe('this-checkout');
+    });
+
+    test('invalid servedFrom or ancestry throws TypeError', () => {
+      expect(() => run(prod({ servedFrom: 5 }))).toThrow(TypeError);
+      expect(() => run(withAncestry('x'))).toThrow(TypeError);
+      expect(() => run(withAncestry([{ token: 1, exitCode: 0 }]))).toThrow(TypeError);
+      expect(() => run(withAncestry([{ token: TOK, exitCode: '0' }]))).toThrow(TypeError);
+    });
+  });
 });
 
 describe('CLI: decide-setup (§3.1)', () => {

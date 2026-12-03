@@ -3155,6 +3155,17 @@ describe('verify-functional: setupTargets validation, before any agent runs', ()
     await rejects([setupTarget({ ports: ['3000'] })], /ports array of integers/);
     await rejects([setupTarget({ refreshable: 'yes' })], /boolean refreshable/);
   });
+  it('rejects a non-string or relative servedFrom', async () => {
+    await rejects([setupTarget({ servedFrom: 3 })], /absolute path string/);
+    await rejects([setupTarget({ servedFrom: 'srv/app' })], /absolute path string/);
+  });
+  it('accepts an absent, empty or absolute servedFrom', async () => {
+    for (const servedFrom of [undefined, '', '/srv/app']) {
+      const agent = makeAgentStub(setupPlan({ setup: setupResult() }));
+      await runWorkflow(SOURCE, { agent, args: baseArgs({ setupTargets: [setupTarget({ servedFrom })] }) });
+      expect(labelsOf(agent)[0]).toBe('setup');
+    }
+  });
   it('rejects a criterion id the definition does not have', () => rejects([setupTarget({ criteria: ['FS-9'] })], /unknown criterion id "FS-9"/));
   it('rejects two refreshable entries', () =>
     rejects([setupTarget({ refreshable: true }), setupTarget({ environment: 'dev', refreshable: true })], /at most one setupTargets entry may be refreshable/, { refreshCommand: 'npm run refresh' }));
@@ -3233,6 +3244,18 @@ describe('verify-functional: the Setup phase', () => {
     await runWorkflow(SOURCE, { agent, args: baseArgs({ refreshCommand: 'npm run dev:refresh', setupTargets: [setupTarget({ refreshable: true })] }) });
     expect(agent.calls[0].prompt).toContain('"refreshable":true');
     expect(agent.calls[0].prompt).toContain('npm run dev:refresh');
+  });
+
+  it('gives the agent servedFrom, the ancestry shape and the merge-base instruction', async () => {
+    const agent = makeAgentStub(setupPlan({ setup: setupResult() }));
+    await runWorkflow(SOURCE, { agent, args: baseArgs({ setupTargets: [setupTarget({ servedFrom: '/srv/app', identity: 'cat /srv/v' }), setupTarget({ environment: 'two', criteria: ['FS-1'] })] }) });
+    const prompt = agent.calls[0].prompt;
+    expect(prompt).toContain('"servedFrom":"/srv/app"');
+    expect(prompt).toContain('"identity":"cat /srv/v"');
+    expect(prompt).toContain('"servedFrom":""');
+    expect(prompt).toContain('merge-base --is-ancestor <head> <token>');
+    expect(prompt).toContain('identity.ancestry');
+    expect(prompt).toContain('"ancestry"');
   });
 
   it('a dead setup agent yields a flag and Exercise still runs', async () => {
