@@ -1,0 +1,46 @@
+---BRIEF
+{"path":"/private/tmp/claude-501/-Users-james-dev-fortium-ensemble-vnext/4b3e761d-350e-4fe8-a284-b3531d78f123/scratchpad/capture-trace/.ensemble/state/toolchain/trace-run-sample-1.jsonl","wall_ms":829,"phases":{"preflight":261,"round":427,"human-wait.merge-confirm":0,"merge":0},"unaccounted_ms":141,"human_wait_ms":426,"machine_ms":403,"unfinished":1}
+---JSON
+{"run_id":"run-sample-1","path":"/private/tmp/claude-501/-Users-james-dev-fortium-ensemble-vnext/4b3e761d-350e-4fe8-a284-b3531d78f123/scratchpad/capture-trace/.ensemble/state/toolchain/trace-run-sample-1.jsonl","wall_start":"2026-12-03T05:38:41.593Z","wall_end":"2026-12-03T05:38:42.422Z","wall_ms":829,"phases":[{"name":"preflight","total_ms":261,"pct_of_wall":31.5,"count":1,"max_ms":261,"lower_bound":false},{"name":"round","total_ms":427,"pct_of_wall":51.5,"count":1,"max_ms":427,"lower_bound":false},{"name":"human-wait.merge-confirm","total_ms":0,"pct_of_wall":0,"count":1,"max_ms":427,"lower_bound":false},{"name":"merge","total_ms":0,"pct_of_wall":0,"count":1,"max_ms":0,"lower_bound":true}],"unaccounted_ms":141,"unaccounted_pct":17,"largest_gaps":[{"start":"2026-12-03T05:38:42.282Z","end":"2026-12-03T05:38:42.422Z","ms":140},{"start":"2026-12-03T05:38:41.854Z","end":"2026-12-03T05:38:41.855Z","ms":1}],"human_wait_ms":426,"machine_ms":403,"span_count":6,"unfinished":1,"orphan_spans":0,"clock_anomalies":0,"inclusive":[{"name":"human-wait.merge-confirm","total_ms":427,"count":1,"max_ms":427,"lower_bound":false},{"name":"remediation","total_ms":427,"count":1,"max_ms":427,"lower_bound":false},{"name":"round","total_ms":427,"count":1,"max_ms":427,"lower_bound":false},{"name":"subagent","total_ms":426,"count":1,"max_ms":426,"lower_bound":false},{"name":"preflight","total_ms":261,"count":1,"max_ms":261,"lower_bound":false},{"name":"merge","total_ms":0,"count":1,"max_ms":0,"lower_bound":true}],"critical_path":[{"name":"preflight","span_id":"b5269b58ff11","start_ts":"2026-12-03T05:38:41.593Z","duration_ms":261,"lower_bound":false,"status":"ok","chain":[]},{"name":"round","span_id":"94044786d9a6","start_ts":"2026-12-03T05:38:41.855Z","duration_ms":427,"lower_bound":false,"status":"ok","chain":[{"name":"remediation","span_id":"deb5faa8d882","duration_ms":427,"lower_bound":false},{"name":"subagent","span_id":"35dd163a3617","duration_ms":426,"lower_bound":false}]},{"name":"human-wait.merge-confirm","span_id":"f82710a9cb52","start_ts":"2026-12-03T05:38:41.855Z","duration_ms":427,"lower_bound":false,"status":"ok","chain":[]},{"name":"merge","span_id":"c8712f284e6d","start_ts":"2026-12-03T05:38:42.422Z","duration_ms":0,"lower_bound":true,"status":"unfinished","chain":[]}],"top_spans":[{"name":"round","span_id":"94044786d9a6","kind":"phase","duration_ms":427,"lower_bound":false,"status":"ok"},{"name":"remediation","span_id":"deb5faa8d882","kind":"phase","duration_ms":427,"lower_bound":false,"status":"ok"},{"name":"human-wait.merge-confirm","span_id":"f82710a9cb52","kind":"human-wait","duration_ms":427,"lower_bound":false,"status":"ok"},{"name":"subagent","span_id":"35dd163a3617","kind":"agent","duration_ms":426,"lower_bound":false,"status":"ok"},{"name":"preflight","span_id":"b5269b58ff11","kind":"phase","duration_ms":261,"lower_bound":false,"status":"ok"}],"slowest_subagent_per_round":[{"round_span_id":"94044786d9a6","round":"1","span_id":"35dd163a3617","finding_id":"F1","agent":"backend-developer","duration_ms":426,"lower_bound":false}],"warnings":[]}
+---TEXT
+Trace run-sample-1 (/private/tmp/claude-501/-Users-james-dev-fortium-ensemble-vnext/4b3e761d-350e-4fe8-a284-b3531d78f123/scratchpad/capture-trace/.ensemble/state/toolchain/trace-run-sample-1.jsonl)
+Wall: 829ms (2026-12-03T05:38:41.593Z .. 2026-12-03T05:38:42.422Z); spans=6 unfinished=1 orphans=0 clock_anomalies=0
+Human wait: 426ms  Machine: 403ms
+
+Phases (top-level spans; sweep-line partition, sums to wall with unaccounted):
+phase                     total  % wall  count    max
+preflight                 261ms   31.5%      1  261ms
+round                     427ms   51.5%      1  427ms
+human-wait.merge-confirm    0ms      0%      1  427ms
+merge*                      0ms      0%      1    0ms
+(unaccounted)             141ms     17%              
+* contains an unfinished span: lower bound
+
+Largest gaps (no top-level span running):
+  140ms  2026-12-03T05:38:42.282Z .. 2026-12-03T05:38:42.422Z
+  1ms  2026-12-03T05:38:41.854Z .. 2026-12-03T05:38:41.855Z
+
+Critical path:
+  preflight 261ms
+  round 427ms  >  remediation(427ms) > subagent(426ms)
+  human-wait.merge-confirm 427ms
+  merge 0ms (lower bound)
+
+Top 5 longest spans:
+     427ms  round [phase] ok
+     427ms  remediation [phase] ok
+     427ms  human-wait.merge-confirm [human-wait] ok
+     426ms  subagent [agent] ok
+     261ms  preflight [phase] ok
+
+Slowest subagent per round:
+  round 1: F1 (backend-developer) 426ms
+
+Inclusive per-name totals (ALL spans; nested spans overlap, NOT summable):
+name                      total  count    max
+human-wait.merge-confirm  427ms      1  427ms
+remediation               427ms      1  427ms
+round                     427ms      1  427ms
+subagent                  426ms      1  426ms
+preflight                 261ms      1  261ms
+merge*                      0ms      1    0ms

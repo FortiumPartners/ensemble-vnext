@@ -1,0 +1,11 @@
+commands (by use):
+      1  create-prd
+skills (by use):
+      1  jest
+agents (by use):
+      2  backend-developer
+zero-use commands (0):
+zero-use skills (1):
+  pytest
+zero-use agents (1):
+  frontend-developer

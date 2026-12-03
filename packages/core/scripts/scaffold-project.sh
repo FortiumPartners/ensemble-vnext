@@ -1799,6 +1799,9 @@ ensemble.setdefault("records", "ref")
 # Verification runs allowed per feature before a ruling is needed. setdefault,
 # never assignment: an owner who raised or lowered it keeps it across refreshes.
 ensemble.setdefault("verificationRunLimit", 2)
+# Sunstone-form output switch: shipped default False (off). setdefault, never
+# assignment: an owner who turned it on (True) keeps it across every refresh.
+ensemble.setdefault("sunstoneMetrics", False)
 data["ensemble"] = ensemble
 
 # The one env key this touches, and only when absent. The Stop-hook judge was
