@@ -82,6 +82,43 @@ afterEach(() => {
   try { fs.rmSync(projectRoot, { recursive: true, force: true }); } catch { /* ignore */ }
 });
 
+// --- featureDir --------------------------------------------------------------
+
+describe('featureDir', () => {
+  test('is the directory current.json.trd names, .md stripped', () => {
+    const root = makeProject({ currentJson: { trd: 'docs/TRD/runtime-refresh.md' } });
+    expect(lib.featureDir(root)).toBe(path.join(root, '.trd-state', 'runtime-refresh'));
+    fs.rmSync(root, { recursive: true, force: true });
+  });
+
+  test('is null with no current.json, where ledgerPath falls back to the shared file', () => {
+    expect(lib.featureDir(projectRoot)).toBeNull();
+    expect(lib.ledgerPath(projectRoot)).toBe(path.join(projectRoot, '.trd-state', '_dispatch.jsonl'));
+  });
+
+  test.each([
+    ['an all-null pointer', { trd: null, prd: null }],
+    ['a non-string trd', { trd: 7 }],
+    ['a dot name', { trd: '..' }],
+    ['an empty name', { trd: '.md' }],
+  ])('is null for %s', (_name, currentJson) => {
+    const root = makeProject({ currentJson });
+    expect(lib.featureDir(root)).toBeNull();
+    fs.rmSync(root, { recursive: true, force: true });
+  });
+
+  test('is null for malformed current.json', () => {
+    fs.writeFileSync(path.join(projectRoot, '.trd-state', 'current.json'), '{not json');
+    expect(lib.featureDir(projectRoot)).toBeNull();
+  });
+
+  test('never leaves .trd-state/ for a traversal in trd', () => {
+    const root = makeProject({ currentJson: { trd: '../../../../tmp/evil.md' } });
+    expect(lib.featureDir(root)).toBe(path.join(root, '.trd-state', 'evil'));
+    fs.rmSync(root, { recursive: true, force: true });
+  });
+});
+
 // --- ledgerPath --------------------------------------------------------------
 
 describe('ledgerPath', () => {

@@ -187,9 +187,9 @@ function readLedgerRows(file) {
 
 /** The feature name current.json's trd names, by the dispatch ledger's own rule; or null. */
 function featureOf(root) {
-  const { ledgerPath } = require('../hooks/lib/dispatch-ledger');
-  const lp = ledgerPath(root);
-  return path.basename(lp) === 'dispatch.jsonl' ? path.basename(path.dirname(lp)) : null;
+  const { featureDir } = require('../hooks/lib/dispatch-ledger');
+  const dir = featureDir(root);
+  return dir ? path.basename(dir) : null;
 }
 
 function findSessionFile(run) {

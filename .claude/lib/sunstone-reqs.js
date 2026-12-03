@@ -689,6 +689,19 @@ const NON_BLOCKING_STRATEGIES = new Set(['characterization', 'flexible']);
 const floorOf = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
 
 /**
+ * The quality-gate text, shared by `qualityGate` and the beads phase comment. `missing` is what a
+ * null figure renders as: `qualityGate` passes `'n/a'`, beads passes `''` (a null figure renders
+ * `unit: ` with nothing after it). The strategy is printed as given, so a blank one stays blank;
+ * `qualityGate` applies its own `tdd` default before calling.
+ */
+function gateLine({ passed, coverage, strategy, missing = 'n/a' } = {}) {
+  const cov = implementState.normalizeCoverage(coverage);
+  const fmt = (v) => (v === null ? missing : `${v}%`);
+  const strat = typeof strategy === 'string' ? strategy : '';
+  return `Quality gate result: ${passed ? 'PASS' : 'FAIL'} | unit: ${fmt(cov.unit)} | integration: ${fmt(cov.integration)} | strategy: ${strat}`;
+}
+
+/**
  * `{passed, line, commitMessage}` (O4). `commitMessage` is null unless the gate passed AND the
  * battery was green: a skipped or red battery never gets a "tests pass" message.
  */
@@ -702,7 +715,7 @@ function qualityGate({ phase, coverage, strategy, floors, batteryGreen } = {}) {
     ? true
     : !(unitFloor !== null && cov.unit !== null && cov.unit < unitFloor) && !(intFloor !== null && cov.integration !== null && cov.integration < intFloor);
   const fmt = (v) => (v === null ? 'n/a' : `${v}%`);
-  const line = `Quality gate result: ${passed ? 'PASS' : 'FAIL'} | unit: ${fmt(cov.unit)} | integration: ${fmt(cov.integration)} | ${`strategy: ${strat}`}`;
+  const line = gateLine({ passed, coverage: cov, strategy: strat });
   const commitMessage = passed && batteryGreen === true ? `chore(phase ${phase}): checkpoint (tests pass; unit ${fmt(cov.unit)}, int ${fmt(cov.integration)})` : null;
   return { passed, line, commitMessage };
 }
@@ -859,7 +872,9 @@ module.exports = {
   OFF,
   slugify,
   deriveSlug,
+  sourcePrdRef,
   phaseTitle,
+  gateLine,
   pct,
   extractPrdContext,
   extractReqPriorities,
