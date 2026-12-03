@@ -27,8 +27,9 @@
 #
 # Output Files:
 #   Session output saved to: <output-dir>/<session-id>/
-#   - session.jsonl  - Claude session output
-#   - metadata.json  - Session metadata (variant, fixture, timing)
+#   - session.jsonl  - Claude's stream-json event stream (local mode); remote session info otherwise
+#   - stderr.log     - Claude's stderr (local mode)
+#   - metadata.json  - Session metadata (variant, fixture, timing, cost_usd, num_turns)
 #   - workspace/     - Cloned fixture (if --keep)
 #
 # Environment Variables:
@@ -60,6 +61,11 @@ set -euo pipefail
 # -----------------------------------------------------------------------------
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+# smoke_timeout: portable timeout (timeout, else gtimeout, else perl); neither
+# command exists on stock macOS. One shared definition, see test/lib/.
+# shellcheck source=../../lib/portable-timeout.sh
+source "${SCRIPT_DIR}/../../lib/portable-timeout.sh"
 
 # Default values
 DEFAULT_OUTPUT_DIR="${SCRIPT_DIR}/../../results"
@@ -160,8 +166,10 @@ Execution Modes:
 
 Output Files:
     Session output saved to: <output-dir>/<session-id>/
-    - session.jsonl  - Claude session output (or remote session info)
-    - metadata.json  - Session metadata (variant, fixture, timing)
+    - session.jsonl  - Claude's stream-json event stream (local), or remote session info
+    - stderr.log     - Claude's stderr (local mode)
+    - metadata.json  - Session metadata (variant, fixture, timing, cost_usd, num_turns;
+                       the last two are null when claude reports no result line)
     - workspace/     - Cloned fixture (if --keep)
 
 Examples:
@@ -340,23 +348,64 @@ EOF
     log_debug "Created metadata at: $metadata_file"
 }
 
+# extract_result_fields <session.jsonl>
+# Prints "<cost_usd> <num_turns>" from the LAST type:"result" line of claude's
+# stream, each a JSON number or "null". A missing file, a missing result line,
+# a malformed line or a non-numeric field gives null (never 0). Never fails.
+extract_result_fields() {
+    local file="$1" line=""
+    if [[ -f "$file" ]]; then
+        if command -v jq &>/dev/null; then
+            line="$(jq -R -c 'fromjson? | select(type == "object" and .type == "result")
+                | [((.total_cost_usd | numbers) // (.cost_usd | numbers) // null), ((.num_turns | numbers) // null)]' \
+                "$file" 2>/dev/null | tail -1)" || line=""
+        elif command -v node &>/dev/null; then
+            line="$(node -e '
+                const fs = require("fs");
+                let last = null;
+                for (const l of fs.readFileSync(process.argv[1], "utf8").split("\n")) {
+                    try { const o = JSON.parse(l); if (o && o.type === "result") last = o; } catch (e) {}
+                }
+                const n = (v) => (typeof v === "number" ? v : null);
+                if (last) console.log(JSON.stringify([n(last.total_cost_usd) !== null ? n(last.total_cost_usd) : n(last.cost_usd), n(last.num_turns)]));
+            ' "$file" 2>/dev/null)" || line=""
+        fi
+    fi
+    [[ -n "$line" ]] || line='[null,null]'
+    line="${line#[}"
+    line="${line%]}"
+    echo "${line%%,*} ${line#*,}"
+}
+
 update_metadata_completion() {
     local metadata_file="$1"
     local end_time="$2"
     local exit_code="$3"
+    local cost_usd="${4:-null}"
+    local num_turns="${5:-null}"
 
     if [[ -f "$metadata_file" ]]; then
-        # Use jq if available, otherwise use sed
+        local temp_file
+        temp_file="$(mktemp)"
         if command -v jq &>/dev/null; then
-            local temp_file
-            temp_file="$(mktemp)"
             jq --arg end_time "$end_time" \
                --arg exit_code "$exit_code" \
-               '. + {end_time: $end_time, exit_code: ($exit_code | tonumber)}' \
+               --argjson cost_usd "$cost_usd" \
+               --argjson num_turns "$num_turns" \
+               '. + {end_time: $end_time, exit_code: ($exit_code | tonumber), cost_usd: $cost_usd, num_turns: $num_turns}' \
                "$metadata_file" > "$temp_file" && mv "$temp_file" "$metadata_file"
+        elif command -v node &>/dev/null; then
+            node -e '
+                const fs = require("fs");
+                const [f, endTime, exitCode, cost, turns] = process.argv.slice(1);
+                const m = JSON.parse(fs.readFileSync(f, "utf8"));
+                Object.assign(m, { end_time: endTime, exit_code: Number(exitCode), cost_usd: JSON.parse(cost), num_turns: JSON.parse(turns) });
+                fs.writeFileSync(process.argv[6], JSON.stringify(m, null, 2) + "\n");
+            ' "$metadata_file" "$end_time" "$exit_code" "$cost_usd" "$num_turns" "$temp_file" \
+                && mv "$temp_file" "$metadata_file"
         else
-            # Fallback: append to JSON (less elegant but functional)
-            sed -i 's/}$/,\n  "end_time": "'"$end_time"'",\n  "exit_code": '"$exit_code"'\n}/' "$metadata_file"
+            rm -f "$temp_file"
+            log_error "Neither jq nor node found; metadata.json not updated"
         fi
     fi
 }
@@ -383,6 +432,8 @@ execute_claude_session() {
             "--dangerously-skip-permissions"
             "--setting-sources" "local"
             "--session-id" "$session_id"
+            "--output-format" "stream-json"
+            "--verbose"
         )
 
         # Add plugin directory if specified
@@ -392,12 +443,17 @@ execute_claude_session() {
 
         log_debug "Local mode args: ${claude_args[*]}"
 
-        # Clear CLAUDECODE env vars to prevent nested session interference
+        # Clear CLAUDECODE env vars to prevent nested session interference.
+        # smoke_timeout is the OUTER command: env exec's its argument, so a
+        # function cannot follow it. stdout (the event stream) and stderr are
+        # kept apart: session.jsonl must stay parseable JSON lines.
+        local stderr_file
+        stderr_file="$(dirname "$output_file")/stderr.log"
         (
             cd "$workspace_dir"
-            echo "$prompt" | env -u CLAUDECODE -u CLAUDE_CODE_ENTRYPOINT \
-                timeout "$TIMEOUT" claude "${claude_args[@]}"
-        ) > "$output_file" 2>&1
+            echo "$prompt" | smoke_timeout "$TIMEOUT" env -u CLAUDECODE -u CLAUDE_CODE_ENTRYPOINT \
+                claude "${claude_args[@]}"
+        ) > "$output_file" 2> "$stderr_file"
         exit_code=$?
     else
         # Remote execution with --remote
@@ -552,7 +608,7 @@ if [[ "$DRY_RUN" == "true" ]]; then
     echo "Prompt Preview: ${PROMPT:0:100}..."
     echo ""
     if [[ "$USE_LOCAL" == "true" ]]; then
-        echo "Command: echo '<prompt>' | claude --print --dangerously-skip-permissions --setting-sources local --session-id $SESSION_ID"
+        echo "Command: echo '<prompt>' | claude --print --dangerously-skip-permissions --setting-sources local --session-id $SESSION_ID --output-format stream-json --verbose"
     else
         echo "Command: claude --remote '<prompt>'"
         echo ""
@@ -565,6 +621,7 @@ if [[ "$DRY_RUN" == "true" ]]; then
     echo ""
     echo "Would create: $OUTPUT_DIR/$SESSION_ID/"
     echo "  - session.jsonl"
+    [[ "$USE_LOCAL" == "true" ]] && echo "  - stderr.log"
     echo "  - metadata.json"
     [[ "$KEEP_WORKSPACE" == "true" ]] && echo "  - workspace/"
     exit 0
@@ -630,9 +687,22 @@ if [[ $EXIT_CODE -ne 0 ]]; then
     fi
 fi
 
-# Record end time and update metadata
+# Record end time and update metadata. Cost and turns come from the last result
+# line of claude's stream (local mode only; a remote output is a URL). Read under
+# set +e and never allowed to change EXIT_CODE.
 END_TIME="$(date -Iseconds)"
-update_metadata_completion "$SESSION_DIR/metadata.json" "$END_TIME" "$EXIT_CODE"
+COST_USD="null"
+NUM_TURNS="null"
+if [[ "$USE_LOCAL" == "true" ]]; then
+    set +e
+    RESULT_FIELDS="$(extract_result_fields "$SESSION_OUTPUT_FILE")"
+    set -e
+    COST_USD="${RESULT_FIELDS%% *}"
+    NUM_TURNS="${RESULT_FIELDS#* }"
+    [[ -n "$COST_USD" ]] || COST_USD="null"
+    [[ -n "$NUM_TURNS" ]] || NUM_TURNS="null"
+fi
+update_metadata_completion "$SESSION_DIR/metadata.json" "$END_TIME" "$EXIT_CODE" "$COST_USD" "$NUM_TURNS"
 
 # Cleanup workspace unless --keep specified
 if [[ "$KEEP_WORKSPACE" != "true" ]] && [[ -d "$WORKSPACE_DIR" ]]; then

@@ -22,9 +22,12 @@ while IFS= read -r session_dir; do
     metadata="$session_dir/metadata.json"
     prompt_file="$session_dir/prompt.txt"
 
-    # Skip if has substantial content already (not rate limited)
-    size=$(wc -c < "$session" 2>/dev/null || echo "0")
-    if [ "$size" -gt 200 ]; then
+    # Skip a session that finished: its stream (stream-json, one event per line)
+    # holds a result line that is not an error. A rate-limited or killed session
+    # has no result line, or one with is_error:true. (The old test, "200 bytes or
+    # less", stopped working once every stream began with a large system/init line.)
+    if [ -f "$session" ] && grep -q '"type":"result"' "$session" 2>/dev/null \
+        && ! grep '"type":"result"' "$session" | tail -1 | grep -q '"is_error":true'; then
         continue
     fi
 
@@ -70,7 +73,8 @@ while IFS= read -r session_dir; do
             --print \
             --dangerously-skip-permissions \
             --setting-sources local \
-            > "$session" 2>&1 || true
+            --output-format stream-json --verbose \
+            > "$session" 2> "$session_dir/stderr.log" || true
     ) &
 
     rerun_count=$((rerun_count + 1))

@@ -104,4 +104,7 @@ A test that walks this tree comparing writer output must skip these:
   and `reference/telemetry/ensemble-stats.js` (Sunstone `packages/telemetry/bin/ensemble-stats.js`),
   both at Sunstone commit `c9a147fedb5b1ec25a51e6e3b29930bc99f701ac`, unchanged, byte for byte;
   `packages/core/hooks/usage-telemetry.test.js` pins each by SHA-256
+- Vendored references: everything under `reference/evals/` (17 `.js` files: Sunstone `evals/compare.js`,
+  `evals/coverage.js` and the `evals/lib` files they load), at the same commit, unchanged, byte for byte;
+  `test/evals/framework/sunstone-reference.test.js` pins each by SHA-256 and they referee the eval writer
 - By extension: any `.md`, `.diff`, `.txt` (this README, `LICENSE`, `NOTICE`, the traceability report, diffs, text renderings)
