@@ -95,3 +95,14 @@ describe('technical-architect.md beads mode', () => {
     expect(check).toContain('BEADS MODE: on');
   });
 });
+
+describe('the .claude vendored copies are byte-identical to packages/core (BEADS-B005)', () => {
+  test.each([
+    ['.claude/commands/create-trd.md', 'packages/core/commands/create-trd.md'],
+    ['.claude/commands/plan.md', 'packages/core/commands/plan.md'],
+    ['.claude/contracts/trd-authoring.md', 'packages/core/contracts/trd-authoring.md'],
+    ['.claude/workflows/create-trd.js', 'packages/core/workflows/create-trd.js'],
+  ])('%s equals %s', (copy, src) => {
+    expect(fs.readFileSync(path.join(REPO, copy)).equals(fs.readFileSync(path.join(REPO, src)))).toBe(true);
+  });
+});

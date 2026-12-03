@@ -574,3 +574,10 @@ describe('lib.labelFromMeta (shared with beads-lifecycle.js)', () => {
     }
   });
 });
+
+describe('vendored copies', () => {
+  const repo = path.resolve(__dirname, '..', '..', '..');
+  test.each(['dispatch-ledger.js', 'lib/dispatch-ledger.js'])('.claude/hooks/%s is byte-identical to its source', (rel) => {
+    expect(fs.readFileSync(path.join(repo, '.claude/hooks', rel)).equals(fs.readFileSync(path.join(__dirname, rel)))).toBe(true);
+  });
+});

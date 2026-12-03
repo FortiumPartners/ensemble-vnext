@@ -329,3 +329,9 @@ describe('vendoring (AC-N3)', () => {
     expect(head).toContain('Copyright 2026 Sunstone Partners');
   });
 });
+
+describe('vendored copy', () => {
+  test('.claude/lib/beads-plan.js is byte-identical to its source', () => {
+    expect(fs.readFileSync(path.join(REPO, '.claude/lib/beads-plan.js')).equals(fs.readFileSync(path.join(__dirname, 'beads-plan.js')))).toBe(true);
+  });
+});

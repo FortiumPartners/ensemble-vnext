@@ -244,3 +244,10 @@ describe('run-trace-writer', () => {
     }
   });
 });
+
+describe('vendored copy', () => {
+  test('.claude/lib/run-trace-writer.js is byte-identical to its source', () => {
+    const repo = path.resolve(__dirname, '..', '..', '..');
+    expect(fs.readFileSync(path.join(repo, '.claude/lib/run-trace-writer.js')).equals(fs.readFileSync(path.join(__dirname, 'run-trace-writer.js')))).toBe(true);
+  });
+});
