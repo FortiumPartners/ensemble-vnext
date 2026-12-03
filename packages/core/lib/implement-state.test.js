@@ -780,13 +780,14 @@ describe('markDispatched + ledger-measured times', () => {
     state.tasks[id].started_at = '2026-01-01T00:00:00.000Z';
     const before = Date.now();
     const taskTimes = jest.fn(() => ({ started_at: 'LEDGER', completed_at: 'LEDGER' }));
-    let rr;
+    // recordResult requires the ledger lazily, so the call must run inside isolateModules
+    // while the mock is registered; called after it, a lookup would hit the real module
+    // and the not-called assertion below would pass vacuously.
     jest.isolateModules(() => {
       jest.doMock('../hooks/lib/dispatch-ledger', () => ({ taskTimes }));
-      rr = require('./implement-state').recordResult;
+      require('./implement-state').recordResult(state, id, { status: 'success' }, { projectRoot: tmpDir });
     });
     jest.dontMock('../hooks/lib/dispatch-ledger');
-    rr(state, id, { status: 'success' }, { projectRoot: tmpDir });
     expect(taskTimes).not.toHaveBeenCalled();
     expect(state.tasks[id].status).toBe('success');
     expect(state.tasks[id].started_at).toBe('2026-01-01T00:00:00.000Z');
@@ -796,14 +797,17 @@ describe('markDispatched + ledger-measured times', () => {
     expect(Date.parse(c)).toBeLessThanOrEqual(Date.now());
   });
 
-  it('records a failed result on the pre-change fixture: retry_count up, no completed_at', () => {
+  it('records a failed result on the pre-change fixture: retry_count up, times untouched', () => {
     const state = load(FIXTURE_PATH);
     const id = Object.keys(state.tasks)[0];
     const prev = state.tasks[id].retry_count || 0;
+    const { started_at, completed_at } = state.tasks[id];
     recordResult(state, id, { status: 'failed', error: 'x' }, { projectRoot: tmpDir });
     expect(state.tasks[id].status).toBe('failed');
     expect(state.tasks[id].retry_count).toBe(prev + 1);
     expect(state.tasks[id].current_problem).toBeTruthy();
+    expect(state.tasks[id].started_at).toBe(started_at);
+    expect(state.tasks[id].completed_at).toBe(completed_at);
   });
 });
 

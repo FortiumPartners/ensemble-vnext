@@ -479,6 +479,9 @@ describe('taskTimes', () => {
 
   test('missing task id returns nulls even when a labelled row exists', () => {
     row('stop', 'a', '2026-01-01T00:05:00.000Z', 'task:T1');
+    // Rows whose labels a missing id would build, so only the !taskId guard yields nulls.
+    row('stop', 'b', '2026-01-01T00:06:00.000Z', 'task:');
+    row('stop', 'c', '2026-01-01T00:07:00.000Z', 'task:undefined');
     expect(lib.taskTimes(projectRoot, '')).toEqual(NULLS);
     expect(lib.taskTimes(projectRoot, undefined)).toEqual(NULLS);
   });
