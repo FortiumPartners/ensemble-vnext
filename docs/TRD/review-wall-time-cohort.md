@@ -211,13 +211,29 @@ Sunstone's own vendored module; no screen, flow or data store is involved.
 
 ## Could Not Verify
 
-- Whether Sunstone's tiers and ours mean the same thing: they do not (risk against size), and no record of
-  ours can say what Sunstone's tier classifier would have assigned. Stated as an OWNER-CALL.
-- The baseline and current wall times are measured over slightly different windows (pending row to result
-  row, against the agent's own span); the difference is the main session's time around the dispatch,
-  seconds rather than minutes in the reviews read, and is not corrected for.
-- No current review runs exist yet: `ensemble.sunstoneMetrics` is not on in this repository, so
-  `review-cohort.js current` gives an empty document here today, and every proof of the current side is
-  synthetic (review runs written by the review-runs writer in temp projects).
-- The committed baseline's wall times are checked against the records only by the build itself and the
-  two-feature spot check; CI holds no records refs to rebuild it from.
+State after `/audit-build` on 2026-12-03.
+
+- **No PRD exists for this work**, so the build was never checked against product requirements. The
+  objectives come from owner instructions given in session (roadmap item 10, rulings of 2026-12-02); the
+  audit checked only that the delivered code matches this TRD.
+- **The committed baseline's build** (TRD-004): `node packages/core/scripts/review-cohort.js baseline
+  --before 2026-12-03T16:00:00Z --out docs/guides/review-walltime-baseline-2026-12-03.json`, after `git
+  fetch origin 'refs/ensemble/records/*:refs/ensemble/records/*'`. Result: 71 rows on 38 PRs (3 kept with
+  `wall_min: null` because no result row exists), 0 excluded, built from 60 records refs. The audit re-ran
+  the same command on 2026-12-03 against 61 local refs and got identical `runs` and `metrics`. CI holds no
+  records refs, so CI checks the committed file only offline, against the pinned Sunstone validator, and
+  never rebuilds it.
+- **Whether Sunstone's tiers and ours mean the same thing** (not checked: an owner call, not a code
+  question). They do not: Sunstone's tier measures risk, ours measures size. No record of ours can say what
+  Sunstone's tier classifier would have assigned. Stated as an OWNER-CALL.
+- **The two sides are measured over slightly different windows** (not checked: a stated limit of the
+  method). A baseline row runs from the pending row to the result row; a current row is the agent's own
+  span. The difference is the main session's time around the dispatch, seconds rather than minutes in the
+  reviews read, and it is not corrected for.
+- **No real current review runs exist yet.** `ensemble.sunstoneMetrics` is not on in this repository and
+  there is no `.ensemble/pr-review/run/`, so `review-cohort.js current` gives an empty document here today.
+  Every proof of the current side is synthetic (review runs written by the review-runs writer into temp
+  projects).
+- **The vendored Sunstone inputs were not re-compared against a fresh clone** of Sunstone-Partners/ensemble
+  at c9a147fe. Their SHA-256 hashes match the pins in TRD-001, and the pinned module reproduces the
+  captured output.
