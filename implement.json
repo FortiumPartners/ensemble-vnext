@@ -4,7 +4,7 @@
   "trd_hash": "5211573448330700795214d06b6b25b569cc4bb74a4452283534a68b86f41d2c",
   "branch": "feature/140-optional-beads-tracking",
   "strategy": "tdd",
-  "phase_cursor": 2,
+  "phase_cursor": 3,
   "tasks": {
     "BEADS-P001": {
       "description": "Merge origin/main (at or after 767c59f7) into feature/140-optional-beads-tracking with a merge commit; resolve nothing by dropping this branch's PRD files.",
@@ -26,26 +26,49 @@
     "BEADS-B001": {
       "description": "Write packages/core/lib/beads-plan.js (pure): buildPlan, operations, and the ported clampTitle, buildReferencesBlock, extractTitle, extractSummary, with an Apache-2.0 header naming each Sunstone source file and line range; reuse deriveSlug from sunstone-reqs.js. Add the fixture TRD test/fixtures/beads/two-phase-four-task.md (two phases, four tasks, one dependency inside a phase and one across phases, every Description ending (Nh)), copy cli-plan_scaffold_plan.json verbatim from a read-only clone at c9a147fe to test/fixtures/sunstone/beads/, add its recipe to test/fixtures/sunstone/README.md, and add beads-plan.js to the root NOTICE's list of ported code. Mirror to .claude/lib/, symlink from packages/full/lib/.",
       "phase": 2,
-      "status": "pending",
-      "cycle_position": "implement",
+      "status": "success",
+      "cycle_position": "complete",
       "current_problem": null,
       "retry_count": 0,
-      "files_changed": [],
-      "commit": null,
-      "started_at": null,
-      "completed_at": null
+      "files_changed": [
+        "packages/core/lib/beads-plan.js",
+        "packages/core/lib/beads-plan.test.js",
+        ".claude/lib/beads-plan.js",
+        "packages/full/lib/beads-plan.js",
+        "packages/core/lib/sunstone-reqs.js",
+        ".claude/lib/sunstone-reqs.js",
+        "packages/core/lib/trd-parser.test.js",
+        "test/fixtures/beads/two-phase-four-task.md",
+        "test/fixtures/sunstone/beads/cli-plan_scaffold_plan.json",
+        "test/fixtures/sunstone/README.md",
+        "NOTICE"
+      ],
+      "commit": "5cb1f335242157fbad0d584b015d77c48cd75e2b",
+      "started_at": "2026-12-03T11:21:55.641Z",
+      "completed_at": "2026-12-03T11:26:47.535Z",
+      "dispatched_at": "2026-12-03T11:21:15.538Z",
+      "last_advanced": "2026-12-03T11:33:21.752Z"
     },
     "BEADS-B002": {
       "description": "Add \"beads\": false to ensemble in packages/core/templates/claude-directory/settings.json and packages/full/.claude/settings.json (not this repository's .claude/settings.json, D4), and ensemble.setdefault(\"beads\", False) beside sunstoneMetrics in stamp_ensemble_version() of packages/core/scripts/scaffold-project.sh.",
       "phase": 2,
-      "status": "pending",
-      "cycle_position": "implement",
+      "status": "success",
+      "cycle_position": "complete",
       "current_problem": null,
       "retry_count": 0,
-      "files_changed": [],
-      "commit": null,
-      "started_at": null,
-      "completed_at": null
+      "files_changed": [
+        "packages/core/templates/claude-directory/settings.json",
+        "packages/full/.claude/settings.json",
+        "packages/core/scripts/scaffold-project.sh",
+        "packages/core/lib/sunstone-mode.test.js",
+        "packages/core/scripts/scaffold-project.test.sh",
+        "packages/core/scripts/rebase-engine.test.sh"
+      ],
+      "commit": "5cb1f335242157fbad0d584b015d77c48cd75e2b",
+      "started_at": "2026-12-03T11:21:56.445Z",
+      "completed_at": "2026-12-03T11:22:29.102Z",
+      "dispatched_at": "2026-12-03T11:21:15.538Z",
+      "last_advanced": "2026-12-03T11:33:21.752Z"
     },
     "BEADS-B003": {
       "description": "Write packages/core/lib/beads.js: beadsEnabled(root); the br runner and failure log (D10); the version gate (D9); the id map read/write (D11: extract and export featureDir(projectRoot) from ledgerPath() in hooks/lib/dispatch-ledger.js, make ledgerPath() and run-trace-writer.js featureOf() call it, and handle the no-feature case); and the CLI verbs enabled, scaffold (D8, including br init, label backfill, the D16 catch-up and startedAt) and failures. Mirror to .claude/lib/, symlink from packages/full/lib/.",
@@ -131,11 +154,24 @@
         "reason": "phase 1 changed no code; Jest run without coverage"
       },
       "timestamp": "2026-12-03T11:21:12.783Z"
+    },
+    {
+      "phase": 2,
+      "commit": "5cb1f335242157fbad0d584b015d77c48cd75e2b",
+      "review": {
+        "findings": 0
+      },
+      "coverage": {
+        "unit": null,
+        "integration": null,
+        "reason": "The Jest and BATS runs report no coverage figures for this project."
+      },
+      "timestamp": "2026-12-03T11:49:25.878Z"
     }
   ],
   "recovery": {
-    "last_healthy_checkpoint": "a9f74f0edcdbbc2637ad7b5c7a5d0cda41d0a14c",
-    "last_checkpoint_timestamp": "2026-12-03T11:21:12.783Z",
+    "last_healthy_checkpoint": "5cb1f335242157fbad0d584b015d77c48cd75e2b",
+    "last_checkpoint_timestamp": "2026-12-03T11:49:25.878Z",
     "interrupted": false,
     "interrupt_reason": null
   },

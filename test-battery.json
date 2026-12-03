@@ -15,15 +15,23 @@
           "packages/skills/ship-setup/__tests__/skill-md.test.js > template.md and the workflow link cp -RL dereferences both into real files",
           "packages/skills/verification-setup/__tests__/skill-md.test.js > packages/skills/verification-setup/SKILL.md template.md (D5) cp -RL (the scaffolding mechanism) dereferences it into a real file, never a link"
         ]
+      },
+      "integration": {
+        "command": "bats packages/core/scripts/scaffold-project.test.sh packages/core/scripts/rebase-engine.test.sh",
+        "durationSeconds": 130,
+        "failures": [
+          "rebase-engine.test.sh > generate --check: a retired entry covers a listed path no render ships",
+          "rebase-engine.test.sh > generate --check: exits 0 on the committed files"
+        ]
       }
     }
   },
   "runs": {
     "unit": {
-      "tree": "a9f74f0edcdbbc2637ad7b5c7a5d0cda41d0a14c+5ba93c9db0cf",
+      "tree": "a9f74f0edcdbbc2637ad7b5c7a5d0cda41d0a14c+02dbb3608945",
       "status": "fail",
       "command": "npx jest",
-      "durationSeconds": 112,
+      "durationSeconds": 115,
       "failures": [
         "packages/core/lib/design-criteria.test.js > CLI exits 1 with the message on stderr for an over-cap map",
         "packages/core/lib/design-criteria.test.js > comparisonRows on the 12-board fixture keeps the row for a deleted PNG and lists it in missing",
@@ -32,7 +40,18 @@
         "packages/skills/ship-setup/__tests__/skill-md.test.js > template.md and the workflow link cp -RL dereferences both into real files",
         "packages/skills/verification-setup/__tests__/skill-md.test.js > packages/skills/verification-setup/SKILL.md template.md (D5) cp -RL (the scaffolding mechanism) dereferences it into a real file, never a link"
       ],
-      "at": "2026-12-03T11:21:12.637Z"
+      "at": "2026-12-03T11:40:48.897Z"
+    },
+    "integration": {
+      "tree": "a9f74f0edcdbbc2637ad7b5c7a5d0cda41d0a14c+02dbb3608945",
+      "status": "fail",
+      "command": "bats scaffold-project+rebase-engine",
+      "durationSeconds": 130,
+      "failures": [
+        "rebase-engine.test.sh > generate --check: a retired entry covers a listed path no render ships",
+        "rebase-engine.test.sh > generate --check: exits 0 on the committed files"
+      ],
+      "at": "2026-12-03T11:49:25.739Z"
     }
   }
 }
