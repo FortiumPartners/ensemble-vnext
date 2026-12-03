@@ -4,7 +4,7 @@
   "trd_hash": "64ba71d23d24f182245bb345495d5e78b207f9256c13b55e8b693e6be947b6d7",
   "branch": "feature/60-command-lifecycle-events-in-sunstone-form",
   "strategy": "tdd",
-  "phase_cursor": 2,
+  "phase_cursor": 3,
   "tasks": {
     "LCE-B001": {
       "description": "LCE-B001",
@@ -64,35 +64,46 @@
     "LCE-B002": {
       "description": "LCE-B002",
       "phase": 2,
+      "status": "success",
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [
+        "packages/core/hooks/command-log.js",
+        "packages/core/hooks/command-log.test.js",
+        ".claude/hooks/command-log.js"
+      ],
+      "commit": null,
+      "dispatched_at": "2026-12-03T10:45:23.177Z",
+      "started_at": "2026-12-03T10:45:39.101Z",
+      "completed_at": "2026-12-03T10:48:03.565Z",
+      "last_advanced": "2026-12-03T10:48:59.408Z"
+    },
+    "LCE-T001": {
+      "description": "LCE-T001",
+      "phase": 3,
       "status": "in_progress",
       "cycle_position": "implement",
       "current_problem": null,
       "retry_count": 0,
       "files_changed": [],
       "commit": null,
-      "dispatched_at": "2026-12-03T10:45:23.177Z",
+      "dispatched_at": "2026-12-03T10:49:07.333Z",
       "started_at": null,
       "completed_at": null
-    },
-    "LCE-T001": {
-      "description": "LCE-T001",
-      "phase": 3,
-      "status": "pending",
-      "cycle_position": "implement",
-      "current_problem": null,
-      "retry_count": 0,
-      "files_changed": [],
-      "commit": null
     },
     "LCE-D001": {
       "description": "LCE-D001",
       "phase": 3,
-      "status": "pending",
+      "status": "in_progress",
       "cycle_position": "implement",
       "current_problem": null,
       "retry_count": 0,
       "files_changed": [],
-      "commit": null
+      "commit": null,
+      "dispatched_at": "2026-12-03T10:49:07.333Z",
+      "started_at": null,
+      "completed_at": null
     },
     "LCE-T002": {
       "description": "LCE-T002",
@@ -118,11 +129,24 @@
         "reason": "BATS reports no coverage"
       },
       "timestamp": "2026-12-03T10:45:23.176Z"
+    },
+    {
+      "phase": 2,
+      "commit": "b9405decad1b9de60fc1c7f8d0947f7d95f650c1",
+      "review": {
+        "findings": 0
+      },
+      "coverage": {
+        "unit": null,
+        "integration": null,
+        "reason": "no coverage run reported by the gate"
+      },
+      "timestamp": "2026-12-03T10:49:07.332Z"
     }
   ],
   "recovery": {
-    "last_healthy_checkpoint": "5266e0b9cbc83efee3fd5df42aece715d90b40f8",
-    "last_checkpoint_timestamp": "2026-12-03T10:45:23.176Z",
+    "last_healthy_checkpoint": "b9405decad1b9de60fc1c7f8d0947f7d95f650c1",
+    "last_checkpoint_timestamp": "2026-12-03T10:49:07.332Z",
     "interrupted": false,
     "interrupt_reason": null
   },

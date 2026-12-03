@@ -5,7 +5,7 @@ Read packages/core/contracts/task-delegation.md first: it is the binding per-tas
 <trd_path>docs/TRD/command-lifecycle-events-in-sunstone-form.md</trd_path>
 <strategy>tdd — write the failing test yourself, in this same task, before the fix (no separate RED stage runs).</strategy>
 <coverage>unit >= 60%, integration >= 50% (constitution.md Quality Gates)</coverage>
-<completed_tasks>none</completed_tasks>
+<completed_tasks>LCE-B001, LCE-B003, LCE-P001, LCE-B002</completed_tasks>
 
 <objective>
 Master Task List row (description and acceptance criteria are binding):
