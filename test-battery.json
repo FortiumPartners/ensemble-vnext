@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "baseline": null,
+  "runs": {
+    "evals": {
+      "tree": "d8c5cef1adebecba2bcd2caab18e481a28a03b14+f21c2dfe3c40",
+      "status": "pass",
+      "command": "npm run test:evals",
+      "durationSeconds": 7,
+      "failures": [],
+      "at": "2026-12-03T21:18:49.914Z"
+    },
+    "ci": {
+      "tree": "d8c5cef1adebecba2bcd2caab18e481a28a03b14+f21c2dfe3c40",
+      "status": "fail",
+      "command": "npx jest --runInBand --config jest.config.ci.js",
+      "durationSeconds": 560,
+      "failures": [
+        "packages/core/lib/design-criteria.test.js :: CLI exits 1 for an over-cap map",
+        "packages/core/lib/design-criteria.test.js :: comparisonRows keeps the row for a deleted PNG",
+        "packages/core/lib/design-criteria.test.js :: comparisonRows throws on an over-cap map",
+        "packages/skills/design-setup/__tests__/skill-md.test.js :: cp -RL dereferences it into a real file",
+        "packages/skills/ship-setup/__tests__/skill-md.test.js :: cp -RL dereferences both into real files",
+        "packages/skills/verification-setup/__tests__/skill-md.test.js :: cp -RL dereferences it into a real file"
+      ],
+      "at": "2026-12-03T21:18:50.034Z"
+    }
+  }
+}

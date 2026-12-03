@@ -1,0 +1,105 @@
+{
+  "version": "4.0.0",
+  "trd_file": "docs/TRD/eval-coverage-sunstone-readable.md",
+  "trd_hash": "baa99f2b7a53eccfe83aafa120d3e9715396a224fa2eb0592d531d6f0663a60e",
+  "branch": "feature/17-fix-sunstone-conformance-followups-4",
+  "strategy": "bug-fix",
+  "phase_cursor": 1,
+  "run_started_at": "2026-12-03T20:54:23.875Z",
+  "tasks": {
+    "FIX-001": {
+      "description": "Add the coverage-tree writer, its verb and tests",
+      "phase": 1,
+      "status": "success",
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [
+        "test/evals/framework/sunstone/coverage-tree.js",
+        "test/evals/framework/sunstone/coverage-tree.test.js",
+        "test/evals/framework/sunstone-evals.js",
+        "test/evals/framework/sunstone-conformance.test.js"
+      ],
+      "commit": null,
+      "dispatched_at": "2026-12-03T20:54:23.876Z",
+      "started_at": null,
+      "completed_at": null,
+      "last_advanced": "2026-12-03T20:57:47.422Z",
+      "files_deleted": []
+    },
+    "FIX-002": {
+      "description": "Document the verb, ignore its output, add the changelog entry",
+      "phase": 1,
+      "status": "success",
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [
+        "test/evals/README.md",
+        ".gitignore",
+        "CHANGELOG.md",
+        "NOTICE"
+      ],
+      "commit": null,
+      "dispatched_at": "2026-12-03T20:58:22.712Z",
+      "started_at": "2026-12-03T20:58:22.821Z",
+      "completed_at": "2026-12-03T20:58:47.940Z",
+      "last_advanced": "2026-12-03T21:18:56.979Z",
+      "files_deleted": []
+    }
+  },
+  "checkpoints": [
+    {
+      "phase": 1,
+      "commit": "d6b85df5e6e65cb7a1d192d85c9afd8b3528aef6",
+      "review": {
+        "findings": 0
+      },
+      "coverage": {
+        "unit": null,
+        "integration": null,
+        "reason": "No runner printed a coverage figure"
+      },
+      "timestamp": "2026-12-03T21:19:26.545Z"
+    }
+  ],
+  "recovery": {
+    "last_healthy_checkpoint": "d6b85df5e6e65cb7a1d192d85c9afd8b3528aef6",
+    "last_checkpoint_timestamp": "2026-12-03T21:19:26.545Z",
+    "interrupted": false,
+    "interrupt_reason": null
+  },
+  "functional_verification": {
+    "prd_resolved": true,
+    "source_kind": "reproduction",
+    "prd_path": "docs/TRD/eval-coverage-sunstone-readable.md § Reproduction",
+    "derive_dispatched": true,
+    "runs": [],
+    "target": {
+      "environment": "local",
+      "source": "trd"
+    },
+    "environments": {
+      "local": {
+        "status": "usable",
+        "reason": "declared in verification.md section 1; Jest and node are installed"
+      },
+      "fixtures": {
+        "status": "usable",
+        "reason": "declared; not needed by this feature"
+      },
+      "claude-artifacts": {
+        "status": "unusable",
+        "reason": "the Artifact tool is not available in this session; not needed by this feature"
+      },
+      "github-live-test": {
+        "status": "usable",
+        "reason": "declared; not needed by this feature"
+      },
+      "production": {
+        "status": "unusable",
+        "reason": "must not be touched"
+      }
+    }
+  }
+}
