@@ -99,6 +99,39 @@
       "started_at": "2026-12-03T08:07:21.951Z",
       "completed_at": "2026-12-03T08:08:20.196Z",
       "last_advanced": "2026-12-03T08:08:20.198Z"
+    },
+    "AMEND-001": {
+      "description": "AMEND-001",
+      "phase": 1,
+      "status": "success",
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [
+        "packages/core/lib/sunstone-reqs.test.js"
+      ],
+      "commit": null,
+      "dispatched_at": "2026-12-03T08:26:24.430Z",
+      "started_at": "2026-12-03T08:26:38.109Z",
+      "completed_at": "2026-12-03T08:27:19.391Z",
+      "last_advanced": "2026-12-03T08:28:01.333Z"
+    },
+    "AMEND-002": {
+      "description": "AMEND-002",
+      "phase": 1,
+      "status": "success",
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [
+        "packages/core/lib/sunstone-reqs.test.js",
+        "packages/core/commands/implement-trd-sunstone-prose.test.js"
+      ],
+      "commit": null,
+      "dispatched_at": "2026-12-03T08:26:24.430Z",
+      "started_at": "2026-12-03T08:27:19.463Z",
+      "completed_at": "2026-12-03T08:28:01.333Z",
+      "last_advanced": "2026-12-03T08:28:01.334Z"
     }
   },
   "checkpoints": [
@@ -114,13 +147,24 @@
         "reason": "Jest statement coverage of sunstone-reqs.js; no integration suite"
       },
       "timestamp": "2026-12-03T08:17:47.625Z"
+    },
+    {
+      "phase": 1,
+      "commit": "01ddb293061cda93be315554da9bfb05607c6922",
+      "review": null,
+      "coverage": {
+        "unit": 79.85,
+        "integration": null,
+        "reason": "no integration suite: deterministic library"
+      },
+      "timestamp": "2026-12-03T08:29:00.326Z"
     }
   ],
   "recovery": {
-    "last_healthy_checkpoint": "4fd8ee0a86e2063366f7404cad99de70b9ef9752",
+    "last_healthy_checkpoint": "01ddb293061cda93be315554da9bfb05607c6922",
     "interrupted": false,
     "interrupt_reason": null,
-    "last_checkpoint_timestamp": "2026-12-03T08:17:47.625Z"
+    "last_checkpoint_timestamp": "2026-12-03T08:29:00.326Z"
   },
   "run_started_at": "2026-12-03T08:06:03.280Z",
   "functional_verification": {

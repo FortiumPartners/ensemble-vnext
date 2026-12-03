@@ -1,0 +1,126 @@
+{
+  "requirements": [
+    {
+      "id": "O1",
+      "statement": "With ensemble.sunstoneMetrics on, sunstone-reqs.js req-status <trd> prints Sunstone's req-status result as one compact JSON line in Sunstone's key order, with percentages rounded to one decimal or null with no tasks, and over the table-form widget fixture equals test/fixtures/sunstone/capture-reqs/req-status.real.json byte for byte.",
+      "source": "TRD Objectives row O1; Must pass: yes; source: roadmap item 12 brief and acceptance (2026-12-02); Sunstone trd-checks.js:438-527, trd-cli.js:1400-1420,1608-1614 at c9a147fe",
+      "served_by": [
+        "FIX-001"
+      ]
+    },
+    {
+      "id": "O2",
+      "statement": "The traceability report is written to docs/req-traceability/<slug>-<YYYY-MM-DD>.md in the markdown of Sunstone's renderVerifyReport, with row statuses and overall verdict (COMPLETE, PARTIAL, NO_CHAIN, EMPTY) derived by Sunstone's buildChain rules as modified; for the widget fixture it matches widget-2026-12-02.md line for line apart from the Generated: timestamp.",
+      "source": "TRD Objectives row O2; Must pass: yes; source: roadmap item 12 brief and acceptance; Sunstone trd-cli.js:1518-1540, verify-requirements-evidence.js:55-210",
+      "served_by": [
+        "FIX-001"
+      ]
+    },
+    {
+      "id": "O3",
+      "statement": "The completion report is written to docs/reports/<slug>-completion-<YYYY-MM-DD>.md in the shape of Sunstone's completion-verification template, and its last line is **VERDICT: COMPLETE (0 gaps)** or **VERDICT: INCOMPLETE (<N> gaps found)**, which Sunstone's eval regex accepts, with N equal to the number of gaps listed.",
+      "source": "TRD Objectives row O3; Must pass: yes; source: roadmap item 12 brief; Sunstone evals/checks/completion-verification.js:20-56, completion-verification/SKILL.md:207-282",
+      "served_by": [
+        "FIX-002"
+      ]
+    },
+    {
+      "id": "O4",
+      "statement": "With the setting on, each phase checkpoint stores the gate line 'Quality gate result: <PASS|FAIL> | unit: <X%> | integration: <Y%> | strategy: <s>' in field quality_gate, and when the gate passes on a green battery the checkpoint commit message is 'chore(phase <N>): checkpoint (tests pass; unit <X%>, int <Y%>)'.",
+      "source": "TRD Objectives row O4; Must pass: blank (not required); source: roadmap item 12 brief; Sunstone ensemble-beads-build/references/phase-3-quality-gate.md:15-26",
+      "served_by": [
+        "FIX-002",
+        "FIX-003",
+        "FIX-004"
+      ]
+    },
+    {
+      "id": "O5",
+      "statement": "With the setting off (absent, false or any non-true value), nothing new is written: no file under docs/req-traceability/ or docs/reports/, no quality_gate field on a checkpoint, and the checkpoint commit message is today's 'chore(phase {N}): checkpoint (battery …; verify-app …)'.",
+      "source": "TRD Objectives row O5; Must pass: yes; source: roadmap item 12 acceptance and out-of-scope fence",
+      "served_by": [
+        "FIX-001",
+        "FIX-002",
+        "FIX-003",
+        "FIX-004"
+      ]
+    },
+    {
+      "id": "O6",
+      "statement": "With the setting on, /implement-trd writes and commits both reports on the feature branch at the end of a run that is about to close the feature, and the same two files can be written on demand by sunstone-reqs.js write.",
+      "source": "TRD Objectives row O6; Must pass: blank (not required); source: roadmap item 12 brief; OWNER-CALL: committed with the feature",
+      "served_by": [
+        "FIX-002",
+        "FIX-004"
+      ]
+    },
+    {
+      "id": "O7",
+      "statement": "/audit-docs leaves the generated reports under docs/req-traceability/ and docs/reports/ alone instead of correcting them to the code as built.",
+      "source": "TRD Objectives row O7; Must pass: blank (not required); regression source: packages/core/lib/docs-audit-assemble.js:131-145",
+      "served_by": [
+        "FIX-005"
+      ]
+    }
+  ],
+  "tasks": [
+    {
+      "id": "FIX-001",
+      "description": "Create sunstone-reqs.js with loadInputs, requirementStatus, buildChain, renderVerifyReport and the req-status CLI verb, plus the table-form widget fixture and tests. Serves O1, O2, O5. Dependencies: None.",
+      "touches": [
+        "packages/core/lib/sunstone-reqs.js",
+        "packages/core/lib/sunstone-reqs.test.js",
+        "test/fixtures/ensemble-reqs/widget/docs/TRD/widget.md",
+        "test/fixtures/ensemble-reqs/widget/docs/PRD/widget.md",
+        "test/fixtures/ensemble-reqs/widget/.trd-state/widget/implement.json",
+        "test/fixtures/ensemble-reqs/widget/.claude/settings.json"
+      ]
+    },
+    {
+      "id": "FIX-002",
+      "description": "Add completionReport, qualityGate and the write and gate CLI verbs to sunstone-reqs.js, with tests. Serves O3, O4, O5, O6. Dependencies: FIX-001.",
+      "touches": [
+        "packages/core/lib/sunstone-reqs.js",
+        "packages/core/lib/sunstone-reqs.test.js"
+      ]
+    },
+    {
+      "id": "FIX-003",
+      "description": "Store an optional quality_gate string on the checkpoint record in implement-state.js (and its .claude/lib copy), with tests. Serves O4, O5. Dependencies: None.",
+      "touches": [
+        "packages/core/lib/implement-state.js",
+        ".claude/lib/implement-state.js",
+        "packages/core/lib/implement-state.test.js"
+      ]
+    },
+    {
+      "id": "FIX-004",
+      "description": "Wire /implement-trd: the gate call at Step 5.1/5.2 and the report write and commit before §9.0's push, only with the setting on; vendor sunstone-reqs.js into .claude/lib/ and packages/full/lib/; prose test. Serves O4, O5, O6. Dependencies: FIX-002, FIX-003.",
+      "touches": [
+        "packages/core/commands/implement-trd.md",
+        ".claude/commands/implement-trd.md",
+        "packages/core/commands/implement-trd-sunstone-prose.test.js",
+        "packages/full/lib/sunstone-reqs.js",
+        ".claude/lib/sunstone-reqs.js"
+      ]
+    },
+    {
+      "id": "FIX-005",
+      "description": "Exclude docs/req-traceability/ and docs/reports/ from /audit-docs review in docs-audit-assemble.js (and its .claude/lib copy), with a test. Serves O7. Dependencies: None.",
+      "touches": [
+        "packages/core/lib/docs-audit-assemble.js",
+        ".claude/lib/docs-audit-assemble.js",
+        "packages/core/lib/docs-audit-assemble.test.js"
+      ]
+    }
+  ],
+  "open_questions": [
+    "OQ-1 | Should requirement ids be renamed to REQ-NNN so Sunstone's row-matching eval regex sees them? | What I assumed: No: ids are kept as written; recorded as an OWNER-CALL | Owner-only: owner-only",
+    "OQ-2 | Should our PRDs gain MoSCoW priority tags, so a PRD-sourced feature's completion report stops reporting REQ-PRIORITY-UNPARSED? | What I assumed: No: out of this feature's scope; the gap is reported as Sunstone would | Owner-only: owner-only"
+  ],
+  "could_not_verify": [
+    "That a Sunstone dashboard reads our requirement ids (O1) as it reads REQ-NNN: Sunstone's evals/checks/ensemble-verify-requirements.js matches table rows by REQ-\\d{3,} only, so that eval check would not see rows for our ids. The req-status line carries ids as plain strings. The end-to-end consumer check is roadmap item 15.",
+    "A feature whose TRD names one of our own PRDs will get a REQ-PRIORITY-UNPARSED gap in every completion report, because our PRDs carry no MoSCoW tags (OQ-2).",
+    "The Step 5 commit message (O4) and the report step (O6) are prose a model follows; only the verification loop's headless run in a fixtures slot can show them happening."
+  ]
+}

@@ -18,17 +18,12 @@
   },
   "runs": {
     "unit": {
-      "tree": "f83025c7834043d323e8323a692c93c875487ff4+30b61bd56ea8",
-      "status": "fail",
-      "command": "npx jest",
-      "durationSeconds": 93,
-      "failures": [
-        "CLI › exits 1 with the message on stderr for an over-cap map",
-        "comparisonRows on the 12-board fixture › keeps the row for a deleted PNG and lists it in missing",
-        "comparisonRows on the 12-board fixture › throws on an over-cap map",
-        "template.md and the workflow link › cp -RL dereferences both into real files"
-      ],
-      "at": "2026-12-03T08:17:47.315Z"
+      "tree": "6976777459099cf4ced4319dbc1f402b836cd6ba+befc916d0186",
+      "status": "pass",
+      "command": "npx jest packages/core/lib/sunstone-reqs.test.js packages/core/commands/implement-trd-sunstone-prose.test.js packages/core/lib/implement-state.test.js packages/core/lib/docs-audit-assemble.test.js",
+      "durationSeconds": 14,
+      "failures": [],
+      "at": "2026-12-03T08:28:28.652Z"
     }
   }
 }
