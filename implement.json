@@ -1,0 +1,126 @@
+{
+  "version": "4.0.0",
+  "trd_file": "docs/TRD/headless-implement-trd-runs-pipeline.md",
+  "trd_hash": "430e84e81bfd1d745728723601add5d0146e2f998063a13cdb62b873fc7273e0",
+  "branch": "feature/15-fix-sunstone-conformance-followups-1",
+  "strategy": "bug-fix",
+  "phase_cursor": 2,
+  "run_started_at": "2026-12-03T20:20:38.569Z",
+  "tasks": {
+    "FIX-001": {
+      "description": "Remove the agent-request text from the implement-trd command and guard all prompts against it",
+      "phase": 1,
+      "status": "success",
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [
+        "packages/core/commands/implement-trd.md",
+        ".claude/commands/implement-trd.md",
+        "packages/core/commands/agent-mention-prose.test.js"
+      ],
+      "commit": "ef99d9eab2c22b835051a8a9cfbd49922ff769b8",
+      "dispatched_at": "2026-12-03T20:27:30.598Z",
+      "started_at": "2026-12-03T20:27:30.816Z",
+      "completed_at": "2026-12-03T20:27:45.185Z",
+      "last_advanced": "2026-12-03T20:29:01.040Z",
+      "files_deleted": []
+    },
+    "FIX-002": {
+      "description": "Add implement-start.js and make it the first action of Step 1",
+      "phase": 1,
+      "status": "success",
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [
+        "packages/core/lib/implement-start.js",
+        "packages/core/lib/implement-start.test.js",
+        ".claude/lib/implement-start.js",
+        "packages/full/lib/implement-start.js",
+        "packages/core/commands/implement-trd.md",
+        ".claude/commands/implement-trd.md"
+      ],
+      "commit": "ef99d9eab2c22b835051a8a9cfbd49922ff769b8",
+      "dispatched_at": "2026-12-03T20:27:30.598Z",
+      "started_at": "2026-12-03T20:27:45.275Z",
+      "completed_at": "2026-12-03T20:29:01.039Z",
+      "last_advanced": "2026-12-03T20:29:01.040Z",
+      "files_deleted": []
+    },
+    "FIX-003": {
+      "description": "Add the session-log check, its recorded fixture and the smoke hook-up",
+      "phase": 1,
+      "status": "success",
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [
+        "test/smoke/check-implement-pipeline.js",
+        "test/smoke/check-implement-pipeline.test.js",
+        "test/fixtures/implement-trd-skipped-pipeline.jsonl",
+        "test/smoke/scenarios/implement-one-task.sh"
+      ],
+      "commit": "ef99d9eab2c22b835051a8a9cfbd49922ff769b8",
+      "dispatched_at": "2026-12-03T20:27:30.598Z",
+      "started_at": "2026-12-03T20:27:45.892Z",
+      "completed_at": "2026-12-03T20:28:31.662Z",
+      "last_advanced": "2026-12-03T20:29:01.040Z",
+      "files_deleted": []
+    }
+  },
+  "checkpoints": [
+    {
+      "phase": 1,
+      "commit": "ef99d9eab2c22b835051a8a9cfbd49922ff769b8",
+      "review": {
+        "findings": 0
+      },
+      "coverage": {
+        "unit": null,
+        "integration": null,
+        "reason": "the project reports no coverage figure"
+      },
+      "timestamp": "2026-12-03T20:31:41.932Z"
+    }
+  ],
+  "functional_verification": {
+    "prd_resolved": true,
+    "source_kind": "reproduction",
+    "prd_path": "docs/TRD/headless-implement-trd-runs-pipeline.md § Reproduction",
+    "derive_dispatched": true,
+    "runs": [],
+    "target": {
+      "environment": "fixtures",
+      "source": "trd"
+    },
+    "environments": {
+      "local": {
+        "status": "usable",
+        "reason": "working tree"
+      },
+      "fixtures": {
+        "status": "usable",
+        "reason": "claude CLI logged in; br 0.6.0 at /Users/james/.cargo/bin"
+      },
+      "claude-artifacts": {
+        "status": "usable",
+        "reason": "artifact tools connected"
+      },
+      "github-live-test": {
+        "status": "usable",
+        "reason": "gh logged in"
+      },
+      "production": {
+        "status": "unusable",
+        "reason": "must not be touched"
+      }
+    }
+  },
+  "recovery": {
+    "last_healthy_checkpoint": "ef99d9eab2c22b835051a8a9cfbd49922ff769b8",
+    "last_checkpoint_timestamp": "2026-12-03T20:31:41.932Z",
+    "interrupted": false,
+    "interrupt_reason": null
+  }
+}
