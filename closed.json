@@ -1,0 +1,13 @@
+{
+  "feature": "bead-title-backticks",
+  "trd": "docs/TRD/bead-title-backticks.md",
+  "closedAt": "2026-12-03T20:35:40Z",
+  "closedBy": "audit",
+  "note": null,
+  "audit": {
+    "verdict": "VERDICT: proceed with these caveats: no source supplied — fidelity and omission unchecked (no PRD, so the code was checked against the TRD only); whether Sunstone also copies markup other than backticks unchanged is not confirmed; known limit: markup inside the hour figure, such as a backtick between \"(\" and the number, stops the title reading as an estimate.",
+    "report": ".trd-state/bead-title-backticks/audit-build-report.md",
+    "auditedCommit": "07da0d11cf371acc43c10d58b8288e7625357a9e",
+    "anchorCommit": "116f3d611a61223edc0d89edb70dc7d155a7a9a2"
+  }
+}

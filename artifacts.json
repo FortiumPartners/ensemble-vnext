@@ -11,5 +11,17 @@
     "url": "",
     "updated_at": "2026-12-03T20:34:32.320Z",
     "command": "/audit-build"
+  },
+  "success-definition": {
+    "path": ".trd-state/bead-title-backticks/success-definition.md",
+    "url": "",
+    "updated_at": "2026-12-03T20:34:34.934Z",
+    "command": "/implement-trd"
+  },
+  "verification-report": {
+    "path": ".trd-state/bead-title-backticks/verification-report.md",
+    "url": "",
+    "updated_at": "2026-12-03T20:35:24.860Z",
+    "command": "/implement-trd"
   }
 }

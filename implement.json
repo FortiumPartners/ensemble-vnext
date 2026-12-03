@@ -53,7 +53,17 @@
     "source_kind": "reproduction",
     "prd_path": "docs/TRD/bead-title-backticks.md § Reproduction",
     "derive_dispatched": true,
-    "runs": [],
+    "runs": [
+      {
+        "n": 1,
+        "command": "/implement-trd",
+        "started_at": "2026-12-03T20:34:45.674Z",
+        "scope": "full",
+        "outcome": "satisfied",
+        "finished_at": "2026-12-03T20:35:24.615Z",
+        "open": []
+      }
+    ],
     "target": {
       "environment": "local",
       "source": "trd"
@@ -80,5 +90,10 @@
         "reason": "must not be touched"
       }
     }
+  },
+  "audit": {
+    "return": "passed, close deferred",
+    "runId": "wf_346c802b-f17",
+    "calls": 1
   }
 }
