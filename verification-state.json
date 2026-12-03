@@ -1,0 +1,125 @@
+{
+  "iteration": 1,
+  "criteria": [
+    {
+      "id": "FS-1",
+      "status": "met",
+      "tier1": "pass",
+      "artifact": ".trd-state/fix-setup-check-served-checkout/evidence/out-step1.json",
+      "reason": "decide-setup on the step-1 payload returned \"action\":\"proceed\", reason \"all setup checks passed\", problems [] (re-run by the judge: byte-identical).",
+      "cause": null,
+      "provenAt": 1,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null,
+      "kind": null,
+      "settled": null,
+      "verificationDigest": null,
+      "causeKey": null,
+      "awaiting": null
+    },
+    {
+      "id": "FS-2",
+      "status": "met",
+      "tier1": "pass",
+      "artifact": ".trd-state/fix-setup-check-served-checkout/evidence/out-step1.json",
+      "reason": "Identity 930b2d23… (not a prefix of HEAD 479529c) with ancestry exit 0 is read as \"build\":\"matches\".",
+      "cause": null,
+      "provenAt": 1,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null,
+      "kind": null,
+      "settled": null,
+      "verificationDigest": null,
+      "causeKey": null,
+      "awaiting": null
+    },
+    {
+      "id": "FS-3",
+      "status": "met",
+      "tier1": "pass",
+      "artifact": ".trd-state/fix-setup-check-served-checkout/evidence/out-step1.json",
+      "reason": "Listener on port 9800 at /Users/james/dev/forge (= servedFrom) gives \"holder\":\"declared-checkout\" and no port-9800 problem.",
+      "cause": null,
+      "provenAt": 1,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null,
+      "kind": null,
+      "settled": null,
+      "verificationDigest": null,
+      "causeKey": null,
+      "awaiting": null
+    },
+    {
+      "id": "FS-4",
+      "status": "met",
+      "tier1": "pass",
+      "artifact": ".trd-state/fix-setup-check-served-checkout/evidence/out-fs4.json",
+      "reason": "Payload differs from step-1 only in listener toplevel (/tmp/some-other-checkout); output is \"holder\":\"other-checkout\" with a \"held by a process in another checkout (/tmp/some-other-checkout)\" problem.",
+      "cause": null,
+      "provenAt": 1,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null,
+      "kind": null,
+      "settled": null,
+      "verificationDigest": null,
+      "causeKey": null,
+      "awaiting": null
+    },
+    {
+      "id": "FS-5",
+      "status": "met",
+      "tier1": "pass",
+      "artifact": ".trd-state/fix-setup-check-served-checkout/evidence/out-fs5.json",
+      "reason": "Payload is step-1 minus servedFrom; output is setup-failure, build differs, holder other-checkout, with both the \"running build is from\" and \"held by a process in another checkout (/Users/james/dev/forge)\" problems.",
+      "cause": null,
+      "provenAt": 1,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null,
+      "kind": null,
+      "settled": null,
+      "verificationDigest": null,
+      "causeKey": null,
+      "awaiting": null
+    },
+    {
+      "id": "FS-6",
+      "status": "met",
+      "tier1": "pass",
+      "artifact": ".trd-state/fix-setup-check-served-checkout/evidence/out-fs6.json",
+      "reason": "Payload is step-1 with ancestry exitCode 1; output is build differs with problem \"running build is from 930b2d23…, which does not contain HEAD 479529c\" (servedFrom still declared, holder declared-checkout).",
+      "cause": null,
+      "provenAt": 1,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null,
+      "kind": null,
+      "settled": null,
+      "verificationDigest": null,
+      "causeKey": null,
+      "awaiting": null
+    }
+  ],
+  "gapsClosed": [
+    0
+  ],
+  "outcome": "satisfied",
+  "causes": [],
+  "exercised": [
+    {
+      "iteration": 1,
+      "ids": [
+        "FS-1",
+        "FS-2",
+        "FS-3",
+        "FS-4",
+        "FS-5",
+        "FS-6"
+      ]
+    }
+  ]
+}

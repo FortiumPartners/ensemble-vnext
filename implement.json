@@ -113,7 +113,17 @@
     "source_kind": "reproduction",
     "prd_path": "docs/TRD/fix-setup-check-served-checkout.md § Reproduction",
     "derive_dispatched": true,
-    "runs": [],
+    "runs": [
+      {
+        "n": 1,
+        "command": "/implement-trd",
+        "started_at": "2026-12-03T03:14:59.241Z",
+        "scope": "full",
+        "outcome": "satisfied",
+        "finished_at": "2026-12-03T03:16:30.370Z",
+        "open": []
+      }
+    ],
     "target": {
       "environment": "local",
       "source": "trd"
@@ -140,5 +150,10 @@
         "reason": "verification.md marks it must not be touched"
       }
     }
+  },
+  "audit": {
+    "return": "passed, close deferred",
+    "runId": "wf_602132b3-6b0",
+    "calls": 2
   }
 }

@@ -1,0 +1,13 @@
+{
+  "feature": "fix-setup-check-served-checkout",
+  "trd": "docs/TRD/fix-setup-check-served-checkout.md",
+  "closedAt": "2026-12-03T03:16:48Z",
+  "closedBy": "audit",
+  "note": null,
+  "audit": {
+    "verdict": "VERDICT: proceed with these caveats: no source supplied — fidelity and omission unchecked (the TRD comes from a brief, not a PRD, so nothing checked it against product requirements); a live Forge setup run was never exercised (only the recorded payload and the prompt text prove it); this was a limited re-audit, so code unchanged since d2ef6ed8 rests on the previous round alone",
+    "report": ".trd-state/fix-setup-check-served-checkout/audit-build-report.md",
+    "auditedCommit": "725d337a3fc1bad83203de6d2b087590eb7a90d0",
+    "anchorCommit": "06019eb379d2fb77b947a2fcd6ce72a4f876ada9"
+  }
+}
