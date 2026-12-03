@@ -1819,3 +1819,9 @@ Reuse them; do not delete and recreate them. To pick up framework changes, re-ru
 
 - [ran] All 7 criteria are provable with no model session: one node driver (`.trd-state/phase-coverage-in-the-checkpoint/evidence/pc-driver.js <fs1|fs6|fs34|fs2|fs7>`) calls `implement-state.js` `checkpoint()`/`load()`/`save()` directly and runs `implement-phase.js` through `readScript`/`runWorkflow`/`makeAgentStub` from `packages/core/workflows/test-harness.js`. The gate schema is read off the `gate:verify-app` call's `opts.schema`; ajv is not installed, so the driver uses a small type/min/max/required validator.
 - [ran] `implement-state.js` `normalizeCoverage` is applied inside `checkpoint()`, so a missing/odd coverage becomes nulls plus the reason "no coverage reported", never 0. The "gate agent returned nothing" reason comes from `implement-phase.js`, not from `checkpoint()`.
+
+## Exercising sunstone-mode-switch-and-conformance-kit (2026-12-02 run, iteration 1)
+
+- [ran] `bats <dir>` over a directory prints `1..0` (no `.bats` files); pass files explicitly: `bats $(find packages/core -name '*.test.sh') test/integration/tests/*.test.sh` (about 570 ok, 2 pre-existing `generate --check` failures, none start a claude session).
+- [ran] The `sunstoneMetrics` rebase check runs without a model session: `scaffold-project.sh --rebase --plugin-dir <abs packages/full> <git-init project>` after a commit; absent key comes back `false`, owner `true` survives.
+- [ran] `timeout` is not installed on this macOS host; run long Jest (`npx jest`, about 3-4 min, 18 pre-existing failing suites) in the foreground with the tool timeout instead.
