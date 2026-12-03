@@ -502,6 +502,43 @@ send it back to `/refine-trd` instead of paying six hours to discover it.
   a grounding block missing the mandatory `Touches` field) — report them in the DISPATCHED
   banner for the affected phase; they are not individually fatal.
 
+### 3.1b Mirror the TRD to beads (only with `ensemble.beads` on)
+
+**The mode switch is `beads.js`'s, never this command's.** `ensemble.beads` is read by
+`node .claude/lib/beads.js` and nowhere else. With `ensemble.beads` off (the shipped default),
+`scaffold` prints `{"enabled":false}` and spawns nothing: every beads step in this command (this
+step, the claim line in 3.5, the save and `settle` or `phase` calls in 4.4, the `.beads` exclusion
+in 5.1, the `phase` call in 5.2, `close-epic` in Step 9, and the beads ISSUES lines in the readout)
+is skipped, no `br` call is made, and nothing is written. A run with the mode off reads exactly as
+it did before this step existed.
+
+Run it once per start, straight after 3.1 parses and before 3.6 dispatches anything, on **every**
+start: a fresh run (no `implement.json` yet: 3.6 creates it, so the catch-up has nothing to read
+and only creates the beads), `--resume`, `--continue`, `--reconcile`, `--no-verify`, `--resume
+--verify` (it still runs: Step 3.1 is not skipped there, only 3.6 through Step 7 are) and the
+nested `--reconcile --chained` run `/audit-build` starts.
+
+```bash
+node .claude/lib/beads.js scaffold --trd <trd> --state-dir .trd-state/<feature>
+```
+
+It prints one JSON line. Keep its `startedAt` (the time `scaffold` began) for the readout: that is
+where the readout's `--since` comes from, not `state.run_started_at`, which only 3.6 sets and
+`--no-verify` skips. Then branch:
+
+- `enabled: false`: nothing more in this step, and no beads step anywhere else applies.
+- `versionError` present: end the run `COMMAND STUCK` with that line as `Reason:` (it names the
+  install command), before Step 3.6 dispatches anything. Under `--chained` (§3.7) emit
+  `[STATUS: /implement-trd] RETURN → STUCK: <line>` with no banner; §9.1's records write still runs
+  first. This is the one beads condition that stops a run; every later failure is information.
+- `noFeature: true`: one ISSUES line, "beads mirror skipped: `.trd-state/current.json` names no
+  feature", and no further beads call this run (every later beads step is skipped as if the mode
+  were off).
+- `failures` above 0 (or `ok: false`): carry the count to the readout; the build goes on.
+
+A beads call that fails is "one ISSUES line and never blocks", like the Sunstone calls in 5.1 and
+Step 9.
+
 ### 3.2 Surface owner-only Open Questions before dispatch
 
 For every `openQuestions[]` entry where `ownerOnly === true`: determine which task(s) it
@@ -720,6 +757,22 @@ task":
   </instruction>
 </discovered>
 ```
+
+**Then, only in beads mode** (`beads.js scaffold` at Step 3.1b did not print `enabled: false` or
+`noFeature`), append one more element after `<discovered>`, so each implementer claims its own
+bead (the contract is not touched):
+
+```xml
+<beads>
+  <instruction>
+    As your first action, run: node .claude/lib/beads.js claim --task {task_id}
+    It prints one JSON line and always exits 0; a failure there is logged, never yours to fix.
+    Then carry on with the task.
+  </instruction>
+</beads>
+```
+
+With `ensemble.beads` off the prompt carries no such element and no `br` call is made.
 
 The assembled string is `rec.prompt` in `implement-phase.js`'s `args.tasks.records[]`.
 
@@ -1439,6 +1492,28 @@ that succeeded on the prior attempt, since `implement-phase.js` has no partial-r
 If any failed task's `retry_count >= 3`: STUCK (Step 10.1), naming the task, the phase, and
 whether the failure matches a documented risk (Step 1.6).
 
+**Beads (only in beads mode; with `ensemble.beads` off, none of this runs and Step 4.4 is
+unchanged).** `<group phases>` below is the comma list of every phase number in the group
+(the phase group of Step 4.0) this call covered: `1,2` for the group `[1,2]`, `3` for `[3]`. One gate and one
+checkpoint stand for the whole group, so each beads call takes the whole list.
+
+1. After the `recordResult` loop and its `cycle_position` writes, save: `implement-state.save()`
+   (Step 4.4 has no save of its own today, and `settle` reads `implement.json` from disk). Without
+   it the file still holds the `in_progress` rows `markDispatched` wrote at Step 4.1 and `settle`
+   would reopen every task the hook just closed. The `recordResult` results and `cycle_position`
+   are saved before `settle` runs, never after.
+2. `node .claude/lib/beads.js settle --phase <group phases> --state .trd-state/<feature>/implement.json`
+   reopens the bead of every task that is not `success` and closes late any `success` task whose
+   close the stop hook missed.
+3. On the retry or STUCK branch above, also record the failed gate on each phase bead:
+   `node .claude/lib/beads.js phase --phase <group phases> --result FAIL --coverage '<gate.coverage>' --strategy <strategy>`
+   (`gate.coverage` as the workflow returned it; strategy as Step 1.4 resolved it). Each failed
+   attempt of a retried phase adds its own comment. The retry re-dispatches the whole phase
+   through Step 4.1, so a task that succeeded before is claimed again and the stop hook closes it
+   again.
+
+A failed beads call is one ISSUES line and never changes the phase result.
+
 ---
 
 ## Step 5: Phase Checkpoint
@@ -1461,6 +1536,12 @@ git add -A -- . ':(exclude).trd-state'
 git diff --cached --quiet || git commit -m "chore(phase {N}): checkpoint (battery {green|red|skipped}; verify-app {status})"
 COMMIT_SHA=$(git rev-parse HEAD)
 ```
+
+**Beads (only with `ensemble.beads` on).** The stage line becomes
+`git add -A -- . ':(exclude).trd-state' ':(exclude).beads'`, so the beads store (`.beads/`, which
+`br init` only partly ignores) never enters the checkpoint commit. With `ensemble.beads` off the
+line above is unchanged. `.beads/` stays untracked for the life of the feature; `/ship-build`'s
+readout will list it as an untracked path.
 
 `.trd-state/` is git-ignored and excluded from the add (records a project still tracks from
 before the cutover would otherwise be staged): this commit carries product code only, and no
@@ -1496,6 +1577,17 @@ stored as `null`. The state file is read with `load()`, not `require()`, because
 treats a path starting `.trd-state/` as a package name and fails.
 
 Advance `phase_cursor`.
+
+**Beads (only in beads mode; with `ensemble.beads` off this call is not made).** After
+`checkpoint()` and `save()` above, write the gate comment and close each phase bead of the group
+(`<group phases>` is the comma list of every phase number in the group, Step 4.4):
+
+```bash
+node .claude/lib/beads.js phase --phase <group phases> --result PASS --coverage '<stored coverage>' --strategy <strategy>
+```
+
+`<stored coverage>` is the checkpoint's stored `coverage` (the JSON of `$COVERAGE_JSON`),
+not a figure re-measured. A failed call is one ISSUES line and never blocks the checkpoint.
 
 ### 5.3 Write the Phase Checkpoint to the Records Ref
 
@@ -1676,6 +1768,22 @@ it held an empty object on every `implement.json` this project ever produced, so
 it changes nothing observable. The pointer file is untracked (`.gitignore`) and out of the
 active-TRD resolution chain entirely — Step 1.2 derives the active TRD from the branch name
 or from the single in-progress, unclosed state file instead.
+
+### Beads mirror files (only with `ensemble.beads` on)
+
+With `ensemble.beads` off neither file exists and no `br` call is made. In beads mode, `beads.js`
+and the `beads-lifecycle.js` stop hook write two more run records beside `implement.json`; they go
+to the records ref with the rest (Step 5.3, §9.1), never in a commit:
+
+- `.trd-state/<feature>/beads.json`: the bead-id map,
+  `{"version":1,"slug","epic","phases":{"<N>":"<id>"},"tasks":{"<ID>":"<id>"}}`, rebuilt by every
+  `scaffold` and written atomically. `settle`, `phase`, `claim`, `close-epic` and the hook read it.
+- `.trd-state/<feature>/beads-log.jsonl`: one JSON line `{ts, verb, task, argv0, args, exit,
+  error}` per failed `br` call, appended by `beads.js` and the hook. `beads.js failures --since
+  <ISO>` counts the lines since a time; the readout reads it. When no feature resolves, the lines
+  go to the shared `.trd-state/_beads-log.jsonl` instead.
+
+Neither file is read to decide anything about the build: `implement.json` stays authoritative.
 
 ### Session vs Persistent State
 
@@ -2574,6 +2682,12 @@ write below carries `closed.json`. Print its one RETURN line as text, as at §7.
   §9.1's records write still runs first.
 - any other `STUCK: <why>`: `COMMAND STUCK` naming it; `Next:` is `/audit-build <trd> --prd <prd>`.
 
+**Beads epic close (only with `ensemble.beads` on, not under `--chained`).** Only on the
+`closed; PR <opened|updated|skipped|failed>: …` branch above, run
+`node .claude/lib/beads.js close-epic`. Not on `stale`, `nothing to close` or any STUCK; not under
+`--chained`; and never by `/audit-build` or `/close-feature` on their own. A failed call is one
+ISSUES line and changes neither the close nor the banner. With `ensemble.beads` off it is not run.
+
 A skill that is unavailable or errors closes nothing: one ISSUES line, and NEXT takes the
 audit-did-not-pass branch below.
 
@@ -2686,6 +2800,12 @@ ISSUES
     policy does not parse (`{raw}`), so verification was not run — fix it with
     `/verification-setup`."}
   {blocking discoveries this run found and did not do — promoted or not, and which}
+  {only in beads mode: run `node .claude/lib/beads.js failures --since <startedAt from Step 3.1b>`
+   (the scaffold's `startedAt`, not `state.run_started_at`); a non-zero `count` is one line:
+   "<n> beads calls failed; the build went on (see `.trd-state/<feature>/beads-log.jsonl`)."
+   Each task that `scaffold` or `settle` reported as closed late is one line naming the tasks whose
+   bead `closed_at` is later than their real finish. A `noFeature` from Step 3.1b is its own
+   line there. With `ensemble.beads` off, none of these lines exist.}
   {if the run was given `--sweep-flag "<text>"`: the text, verbatim, with you as the one who
    acts — it says a sweep file's fixes were committed without being verified.}
   {for each environment §3.6a recorded `needs-owner`: "{environment} needs you: {need}. Until
