@@ -131,6 +131,24 @@ function writeAtomic(root, file, text, mode, opts) {
   return { written: true, path: g.target };
 }
 
+/**
+ * Create `file` with `text` only when it does not exist (`flag: 'wx'`): an existing file is left alone
+ * and reported as `{ written: false, reason: 'exists' }`. Gated and symlink-guarded like the other
+ * writers; directories are created `0700`. `opts.mode` is the file's mode (default 0o600).
+ */
+function writeOnce(root, file, text, opts) {
+  const g = gate(root, file, opts);
+  if (g.written === false) return g;
+  fs.mkdirSync(path.dirname(g.target), { recursive: true, mode: 0o700 });
+  try {
+    fs.writeFileSync(g.target, text, { flag: 'wx', mode: opts && opts.mode !== undefined ? opts.mode : 0o600 });
+  } catch (e) {
+    if (e && e.code === 'EEXIST') return refuse('exists');
+    throw e;
+  }
+  return { written: true, path: g.target };
+}
+
 /** Create `dir`, then `<root>/.ensemble/state/.gitignore` = `*\n`, never overwritten. */
 function ensureStateDir(root, dir, opts) {
   const g = gate(root, dir, opts);
@@ -158,7 +176,7 @@ function ensureLifecycleStateDir(root, opts) {
 
 module.exports = {
   readSunstoneSetting, sunstoneEnabled, resolveHookProjectRoot,
-  appendLine, writeText, writeAtomic, mkdirp, ensureStateDir, ensureLifecycleStateDir,
+  appendLine, writeText, writeAtomic, writeOnce, mkdirp, ensureStateDir, ensureLifecycleStateDir,
 };
 
 if (require.main === module) {

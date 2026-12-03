@@ -133,6 +133,11 @@ A test that walks this tree comparing writer output must skip these:
   `test/helpers/sunstone-run-trace-reference.js` pins each by SHA-256 and loads `run-trace.js` only
   when all three match, so the differential tests (`packages/core/scripts/run-trace-summary.test.js`,
   `packages/core/lib/run-trace-writer.test.js`) refuse to compare against an altered copy;
+  `reference/development/pr-review-timing.js` and `reference/development/pr-review-load.js` (Sunstone
+  `packages/development/lib/pr-review-timing.js` and `.../pr-review-load.js`), same commit, unchanged, byte for byte;
+  `test/helpers/sunstone-review-timing-reference.js` pins both (and the three run-trace files they require) by SHA-256
+  and loads `pr-review-timing.js` only when all five match, so `packages/core/scripts/review-timing.test.js` and
+  `packages/core/lib/review-run-writer.test.js` refuse to compare against an altered copy;
   `reference/development/pr-review-run-support.js` (holds `parseAgentStats`) and the seven files it requires,
   `pr-review-depth.js`, `pr-review-ledger.js`, `pr-review-state.js`, `pr-review-scope.js`,
   `pr-review-verify-assign.js`, `pr-review-votes.js` and `pr-review-briefs.js` (all Sunstone

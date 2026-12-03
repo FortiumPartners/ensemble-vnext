@@ -44,7 +44,12 @@
  * STATE: `<stateDir>/shipped.json` (TRD 3.4). This module is its only writer. It holds the
  * step snapshot taken at `start`, so a resume never re-reads `ship.md`, and a `reproof` block
  * (`{count, runs[]}`, empty at `start`) that `reproof` appends to: one entry per custody re-proof,
- * outside the step cursor.
+ * outside the step cursor, and a `calls` log: one `{call, step, pass, startedAt, endedAt}` entry (`call` is
+ * `"next"` or `"record"`; epoch-millisecond integers, `startedAt` at entry and `endedAt` just before the save that
+ * persists it) for each `next` that handed out a step or refused it as not authorized, and each successful `record`.
+ * A call that saves nothing (`done`, a load error, an unknown or refused step) logs nothing. The log is how the
+ * review-run writer (review-run-writer.js) measures a findings round's sequencer calls; a record written before it
+ * existed has no `calls` key and gains it on the next logged call.
  * Once a result listed in a contract's `detach-on` (or data under `detach-on-data`) is recorded,
  * the record moves out of the work tree: it is written to the records ref
  * (`refs/ensemble/records/<slug>:shipped.json`, one commit, pushed when there is an origin) through
@@ -843,7 +848,18 @@ function laterNeedsOf(state, entry, contracts) {
   return [...needs];
 }
 
+/**
+ * Appends one sequencer call to the record's `calls` log (created when absent). Called just before the save
+ * that persists it. `opts.nowMs` is an injectable clock returning epoch milliseconds.
+ */
+function logCall(state, call, step, pass, startedAt, opts) {
+  const clock = opts && typeof opts.nowMs === 'function' ? opts.nowMs : Date.now;
+  if (!Array.isArray(state.calls)) state.calls = [];
+  state.calls.push({ call, step, pass, startedAt, endedAt: Math.max(startedAt, clock()) });
+}
+
 function next(stateDir, opts = {}) {
+  const startedAt = (typeof opts.nowMs === 'function' ? opts.nowMs : Date.now)();
   const loaded = loadState(stateDir);
   if (loaded.error) return { action: 'stop', step: null, reason: loaded.error };
   const { state } = loaded;
@@ -866,6 +882,7 @@ function next(stateDir, opts = {}) {
     state.reason = reason;
     state.handedOut = null;
     state.results.push({ step: entry.step.id, pass: state.cursor.pass, result: 'stop', data: {}, reason, at: now() });
+    logCall(state, 'next', entry.step.id, state.cursor.pass, startedAt, opts);
     // Not local-only: the run ends STUCK here and no `record` follows to carry this save to origin.
     saveState(stateDir, state);
     return { action: 'stop', step: { id: entry.step.id, primitive: contract.primitive }, reason };
@@ -897,6 +914,7 @@ function next(stateDir, opts = {}) {
   state.status = 'running'; // a wait or stop is over once the step is handed out again
   state.reason = null;
   state.handedOut = { step: entry.step.id, pass: state.cursor.pass };
+  logCall(state, 'next', entry.step.id, state.cursor.pass, startedAt, opts);
   saveState(stateDir, state, { localOnly: true });
   return {
     action: 'run',
@@ -920,6 +938,7 @@ function moveToTop(state, topIndex) {
 }
 
 function record(stateDir, { step, result, data, reason }, opts = {}) {
+  const startedAt = (typeof opts.nowMs === 'function' ? opts.nowMs : Date.now)();
   const loaded = loadState(stateDir);
   if (loaded.error) return { ok: false, status: null, reason: loaded.error };
   const { state } = loaded;
@@ -937,6 +956,7 @@ function record(stateDir, { step, result, data, reason }, opts = {}) {
   }
 
   state.results.push({ step, pass: state.cursor.pass, result, data: data || {}, reason: reason || null, at: now() });
+  const recordedPass = state.cursor.pass;
   state.handedOut = null;
   state.reason = null;
 
@@ -1022,6 +1042,7 @@ function record(stateDir, { step, result, data, reason }, opts = {}) {
       detachedNow = true;
     }
   }
+  logCall(state, 'record', step, recordedPass, startedAt, opts);
   const saved = saveState(stateDir, state);
   let custodyDetach;
   if (detachedNow) {

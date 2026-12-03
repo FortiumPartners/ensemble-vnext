@@ -3,7 +3,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { spawnSync } = require('child_process');
-const { buildTrace, collect, writeRunTrace } = require('./run-trace-writer');
+const { buildTrace, collect, writeRunTrace, writeRunRecords } = require('./run-trace-writer');
 const { expectSameForm } = require('../../../test/helpers/sunstone-form');
 const { loadPinnedRunTrace } = require('../../../test/helpers/sunstone-run-trace-reference');
 const { loadPinnedParseAgentStats } = require('../../../test/helpers/sunstone-agent-stats-reference');
@@ -373,6 +373,84 @@ describe('run-trace-writer', () => {
       const r = spawnSync(process.execPath, [SUMMARY, '--run-id', RUN.run_id, '--project-root', root, '--json'], { encoding: 'utf8' });
       expect(r.stdout).toBe(expected);
     }
+  });
+});
+
+describe('review runs beside the command trace (TRD review-runs-in-sunstone-form)', () => {
+  const HEAD = 'a1b2c3d4e5f60718293a4b5c6d7e8f9012345678';
+  let saved;
+  beforeEach(() => { saved = process.env.CLAUDE_CONFIG_DIR; });
+  afterEach(() => { if (saved === undefined) delete process.env.CLAUDE_CONFIG_DIR; else process.env.CLAUDE_CONFIG_DIR = saved; });
+
+  // mkProject's run plus one end-of-run /code-review agent and its pending row
+  function reviewProject(opts) {
+    const p = mkProject(opts);
+    process.env.CLAUDE_CONFIG_DIR = p.cfg;
+    const dispatch = path.join(p.root, '.trd-state', 'feat', 'dispatch.jsonl');
+    fs.appendFileSync(dispatch, [
+      ledger('start', '10:56:00', 'cr1', { agent_type: 'general-purpose' }),
+      ledger('stop', '10:58:00', 'cr1', { agent_type: 'general-purpose', label: '/code-review high --fix deadbeef…' }),
+    ].join('\n') + '\n');
+    fs.writeFileSync(path.join(p.root, '.trd-state', 'feat', 'discovered.jsonl'),
+      JSON.stringify({ ts: T('10:55:59'), foundBy: 'code-review', summary: `[review-pending] /code-review on ${HEAD}` }) + '\n');
+    return p;
+  }
+  const reviewDir = (root) => path.join(root, '.ensemble', 'pr-review', 'run');
+  const runCli = (p) => spawnSync(process.execPath, [path.join(__dirname, 'run-trace-writer.js'), JSON.stringify({ ...RUN, root: p.root })],
+    { env: { ...process.env, CLAUDE_CONFIG_DIR: p.cfg }, encoding: 'utf8' });
+
+  test('the CLI over a closed run leaves both the command trace and the review run', () => {
+    const p = reviewProject();
+    expect(runCli(p).status).toBe(0);
+    expect(fs.existsSync(tracePath(p.root))).toBe(true);
+    const ids = fs.readdirSync(reviewDir(p.root));
+    expect(ids).toEqual([`feat-${HEAD.slice(0, 12)}-${Math.floor(Date.parse(T('10:56:00')) / 1000)}`]);
+    const final = JSON.parse(fs.readFileSync(path.join(reviewDir(p.root), ids[0], 'final.json'), 'utf8'));
+    expect(final.headSha).toBe(HEAD);
+    expect(fs.existsSync(path.join(p.root, '.ensemble', 'state', 'toolchain', `trace-${ids[0]}.jsonl`))).toBe(true);
+  });
+
+  test('with the setting off the CLI leaves neither', () => {
+    const p = reviewProject({ enabled: false });
+    expect(runCli(p).status).toBe(0);
+    expect(fs.existsSync(path.join(p.root, '.ensemble'))).toBe(false);
+  });
+
+  test('records are collected once and shared by both writers', () => {
+    const p = reviewProject();
+    const seen = [];
+    const res = writeRunRecords(p.root, RUN, { writeReviewRuns: (root, run, records) => seen.push(records) });
+    expect(res).toBeUndefined();
+    expect(fs.existsSync(tracePath(p.root))).toBe(true);
+    expect(seen).toHaveLength(1);
+    expect(Array.isArray(seen[0].ledger)).toBe(true);
+    expect(seen[0].ledger.length).toBeGreaterThan(0);
+  });
+
+  test('a writeReviewRuns that throws still leaves the command trace', () => {
+    const p = reviewProject();
+    expect(() => writeRunRecords(p.root, RUN, { writeReviewRuns: () => { throw new Error('boom'); } })).not.toThrow();
+    expect(fs.existsSync(tracePath(p.root))).toBe(true);
+  });
+
+  test('a writeRunTrace that cannot write leaves the review runs to be written', () => {
+    const p = reviewProject();
+    fs.mkdirSync(path.join(p.root, '.ensemble', 'state', 'toolchain'), { recursive: true });
+    fs.writeFileSync(tracePath(p.root), 'already here\n');
+    writeRunRecords(p.root, RUN);
+    expect(fs.readFileSync(tracePath(p.root), 'utf8')).toBe('already here\n');
+    expect(fs.readdirSync(reviewDir(p.root))).toHaveLength(1);
+  });
+
+  test('writeRunTrace still collects for itself when no records are passed, and uses the ones it is given', () => {
+    const p = reviewProject();
+    expect(writeRunTrace(p.root, RUN).written).toBe(true);
+    const q = reviewProject();
+    const records = collect(q.root, RUN);
+    expect(writeRunTrace(q.root, RUN, records).written).toBe(true);
+    expect(fs.readFileSync(tracePath(q.root), 'utf8').split('\n').length).toBeGreaterThan(2);
+    expect(parse(fs.readFileSync(tracePath(q.root), 'utf8')).filter((r) => r.type === 'span_start').map((r) => r.name))
+      .toEqual(parse(fs.readFileSync(tracePath(p.root), 'utf8')).filter((r) => r.type === 'span_start').map((r) => r.name));
   });
 });
 

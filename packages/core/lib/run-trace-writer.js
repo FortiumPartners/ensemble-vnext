@@ -32,7 +32,8 @@
  * root?}`; times are ISO strings or epoch ms; outcome is complete | stuck | cancelled.
  *
  * Failure posture: reached from hooks, so nothing exported here throws.
- * CLI: `node run-trace-writer.js '<run as JSON>'` (root: run.root, else CLAUDE_PROJECT_DIR, else cwd).
+ * CLI: `node run-trace-writer.js '<run as JSON>'` (root: run.root, else CLAUDE_PROJECT_DIR, else cwd). It collects the
+ * records once, writes the trace, then hands the same records to review-run-writer.js (review runs).
  */
 'use strict';
 
@@ -326,15 +327,16 @@ function collect(root, run) {
 
 /**
  * Gated write of one trace. One trace per run id: an existing file is left alone.
+ * `records` is what `collect` returns; when omitted, `collect` runs here (after the existing-trace check).
  * @returns {{written: boolean, reason?: string, path?: string}}
  */
-function writeRunTrace(root, run) {
+function writeRunTrace(root, run, records) {
   try {
     if (!root || !run || !isValidRunId(run.run_id)) return { written: false, reason: 'invalid run id' };
     if (!sunstoneEnabled(root)) return { written: false, reason: 'sunstoneMetrics is off' };
     const file = path.join(TRACE_DIR, `trace-${run.run_id}.jsonl`);
     if (fs.existsSync(path.resolve(root, file))) return { written: false, reason: 'trace already exists' };
-    const lines = buildTrace(run, collect(root, run));
+    const lines = buildTrace(run, records || collect(root, run));
     if (lines.length === 0) return { written: false, reason: 'run has no measured start' };
     const made = ensureStateDir(root, TRACE_DIR);
     if (made.written === false) return made;
@@ -344,12 +346,31 @@ function writeRunTrace(root, run) {
   }
 }
 
-module.exports = { buildTrace, collect, writeRunTrace, isValidRunId };
+/**
+ * What the detached launcher runs for one closed run: collect the records once (only with the setting on),
+ * write the command trace, then the review runs (review-run-writer.js), each in its own try so one's failure
+ * never stops the other. `deps.writeReviewRuns` is injectable (tests). Never throws.
+ */
+function writeRunRecords(root, run, deps = {}) {
+  let records;
+  try {
+    if (root && run && sunstoneEnabled(root)) records = collect(root, run);
+  } catch { /* each writer collects for itself or finds nothing */ }
+  try {
+    writeRunTrace(root, run, records);
+  } catch { /* a failed trace leaves the review runs to write */ }
+  try {
+    const write = deps.writeReviewRuns || require('./review-run-writer').writeReviewRuns;
+    write(root, run, records);
+  } catch { /* a failed review run leaves the trace written */ }
+}
+
+module.exports = { buildTrace, collect, writeRunTrace, writeRunRecords, isValidRunId };
 
 if (require.main === module) {
   try {
     const run = JSON.parse(process.argv[2] || '');
     const root = path.resolve(run.root || process.env.CLAUDE_PROJECT_DIR || process.cwd());
-    writeRunTrace(root, run);
+    writeRunRecords(root, run);
   } catch { /* never fail the launcher */ }
 }

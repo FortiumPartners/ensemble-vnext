@@ -1396,3 +1396,70 @@ describe('records-ref fallback (worktree -> ref -> detached record)', () => {
     expect(JSON.parse(fs.readFileSync(path.join(folder(), 'shipped.json'), 'utf8')).work.forge_feature_id).toBe('feat-9');
   });
 });
+
+describe('calls log (sequencer call times)', () => {
+  const readState = () => JSON.parse(fs.readFileSync(path.join(stateDir(), 'shipped.json'), 'utf8'));
+  const ticker = (...values) => { const q = [...values]; return () => q.shift(); };
+
+  test('start, next, record leave one next and one record entry with the injected clock values', () => {
+    seq.start(startOpts(policy('1. alpha\n2. india')));
+    const open = noAuth();
+    seq.next(stateDir(), { ...open, nowMs: ticker(1000, 1010) });
+    expect(readState().calls).toEqual([{ call: 'next', step: '1', pass: 1, startedAt: 1000, endedAt: 1010 }]);
+    seq.record(stateDir(), { step: '1', result: 'done' }, { ...open, nowMs: ticker(1500, 1520) });
+    const calls = readState().calls;
+    expect(calls).toEqual([
+      { call: 'next', step: '1', pass: 1, startedAt: 1000, endedAt: 1010 },
+      { call: 'record', step: '1', pass: 1, startedAt: 1500, endedAt: 1520 },
+    ]);
+    for (const c of calls) expect(c.startedAt).toBeLessThanOrEqual(c.endedAt);
+  });
+
+  test('the pass of a repeat body is the pass at the time of the call', () => {
+    seq.start(startOpts(policy('1. alpha\n2. repeat until=clean rounds=2\n   - delta')));
+    const o = noAuth();
+    seq.next(stateDir(), o); seq.record(stateDir(), { step: '1', result: 'done' }, o);
+    seq.next(stateDir(), o); seq.record(stateDir(), { step: '2.1', result: 'found' }, o);
+    seq.next(stateDir(), o); seq.record(stateDir(), { step: '2.1', result: 'clean' }, o);
+    expect(readState().calls.map((c) => `${c.call}:${c.step}:${c.pass}`)).toEqual([
+      'next:1:1', 'record:1:1', 'next:2.1:1', 'record:2.1:1', 'next:2.1:2', 'record:2.1:2',
+    ]);
+  });
+
+  test('a refused record, an unknown step, and a next on a finished run append nothing and save nothing', () => {
+    seq.start(startOpts(policy('1. alpha')));
+    const o = noAuth();
+    seq.next(stateDir(), o);
+    const before = fs.readFileSync(path.join(stateDir(), 'shipped.json'), 'utf8');
+    expect(seq.record(stateDir(), { step: '9', result: 'done' }, o).ok).toBe(false);
+    expect(seq.record(stateDir(), { step: '1', result: 'bogus' }, o).ok).toBe(false);
+    expect(fs.readFileSync(path.join(stateDir(), 'shipped.json'), 'utf8')).toBe(before);
+    seq.record(stateDir(), { step: '1', result: 'done' }, o);
+    const done = fs.readFileSync(path.join(stateDir(), 'shipped.json'), 'utf8');
+    expect(seq.next(stateDir(), o).action).toBe('done');
+    expect(seq.record(stateDir(), { step: '1', result: 'done' }, o).ok).toBe(false);
+    expect(fs.readFileSync(path.join(stateDir(), 'shipped.json'), 'utf8')).toBe(done);
+    expect(readState().calls).toHaveLength(2);
+  });
+
+  test('a next refused as not authorized appends one next entry', () => {
+    seq.start(startOpts(policy('1. alpha\n2. charlie tool=x')));
+    const o = noAuth();
+    seq.next(stateDir(), o);
+    seq.record(stateDir(), { step: '1', result: 'done' }, o);
+    expect(seq.next(stateDir(), { ...o, nowMs: ticker(2000, 2005) }).action).toBe('stop');
+    const calls = readState().calls;
+    expect(calls).toHaveLength(3);
+    expect(calls[2]).toEqual({ call: 'next', step: '2', pass: 1, startedAt: 2000, endedAt: 2005 });
+  });
+
+  test('a record written before this change (no calls) loads and gains the key on the next call', () => {
+    seq.start(startOpts(policy('1. alpha')));
+    const file = path.join(stateDir(), 'shipped.json');
+    const old = JSON.parse(fs.readFileSync(file, 'utf8'));
+    delete old.calls;
+    fs.writeFileSync(file, JSON.stringify(old, null, 2));
+    expect(seq.next(stateDir(), noAuth()).action).toBe('run');
+    expect(readState().calls).toHaveLength(1);
+  });
+});
