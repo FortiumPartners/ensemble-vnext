@@ -1,0 +1,6 @@
+{
+  "ok": false,
+  "reason": "every PR record needs a readable createdAt",
+  "cohort": null,
+  "metrics": null
+}
