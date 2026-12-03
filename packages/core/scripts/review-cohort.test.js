@@ -136,12 +136,12 @@ describe('baselineCohort', () => {
 
 // ---- current --------------------------------------------------------------------------------
 const ms = (iso) => Date.parse(iso);
-function writeRun(spec) {
+function writeRun(spec, at = root) {
   const built = buildReviewRun({
     kind: 'code-review', slug: 'feat', pr: null, round: 1, headSha: null, baseSha: null, warnings: [], calls: [], verdictCall: null, agents: [], ...spec,
   });
-  write(root, `.ensemble/pr-review/run/${built.runId}/final.json`, JSON.stringify(built.finalJson, null, 2) + '\n');
-  write(root, `.ensemble/state/toolchain/trace-${built.runId}.jsonl`, built.traceLines.join('\n') + '\n');
+  write(at, `.ensemble/pr-review/run/${built.runId}/final.json`, JSON.stringify(built.finalJson, null, 2) + '\n');
+  write(at, `.ensemble/state/toolchain/trace-${built.runId}.jsonl`, built.traceLines.join('\n') + '\n');
   return built.runId;
 }
 const agent = (start, stop) => [{ id: 'a', type: 'code-reviewer', role: 'reviewer', start: ms(start), stop: ms(stop), wave: 1, stat: { why: 'x' } }];
@@ -194,6 +194,61 @@ describe('currentCohort', () => {
     expect(out.ok).toBe(true);
     expect(out.doc.runs).toEqual([]);
     expect(out.doc.unmeasured).toHaveLength(6);
+  });
+});
+
+// ---- a review whose TRD cannot be found is excluded with its reason, never given a row ----------
+describe('a review whose TRD cannot be found', () => {
+  let tmp; let sha;
+  const mergeFeature = (slug, pr, trds) => {
+    git(tmp, ['checkout', '-q', '-b', slug, 'main']);
+    for (const [file, n] of trds) write(tmp, file, trd(n));
+    write(tmp, `src/${slug}.js`, 'x\n');
+    sha[slug] = commit(tmp, `${slug} work`);
+    git(tmp, ['checkout', '-q', 'main']);
+    git(tmp, ['merge', '--no-ff', '-q', '-m', `Merge pull request #${pr} from o/${slug}`, slug]);
+  };
+  beforeAll(() => {
+    tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'rcohort-notrd-'));
+    roots.push(tmp);
+    sha = {};
+    git(tmp, ['init', '-q', '-b', 'main']);
+    write(tmp, 'README.md', 'x\n');
+    commit(tmp, 'init');
+    mergeFeature('no-trd', 21, []);
+    mergeFeature('two-trds', 22, [['docs/TRD/one.md', 2], ['docs/TRD/two.md', 3]]);
+    mergeFeature('gone-trd', 23, [['docs/TRD/gone.md', 2]]);
+    mergeFeature('empty-trd', 24, [['docs/TRD/empty-trd.md', 0]]);
+    git(tmp, ['rm', '-q', 'docs/TRD/gone.md']); // deleted after the merge, so unreadable at the base
+    commit(tmp, 'drop gone TRD');
+    for (const [slug, i] of [['no-trd', 0], ['two-trds', 1], ['gone-trd', 2], ['empty-trd', 3]]) {
+      const t = `2026-11-2${i}T10:00:00.000Z`; const r = `2026-11-2${i}T10:05:00.000Z`;
+      recordsRef(tmp, slug, [pending(t, sha[slug]), result(r, t), pending(`2026-11-2${i}T11:00:00.000Z`, sha[slug]), result(`2026-11-2${i}T11:02:00.000Z`, `2026-11-2${i}T11:00:00.000Z`)]);
+    }
+  });
+
+  const want = {
+    'no-trd': 'no TRD found for no-trd (docs/TRD/no-trd.md is not on main and the merge commit changed 0)',
+    'two-trds': 'more than one TRD found for two-trds (docs/TRD/two-trds.md is not on main and the merge commit changed 2)',
+    'gone-trd': 'docs/TRD/gone.md cannot be read at main',
+    'empty-trd': 'docs/TRD/empty-trd.md lists no tasks, so no tier can be read',
+  };
+
+  test.each(Object.keys(want))('baseline: %s excludes both its reviews with the reason and gives no row', (slug) => {
+    const res = cohort.baselineCohort(tmp, { base: 'main', today: '2026-12-03' });
+    expect(res.ok).toBe(true);
+    expect(res.doc.runs).toEqual([]);
+    const mine = res.doc.excluded.filter((e) => e.what.includes(` of ${slug} on `));
+    expect(mine).toHaveLength(2);
+    for (const e of mine) expect(e.reason).toBe(want[slug]);
+  });
+
+  test('current: a review run of a feature with no TRD is excluded with the reason and gives no row', () => {
+    const id = writeRun({ slug: 'no-trd', headSha: sha['no-trd'], startMs: ms('2026-12-01T10:00:00Z'), endMs: ms('2026-12-01T10:09:00Z'), agents: agent('2026-12-01T10:01:00Z', '2026-12-01T10:08:00Z') }, tmp);
+    const res = cohort.currentCohort(tmp, { base: 'main', today: '2026-12-03' });
+    expect(res.ok).toBe(true);
+    expect(res.doc.runs).toEqual([]);
+    expect(res.doc.excluded).toEqual([{ what: `review run ${id}`, reason: want['no-trd'] }]);
   });
 });
 
