@@ -43,7 +43,7 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const { spawnSync } = require('child_process');
-const { sunstoneEnabled, ensureStateDir, appendLine, writeAtomic, writeOnce } = require('./sunstone-mode');
+const { sunstoneEnabled, ensureStateDir, writeAtomic, writeOnce } = require('./sunstone-mode');
 const { sunstoneFigures, WHY_NO_PATH, WHY_UNREADABLE } = require('./agent-stats');
 
 // Sunstone's run-id charset (toolchain/run-id.js).
@@ -345,6 +345,9 @@ function shipRounds(root, run, records, win) {
       for (const p of passes) {
         const inRound = calls.filter((c) => c.pass === p && (c.step === collect || c.step === fix));
         if (!inRound.some((c) => c.call === 'record')) continue; // no measured end
+        // A step handed out and not yet recorded (the run closed mid-round): the round has no measured end.
+        const lastOf = (step) => inRound.filter((c) => c.step === step).reduce((b, c) => (b === null || c.startedAt >= b.startedAt ? c : b), null);
+        if ([collect, fix].some((step) => { const l = step ? lastOf(step) : null; return l !== null && l.call === 'next'; })) continue;
         const startMs = Math.min(...inRound.map((c) => c.startedAt));
         const endMs = Math.max(...inRound.map((c) => c.endedAt));
         const windowOf = (step) => {
@@ -398,7 +401,8 @@ function findReviews(root, run, records) {
     if (!Number.isFinite(lo)) return [];
     const win = { start: lo, has: (ms) => Number.isFinite(ms) && ms >= lo && (!Number.isFinite(hi) || ms <= hi) };
     const reviews = codeReviews(root, run, rec, win);
-    if (/^\/?ship-build$/.test(String(run.command || ''))) reviews.push(...shipRounds(root, run, rec, win));
+    // The run log records the command as typed: `/ship-build`, or plugin-namespaced `/<plugin>:ship-build`.
+    if (/^\/?(?:[A-Za-z0-9_.-]+:)?ship-build$/.test(String(run.command || ''))) reviews.push(...shipRounds(root, run, rec, win));
     return reviews;
   } catch {
     return [];
@@ -512,7 +516,8 @@ function writeReviewRuns(root, run, records) {
         const traceRel = path.join(TRACE_DIR, `trace-${built.runId}.jsonl`);
         if (!fs.existsSync(path.resolve(root, traceRel)) && built.traceLines.length > 0) {
           const made = ensureStateDir(root, TRACE_DIR);
-          const w = made.written === false ? made : appendLine(root, traceRel, built.traceLines.join('\n'));
+          // Create-only, so two writers racing on one run id never append two traces into one file.
+          const w = made.written === false ? made : writeOnce(root, traceRel, `${built.traceLines.join('\n')}\n`, { mode: 0o666 });
           if (w.written) result.written.push(w.path); else result.skipped.push(`${traceRel}: ${w.reason}`);
         }
         if (fs.existsSync(path.resolve(root, finalRel))) { result.skipped.push(`${finalRel}: exists`); continue; }

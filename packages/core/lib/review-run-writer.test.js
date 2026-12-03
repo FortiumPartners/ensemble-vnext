@@ -471,6 +471,44 @@ describe('review-run-writer: the setting and failure posture', () => {
   });
 });
 
+describe('review-run-writer: ship rounds, command name and unfinished rounds', () => {
+  const B = Date.parse('2026-12-03T12:10:00.000Z');
+  const call = (c, step, pass, s, e) => ({ call: c, step, pass, startedAt: B + s, endedAt: B + e });
+  const shippedWith = (calls) => ({
+    version: 2, startedAt: T('12:05:00'), updatedAt: T('12:20:00'), status: 'running', shipped: false, cursor: null, handedOut: null,
+    work: { kind: 'feature', id: 'feat', trd: 'docs/TRD/feat.md', branch: 'b' },
+    steps: [{
+      id: '3', section: 'ship', primitive: 'repeat', repeat: { until: 'clean', rounds: 2 },
+      body: [
+        { id: '3.3', section: 'ship', primitive: 'collect-findings', params: {} },
+        { id: '3.4', section: 'ship', primitive: 'fix-findings', params: {} },
+      ],
+    }],
+    results: [{ step: '3.3', pass: 1, result: 'found', data: { judgedHead: HEAD1 }, reason: null, at: new Date(B + 1000).toISOString() }],
+    calls,
+  });
+  const runFor = (command) => runOf({ run_id: 'run-ns', command, session_id: 'sess-1', started_at: T('12:00:00'), ended_at: T('13:00:00') });
+
+  test('a plugin-namespaced /<plugin>:ship-build run is read as /ship-build', () => {
+    const fx = mkProject();
+    fs.writeFileSync(path.join(fx.root, '.trd-state', 'feat', 'shipped.json'), JSON.stringify(shippedWith([
+      call('next', '3.3', 1, 0, 100), call('record', '3.3', 1, 1000, 1100),
+      call('next', '3.4', 1, 2000, 2100), call('record', '3.4', 1, 3000, 3100),
+    ])));
+    const reviews = W.findReviews(fx.root, runFor('/ensemble-vnext:ship-build'), { ledger: [] });
+    expect(reviews.map((r) => [r.kind, r.round])).toEqual([['ship-round', 1]]);
+  });
+
+  test('a round whose fix-findings step was handed out and never recorded has no measured end: no review run', () => {
+    const fx = mkProject();
+    fs.writeFileSync(path.join(fx.root, '.trd-state', 'feat', 'shipped.json'), JSON.stringify(shippedWith([
+      call('next', '3.3', 1, 0, 100), call('record', '3.3', 1, 1000, 1100),
+      call('next', '3.4', 1, 2000, 2100),
+    ])));
+    expect(W.findReviews(fx.root, runFor('/ship-build'), { ledger: [] })).toEqual([]);
+  });
+});
+
 describe('vendored copies', () => {
   const repo = path.resolve(__dirname, '..', '..', '..');
   test('.claude/lib copies are byte-identical, packages/full/lib is a symlink', () => {
