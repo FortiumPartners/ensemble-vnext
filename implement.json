@@ -58,6 +58,23 @@
       "started_at": null,
       "completed_at": "2026-12-03T06:14:04.496Z",
       "last_advanced": "2026-12-03T06:05:10.939Z"
+    },
+    "AMEND-001": {
+      "description": "[test-gap] FIX-002 loose tests",
+      "phase": 1,
+      "status": "success",
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [
+        "packages/core/lib/implement-state.test.js",
+        "packages/core/hooks/dispatch-ledger.test.js"
+      ],
+      "commit": null,
+      "dispatched_at": "2026-12-03T06:21:13.972Z",
+      "started_at": "2026-12-03T06:21:33.195Z",
+      "completed_at": "2026-12-03T06:21:58.166Z",
+      "last_advanced": "2026-12-03T06:22:07.887Z"
     }
   },
   "checkpoints": [
@@ -68,11 +85,19 @@
         "findings": 0
       },
       "timestamp": "2026-12-03T06:14:56.610Z"
+    },
+    {
+      "phase": 1,
+      "commit": "e44f47acb6e51b9037587dc3ade1abe7023a2ce9",
+      "review": {
+        "findings": 0
+      },
+      "timestamp": "2026-12-03T06:22:20.713Z"
     }
   ],
   "recovery": {
-    "last_healthy_checkpoint": "2a9daf21316248ae753faf521d4d6caf5d0e0805",
-    "last_checkpoint_timestamp": "2026-12-03T06:14:56.610Z",
+    "last_healthy_checkpoint": "e44f47acb6e51b9037587dc3ade1abe7023a2ce9",
+    "last_checkpoint_timestamp": "2026-12-03T06:22:20.713Z",
     "interrupted": false,
     "interrupt_reason": null
   },
