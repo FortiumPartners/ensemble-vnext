@@ -10,9 +10,9 @@
  *   node .claude/lib/beads.js enabled [--text] [--root R]
  *   node .claude/lib/beads.js scaffold --trd <trd> --state-dir <dir> [--root R]
  *   node .claude/lib/beads.js failures --since <ISO> [--state-dir <dir>] [--root R]
- *   node .claude/lib/beads.js claim --task <ID> [--root R]
- *   node .claude/lib/beads.js settle --phase <N>[,<N>...] --state <implement.json> [--root R]
- *   node .claude/lib/beads.js phase --phase <N>[,<N>...] --result PASS|FAIL [--coverage <json>] [--strategy <s>] [--root R]
+ *   node .claude/lib/beads.js claim --task <ID> [--state-dir <dir>] [--root R]
+ *   node .claude/lib/beads.js settle --phase <N>[,<N>...] --state <implement.json> [--state-dir <dir>] [--root R]
+ *   node .claude/lib/beads.js phase --phase <N>[,<N>...] --result PASS|FAIL [--coverage <json>] [--strategy <s>] [--state-dir <dir>] [--root R]
  *   node .claude/lib/beads.js close-epic [--state-dir <dir>] [--root R]
  *
  * `--state-dir` on `failures` and `close-epic` names the feature directly. Both run after a passing
@@ -237,8 +237,9 @@ function catchUp({ run, parsed, plan, state, beadsByPrefix }) {
     if (!phaseTasks.every((t) => done(t.id))) continue;
     if (!plan.tasks.filter((t) => t.phaseN === story.phaseN).every((t) => (beadsByPrefix.get(t.titlePrefix) || {}).status === 'closed')) continue;
     const finished = Math.max(...phaseTasks.map((t) => timeOf(tasks[t.id])));
+    // No task of the phase has a time: the earliest checkpoint at or above its number, never the run's first.
     const cp = checkpoints
-      .filter((c) => Date.parse(c.timestamp) > finished)
+      .filter((c) => (finished === -Infinity ? Number(c.phase) >= story.phaseN : Date.parse(c.timestamp) > finished))
       .sort((a, b) => Date.parse(a.timestamp) - Date.parse(b.timestamp))[0];
     if (!cp) continue;
     const { gateLine } = require('./sunstone-reqs');
@@ -414,9 +415,32 @@ function lifecycleContext(root, verb, stateDir) {
 const finish = (runner, fields) => ({ enabled: true, ok: true, ...fields, failures: runner.failures() });
 const SYNC = ['sync', '--flush-only', '--json'];
 
+/**
+ * The one feature directory whose `implement.json` records `task` as `in_progress` and whose
+ * `beads.json` maps it: the run the task belongs to, whatever `current.json` points at now.
+ * Returns `{dir}`, or `{dir: null, reason}` for zero or several matches (the caller closes nothing).
+ */
+function findRunFeatureDir(root, task) {
+  const base = path.join(path.resolve(root), '.trd-state');
+  let names = [];
+  try { names = fs.readdirSync(base, { withFileTypes: true }).filter((e) => e.isDirectory() && !e.name.startsWith('_')).map((e) => e.name); } catch { /* none */ }
+  const hits = [];
+  for (const name of names) {
+    const dir = path.join(base, name);
+    let state;
+    try { state = JSON.parse(fs.readFileSync(path.join(dir, 'implement.json'), 'utf8')); } catch { continue; }
+    const t = state && state.tasks && Object.prototype.hasOwnProperty.call(state.tasks, task) ? state.tasks[task] : null;
+    if (!t || t.status !== 'in_progress') continue;
+    const map = readMap(dir);
+    if (map && Object.prototype.hasOwnProperty.call(map.tasks, task)) hits.push(dir);
+  }
+  if (hits.length === 1) return { dir: hits[0] };
+  return { dir: null, reason: `beads mirror skipped: ${hits.length === 0 ? 'no' : 'several'} .trd-state/<feature> has task ${task} in_progress and mapped` };
+}
+
 /** D14: the implementer's claim, `br update <id> --status in_progress`. */
-function claim({ root, task }) {
-  const ctx = lifecycleContext(root, 'claim');
+function claim({ root, task, stateDir }) {
+  const ctx = lifecycleContext(root, 'claim', stateDir);
   if (ctx.fail) return ctx.fail;
   const id = Object.prototype.hasOwnProperty.call(ctx.map.tasks, task) ? ctx.map.tasks[task] : null;
   if (!id) return finish(ctx.runner, { ok: false, unknownTask: task });
@@ -438,8 +462,8 @@ function statusesOf(runner) {
  * close. Blockers are closed first; `br` refuses a close with an open blocker, so a refused close
  * is retried after the others and only logged once nothing more can close.
  */
-function settle({ root, phases, stateFile }) {
-  const ctx = lifecycleContext(root, 'settle');
+function settle({ root, phases, stateFile, stateDir }) {
+  const ctx = lifecycleContext(root, 'settle', stateDir);
   if (ctx.fail) return ctx.fail;
   const { runner, map } = ctx;
   let state;
@@ -481,8 +505,8 @@ function settle({ root, phases, stateFile }) {
 }
 
 /** D15: the gate's line as a comment on each listed phase bead; on PASS, close them in order. */
-function phaseGate({ root, phases, result, coverage, strategy }) {
-  const ctx = lifecycleContext(root, 'phase');
+function phaseGate({ root, phases, result, coverage, strategy, stateDir }) {
+  const ctx = lifecycleContext(root, 'phase', stateDir);
   if (ctx.fail) return ctx.fail;
   const { runner, map } = ctx;
   const { gateLine } = require('./sunstone-reqs');
@@ -523,9 +547,9 @@ const USAGE = [
   'usage: beads.js enabled [--text] [--root R]',
   '       beads.js scaffold --trd <trd> --state-dir <dir> [--root R]',
   '       beads.js failures --since <ISO> [--state-dir <dir>] [--root R]',
-  '       beads.js claim --task <ID> [--root R]',
-  '       beads.js settle --phase <N>[,<N>...] --state <implement.json> [--root R]',
-  '       beads.js phase --phase <N>[,<N>...] --result PASS|FAIL [--coverage <json>] [--strategy <s>] [--root R]',
+  '       beads.js claim --task <ID> [--state-dir <dir>] [--root R]',
+  '       beads.js settle --phase <N>[,<N>...] --state <implement.json> [--state-dir <dir>] [--root R]',
+  '       beads.js phase --phase <N>[,<N>...] --result PASS|FAIL [--coverage <json>] [--strategy <s>] [--state-dir <dir>] [--root R]',
   '       beads.js close-epic [--state-dir <dir>] [--root R]',
 ].join('\n');
 
@@ -553,9 +577,9 @@ const SPECS = {
   enabled: { flags: ['root'], need: [] },
   scaffold: { flags: ['root', 'trd', 'state-dir'], need: ['trd', 'state-dir'] },
   failures: { flags: ['root', 'since', 'state-dir'], need: ['since'] },
-  claim: { flags: ['root', 'task'], need: ['task'] },
-  settle: { flags: ['root', 'phase', 'state'], need: ['phase', 'state'] },
-  phase: { flags: ['root', 'phase', 'result', 'coverage', 'strategy'], need: ['phase', 'result'] },
+  claim: { flags: ['root', 'task', 'state-dir'], need: ['task'] },
+  settle: { flags: ['root', 'phase', 'state', 'state-dir'], need: ['phase', 'state'] },
+  phase: { flags: ['root', 'phase', 'result', 'coverage', 'strategy', 'state-dir'], need: ['phase', 'result'] },
   'close-epic': { flags: ['root', 'state-dir'], need: [] },
 };
 
@@ -592,13 +616,13 @@ function main(argv, out = (s) => process.stdout.write(`${s}\n`)) {
   } else if (verb === 'failures') {
     out(JSON.stringify(failures({ root, since: flags.since, stateDir: flags['state-dir'] })));
   } else if (verb === 'claim') {
-    out(JSON.stringify(claim({ root, task: flags.task })));
+    out(JSON.stringify(claim({ root, task: flags.task, stateDir: flags['state-dir'] })));
   } else if (verb === 'settle') {
-    out(JSON.stringify(settle({ root, phases, stateFile: flags.state })));
+    out(JSON.stringify(settle({ root, phases, stateFile: flags.state, stateDir: flags['state-dir'] })));
   } else if (verb === 'phase') {
     let coverage;
     try { coverage = flags.coverage === undefined ? undefined : JSON.parse(flags.coverage); } catch { coverage = undefined; }
-    out(JSON.stringify(phaseGate({ root, phases, result: flags.result, coverage, strategy: flags.strategy })));
+    out(JSON.stringify(phaseGate({ root, phases, result: flags.result, coverage, strategy: flags.strategy, stateDir: flags['state-dir'] })));
   } else {
     out(JSON.stringify(closeEpic({ root, stateDir: flags['state-dir'] })));
   }
@@ -607,7 +631,7 @@ function main(argv, out = (s) => process.stdout.write(`${s}\n`)) {
 
 module.exports = {
   BR_VERSION, INSTALL_COMMAND, MAX_LOG_LINE_BYTES,
-  beadsEnabled, logFile, logFailure, createRunner, versionError, readMap, writeMap, scaffold, failures, claim, settle, phaseGate, closeEpic, main,
+  beadsEnabled, logFile, logFailure, createRunner, versionError, readMap, writeMap, scaffold, failures, claim, settle, phaseGate, closeEpic, findRunFeatureDir, main,
 };
 
 if (require.main === module) process.exitCode = main(process.argv.slice(2));

@@ -58,7 +58,7 @@ describe('implement-trd beads wiring (BEADS-B006)', () => {
   });
 
   test('3.5 adds the claim line only in beads mode, as one more appended element', () => {
-    expect(s35).toContain('node .claude/lib/beads.js claim --task {task_id}');
+    expect(s35).toContain('node .claude/lib/beads.js claim --task {task_id} --state-dir .trd-state/{feature}');
     expect(s35).toMatch(/only in beads mode/);
     expect(s35).toMatch(/first action/);
     expect(s35.indexOf('<discovered>')).toBeLessThan(s35.indexOf('beads.js claim'));
@@ -75,8 +75,12 @@ describe('implement-trd beads wiring (BEADS-B006)', () => {
   });
 
   test('4.4 settle and the FAIL phase call name every phase of the group', () => {
-    expect(s44).toContain('beads.js settle --phase <group phases> --state .trd-state/<feature>/implement.json');
-    expect(s44).toContain('beads.js phase --phase <group phases> --result FAIL --coverage');
+    expect(s44).toContain('beads.js settle --phase <group phases> --state .trd-state/<feature>/implement.json --state-dir .trd-state/<feature>');
+    expect(s44).toMatch(/beads\.js phase --phase <group phases> --result FAIL[^\n]*--coverage "\$COVERAGE_JSON"/);
+    expect(s44).not.toMatch(/--coverage '/);
+    expect(s44.indexOf("read -r COVERAGE_JSON <<'COVERAGE_EOF'")).toBeGreaterThan(-1);
+    expect(s44.indexOf('read -r COVERAGE_JSON')).toBeLessThan(s44.indexOf('--result FAIL'));
+    expect(s44).toMatch(/--result FAIL[^\n]*--state-dir \.trd-state\/<feature>/);
     expect(s44).toContain('--strategy <strategy>');
     expect(s44).toMatch(/comma list of every phase number in the group/);
     expect(s44).toMatch(/retry or STUCK branch/);
@@ -90,7 +94,11 @@ describe('implement-trd beads wiring (BEADS-B006)', () => {
   });
 
   test('5.2 calls phase --result PASS after the save, with the stored coverage', () => {
-    expect(s52).toContain('beads.js phase --phase <group phases> --result PASS --coverage');
+    expect(s52).toContain('beads.js phase --phase <group phases> --result PASS --coverage "$COVERAGE_JSON"');
+    expect(s52).not.toMatch(/--coverage '/);
+    expect(s52.indexOf('COVERAGE_JSON=$(node -e')).toBeGreaterThan(-1);
+    expect(s52.indexOf('COVERAGE_JSON=$(node -e')).toBeLessThan(s52.indexOf('--result PASS'));
+    expect(s52).toMatch(/--result PASS[^\n]*--state-dir \.trd-state\/<feature>/);
     expect(s52.indexOf('save(process.argv[1], state)')).toBeLessThan(s52.indexOf('--result PASS'));
     expect(s52).toMatch(/only in beads mode/);
     expect(s52).toMatch(/stored `coverage`/);

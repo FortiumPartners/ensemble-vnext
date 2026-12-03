@@ -6,7 +6,7 @@
  * Registered on SubagentStop. With `ensemble.beads` anything but a literal `true` it exits at
  * once. Otherwise it reads the agent's workflow label from the sibling `.meta.json` (the
  * `labelFromMeta` the dispatch ledger uses), and for a `task:<ID>` label whose id is in
- * `.trd-state/<feature>/beads.json` runs `br close <id> --json` and then
+ * the `beads.json` of the one `.trd-state/<feature>` whose `implement.json` has it `in_progress` (zero or several: nothing is closed, one line is logged) runs `br close <id> --json` and then
  * `br sync --flush-only --json`. Any other label, an unknown task or no label does nothing.
  *
  * The hook cannot see whether the task succeeded, so it closes every task agent's bead;
@@ -22,8 +22,9 @@
 
 'use strict';
 
+const path = require('path');
 const { resolveProjectRoot } = require('./lib/resolve-project-root');
-const { featureDir, labelFromMeta } = require('./lib/dispatch-ledger');
+const { labelFromMeta } = require('./lib/dispatch-ledger');
 const beads = require('../lib/beads');
 
 const CLOSE_TIMEOUT_MS = 2500;
@@ -47,19 +48,18 @@ function main(payload) {
   if (!m) return null;
   const task = m[1].trim();
 
-  const dir = featureDir(root);
+  // The run the task belongs to, not whatever current.json names now: the one feature whose
+  // implement.json has the task in_progress and whose beads.json maps it.
+  const { dir, reason } = beads.findRunFeatureDir(root, task);
   if (!dir) {
-    beads.logFailure(beads.logFile(root), {
-      verb: 'close', task, args: [], exit: null,
-      error: 'beads mirror skipped: .trd-state/current.json names no feature',
-    });
+    beads.logFailure(path.join(root, '.trd-state', '_beads-log.jsonl'), { verb: 'close', task, args: [], exit: null, error: reason });
     return null;
   }
   const map = beads.readMap(dir);
   const id = map && Object.prototype.hasOwnProperty.call(map.tasks, task) ? map.tasks[task] : null;
   if (!id) return null;
 
-  const { run } = beads.createRunner(root, beads.logFile(root));
+  const { run } = beads.createRunner(root, path.join(dir, 'beads-log.jsonl'));
   const closed = run(['close', id, '--json'], { verb: 'close', task, timeoutMs: CLOSE_TIMEOUT_MS }).ok;
   if (closed) run(['sync', '--flush-only', '--json'], { verb: 'sync', task, timeoutMs: SYNC_TIMEOUT_MS });
   return { task, id, closed };
