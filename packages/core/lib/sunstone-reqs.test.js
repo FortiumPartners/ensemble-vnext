@@ -483,6 +483,118 @@ describe('--run-tests', () => {
   });
 });
 
+describe('testTasksFor: one rule for requirement status and the chain', () => {
+  const specs = [
+    { id: 'FIX-001', serves: ['O1', 'O2'], deps: [], touches: ['src/text.js'] },
+    { id: 'FIX-002', serves: ['O3'], deps: ['FIX-001'], touches: ['test/text.test.js'] },
+  ];
+  const objs = ['O1', 'O2', 'O3'];
+
+  test('the chain names the dependent test task as primary test for every requirement', () => {
+    const result = reqs.buildChain(inputsOf(dependentRoot(specs, {}, objs), 'dep'));
+    for (const o of objs) expect(rowOf(result, o)).toMatchObject({ primary_test_task_id: 'FIX-002', test_task_ids: ['FIX-002'] });
+  });
+
+  test('wherever requirementStatus finds tests, the chain row lists test tasks', () => {
+    const inputs = inputsOf(dependentRoot(specs, {}, objs), 'dep');
+    const chain = reqs.buildChain(inputs);
+    for (const r of reqs.requirementStatus(inputs).requirements.filter((x) => x.tests.length > 0)) {
+      expect(rowOf(chain, r.req).test_task_ids.length).toBeGreaterThan(0);
+    }
+  });
+
+  test('a -TEST task that does not list the requirement still counts, and replaces the self-tested impl', () => {
+    const s = [
+      { id: 'T-1', serves: ['O1'], deps: [], touches: ['src/a.js', 'test/a.test.js'] },
+      { id: 'T-1-TEST', serves: [], deps: ['T-1'], touches: ['test/a.test.js'] },
+    ];
+    const inputs = inputsOf(dependentRoot(s, {}, ['O1']), 'dep');
+    expect(rowOf(reqs.buildChain(inputs), 'O1').test_task_ids).toEqual(['T-1-TEST']);
+  });
+
+  test('returns ids in TRD order', () => {
+    const inputs = inputsOf(dependentRoot(specs, {}, objs), 'dep');
+    const serves = new Map(inputs.parsed.tasks.map((t) => [t.id, new Set(['O1'])]));
+    expect(reqs.testTasksFor(inputs, serves, 'O1')).toEqual(['FIX-002']);
+    serves.get('FIX-002').delete('O1');
+    serves.get('FIX-001').delete('O1');
+    expect(reqs.testTasksFor(inputs, serves, 'O1')).toEqual([]);
+  });
+
+  test('node --test project, both tasks done: --run-tests shows all three rows VERIFIED', () => {
+    const root = dependentRoot(specs, {}, objs);
+    fs.writeFileSync(path.join(root, 'package.json'), JSON.stringify({ scripts: { test: 'node --test test/' } }));
+    const out = JSON.parse(cli(root, ['write', '--trd', 'docs/TRD/dep.md', '--run-tests', '--state-dir', '.trd-state/dep', '--date', '2026-12-03', '--suite-result', 'PASS', '--suite-command', 'npm test']).out);
+    const md = fs.readFileSync(path.join(root, out.traceability), 'utf8');
+    for (const o of objs) expect(md.split('\n').find((l) => l.startsWith(`| ${o} |`))).toMatch(/VERIFIED/);
+  });
+});
+
+describe('declared runner (--run-tests through the CLI)', () => {
+  const runnerRoot = (scripts) => {
+    const r = selfTestedRoot();
+    if (scripts) fs.writeFileSync(path.join(r, 'package.json'), JSON.stringify({ scripts }));
+    return r;
+  };
+  const W2 = (extra) => ['write', '--trd', 'docs/TRD/self.md', '--run-tests', '--state-dir', '.trd-state/self', '--date', '2026-12-03', ...extra];
+  const traceOf = (root, out) => fs.readFileSync(path.join(root, out.traceability), 'utf8');
+  const rowText = (md, req) => md.split('\n').find((l) => l.startsWith(`| ${req} |`));
+  // a node_modules-free root: an npx jest call would fail, so a pass proves none was made
+  test('node --test with --suite-result PASS: the row is pass, naming the whole declared suite', () => {
+    const root = runnerRoot({ test: 'node --test test/' });
+    const out = JSON.parse(cli(root, W2(['--suite-result', 'PASS', '--suite-command', 'npm test'])).out);
+    const md = traceOf(root, out);
+    expect(rowText(md, 'O1')).toMatch(/\| pass \|$/);
+    expect(md).toContain('Tests run: the whole declared suite, `npm test`, result PASS');
+  });
+  test('FAIL reads fail, NONE reads not_run', () => {
+    const root = runnerRoot({ test: 'node --test test/' });
+    const f = traceOf(root, JSON.parse(cli(root, W2(['--suite-result', 'FAIL', '--suite-command', 'npm test'])).out));
+    expect(rowText(f, 'O1')).toMatch(/\| fail \|$/);
+    const n = traceOf(root, JSON.parse(cli(root, W2(['--suite-result', 'NONE', '--suite-command', 'npm test'])).out));
+    expect(rowText(n, 'O1')).toMatch(/\| not_run \|$/);
+  });
+  test('no command and no test script: not_run and a not-run line with the reason', () => {
+    for (const scripts of [null, { test: 'echo "Error: no test specified" && exit 1' }]) {
+      const root = runnerRoot(scripts);
+      const md = traceOf(root, JSON.parse(cli(root, W2(['--suite-result', 'PASS'])).out));
+      expect(rowText(md, 'O1')).toMatch(/\| not_run \|$/);
+      expect(md).toMatch(/Tests run: not run: no test command declared/);
+    }
+  });
+  test('a declared Jest command keeps the per-file jest run', () => {
+    const calls = [];
+    const inputs = inputsOf(selfTestedRoot(), 'self');
+    for (const [scripts, cmd] of [[null, 'npx jest'], [{ test: 'jest', smoke: 'node smoke.js' }, 'npm run smoke']]) {
+      const root = runnerRoot(scripts);
+      expect(reqs.resolveRunner(root, cmd)).toMatchObject({ kind: 'jest' });
+    }
+    const result = reqs.buildChain(inputs, { runTests: true, runner: { kind: 'jest' }, exec: (c, a) => { calls.push(a); } });
+    expect(calls[1]).toEqual(['--no-install', 'jest', '--silent', '--', 'a.test.js']);
+    expect(result.tests_run).toBe("the task's own test files, with Jest");
+  });
+  test('resolveRunner resolves npm/yarn/pnpm commands through scripts', () => {
+    const root = runnerRoot({ test: 'node --test test/', ci: 'jest --ci' });
+    expect(reqs.resolveRunner(root, 'npm run ci')).toMatchObject({ kind: 'jest' });
+    expect(reqs.resolveRunner(root, 'yarn ci')).toMatchObject({ kind: 'jest' });
+    expect(reqs.resolveRunner(root, 'pnpm ci')).toMatchObject({ kind: 'jest' });
+    expect(reqs.resolveRunner(root, undefined)).toMatchObject({ kind: 'suite', command: 'npm test' });
+  });
+  test('a script name with trailing arguments still resolves, and the rest of the command is still read', () => {
+    const root = runnerRoot({ test: 'node --test test/', ci: 'jest --ci', lint: 'eslint .' });
+    expect(reqs.resolveRunner(root, 'npm run ci -- --runInBand')).toMatchObject({ kind: 'jest' });
+    expect(reqs.resolveRunner(root, 'npm run lint && npx jest')).toMatchObject({ kind: 'jest' });
+  });
+  test('jest only as a word inside another name (a config file, a reporter) is not a Jest runner', () => {
+    for (const test of ['node --test --config jest.config.js', 'mocha --reporter jest-junit']) {
+      expect(reqs.resolveRunner(runnerRoot({ test }), 'npm test')).toMatchObject({ kind: 'suite' });
+    }
+    for (const test of ['cross-env CI=1 jest', 'node node_modules/jest/bin/jest.js', 'npx jest@29 --ci']) {
+      expect(reqs.resolveRunner(runnerRoot({ test }), 'npm test')).toMatchObject({ kind: 'jest' });
+    }
+  });
+});
+
 describe('CLI', () => {
   test('with the setting off prints the error and exits 1, reading nothing else', () => {
     const root = widgetRoot();

@@ -62,7 +62,7 @@ function mkProject(setting = true) {
 const row = (event, ts, id, extra = {}) => ({ ts, event, agent_id: id, agent_type: 'general-purpose', session_id: 'sess-1', prompt_id: `p-${id}`, ...extra });
 const writeLedger = (root, rows) => fs.writeFileSync(path.join(root, '.trd-state', 'feat', 'dispatch.jsonl'), rows.map((r) => JSON.stringify(r)).join('\n') + '\n');
 const writeDiscovered = (root, rows) => fs.writeFileSync(path.join(root, '.trd-state', 'feat', 'discovered.jsonl'), rows.map((r) => JSON.stringify(r)).join('\n') + '\n');
-const pendingRow = (ts, head) => ({ ts, foundBy: 'code-review', summary: `[review-pending] /code-review on ${head}` });
+const pendingRow = (ts, head, base) => ({ ts, foundBy: 'code-review', summary: `[review-pending] /code-review on ${head}${base ? ` base ${base}` : ''}` });
 const finalPath = (root, id) => path.join(root, '.ensemble', 'pr-review', 'run', id, 'final.json');
 const tracePathOf = (root, id) => path.join(root, '.ensemble', 'state', 'toolchain', `trace-${id}.jsonl`);
 const readFinal = (root, id) => JSON.parse(fs.readFileSync(finalPath(root, id), 'utf8'));
@@ -506,6 +506,153 @@ describe('review-run-writer: ship rounds, command name and unfinished rounds', (
       call('next', '3.4', 1, 2000, 2100),
     ])));
     expect(W.findReviews(fx.root, runFor('/ship-build'), { ledger: [] })).toEqual([]);
+  });
+});
+
+describe('review-run-writer: a review agent found from its [review-pending] row', () => {
+  const unlabelled = (id, start, stop, extra = {}) => [row('start', T(start), id, extra), row('stop', T(stop), id, extra)];
+  const setup = (rows, pend) => {
+    const p = mkProject();
+    writeLedger(p.root, rows);
+    writeDiscovered(p.root, pend);
+    return p;
+  };
+  const reviewsOf = (p) => W.findReviews(p.root, runOf({}), collect(p.root, runOf({})));
+
+  test('(a) an unlabelled agent after the row is the review; writeReviewRuns writes final.json and the trace', () => {
+    const p = setup(unlabelled('u1', '11:41:30', '11:47:00'), [pendingRow(T('11:41:29'), HEAD1)]);
+    const rs = reviewsOf(p);
+    expect(rs).toHaveLength(1);
+    expect(rs[0].headSha).toBe(HEAD1);
+    expect(rs[0].agents.map((g) => g.id)).toEqual(['u1']);
+    const res = writeNow(p.root, runOf({}));
+    expect(res.skipped).toEqual([]);
+    const id = `feat-${HEAD1.slice(0, 12)}-${secs(T('11:41:30'))}`;
+    expect(fs.existsSync(finalPath(p.root, id))).toBe(true);
+    expect(fs.existsSync(tracePathOf(p.root, id))).toBe(true);
+  });
+
+  test('(a2) the pinned Sunstone timing reader accepts the unlabelled review and reports the review agent\'s own start and stop', () => {
+    const p = setup(unlabelled('u1', '11:41:30', '11:47:00'), [pendingRow(T('11:41:29'), HEAD1)]);
+    writeNow(p.root, runOf({}));
+    const id = `feat-${HEAD1.slice(0, 12)}-${secs(T('11:41:30'))}`;
+    const theirs = loadPinnedReviewTiming().loadReviewTiming({ runId: id, projectRoot: p.root });
+    expect(theirs.ok).toBe(true);
+    const want = Date.parse(T('11:47:00')) - Date.parse(T('11:41:30'));
+    expect(theirs.wall.ms).toBe(want);
+    expect(theirs.activeMs.ms).toBe(want);
+    expect(readFinal(p.root, id).metrics.wallMs).toBe(want);
+    let ours = '';
+    expect(reviewTiming.main([id, '--cwd', p.root, '--json'], { out: (t) => { ours += t; } })).toBe(0);
+    expect(ours).toBe(`${JSON.stringify(theirs)}\n`);
+  });
+
+  test('(b) no pending row: nothing is taken', () => {
+    const p = setup(unlabelled('u1', '11:41:30', '11:47:00'), [pendingRow(T('10:29:59'), HEAD3)]);
+    expect(reviewsOf(p)).toHaveLength(0);
+  });
+
+  test('(c) another session, an earlier start, a start over 120 s late and a task label are never taken', () => {
+    const other = { session_id: 'other' };
+    const cases = [
+      [unlabelled('x', '11:41:30', '11:47:00', other)],
+      [unlabelled('x', '11:41:00', '11:47:00')],
+      [unlabelled('x', '11:43:30', '11:47:00')],
+      [[row('start', T('11:41:30'), 'x'), row('stop', T('11:47:00'), 'x', { label: 'task:FIX-001' })]],
+    ];
+    for (const [rows] of cases) {
+      expect(reviewsOf(setup(rows, [pendingRow(T('11:41:29'), HEAD1)]))).toHaveLength(0);
+    }
+  });
+
+  test('a later agent is not taken when the first agent after the row is not the review', () => {
+    const rows = [
+      row('start', T('11:41:30'), 'first'), row('stop', T('11:41:40'), 'first', { label: 'task:FIX-001' }),
+      ...unlabelled('later', '11:42:00', '11:47:00'),
+    ];
+    expect(reviewsOf(setup(rows, [pendingRow(T('11:41:29'), HEAD1)]))).toHaveLength(0);
+  });
+
+  test('(d) two pending rows with two unlabelled agents give two reviews, each agent once', () => {
+    const rows = [...unlabelled('u1', '11:41:30', '11:47:00'), ...unlabelled('u2', '11:50:00', '11:52:00')];
+    const rs = reviewsOf(setup(rows, [pendingRow(T('11:41:29'), HEAD1), pendingRow(T('11:49:59'), HEAD2)]));
+    expect(rs.map((r) => [r.headSha, r.agents[0].id])).toEqual([[HEAD1, 'u1'], [HEAD2, 'u2']]);
+  });
+
+  test('a labelled review keeps its own earlier row, leaving a later row to the review it belongs to', () => {
+    const rows = [
+      row('start', T('11:41:30'), 'cr'), row('stop', T('11:50:00'), 'cr', { label: '/code-review high --fix main...HEAD' }),
+      ...unlabelled('u2', '11:42:01', '11:45:00'),
+    ];
+    const rs = reviewsOf(setup(rows, [pendingRow(T('11:40:00'), HEAD1), pendingRow(T('11:42:00'), HEAD2)]));
+    expect(rs.map((r) => [r.headSha, r.agents[0].id])).toEqual([[HEAD1, 'cr'], [HEAD2, 'u2']]);
+  });
+
+  test('a review that started before its row is not replaced by its nested child: nothing is taken', () => {
+    const rows = [...unlabelled('rev', '11:41:28', '11:47:00'), ...unlabelled('child', '11:41:35', '11:44:00')];
+    expect(reviewsOf(setup(rows, [pendingRow(T('11:41:29'), HEAD1)]))).toHaveLength(0);
+  });
+
+  test('a non-string label on the first agent takes nothing and leaves the other reviews in place', () => {
+    const rows = [
+      row('start', T('11:41:30'), 'odd'), row('stop', T('11:47:00'), 'odd', { label: 42 }),
+      ...unlabelled('u2', '11:50:00', '11:52:00'),
+    ];
+    const rs = reviewsOf(setup(rows, [pendingRow(T('11:41:29'), HEAD1), pendingRow(T('11:49:59'), HEAD2)]));
+    expect(rs.map((r) => [r.headSha, r.agents[0].id])).toEqual([[HEAD2, 'u2']]);
+  });
+
+  test('(e) a labelled review beside its pending row is one review, not two', () => {
+    const rows = [row('start', T('11:41:30'), 'cr'), row('stop', T('11:47:00'), 'cr', { label: '/code-review high --fix deadbee…' })];
+    expect(reviewsOf(setup(rows, [pendingRow(T('11:41:29'), HEAD1)]))).toHaveLength(1);
+  });
+});
+
+describe('review-run-writer: the base recorded in the [review-pending] row', () => {
+  const run = runOf({});
+  const baseOf = (p, rows, pend) => {
+    writeLedger(p.root, rows);
+    writeDiscovered(p.root, pend);
+    const rs = W.findReviews(p.root, run, collect(p.root, run));
+    expect(rs).toHaveLength(1);
+    return rs[0];
+  };
+  const labelled = (label) => [row('start', T('11:41:30'), 'cr'), row('stop', T('11:47:00'), 'cr', { label })];
+  const noBaseWarning = (r) => r.warnings.filter((w) => /baseSha/.test(w));
+
+  test('(a) the row\'s base wins over a label whose range base is a branch name', () => {
+    const p = mkProject();
+    const r = baseOf(p, labelled('/code-review high --fix main...HEAD'), [pendingRow(T('11:41:29'), HEAD1, p.base)]);
+    expect(r.baseSha).toBe(p.base);
+    expect(noBaseWarning(r)).toEqual([]);
+  });
+
+  test('(b) an unlabelled review takes the base in its row', () => {
+    const p = mkProject();
+    const rows = [row('start', T('11:41:30'), 'u1'), row('stop', T('11:47:00'), 'u1')];
+    const r = baseOf(p, rows, [pendingRow(T('11:41:29'), HEAD1, p.base)]);
+    expect(r.baseSha).toBe(p.base);
+    expect(noBaseWarning(r)).toEqual([]);
+  });
+
+  test('(c) an old-form row (no base) with a branch-name label still gives null and the branch-name warning', () => {
+    const p = mkProject();
+    const r = baseOf(p, labelled('/code-review high --fix main...HEAD'), [pendingRow(T('11:41:29'), HEAD1)]);
+    expect(r.baseSha).toBeNull();
+    expect(noBaseWarning(r).join()).toMatch(/not a commit id \(a branch name may have moved/);
+  });
+
+  test('(d) a cut label and no recorded base give null and a warning', () => {
+    const p = mkProject();
+    const r = baseOf(p, labelled('/code-review high --fix deadbee…'), [pendingRow(T('11:41:29'), HEAD1)]);
+    expect(r.baseSha).toBeNull();
+    expect(noBaseWarning(r).join()).toMatch(/cut short/);
+  });
+
+  test('a hex base in the label still resolves when the row has none', () => {
+    const p = mkProject();
+    const r = baseOf(p, labelled(`/code-review high --fix ${p.base.slice(0, 7)}...HEAD`), [pendingRow(T('11:41:29'), HEAD1)]);
+    expect(r.baseSha).toBe(p.base);
   });
 });
 

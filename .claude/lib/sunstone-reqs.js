@@ -322,12 +322,40 @@ function phaseTitle(inputs, name) {
 // requirementStatus (trd-checks.js)
 // ---------------------------------------------------------------------------
 
+/**
+ * The ids of the tasks that test a requirement, in TRD order: the one rule both
+ * `requirementStatus` and `buildChain` use. For each task serving `req`: a test task itself; else
+ * its `<id>-TEST` task if one exists; else the task itself when it is self-tested; else each task
+ * that directly depends on it and touches a test file.
+ * @param {object} inputs  loaded inputs
+ * @param {Map<string, Set<string>>} serves  `servingMap` result
+ * @param {string} req  requirement id
+ * @returns {string[]}
+ */
+function testTasksFor(inputs, serves, req) {
+  const tasks = inputs.parsed.tasks;
+  const exists = new Set(tasks.map((t) => t.id));
+  const found = new Set();
+  for (const t of tasks) {
+    if (!(serves.get(t.id) || new Set()).has(req)) continue;
+    if (isTestTask(t.id)) found.add(t.id);
+    else if (exists.has(`${t.id}-TEST`)) found.add(`${t.id}-TEST`);
+    else if (isSelfTested(inputs, t.id)) found.add(t.id);
+    else {
+      // No test of its own: the tests sit in a task that directly depends on it and touches a test file.
+      for (const d of tasks) {
+        if ((d.dependencies || []).includes(t.id) && touchesOf(inputs, d.id).some((p) => TEST_FILE_RE.test(p))) found.add(d.id);
+      }
+    }
+  }
+  return tasks.map((t) => t.id).filter((id) => found.has(id));
+}
+
 /** `{checklist, requirements, summary, evidence, totalRequirements}` (O1). */
 function requirementStatus(inputs) {
   const tasks = inputs.parsed.tasks;
   const declared = declaredRequirements(inputs);
   const serves = servingMap(inputs, declared);
-  const exists = new Set(tasks.map((t) => t.id));
 
   const phases = Object.keys(inputs.parsed.phases || {})
     .map(Number)
@@ -340,20 +368,7 @@ function requirementStatus(inputs) {
   const doneAll = tasks.filter((t) => isDone(inputs, t.id)).length;
 
   const requirements = Object.keys(declared).sort().map((req) => {
-    const testIds = new Set();
-    for (const t of tasks) {
-      if (!serves.get(t.id).has(req)) continue;
-      if (isTestTask(t.id)) testIds.add(t.id);
-      else if (exists.has(`${t.id}-TEST`)) testIds.add(`${t.id}-TEST`);
-      else if (isSelfTested(inputs, t.id)) testIds.add(t.id);
-      else {
-        // No test of its own: the tests sit in a task that directly depends on it and touches a test file.
-        for (const d of tasks) {
-          if ((d.dependencies || []).includes(t.id) && touchesOf(inputs, d.id).some((p) => TEST_FILE_RE.test(p))) testIds.add(d.id);
-        }
-      }
-    }
-    const tests = [...testIds].sort().map((id) => ({ id, state: stateOf(inputs, id) }));
+    const tests = testTasksFor(inputs, serves, req).sort().map((id) => ({ id, state: stateOf(inputs, id) }));
     let status;
     if (tests.length === 0) status = 'NOT_PLANNED';
     else if (tests.every((x) => x.state === 'closed')) status = 'SATISFIED';
@@ -415,10 +430,48 @@ function runJest(testFiles, cwd, exec) {
   }
 }
 
+const NPM_PLACEHOLDER_RE = /no test specified/i;
+
+/**
+ * The script text a declared command runs, resolving `npm test`, `npm run s`, `yarn s` and `pnpm s` through
+ * `scripts` (trailing arguments allowed). An expanded command keeps its own text beside the script's, so
+ * anything after the script name (`npm run lint && npx jest`) is still read.
+ */
+function expandCommand(command, scripts) {
+  const m = /^\s*(?:npm\s+(?:run(?:-script)?\s+(\S+)|(test|t))|(?:yarn|pnpm)\s+(?:run\s+)?(\S+))(?:\s+.*)?$/.exec(command);
+  if (!m) return command;
+  const name = m[1] || (m[2] ? 'test' : m[3]);
+  return typeof scripts[name] === 'string' ? `${scripts[name]}\n${command}` : command;
+}
+
+/** jest invoked as a command (`jest`, `npx jest`, `node_modules/jest/bin/jest.js`), not a word inside `jest.config.js` or `jest-junit`. */
+const JEST_COMMAND_RE = /(?:^|[\s;&|/'"=(])jest(?=$|[\s;&|/'")@])/m;
+
+/**
+ * The test runner the project declares, from `--suite-command` and `package.json` `scripts.test`
+ * (npm's placeholder script counts as none): `{kind: 'jest'}` when either invokes jest,
+ * `{kind: 'suite', command}` for another runner (its whole-suite result is the caller's), or
+ * `{kind: 'none'}`. This module never runs the suite itself.
+ */
+function resolveRunner(root, suiteCommand) {
+  let scripts = {};
+  try {
+    const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
+    if (pkg && typeof pkg.scripts === 'object' && pkg.scripts) scripts = pkg.scripts;
+  } catch { /* no readable package.json: no scripts */ }
+  const testScript = typeof scripts.test === 'string' && scripts.test.trim() && !NPM_PLACEHOLDER_RE.test(scripts.test) ? scripts.test : null;
+  const given = typeof suiteCommand === 'string' && suiteCommand.trim() ? suiteCommand.trim() : null;
+  if (!given && !testScript) return { kind: 'none' };
+  const texts = [given && expandCommand(given, scripts), testScript].filter(Boolean);
+  if (texts.some((t) => JEST_COMMAND_RE.test(t))) return { kind: 'jest' };
+  return { kind: 'suite', command: given || 'npm test' };
+}
+
 /**
  * Sunstone's `{ok, chain, summary, verdict, input_meta}`. `opts.runTests` runs the primary test
  * task's declared test files; without it no row is ever `VERIFIED` and the verdict is never
- * `COMPLETE` (Sunstone's rule). `opts.exec` replaces `execFileSync` (a test seam).
+ * `COMPLETE` (Sunstone's rule). `opts.exec` replaces `execFileSync` (a test seam). `opts.runner` is
+ * `resolveRunner`'s answer plus, for `kind: 'suite'`, `suiteResult` (`PASS|FAIL|NONE`); absent, Jest runs.
  */
 function buildChain(inputs, opts = {}) {
   const cwd = opts.cwd || inputs.root;
@@ -430,17 +483,29 @@ function buildChain(inputs, opts = {}) {
   const evidence = {};
   for (const t of tasks) evidence[t.id] = checkboxEvidence(inputs, t.id, cwd);
 
-  // Impl index: non-test tasks serving the REQ. Test index: test tasks serving it, plus
-  // self-tested impl tasks, which so sit in both.
+  // Impl index: non-test tasks serving the REQ. Test index: `testTasksFor`, the one rule shared
+  // with requirementStatus.
   const implByReq = {};
   const testByReq = {};
   for (const t of tasks) {
     for (const req of serves.get(t.id)) {
       if (!isTestTask(t.id)) (implByReq[req] = implByReq[req] || []).push(t.id);
-      if (isTestTask(t.id) || isSelfTested(inputs, t.id)) (testByReq[req] = testByReq[req] || []).push(t.id);
+      if (!testByReq[req]) testByReq[req] = testTasksFor(inputs, serves, req);
     }
   }
 
+  const runner = opts.runner || { kind: 'jest' };
+  // Jest runs the task's own runnable files; another declared runner hands over the whole-suite
+  // result already measured, for a task that declares a test file; none declared is not run.
+  const runTask = (taskId) => {
+    if (runner.kind === 'none') return 'not_run';
+    if (runner.kind === 'suite') {
+      if (!touchesOf(inputs, taskId).some((p) => TEST_FILE_RE.test(p))) return 'no_test_files_declared';
+      return { PASS: 'pass', FAIL: 'fail' }[runner.suiteResult] || 'not_run';
+    }
+    const testFiles = touchesOf(inputs, taskId).filter((p) => RUNNABLE_TEST_RE.test(p));
+    return testFiles.length === 0 ? 'no_test_files_declared' : runJest(testFiles, cwd, exec);
+  };
   const testRuns = new Map(); // primary test task id -> result: one jest run per task, not per row
   const chain = [];
   const universe = new Set([...Object.keys(declared), ...Object.keys(implByReq), ...Object.keys(testByReq)]);
@@ -477,10 +542,7 @@ function buildChain(inputs, opts = {}) {
 
     let testResult = 'not_run';
     if (opts.runTests && primaryTest) {
-      if (!testRuns.has(primaryTest)) {
-        const testFiles = touchesOf(inputs, primaryTest).filter((p) => RUNNABLE_TEST_RE.test(p));
-        testRuns.set(primaryTest, testFiles.length === 0 ? 'no_test_files_declared' : runJest(testFiles, cwd, exec));
-      }
+      if (!testRuns.has(primaryTest)) testRuns.set(primaryTest, runTask(primaryTest));
       testResult = testRuns.get(primaryTest);
     }
 
@@ -537,13 +599,19 @@ function buildChain(inputs, opts = {}) {
   else if (summary.not_planned === chain.length) overall = 'NO_CHAIN';
   else overall = 'PARTIAL';
 
-  return {
+  const out = {
     ok: true,
     chain,
     summary,
     verdict: overall,
     input_meta: { trd_slug: inputs.slug, mode_effective: 'checkbox', generated_at: new Date().toISOString() },
   };
+  if (opts.runTests) {
+    out.tests_run = runner.kind === 'none' ? 'not run: no test command declared'
+      : runner.kind === 'suite' ? `the whole declared suite, \`${runner.command}\`, result ${['PASS', 'FAIL'].includes(runner.suiteResult) ? runner.suiteResult : 'NONE'}`
+        : "the task's own test files, with Jest";
+  }
+  return out;
 }
 
 /** Sunstone's traceability markdown, ending with a newline. */
@@ -554,6 +622,7 @@ function renderVerifyReport(result, meta) {
     `Generated: ${new Date().toISOString()}`,
     `Mode: ${meta.modeEffective}`,
     `PRD: ${meta.prdPath || 'none'}`,
+    ...(result.tests_run ? [`Tests run: ${result.tests_run}`] : []),
     '',
     `**Overall verdict: ${result.verdict}**`,
     '',
@@ -794,7 +863,9 @@ function runWrite(argv) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw usageError(WRITE_USAGE);
 
   const inputs = loadInputs({ root, trdPath: flags.trd, stateDir: flags['state-dir'], tolerateParseError: true });
-  const result = buildChain(inputs, { runTests: flags['run-tests'] === true });
+  const runTests = flags['run-tests'] === true;
+  const runner = runTests ? Object.assign(resolveRunner(root, flags['suite-command']), { suiteResult: flags['suite-result'] }) : undefined;
+  const result = buildChain(inputs, { runTests, runner });
   const trace = renderVerifyReport(result, { slug: inputs.slug, modeEffective: 'checkbox', prdPath: inputs.prdPath });
   const completion = completionReport(inputs, {
     date,
@@ -890,9 +961,11 @@ module.exports = {
   reqStatus,
   buildChain,
   renderVerifyReport,
+  resolveRunner,
   completionReport,
   qualityGate,
   isSelfTested,
+  testTasksFor,
 };
 
 if (require.main === module) main(process.argv.slice(2));

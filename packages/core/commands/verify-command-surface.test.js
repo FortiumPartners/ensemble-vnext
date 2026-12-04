@@ -2429,6 +2429,14 @@ describe('ship-build: implement-trd --shipping and Step 7.2 recording', () => {
     expect(s72).toMatch(/still running/);
   });
 
+  test('Step 7.2 records the pending row in its own call with the base, written without it when {branch_base} is unset', () => {
+    const s72 = flat(sec('### 7.2 End-of-run full-branch code review', '## Step 8'));
+    expect(s72).toMatch(/Record it in its own tool call, \*\*before and never in the same message as\*\* the `Skill` call/);
+    expect(s72).toMatch(/\[review-pending\] \/code-review on <full commit id> base <full base id>/);
+    expect(s72).toMatch(/`git merge-base \{branch_base\} HEAD` \(never `--short`, and never the tip/);
+    expect(s72).toMatch(/When `\{branch_base\}` is unset .*write the row without ` base …`; never drop the row/);
+  });
+
   test('the openPullRequest NEXT wording says the closing run opens the PR, and `never` is told in words', () => {
     expect(flat(text)).toMatch(/The PR opens when this run closes the feature \(the audit passed and verification allowed it\) and `ensemble\.openPullRequest` is `auto`; when it is `never`, NEXT says in words to open it once the feature has closed/);
   });
