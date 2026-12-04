@@ -11,5 +11,11 @@
     "url": "",
     "updated_at": "2026-12-04T01:41:21.156Z",
     "command": "create-workplan"
+  },
+  "audit-build": {
+    "path": ".trd-state/fix-review-timing-live-followups/audit-build-report.md",
+    "url": "",
+    "updated_at": "2026-12-04T02:19:01.601Z",
+    "command": "/audit-build"
   }
 }
