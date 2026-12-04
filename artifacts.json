@@ -17,5 +17,11 @@
     "url": "",
     "updated_at": "2026-12-04T02:19:01.601Z",
     "command": "/audit-build"
+  },
+  "verification-report": {
+    "path": ".trd-state/fix-review-timing-live-followups/verification-report.md",
+    "url": "",
+    "updated_at": "2026-12-04T02:32:49.626Z",
+    "command": "/implement-trd"
   }
 }

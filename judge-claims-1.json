@@ -1,0 +1,65 @@
+[
+ {
+  "criterion": "FS-1",
+  "artifact": ".trd-state/fix-review-timing-live-followups/evidence/live/FS-1.txt",
+  "locator": "plan-e25c06be3f5b-1796350968/final.json",
+  "screenshot": null,
+  "judgeOnly": false
+ },
+ {
+  "criterion": "FS-2",
+  "artifact": ".trd-state/fix-review-timing-live-followups/evidence/live/FS-2.txt",
+  "locator": "plan-c93ec5cf90b1-1796351143 8a73f7567ce69b6be6f58f37440c8346907dd567",
+  "screenshot": null,
+  "judgeOnly": false
+ },
+ {
+  "criterion": "FS-3",
+  "artifact": ".trd-state/fix-review-timing-live-followups/evidence/live/FS-3.txt",
+  "locator": "a3a0264141b0e2df5",
+  "screenshot": null,
+  "judgeOnly": false
+ },
+ {
+  "criterion": "FS-4",
+  "artifact": ".trd-state/fix-review-timing-live-followups/evidence/live/FS-4.txt",
+  "locator": "ls: .ensemble/pr-review/run: No such file or directory",
+  "screenshot": null,
+  "judgeOnly": false
+ },
+ {
+  "criterion": "FS-5",
+  "artifact": ".trd-state/fix-review-timing-live-followups/evidence/live/FS-5.txt",
+  "locator": "8a73f7567ce69b6be6f58f37440c8346907dd567",
+  "screenshot": null,
+  "judgeOnly": false
+ },
+ {
+  "criterion": "FS-6",
+  "artifact": ".trd-state/fix-review-timing-live-followups/evidence/iter1-fs6-9/fixture/docs/req-traceability/dep-2026-12-03.md",
+  "locator": "| O3 | VERIFIED | FIX-002 | FIX-002 | 1 | 0 | pass |",
+  "screenshot": null,
+  "judgeOnly": false
+ },
+ {
+  "criterion": "FS-7",
+  "artifact": ".trd-state/fix-review-timing-live-followups/evidence/iter1-fs6-9/fixture/docs/req-traceability/dep-2026-12-03.md",
+  "locator": "Tests run: the whole declared suite, `npm test`, result PASS",
+  "screenshot": null,
+  "judgeOnly": false
+ },
+ {
+  "criterion": "FS-8",
+  "artifact": ".trd-state/fix-review-timing-live-followups/evidence/iter1-fs6-9/fixture/docs/req-traceability/dep-2026-12-03.md",
+  "locator": "| O1 | VERIFIED | FIX-001 | FIX-002 | 1 | 0 | pass |",
+  "screenshot": null,
+  "judgeOnly": false
+ },
+ {
+  "criterion": "FS-9",
+  "artifact": ".trd-state/fix-review-timing-live-followups/evidence/iter1-fs6-9/req-status.json",
+  "locator": "\"summary\":{\"SATISFIED\":3,\"IN_PROGRESS\":0,\"PENDING\":0,\"NOT_PLANNED\":0}",
+  "screenshot": null,
+  "judgeOnly": false
+ }
+]

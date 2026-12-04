@@ -135,7 +135,17 @@
     "source_kind": "reproduction",
     "prd_path": "docs/TRD/fix-review-timing-live-followups.md § Reproduction",
     "derive_dispatched": true,
-    "runs": [],
+    "runs": [
+      {
+        "n": 1,
+        "command": "/implement-trd",
+        "started_at": "2026-12-04T02:19:47.723Z",
+        "scope": "full",
+        "outcome": "satisfied",
+        "finished_at": "2026-12-04T02:31:38.621Z",
+        "open": []
+      }
+    ],
     "target": {
       "environment": "fixtures",
       "source": "trd"
@@ -168,5 +178,10 @@
     "last_checkpoint_timestamp": "2026-12-04T02:10:45.126Z",
     "interrupted": false,
     "interrupt_reason": null
+  },
+  "audit": {
+    "return": "passed, close deferred",
+    "runId": "wf_a0e23402-dac",
+    "calls": 1
   }
 }
