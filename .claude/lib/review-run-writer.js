@@ -52,7 +52,9 @@ const TRACE_DIR = path.join('.ensemble', 'state', 'toolchain');
 const RUN_DIR = path.join('.ensemble', 'pr-review', 'run');
 const IGNORE_FILE = path.join('.ensemble', 'pr-review', '.gitignore');
 const MAX_FILE_BYTES = 8 * 1024 * 1024;
-const PENDING = /^\[review-pending\] \/code-review on ([0-9a-f]{40})\b/i;
+// `base <40 hex>` is optional: rows written before the base was recorded, and rows written under --shipping
+// (where {branch_base} is unset), carry none. review-cohort.js keeps its own pattern for the `on <head>` prefix.
+const PENDING = /^\[review-pending\] \/code-review on ([0-9a-f]{40})(?: base ([0-9a-f]{40}))?\b/i;
 
 /** What `orchestratorTurns.atLeast` counts: Sunstone's sentence, word for word (pr-review-run-support.js:606). */
 const ORCHESTRATOR_TURNS_BASIS = 'one model turn per runner call plus one per dispatch round (the model starts that round\'s agents): the turns this protocol itself requires. A lower bound, not a measurement of the model: the runner cannot see the dispatcher\'s transcript, so turns spent outside the protocol (reading the skill, retries, the final report) are not counted, and re-reading a finished run is not counted either.';
@@ -190,7 +192,7 @@ function stateDirNames(root) {
   } catch { return []; }
 }
 
-/** `[review-pending] /code-review on <40 hex>` rows of every feature's discovered.jsonl: [{ms, head}]. */
+/** `[review-pending] /code-review on <40 hex> [base <40 hex>]` rows of every feature's discovered.jsonl: [{ms, head, base}] (base null when the row has none). */
 function readPendingRows(root) {
   const out = [];
   for (const name of stateDirNames(root)) {
@@ -198,7 +200,7 @@ function readPendingRows(root) {
       if (r.resolves || typeof r.summary !== 'string') continue;
       const m = PENDING.exec(r.summary);
       const ms = toMs(r.ts);
-      if (m && Number.isFinite(ms)) out.push({ ms, head: m[1].toLowerCase() });
+      if (m && Number.isFinite(ms)) out.push({ ms, head: m[1].toLowerCase(), base: m[2] ? m[2].toLowerCase() : null });
     }
   }
   return out;
@@ -280,30 +282,55 @@ function reviewAgent(a, role, records) {
   return { id: a.id, type: a.type, role, start: a.start, stop: a.stop ? Math.max(a.stop.ms, a.start) : null, wave: 1, stat };
 }
 
+/** How long after a [review-pending] row its review agent may start and still be taken as that review. */
+const PENDING_START_MS = 120000;
+
 function codeReviews(root, run, records, win) {
   const out = [];
   const pending = readPendingRows(root);
-  const found = pairAgents(records.ledger, run.session_id)
-    .filter((a) => a.start !== null && win.has(a.start) && a.stop && typeof a.stop.label === 'string' && a.stop.label.startsWith('/code-review'))
-    .sort((x, y) => x.start - y.start);
-  for (const a of found) {
-    const warnings = [];
+  const agents = pairAgents(records.ledger, run.session_id);
+  const claimed = new Set();
+  const claimedRows = new Set();
+  const build = (a, headSha, label, extraWarnings, recordedBase = null) => {
+    const warnings = [...extraWarnings];
     const stopMs = Math.max(a.stop.ms, a.start);
-    const near = pending.filter((p) => p.ms >= win.start && p.ms <= stopMs).sort((x, y) => Math.abs(x.ms - a.start) - Math.abs(y.ms - a.start) || x.ms - y.ms)[0];
-    let headSha = null;
-    if (near) headSha = near.head;
-    else warnings.push('headSha is null: no [review-pending] /code-review row of discovered.jsonl lies between the run start and the agent stop');
-    const base = resolveBase(root, a.stop.label);
+    if (!headSha) warnings.push('headSha is null: no [review-pending] /code-review row of discovered.jsonl lies between the run start and the agent stop');
+    // The base the review was dispatched with (full id, recorded in its pending row) is exact; the label is the fallback.
+    const base = recordedBase ? { sha: recordedBase, warning: null } : resolveBase(root, label);
     if (base.warning) warnings.push(base.warning);
     const stray = strayStops(records.ledger, run.session_id, [a.promptId], a.start, stopMs);
     if (stray > 0) warnings.push(strayWarning(stray));
-    const agent = reviewAgent(a, 'reviewer', records);
+    claimed.add(a.id);
     out.push({
       kind: 'code-review', slug: slugFor(root, run), pr: null, round: 1, headSha, baseSha: base.sha, warnings,
-      startMs: a.start, endMs: stopMs, calls: [], agents: [agent], verdictCall: null,
+      startMs: a.start, endMs: stopMs, calls: [], agents: [reviewAgent(a, 'reviewer', records)], verdictCall: null,
     });
+  };
+  // Labelled path: the agent's own stop label names it a review.
+  const found = agents
+    .filter((a) => a.start !== null && win.has(a.start) && a.stop && typeof a.stop.label === 'string' && a.stop.label.startsWith('/code-review'))
+    .sort((x, y) => x.start - y.start);
+  for (const a of found) {
+    const stopMs = Math.max(a.stop.ms, a.start);
+    const near = pending.filter((p) => p.ms >= win.start && p.ms <= stopMs).sort((x, y) => Math.abs(x.ms - a.start) - Math.abs(y.ms - a.start) || x.ms - y.ms)[0];
+    if (near) claimedRows.add(near);
+    build(a, near ? near.head : null, a.stop.label, [], near ? near.base : null);
   }
-  return out;
+  // Pending-row path: a workflow agent's label can be missing, so the review is the FIRST agent of this
+  // session to start after the row (never a later one: a nested child or a later workflow agent starts after it).
+  const rows = pending.filter((p) => win.has(p.ms)).sort((x, y) => x.ms - y.ms);
+  rows.forEach((p, i) => {
+    if (claimedRows.has(p)) return;
+    const next = i + 1 < rows.length ? rows[i + 1].ms : Infinity;
+    const first = agents
+      .filter((a) => a.start !== null && !claimed.has(a.id) && a.start >= p.ms && a.start < next && a.start - p.ms <= PENDING_START_MS)
+      .sort((x, y) => x.start - y.start)[0];
+    if (!first || !first.stop) return;
+    const label = first.stop.label;
+    if (label && !label.startsWith('/code-review')) return;
+    build(first, p.head, label, [], p.base);
+  });
+  return out.sort((x, y) => x.startMs - y.startMs);
 }
 
 /** Collect-findings / fix-findings steps of a snapshot, grouped by the repeat or loop body they sit in. */
@@ -325,7 +352,7 @@ function findingContainers(state) {
   return out;
 }
 
-function shipRounds(root, run, records, win) {
+function shipRounds(root, run, records, win, claimedIds = new Set()) {
   const out = [];
   for (const { state } of readShipRecords(root)) {
     const calls = (Array.isArray(state.calls) ? state.calls : []).filter((c) => c && typeof c.step === 'string'
@@ -364,7 +391,7 @@ function shipRounds(root, run, records, win) {
         if (!headSha) warnings.push('headSha is null: the round\'s collect-findings result records no judgedHead');
         const agents = [];
         for (const a of pairAgents(records.ledger, run.session_id).sort((x, y) => (x.start || 0) - (y.start || 0))) {
-          if (a.type !== 'code-reviewer' || a.start === null) continue;
+          if (a.type !== 'code-reviewer' || a.start === null || claimedIds.has(a.id)) continue;
           if (a.stop && typeof a.stop.label === 'string' && a.stop.label.startsWith('/code-review')) continue;
           const role = cw && a.start >= cw.lo && a.start <= cw.hi ? 'verifier' : fw && a.start >= fw.lo && a.start <= fw.hi ? 'reviewer' : null;
           if (!role) continue;
@@ -402,7 +429,7 @@ function findReviews(root, run, records) {
     const win = { start: lo, has: (ms) => Number.isFinite(ms) && ms >= lo && (!Number.isFinite(hi) || ms <= hi) };
     const reviews = codeReviews(root, run, rec, win);
     // The run log records the command as typed: `/ship-build`, or plugin-namespaced `/<plugin>:ship-build`.
-    if (/^\/?(?:[A-Za-z0-9_.-]+:)?ship-build$/.test(String(run.command || ''))) reviews.push(...shipRounds(root, run, rec, win));
+    if (/^\/?(?:[A-Za-z0-9_.-]+:)?ship-build$/.test(String(run.command || ''))) reviews.push(...shipRounds(root, run, rec, win, new Set(reviews.flatMap((r) => r.agents.map((g) => g.id)))));
     return reviews;
   } catch {
     return [];

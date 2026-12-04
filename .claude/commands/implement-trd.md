@@ -1885,9 +1885,14 @@ which is a factual statement about a completed dispatch, not a deferred-notifica
 `node -e 'require("./.claude/lib/discovered").record(".trd-state/<feature>",{...})'`, non-blocking,
 with a `summary` (a row without one is dropped):
 
-1. At dispatch, record one row `[review-pending] /code-review on <full commit id>` with
-   `foundBy: "code-review"`, where the id is the full output of `git rev-parse HEAD` taken at
-   that moment (never `--short`).
+1. At dispatch, record one row `[review-pending] /code-review on <full commit id> base <full base id>`
+   with `foundBy: "code-review"`, where the head id is the full output of `git rev-parse HEAD`
+   taken at that moment (never `--short`) and the base id is the full output of
+   `git rev-parse {branch_base}^{commit}` (never `--short`: a branch name may move after the
+   review, a commit id cannot). When `{branch_base}` is unset (under `--shipping`, §1.3 does not
+   run) or does not resolve, write the row without ` base …`; never drop the row. Record it in its own tool call, **before and never in the same
+   message as** the `Skill` call that starts the review, so the review agent starts after the row
+   (the run trace finds the review from that row).
 2. When the review's result reaches this session — this turn or a later one — record one row per
    finding the review did not apply, with summary `[review:<label>] <summary>` (`[review:unlabeled]`
    when it carries no label), plus its `file` and `evidence`; then resolve the pending row with
