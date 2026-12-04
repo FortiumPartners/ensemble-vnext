@@ -331,7 +331,13 @@ function codeReviews(root, run, records, win) {
       .sort((x, y) => x.start - y.start)[0];
     if (!first || !first.stop) return;
     const label = first.stop.label;
-    if (label && !label.startsWith('/code-review')) return;
+    if (label && (typeof label !== 'string' || !label.startsWith('/code-review'))) return;
+    // A review that started just BEFORE its row (the row recorded with or after the Skill call) is still running
+    // when its own nested child starts, and that child is then the first agent after the row: ambiguous, take nothing.
+    const parent = agents.some((a) => a.id !== first.id && !claimed.has(a.id) && a.start !== null && a.start < p.ms
+      && p.ms - a.start <= PENDING_START_MS && (!a.stop || a.stop.ms > first.start)
+      && (!a.stop || !a.stop.label || (typeof a.stop.label === 'string' && a.stop.label.startsWith('/code-review'))));
+    if (parent) return;
     build(first, p.head, label, [], p.base);
   });
   return out.sort((x, y) => x.startMs - y.startMs);

@@ -588,6 +588,20 @@ describe('review-run-writer: a review agent found from its [review-pending] row'
     expect(rs.map((r) => [r.headSha, r.agents[0].id])).toEqual([[HEAD1, 'cr'], [HEAD2, 'u2']]);
   });
 
+  test('a review that started before its row is not replaced by its nested child: nothing is taken', () => {
+    const rows = [...unlabelled('rev', '11:41:28', '11:47:00'), ...unlabelled('child', '11:41:35', '11:44:00')];
+    expect(reviewsOf(setup(rows, [pendingRow(T('11:41:29'), HEAD1)]))).toHaveLength(0);
+  });
+
+  test('a non-string label on the first agent takes nothing and leaves the other reviews in place', () => {
+    const rows = [
+      row('start', T('11:41:30'), 'odd'), row('stop', T('11:47:00'), 'odd', { label: 42 }),
+      ...unlabelled('u2', '11:50:00', '11:52:00'),
+    ];
+    const rs = reviewsOf(setup(rows, [pendingRow(T('11:41:29'), HEAD1), pendingRow(T('11:49:59'), HEAD2)]));
+    expect(rs.map((r) => [r.headSha, r.agents[0].id])).toEqual([[HEAD2, 'u2']]);
+  });
+
   test('(e) a labelled review beside its pending row is one review, not two', () => {
     const rows = [row('start', T('11:41:30'), 'cr'), row('stop', T('11:47:00'), 'cr', { label: '/code-review high --fix deadbee…' })];
     expect(reviewsOf(setup(rows, [pendingRow(T('11:41:29'), HEAD1)]))).toHaveLength(1);

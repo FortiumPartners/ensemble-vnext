@@ -432,13 +432,20 @@ function runJest(testFiles, cwd, exec) {
 
 const NPM_PLACEHOLDER_RE = /no test specified/i;
 
-/** The script text a declared command runs, resolving `npm test`, `npm run s`, `yarn s` and `pnpm s` through `scripts`. */
+/**
+ * The script text a declared command runs, resolving `npm test`, `npm run s`, `yarn s` and `pnpm s` through
+ * `scripts` (trailing arguments allowed). An expanded command keeps its own text beside the script's, so
+ * anything after the script name (`npm run lint && npx jest`) is still read.
+ */
 function expandCommand(command, scripts) {
-  const m = /^\s*(?:npm\s+(?:run(?:-script)?\s+(\S+)|(test|t))|(?:yarn|pnpm)\s+(?:run\s+)?(\S+))\s*$/.exec(command);
+  const m = /^\s*(?:npm\s+(?:run(?:-script)?\s+(\S+)|(test|t))|(?:yarn|pnpm)\s+(?:run\s+)?(\S+))(?:\s+.*)?$/.exec(command);
   if (!m) return command;
   const name = m[1] || (m[2] ? 'test' : m[3]);
-  return typeof scripts[name] === 'string' ? scripts[name] : command;
+  return typeof scripts[name] === 'string' ? `${scripts[name]}\n${command}` : command;
 }
+
+/** jest invoked as a command (`jest`, `npx jest`, `node_modules/jest/bin/jest.js`), not a word inside `jest.config.js` or `jest-junit`. */
+const JEST_COMMAND_RE = /(?:^|[\s;&|/'"=(])jest(?=$|[\s;&|/'")@])/m;
 
 /**
  * The test runner the project declares, from `--suite-command` and `package.json` `scripts.test`
@@ -456,7 +463,7 @@ function resolveRunner(root, suiteCommand) {
   const given = typeof suiteCommand === 'string' && suiteCommand.trim() ? suiteCommand.trim() : null;
   if (!given && !testScript) return { kind: 'none' };
   const texts = [given && expandCommand(given, scripts), testScript].filter(Boolean);
-  if (texts.some((t) => /\bjest\b/.test(t))) return { kind: 'jest' };
+  if (texts.some((t) => JEST_COMMAND_RE.test(t))) return { kind: 'jest' };
   return { kind: 'suite', command: given || 'npm test' };
 }
 

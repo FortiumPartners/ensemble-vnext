@@ -580,6 +580,19 @@ describe('declared runner (--run-tests through the CLI)', () => {
     expect(reqs.resolveRunner(root, 'pnpm ci')).toMatchObject({ kind: 'jest' });
     expect(reqs.resolveRunner(root, undefined)).toMatchObject({ kind: 'suite', command: 'npm test' });
   });
+  test('a script name with trailing arguments still resolves, and the rest of the command is still read', () => {
+    const root = runnerRoot({ test: 'node --test test/', ci: 'jest --ci', lint: 'eslint .' });
+    expect(reqs.resolveRunner(root, 'npm run ci -- --runInBand')).toMatchObject({ kind: 'jest' });
+    expect(reqs.resolveRunner(root, 'npm run lint && npx jest')).toMatchObject({ kind: 'jest' });
+  });
+  test('jest only as a word inside another name (a config file, a reporter) is not a Jest runner', () => {
+    for (const test of ['node --test --config jest.config.js', 'mocha --reporter jest-junit']) {
+      expect(reqs.resolveRunner(runnerRoot({ test }), 'npm test')).toMatchObject({ kind: 'suite' });
+    }
+    for (const test of ['cross-env CI=1 jest', 'node node_modules/jest/bin/jest.js', 'npx jest@29 --ci']) {
+      expect(reqs.resolveRunner(runnerRoot({ test }), 'npm test')).toMatchObject({ kind: 'jest' });
+    }
+  });
 });
 
 describe('CLI', () => {
