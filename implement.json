@@ -83,6 +83,22 @@
       "phase": 1,
       "dispatched_at": "2026-12-04T01:52:38.961Z",
       "last_advanced": "2026-12-04T01:54:01.903Z"
+    },
+    "AMEND-001": {
+      "status": "success",
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [
+        "packages/core/lib/review-run-writer.test.js"
+      ],
+      "commit": null,
+      "phase": 1,
+      "description": "audit test gap: Sunstone timing reader over an unlabelled review",
+      "dispatched_at": "2026-12-04T02:08:15.774Z",
+      "started_at": "2026-12-04T02:08:15.878Z",
+      "completed_at": "2026-12-04T02:08:32.840Z",
+      "last_advanced": "2026-12-04T02:08:43.838Z"
     }
   },
   "checkpoints": [
@@ -98,6 +114,19 @@
         "reason": "Jest reported pass counts only; coverage was not run"
       },
       "timestamp": "2026-12-04T02:01:10.309Z"
+    },
+    {
+      "phase": 1,
+      "commit": "4b6b2dfd33e1f0d74628333cad1e8fa4f8a10caf",
+      "review": {
+        "findings": 0
+      },
+      "coverage": {
+        "unit": null,
+        "integration": null,
+        "reason": "not measured"
+      },
+      "timestamp": "2026-12-04T02:10:45.126Z"
     }
   ],
   "run_started_at": "2026-12-04T01:51:57.716Z",
@@ -135,8 +164,8 @@
     }
   },
   "recovery": {
-    "last_healthy_checkpoint": "581979b5381e9c41e42c76bc58c76216eab2eb5f",
-    "last_checkpoint_timestamp": "2026-12-04T02:01:10.309Z",
+    "last_healthy_checkpoint": "4b6b2dfd33e1f0d74628333cad1e8fa4f8a10caf",
+    "last_checkpoint_timestamp": "2026-12-04T02:10:45.126Z",
     "interrupted": false,
     "interrupt_reason": null
   }

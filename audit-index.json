@@ -1,0 +1,120 @@
+{
+  "requirements": [
+    {
+      "id": "O1",
+      "statement": "A run with ensemble.sunstoneMetrics: true whose end-of-run /code-review agent carries no label (a headless run) still gets its review found, and .ensemble/pr-review/run/<runId>/final.json plus .ensemble/state/toolchain/trace-<runId>.jsonl are written; Sunstone's unchanged pr-review-cli.js timing (commit c9a147fe) reads them with exit 0 and figures that match the session's own record of the review agent. A labelled review is still found; a run with no [review-pending] row and no labelled agent writes nothing; no other agent is taken for the review. MUST PASS: yes.",
+      "source": "TRD Objectives, O1 (reproduction ISSUE 1)",
+      "served_by": [
+        "FIX-001"
+      ]
+    },
+    {
+      "id": "O2",
+      "statement": "final.json baseSha is the full 40-hex commit the review range's base pointed to when the review was dispatched, also when the range base is a branch name (main...HEAD); null with its warning only when no such commit was recorded.",
+      "source": "TRD Objectives, O2 (reproduction ISSUE 4)",
+      "served_by": [
+        "FIX-002"
+      ]
+    },
+    {
+      "id": "O3",
+      "statement": "The traceability report takes its test result from the runner the project declares (the --suite-command it is given, or the project's package.json test script), not always Jest: a node --test project whose suite passes reads pass; with no declared runner a row reads not_run and the report says why; the report says whether the result is the task's own test files or the whole declared suite. A Jest project's results are unchanged.",
+      "source": "TRD Objectives, O3 (reproduction ISSUE 2)",
+      "served_by": [
+        "FIX-003"
+      ]
+    },
+    {
+      "id": "O4",
+      "statement": "The traceability chain and requirement status use one shared rule for which tasks test a requirement, so a test held in a separate dependent task that touches a test file is named as the requirement's test in both; every requirement that requirement status counts as tested has a test in the chain.",
+      "source": "TRD Objectives, O4 (reproduction ISSUE 3)",
+      "served_by": [
+        "FIX-004"
+      ]
+    },
+    {
+      "id": "AC-FIX-001",
+      "statement": "Jest cases in review-run-writer.test.js: unlabelled review agent beside a [review-pending] row yields exactly one review with that headSha and agent; no pending row yields 0; unlabelled agents of another session, started before the row, or more than 120 s after it, and an agent labelled task:FIX-001 are never taken; two pending rows give two reviews; a labelled review beside its pending row gives one; writeReviewRuns writes final.json and the trace. Existing cases pass; .claude copies byte-identical to packages/core.",
+      "source": "TRD Master Task List, FIX-001 acceptance criteria",
+      "served_by": [
+        "FIX-001"
+      ]
+    },
+    {
+      "id": "AC-FIX-002",
+      "statement": "Jest cases in a temp git repo: pending row with base <40 hex> and label range base main yields that baseSha with no warning; unlabelled review with a base in its row yields it; old-form row with label main...HEAD yields null with the branch-name warning; a cut label with no recorded base yields null and a warning. verify-command-surface.test.js pin: section 7.2 records the row in its own tool call before the Skill call, names git merge-base {branch_base} HEAD, and says the row is written without the base when {branch_base} is unset. Existing pin and review-cohort tests still pass.",
+      "source": "TRD Master Task List, FIX-002 acceptance criteria",
+      "served_by": [
+        "FIX-002"
+      ]
+    },
+    {
+      "id": "AC-FIX-003",
+      "statement": "Jest cases: a node --test package.json test script through CLI write --run-tests --suite-result PASS --suite-command npm test reports pass with no npx jest call and a Tests run: line naming the whole declared suite; FAIL reads fail; NONE reads not_run; no suite command and no test script gives not_run with a Tests run: not run line and reason; --suite-command npx jest and npm run smoke in a jest-scripted project both run npx --no-install jest over the task's files. Existing sunstone-reqs.test.js cases pass unchanged, including the capture comparison.",
+      "source": "TRD Master Task List, FIX-003 acceptance criteria",
+      "served_by": [
+        "FIX-003"
+      ]
+    },
+    {
+      "id": "AC-FIX-004",
+      "statement": "Jest cases on a fixture where FIX-001 serves O1 and O2 and FIX-002 depends on it, touches test/text.test.js and serves O3: buildChain names FIX-002 as primary_test_task_id for O1, O2 and O3; every requirement requirementStatus gives a non-empty tests has non-empty test_task_ids in the chain; with the fixture as a node --test project and both tasks done, CLI write --run-tests shows all three rows VERIFIED. Existing sunstone-reqs.test.js cases pass unchanged.",
+      "source": "TRD Master Task List, FIX-004 acceptance criteria",
+      "served_by": [
+        "FIX-004"
+      ]
+    }
+  ],
+  "tasks": [
+    {
+      "id": "FIX-001",
+      "description": "ISSUE 1: review-run-writer.js codeReviews also finds an unlabelled review agent from the [review-pending] row (first agent of the run's session starting at or after the row, within 120 s, not already claimed, accepted only if it has a stop row and no label or a /code-review label); implement-trd.md section 7.2 records the pending row in its own tool call before the Skill call; shipRounds excludes claimed review ids; byte copies synced. Serves O1. Dependencies: none.",
+      "touches": [
+        "packages/core/lib/review-run-writer.js",
+        "packages/core/lib/review-run-writer.test.js",
+        "packages/core/commands/implement-trd.md",
+        ".claude/lib/review-run-writer.js",
+        ".claude/commands/implement-trd.md"
+      ]
+    },
+    {
+      "id": "FIX-002",
+      "description": "ISSUE 4: the [review-pending] row records base <full merge-base id of {branch_base} and HEAD>; PENDING reads the optional base group; base resolution order: matched row's base, else label's hex base, else null with a warning; no write-time branch-name resolution; implement-trd.md 7.2 and the baseSha row of docs/TRD/review-runs-in-sunstone-form.md updated; copies synced. Serves O2. Depends on FIX-001.",
+      "touches": [
+        "packages/core/lib/review-run-writer.js",
+        "packages/core/lib/review-run-writer.test.js",
+        "packages/core/commands/implement-trd.md",
+        "packages/core/commands/verify-command-surface.test.js",
+        "docs/TRD/review-runs-in-sunstone-form.md",
+        ".claude/lib/review-run-writer.js",
+        ".claude/commands/implement-trd.md"
+      ]
+    },
+    {
+      "id": "FIX-003",
+      "description": "ISSUE 2: sunstone-reqs.js runWrite resolves the declared runner (--suite-command or package.json scripts.test) and passes it to buildChain as opts.runner; Jest keeps runJest over the task's own test files; another declared runner takes the whole-suite --suite-result (PASS/FAIL/NONE); no runner gives not_run; the report gains a Tests run: line only when tests were asked for; copy synced. Serves O3. Depends on FIX-002.",
+      "touches": [
+        "packages/core/lib/sunstone-reqs.js",
+        "packages/core/lib/sunstone-reqs.test.js",
+        ".claude/lib/sunstone-reqs.js"
+      ]
+    },
+    {
+      "id": "FIX-004",
+      "description": "ISSUE 3: new exported testTasksFor(inputs, serves, req) holding the one shared rule (serving test task; else <id>-TEST; else self-tested task; else dependent task touching a test file); requirementStatus and buildChain both call it; copy synced. Serves O4. Depends on FIX-003.",
+      "touches": [
+        "packages/core/lib/sunstone-reqs.js",
+        "packages/core/lib/sunstone-reqs.test.js",
+        ".claude/lib/sunstone-reqs.js"
+      ]
+    }
+  ],
+  "could_not_verify": [
+    "That Claude Code starts the forked review agent after the pending row once section 7.2 records the row first, in its own tool call: an instruction the model follows, proven only by the live fixture run (O1's acceptance). If the model ignores it, the result is the old safe failure (no review found), not a wrong match.",
+    "Whether a forked /code-review agent's transcript names the skill and its range, which would identify the review exactly: not checked.",
+    "The live check's agent type and timing for the headless review agent were taken from the owner's report, not re-run here."
+  ],
+  "open_questions": [
+    "OQ-1: Where should the traceability report say which test run it did, given its form copies Sunstone's? Assumed: one Tests run: line under the header, only when tests were asked for; the table and summary keep Sunstone's form (OWNER-CALL by Forge). Owner-only: no."
+  ]
+}
