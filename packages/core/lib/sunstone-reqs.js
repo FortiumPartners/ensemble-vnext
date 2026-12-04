@@ -337,7 +337,7 @@ function testTasksFor(inputs, serves, req) {
   const exists = new Set(tasks.map((t) => t.id));
   const found = new Set();
   for (const t of tasks) {
-    if (!serves.get(t.id).has(req)) continue;
+    if (!(serves.get(t.id) || new Set()).has(req)) continue;
     if (isTestTask(t.id)) found.add(t.id);
     else if (exists.has(`${t.id}-TEST`)) found.add(`${t.id}-TEST`);
     else if (isSelfTested(inputs, t.id)) found.add(t.id);

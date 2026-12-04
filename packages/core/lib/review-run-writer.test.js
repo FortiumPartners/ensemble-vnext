@@ -564,6 +564,15 @@ describe('review-run-writer: a review agent found from its [review-pending] row'
     expect(rs.map((r) => [r.headSha, r.agents[0].id])).toEqual([[HEAD1, 'u1'], [HEAD2, 'u2']]);
   });
 
+  test('a labelled review keeps its own earlier row, leaving a later row to the review it belongs to', () => {
+    const rows = [
+      row('start', T('11:41:30'), 'cr'), row('stop', T('11:50:00'), 'cr', { label: '/code-review high --fix main...HEAD' }),
+      ...unlabelled('u2', '11:42:01', '11:45:00'),
+    ];
+    const rs = reviewsOf(setup(rows, [pendingRow(T('11:40:00'), HEAD1), pendingRow(T('11:42:00'), HEAD2)]));
+    expect(rs.map((r) => [r.headSha, r.agents[0].id])).toEqual([[HEAD1, 'cr'], [HEAD2, 'u2']]);
+  });
+
   test('(e) a labelled review beside its pending row is one review, not two', () => {
     const rows = [row('start', T('11:41:30'), 'cr'), row('stop', T('11:47:00'), 'cr', { label: '/code-review high --fix deadbee…' })];
     expect(reviewsOf(setup(rows, [pendingRow(T('11:41:29'), HEAD1)]))).toHaveLength(1);

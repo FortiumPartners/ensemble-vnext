@@ -312,7 +312,11 @@ function codeReviews(root, run, records, win) {
     .sort((x, y) => x.start - y.start);
   for (const a of found) {
     const stopMs = Math.max(a.stop.ms, a.start);
-    const near = pending.filter((p) => p.ms >= win.start && p.ms <= stopMs).sort((x, y) => Math.abs(x.ms - a.start) - Math.abs(y.ms - a.start) || x.ms - y.ms)[0];
+    const inRange = pending.filter((p) => p.ms >= win.start && p.ms <= stopMs && !claimedRows.has(p));
+    // Its own row is written before the review starts: prefer the latest row at or before the start, so a
+    // later review's row (closer in time while this one still runs) is left for that review.
+    const before = inRange.filter((p) => p.ms <= a.start);
+    const near = (before.length ? before : inRange).sort((x, y) => Math.abs(x.ms - a.start) - Math.abs(y.ms - a.start) || x.ms - y.ms)[0];
     if (near) claimedRows.add(near);
     build(a, near ? near.head : null, a.stop.label, [], near ? near.base : null);
   }
@@ -323,7 +327,7 @@ function codeReviews(root, run, records, win) {
     if (claimedRows.has(p)) return;
     const next = i + 1 < rows.length ? rows[i + 1].ms : Infinity;
     const first = agents
-      .filter((a) => a.start !== null && !claimed.has(a.id) && a.start >= p.ms && a.start < next && a.start - p.ms <= PENDING_START_MS)
+      .filter((a) => a.start !== null && win.has(a.start) && !claimed.has(a.id) && a.start >= p.ms && a.start < next && a.start - p.ms <= PENDING_START_MS)
       .sort((x, y) => x.start - y.start)[0];
     if (!first || !first.stop) return;
     const label = first.stop.label;
