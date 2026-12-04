@@ -1,0 +1,143 @@
+{
+  "version": "4.0.0",
+  "trd_file": "docs/TRD/fix-review-timing-live-followups.md",
+  "trd_hash": "24c3fdfb3b2380e82ef727ecbff4ffe86619ad97fa221907b8863a8d79d0aafd",
+  "branch": "feature/18-fix-review-timing-live-followups",
+  "strategy": "bug-fix",
+  "phase_cursor": 2,
+  "tasks": {
+    "FIX-001": {
+      "status": "success",
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [
+        "packages/core/lib/review-run-writer.js",
+        "packages/core/lib/review-run-writer.test.js",
+        "packages/core/commands/implement-trd.md",
+        ".claude/commands/implement-trd.md",
+        ".claude/lib/review-run-writer.js"
+      ],
+      "commit": null,
+      "started_at": "2026-12-04T01:52:41.424Z",
+      "completed_at": "2026-12-04T01:53:18.114Z",
+      "description": "ISSUE 1: review-run-writer.js codeReviews also finds an unlabelled review agent from the [review-pending] row, per the Decision; implement-trd.md §7.2 records the pending row immediately before the Skill call; byte copies synced",
+      "phase": 1,
+      "dispatched_at": "2026-12-04T01:52:38.961Z",
+      "last_advanced": "2026-12-04T01:54:01.903Z"
+    },
+    "FIX-002": {
+      "status": "success",
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [
+        "packages/core/lib/review-run-writer.js",
+        "packages/core/lib/review-run-writer.test.js",
+        "packages/core/commands/implement-trd.md",
+        "packages/core/commands/verify-command-surface.test.js",
+        "docs/TRD/review-runs-in-sunstone-form.md",
+        ".claude/lib/review-run-writer.js",
+        ".claude/commands/implement-trd.md"
+      ],
+      "commit": null,
+      "started_at": "2026-12-04T01:53:18.178Z",
+      "completed_at": "2026-12-04T01:54:01.902Z",
+      "description": "ISSUE 4: the pending row records base <full id of {branch_base}>; PENDING reads it; base resolution order per the Decision, with the merge-base proof for a branch-name label; implement-trd.md §7.2 and the baseSha row of docs/TRD/review-runs-in-sunstone-form.md updated; copies synced",
+      "phase": 1,
+      "dispatched_at": "2026-12-04T01:52:38.961Z",
+      "last_advanced": "2026-12-04T01:54:01.903Z"
+    },
+    "FIX-003": {
+      "status": "success",
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [
+        "packages/core/lib/sunstone-reqs.js",
+        "packages/core/lib/sunstone-reqs.test.js",
+        ".claude/lib/sunstone-reqs.js"
+      ],
+      "commit": null,
+      "started_at": "2026-12-04T01:54:01.976Z",
+      "completed_at": "2026-12-04T01:54:46.612Z",
+      "description": "ISSUE 2: sunstone-reqs.js resolves the declared runner in runWrite and passes it with --suite-result to buildChain (opts.runner); Jest keeps runJest; another declared runner takes the suite result; none gives not_run; the report's Tests run: line; copy synced",
+      "phase": 1,
+      "dispatched_at": "2026-12-04T01:52:38.961Z",
+      "last_advanced": "2026-12-04T01:54:01.903Z"
+    },
+    "FIX-004": {
+      "status": "success",
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [
+        "packages/core/lib/sunstone-reqs.js",
+        "packages/core/lib/sunstone-reqs.test.js",
+        ".claude/lib/sunstone-reqs.js"
+      ],
+      "commit": null,
+      "started_at": "2026-12-04T01:54:46.692Z",
+      "completed_at": "2026-12-04T01:55:30.645Z",
+      "description": "ISSUE 3: new exported testTasksFor(inputs, serves, req) holding the one rule; requirementStatus and buildChain both call it; copy synced",
+      "phase": 1,
+      "dispatched_at": "2026-12-04T01:52:38.961Z",
+      "last_advanced": "2026-12-04T01:54:01.903Z"
+    }
+  },
+  "checkpoints": [
+    {
+      "phase": 1,
+      "commit": "581979b5381e9c41e42c76bc58c76216eab2eb5f",
+      "review": {
+        "findings": 0
+      },
+      "coverage": {
+        "unit": null,
+        "integration": null,
+        "reason": "Jest reported pass counts only; coverage was not run"
+      },
+      "timestamp": "2026-12-04T02:01:10.309Z"
+    }
+  ],
+  "run_started_at": "2026-12-04T01:51:57.716Z",
+  "functional_verification": {
+    "prd_resolved": true,
+    "source_kind": "reproduction",
+    "prd_path": "docs/TRD/fix-review-timing-live-followups.md § Reproduction",
+    "derive_dispatched": true,
+    "runs": [],
+    "target": {
+      "environment": "fixtures",
+      "source": "trd"
+    },
+    "environments": {
+      "local": {
+        "status": "usable",
+        "reason": "working tree; Jest, BATS, node installed"
+      },
+      "fixtures": {
+        "status": "usable",
+        "reason": "claude CLI headless and scaffold-project.sh present; model login is the OS user's"
+      },
+      "claude-artifacts": {
+        "status": "usable",
+        "reason": "always authorized"
+      },
+      "github-live-test": {
+        "status": "usable",
+        "reason": "gh login present; not needed by this TRD"
+      },
+      "production": {
+        "status": "unusable",
+        "reason": "must not be touched"
+      }
+    }
+  },
+  "recovery": {
+    "last_healthy_checkpoint": "581979b5381e9c41e42c76bc58c76216eab2eb5f",
+    "last_checkpoint_timestamp": "2026-12-04T02:01:10.309Z",
+    "interrupted": false,
+    "interrupt_reason": null
+  }
+}

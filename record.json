@@ -1,5 +1,5 @@
 {
-  "forge_feature_id": null,
-  "branch": "main",
+  "forge_feature_id": "b410dad1-daeb-48e9-934c-e8a6a5860e8e",
+  "branch": "feature/18-fix-review-timing-live-followups",
   "slug": "fix-review-timing-live-followups"
 }
