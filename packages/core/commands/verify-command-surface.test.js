@@ -2433,7 +2433,7 @@ describe('ship-build: implement-trd --shipping and Step 7.2 recording', () => {
     const s72 = flat(sec('### 7.2 End-of-run full-branch code review', '## Step 8'));
     expect(s72).toMatch(/Record it in its own tool call, \*\*before and never in the same message as\*\* the `Skill` call/);
     expect(s72).toMatch(/\[review-pending\] \/code-review on <full commit id> base <full base id>/);
-    expect(s72).toMatch(/`git rev-parse \{branch_base\}\^\{commit\}` \(never `--short`/);
+    expect(s72).toMatch(/`git merge-base \{branch_base\} HEAD` \(never `--short`, and never the tip/);
     expect(s72).toMatch(/When `\{branch_base\}` is unset .*write the row without ` base …`; never drop the row/);
   });
 
