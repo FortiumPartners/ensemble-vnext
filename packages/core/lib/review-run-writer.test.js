@@ -532,6 +532,21 @@ describe('review-run-writer: a review agent found from its [review-pending] row'
     expect(fs.existsSync(tracePathOf(p.root, id))).toBe(true);
   });
 
+  test('(a2) the pinned Sunstone timing reader accepts the unlabelled review and reports the review agent\'s own start and stop', () => {
+    const p = setup(unlabelled('u1', '11:41:30', '11:47:00'), [pendingRow(T('11:41:29'), HEAD1)]);
+    writeNow(p.root, runOf({}));
+    const id = `feat-${HEAD1.slice(0, 12)}-${secs(T('11:41:30'))}`;
+    const theirs = loadPinnedReviewTiming().loadReviewTiming({ runId: id, projectRoot: p.root });
+    expect(theirs.ok).toBe(true);
+    const want = Date.parse(T('11:47:00')) - Date.parse(T('11:41:30'));
+    expect(theirs.wall.ms).toBe(want);
+    expect(theirs.activeMs.ms).toBe(want);
+    expect(readFinal(p.root, id).metrics.wallMs).toBe(want);
+    let ours = '';
+    expect(reviewTiming.main([id, '--cwd', p.root, '--json'], { out: (t) => { ours += t; } })).toBe(0);
+    expect(ours).toBe(`${JSON.stringify(theirs)}\n`);
+  });
+
   test('(b) no pending row: nothing is taken', () => {
     const p = setup(unlabelled('u1', '11:41:30', '11:47:00'), [pendingRow(T('10:29:59'), HEAD3)]);
     expect(reviewsOf(p)).toHaveLength(0);
