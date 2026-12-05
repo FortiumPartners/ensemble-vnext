@@ -49,6 +49,7 @@
     "agents/technical-architect.md": [
       "6d966856989e835afa695cf325f60da29dfef577",
       "9d46de9f776f45e98f6eecad7a988dd2fb0cdcea",
+      "cd509f0c0672b177092fb4d4ead9f2986b115318",
       "f7cb59d04c963ed401f0c0b16e03f6087c18c87a"
     ],
     "agents/verify-app.md": [
@@ -159,6 +160,7 @@
       "f8daf18a03a1a6f06c888824144de8ce653b7137"
     ],
     "commands/create-trd.md": [
+      "07adea315ddb323f3f949e2471a13b935ba8d45f",
       "1c4aa4e1d52427297deb0795023af9a5d78cd894",
       "23a5280327c2b3beb384f8dc89835f50d95042ba",
       "2949021bcf1fb8f4b6a256b803b453f45f8f06f7",
@@ -201,6 +203,7 @@
       "5988c6a78c0b75fc1664c77b2a32067a9440cf10",
       "5d96022b2579e4de63c6711fabe1c2c5158b7d5e",
       "6b917d2e748893e67f8687cb968c94b8332cf68e",
+      "72bc29b8f0110a12e280bc8692330f36f0fdee7b",
       "737c8b39f4616d5c62ebea1c3f57c54f87edc98c",
       "7bcc8e8bf24ab0005c458f1d5a9721460147bf65",
       "7fba4986c8270db21bf020b076c1780c9191dbe6",
@@ -237,6 +240,7 @@
       "dfd262d6ee1ef32d450a7c58b85b62814889d3c4",
       "e18892f64575f983821969fa2e455399209a9f8d",
       "eb0923130986b96b053f711c167fe26a1a446585",
+      "eb83e33b4f0fa6b227fbbd6d27e97ed11401df62",
       "ef78cd249b7477f0ff61046223201c4fda05d228",
       "f31d2b85ec3bee5163b31858006ceec68d765f47",
       "f5efc07e9015d3a1edbe394350c15569dad0b9c5",
@@ -462,25 +466,41 @@
       "972febbe44985f8e26675db39e4ac93b21f622b5",
       "a9bb2646e1ab3467f58c58a987c36f9b19cac12e",
       "c55ba1e49990e278c785f464bc14926f286ce42f",
+      "d03eaceac8999e9e3a12e90f3bc23a36343b3b87",
       "f3437cfef60e66e1514966b8c2a3188fe00f49b2"
+    ],
+    "hooks/beads-lifecycle.js": [
+      "60f1370d4bf877f2c82b6058fa39a4d12314f922"
+    ],
+    "hooks/command-log.js": [
+      "5dc5600f766fb3cb5402847850260ca8adb069eb"
     ],
     "hooks/dispatch-ledger.js": [
       "adb86c6aaf915c8cccea9abf770a7504d454b05c",
+      "d051f0059961b19ad48bdb2c8c5ccfd64680d08c",
       "e881ab694aa2568108d6a9e6bf5c42eedbea70d9"
     ],
     "hooks/formatter.sh": [
       "29ce1047b5c8e9a5a7419f9324edac3468fd6f98",
       "e92f9132536c90dc89cf9e1a0207731d897ec1f6"
     ],
+    "hooks/lib/command-log.js": [
+      "a01d9fe84e2990008402a370acdf818e48090ce8"
+    ],
     "hooks/lib/dispatch-ledger.js": [
       "291cfe10014a2f9e650e51435775470741f7e2d9",
+      "325e86353cf5dcec145ad93660f455f3380c5377",
       "35f0bf701418cbacc4369bc0d60b5ce3877944e7"
     ],
     "hooks/lib/resolve-project-root.js": [
       "d883467022be24755be1a2346db861c8755b5689"
     ],
+    "hooks/lib/sunstone-lifecycle.js": [
+      "127f7c1dc9b53ef5f1f548d1d26b1aa79ccd31e1"
+    ],
     "hooks/notify-complete.sh": [
       "667e92d8f154c7055206fba31ce166e78bbcca7e",
+      "6d1a28c07574d6a74b03e34b1a6912144d8ea63c",
       "e989fa787d00c9b04c1ff15f729cebc1e2f5d45c"
     ],
     "hooks/notify.sh": [
@@ -506,6 +526,7 @@
       "22f2c2d9cb8d5a99e8fd928ebd7c9a663f0f6b5c",
       "2641fc9818bfdbc31fe3e956d5badfb873bde824",
       "33361829826386e2eb2afe7dd205805d3126e812",
+      "5194e50bf84cdc4940db7bb80da46895d713897f",
       "55d8908bd5107146f60ba839c973762f8b9b1d90",
       "7220ad2a6b00621907a540cdb63c73b7f450c2c3",
       "75c0f673473985390ec350d256202e5c5749875f",
@@ -529,8 +550,14 @@
       "60526027a685d9a904670f386dff33114f5f8ea5",
       "c36ce2c40a3331490d9fc274c56aa6c940363264"
     ],
+    "hooks/usage-telemetry.js": [
+      "582bf2fadebfb32e730302f851e0de43e1073e25"
+    ],
     "lib/agent-routing.js": [
       "6676ac20181d920c4233ff925ff6c19e6b175f7c"
+    ],
+    "lib/agent-stats.js": [
+      "231be0ddf4426f855fb896a89add78f6de5ed020"
     ],
     "lib/artifacts.js": [
       "52124cb47e275bd708a2b9a1b9f0278f4c304b66",
@@ -545,6 +572,12 @@
       "31c7602076f297cd594d8fa29480307026b9f38e",
       "a1f28912c4794890ded462365c6fcb34ffa5dfc0",
       "c9f703c2569132c8fa58b15424e059dd3ba32d34"
+    ],
+    "lib/beads-plan.js": [
+      "49afe8589b1198c2f26af62362610f1f76775847"
+    ],
+    "lib/beads.js": [
+      "622b775efc99cfdabdf80284b3a316786eb73c73"
     ],
     "lib/ci-baseline.js": [
       "32dc6b523bb8f492e50b2d962c5fe1a44062b8d5",
@@ -619,7 +652,8 @@
     "lib/docs-audit-assemble.js": [
       "05c4bbee14390f177263556c67f49181fa8a6a6d",
       "19160d4ae5e07c57467880fa07344cce827898cd",
-      "2bbd14eb640ac82c32715429a875e16f7df4b25d"
+      "2bbd14eb640ac82c32715429a875e16f7df4b25d",
+      "90e5312baa50ea9fce37d2af148aaf8e41678387"
     ],
     "lib/docs-audit-deliver.js": [
       "a374bb6798a68206bb8b36ad40d9169ad5566f2f"
@@ -678,8 +712,12 @@
       "f68c4e97935a99bc29a4eda4794aa46016fc079d",
       "f84d09f6e86fc92a5dcf237e348525ceb3840023"
     ],
+    "lib/implement-start.js": [
+      "b1c83489349aee7ebbea93cd6f0a2327f9a65411"
+    ],
     "lib/implement-state.js": [
       "1131515c4c69dab5dc2e6486e2875560666985c5",
+      "25e124526a1a3df1f37171a30dfa73b8c32b8ef5",
       "36f72937f75d349daa566783befa7e6a34d767c2",
       "5f3974277fc9738355168d690fc5bdf9778fe632",
       "73bf80d5635b1651dcb10a766d0fbb34e5bf7e14",
@@ -727,6 +765,12 @@
     "lib/rerun-scope.js": [
       "baec542bcdd1b9ab7ac830186de5cd330e52cde0"
     ],
+    "lib/review-run-writer.js": [
+      "926a75bf88e91e07fb5f2e51948fdcf5e08db833"
+    ],
+    "lib/run-trace-writer.js": [
+      "ad8cb8abfc070a65215ae8d9a9e24a81c5911b5c"
+    ],
     "lib/ship-record-dir.js": [
       "3f1b82610082fca8b4bfbe02bff9227d83ff454f",
       "b79915d76148a7fceddb9f50776d02a13d7f6d10"
@@ -741,6 +785,7 @@
       "77e90640bbe232f923c294bc1e2b3a7b2f4fce81",
       "7c4a2ec87ef11e79c3791a972a8381d5b664e43e",
       "89a83a3f3ac46866db30025a780be131e9bad24a",
+      "a1b0160dfb96ccfbfea840e6f4c350f39d921524",
       "a43e6469b24e0eb5cbcfa60039998ba562b8f664",
       "a58e5ed68525ab9f323af722975a412d8a885e17",
       "f4cc13a78b3181e50ef48342ed787b3f818e223a"
@@ -750,6 +795,12 @@
       "25dca1957040ed3c04c965aebdd310a898a9b6ab",
       "3325534b81fb83b1a5b567023ed1494dd87f2911",
       "6f2c08c6793ed7897b00bfd8930655457a507456"
+    ],
+    "lib/sunstone-mode.js": [
+      "96884bae8f741819f3bd66bdb5e2eec34b88e778"
+    ],
+    "lib/sunstone-reqs.js": [
+      "e55d5d57c7d457484132e1e3a08de0380d92a78f"
     ],
     "lib/task-graph.js": [
       "127c8698020c043e8154e04b8126f3beabd2eef9",
@@ -771,7 +822,8 @@
     "lib/trd-parser.js": [
       "692bcd62548d22f3e5f52c66c8432e6c8c5497c9",
       "698084a809ddc17d1bca3f0a703ed7975f9d691b",
-      "94ddb6fd3824cd6d4d03d89cc5eef37bb159d7cd"
+      "94ddb6fd3824cd6d4d03d89cc5eef37bb159d7cd",
+      "995636e252bab3b86bc3fd8a1f051e2fdfd8dee1"
     ],
     "lib/verification-runs.js": [
       "171b43fab54b6e043299baeb6ca9f41d40233548"
@@ -2351,9 +2403,11 @@
       "8839bf901ac4b8ed4deb22d23fc7935392737da4",
       "a901ee78f728a62db6590d40a646947093229c58",
       "ab47100970e90dd7f1b165be7affe614a334c23c",
+      "c7bf085d6506c39bda5557f7ede4c2fb59add4fc",
       "db4ce158594b3723e263c013dfd2ed84bca8d263"
     ],
     "workflows/implement-phase.js": [
+      "247ab43e0d59fc56b2e719cbc215ed0866752dfd",
       "5f691708b493f31c451b279dfb6b532ebb254c79",
       "78eddeca4125bd720154cfe5bf7f4010e403fbcd",
       "a0aea05510cf68506a93db93a0dbaebb4c1a19c2",
@@ -2453,7 +2507,8 @@
     "v4.17.11",
     "v4.17.12",
     "v4.17.13",
-    "v4.17.14"
+    "v4.17.14",
+    "v4.17.15"
   ],
   "version": 1
 }
