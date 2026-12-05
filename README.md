@@ -5,7 +5,7 @@ experienced user drives Claude Code (write the requirements, plan, build in phas
 against the requirements, review) into slash commands that run from one invocation to one
 result, with state kept on disk so work can resume.
 
-Version **4.17.14** (2026-12-02): 28 commands, 13 subagents. What changed in each release is in
+Version **4.17.15** (2026-12-04): 28 commands, 13 subagents. What changed in each release is in
 [CHANGELOG.md](CHANGELOG.md).
 
 ## How it is built
