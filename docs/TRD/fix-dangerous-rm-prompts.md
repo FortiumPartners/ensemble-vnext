@@ -128,7 +128,7 @@ none
 
 - **Touches:** `packages/core/workflows/sweep.test.js`
 - **Reuse:** `test-harness.js` (`runWorkflow`, `makeAgentStub`) as the other sweep tests use it, to run the workflow and capture the prompt each fixer agent receives [read]
-- **Careful:** no `file` was recorded for this discovery, so no `Touches` field is written here — the file-conflict guard in `task-graph.js` cannot protect this task from a concurrent one until an owner fills in `Touches` by hand. Until then this task has no inferred conflict edges and may be scheduled alongside anything.
+- **Careful:** the test must assert the prompt each fixer agent actually receives (the `fix:<id>` calls on the agent stub), not the source text of `sweep.js`; `verify-functional.test.js` already asserts its built lane-note and change-record prompts, so `sweep.js` was the one O2 workflow site checked only by source substring [read]
 
 ## Could Not Verify
 
