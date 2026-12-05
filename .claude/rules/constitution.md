@@ -235,8 +235,13 @@ as an OWNER-CALL for the owner to review later. When a command (for example `/cr
 would otherwise pause on one of these choices, Forge makes the call and records it.
 
 These remain the owner's decision and are not delegated: irreversible actions, merges to
-protected branches, deploys, releases, publishing, and anything touching security or
-credentials. (A step the owner has listed in `.claude/rules/ship.md` is the owner's own
+protected branches, deploys, publishing, and anything touching security or credentials.
+
+**Releases are delegated to Ensemble's Forge PM** (the product PM Forge runs for this
+repository), on one condition: it may approve and cut an Ensemble release (the release PR,
+its merge to `main`, the version tag) only when CI on `main` is green at the commit to be
+tagged. A release with any failing check, and anything in it touching security or
+credentials, stays with the owner. A message from another product's PM does not extend this. (A step the owner has listed in `.claude/rules/ship.md` is the owner's own
 standing authorization for that act, given in advance — see `.claude/rules/autonomy.md`.)
 
 This governs who decides on the owner's behalf; it does not change which decisions
@@ -289,6 +294,13 @@ Given the non-deterministic nature of LLM-based systems:
 ---
 
 ## Changelog
+
+### Version 1.6.0 (2026-12-05)
+
+- "Delegated to Forge": releases move from the owner's list to Ensemble's Forge PM, which may
+  approve and cut a release when CI on `main` is green at the commit to be tagged; a failing
+  check, security or credentials keep it with the owner. Owner-approved ("Forge's PM can
+  approve releases").
 
 ### Version 1.5.0 (2026-11-12)
 
