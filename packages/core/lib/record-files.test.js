@@ -300,6 +300,49 @@ describe('commitNotes', () => {
     expect(status(s)).toBe(before);
   });
 
+  test('a failed commit (a rejecting pre-commit hook) leaves the index exactly as it was', () => {
+    const s = repoWithRemote();
+    const hooks = fs.mkdtempSync(path.join(os.tmpdir(), 'rechooks-'));
+    tmpDirs.push(hooks);
+    fs.writeFileSync(path.join(hooks, 'pre-commit'), '#!/bin/sh\nexit 1\n', { mode: 0o755 });
+    git(s.repo, 'config', 'core.hooksPath', hooks);
+    s.write(NOTES, 'one\nstaged\n');
+    git(s.repo, 'add', NOTES);
+    s.write(NOTES, 'one\nstaged\nmore\n');
+    s.write('.claude/new-untracked.md', 'x\n');
+    const h = head(s);
+    const before = status(s);
+    const staged = git(s.repo, 'ls-files', '-s', NOTES);
+    const r = commitNotes({ branch: 'feature/x' }, s.repo);
+    expect(r).toMatchObject({ ok: false, outcome: 'refused' });
+    expect(head(s)).toBe(h);
+    expect(status(s)).toBe(before);
+    expect(git(s.repo, 'ls-files', '-s', NOTES)).toBe(staged);
+  });
+
+  test('a failed commit of a new untracked notes file leaves it untracked', () => {
+    const s = setup();
+    const hooks = fs.mkdtempSync(path.join(os.tmpdir(), 'rechooks-'));
+    tmpDirs.push(hooks);
+    fs.writeFileSync(path.join(hooks, 'pre-commit'), '#!/bin/sh\nexit 1\n', { mode: 0o755 });
+    git(s.repo, 'config', 'core.hooksPath', hooks);
+    s.write(NOTES, 'new\n');
+    expect(commitNotes({ branch: 'feature/x' }, s.repo).outcome).toBe('refused');
+    expect(status(s)).toBe('?? .claude/');
+  });
+
+  test('a conflicted notes file is refused and left unresolved', () => {
+    const s = repoWithRemote();
+    s.commit('feature notes', { [NOTES]: 'one\nfeature\n' });
+    s.onMain('main notes', { [NOTES]: 'one\nmain\n' });
+    spawnSync('git', ['merge', 'main'], { cwd: s.repo, encoding: 'utf8', env: cleanEnv() });
+    const before = status(s);
+    expect(before).toMatch(/^UU /m);
+    const r = commitNotes({ branch: 'feature/x' }, s.repo);
+    expect(r).toMatchObject({ ok: false, outcome: 'refused' });
+    expect(status(s)).toBe(before);
+  });
+
   test('close-feature path: helper then pull-request.js style push gives the same result', () => {
     const s = repoWithRemote();
     s.write(NOTES, 'one\nlate\n');

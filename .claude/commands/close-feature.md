@@ -143,7 +143,8 @@ The four-section readout from `.claude/rules/command-status.md`, one screen:
 - **STATE** — the record's path and what it says (closed by you, the note), the records
   write's outcome and the branch, and whether `current.json` was cleared.
 - **DECISIONS** — none.
-- **ISSUES** — a record that would not parse, or a records write that failed. Otherwise none.
+- **ISSUES** — a record that would not parse, a records write that failed, or a verification-notes
+  commit that was `refused`. Otherwise none.
 - **NEXT** — on a feature branch with a PR open: a line saying to merge the PR once you
   have reviewed it, naming it by number and URL, in words, no command. On a feature branch with no PR: a line saying to open
   a PR for the branch.

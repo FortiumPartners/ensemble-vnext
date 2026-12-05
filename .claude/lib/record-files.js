@@ -209,12 +209,29 @@ function commitNotes({ branch, message } = {}, dir = process.cwd()) {
   const st = git(['status', '--porcelain', '--', NOTES_FILE], cwd);
   if (!st.ok) return refuse(`git status failed: ${st.err}`);
   if (!st.out) return { ok: true, outcome: 'unchanged' };
+  // `git add` would mark a conflicted notes file resolved, and a merge in progress refuses a
+  // partial commit anyway: refuse both before touching the index.
+  if (/^(DD|AU|UD|UA|DU|AA|UU)/.test(st.out)) return refuse(`${NOTES_FILE} has an unresolved merge conflict`);
+  if (git(['rev-parse', '-q', '--verify', 'MERGE_HEAD'], cwd).ok) return refuse('a merge is in progress');
+  // The index entry before `git add`, so a failed commit can put it back exactly ("" = not in the index).
+  const before = git(['ls-files', '-s', '--', NOTES_FILE], cwd);
+  if (!before.ok) return refuse(`git ls-files failed: ${before.err}`);
+  const restore = () =>
+    before.out
+      ? git(['update-index', '--index-info'], cwd, `${before.out}\n`)
+      : git(['rm', '--cached', '-q', '--', NOTES_FILE], cwd);
   // `git commit -- <path>` fails on an untracked path, so add it first.
   const a = git(['add', '--', NOTES_FILE], cwd);
-  if (!a.ok) return refuse(`git add failed: ${a.err}`);
+  if (!a.ok) {
+    restore();
+    return refuse(`git add failed: ${a.err}`);
+  }
   const msg = message || `docs(${branch}): verification notes from the run`;
   const c = git(['commit', '-m', msg, '--', NOTES_FILE], cwd);
-  if (!c.ok) return refuse(`git commit failed: ${c.err}`);
+  if (!c.ok) {
+    restore(); // a failed commit (a hook, no identity) leaves the index as it was
+    return refuse(`git commit failed: ${c.err}`);
+  }
   return { ok: true, outcome: 'committed', commit: git(['rev-parse', 'HEAD'], cwd).out };
 }
 
