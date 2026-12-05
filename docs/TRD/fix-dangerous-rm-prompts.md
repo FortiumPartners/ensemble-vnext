@@ -15,8 +15,8 @@
 
 ### Steps
 1. Over 14 days Forge sessions raised 129 permission dialogs; 91 (71%) were Claude Code's built-in dangerous-removal check, which asks a person even in bypass-permissions mode and refuses on its own after about two minutes, failing the step. All 91 came from scratch-folder cleanup: 51 from `rm` in the same command as a heredoc or unparseable quoting, 24 from `rm` inside `bash -c` (traced: an implementer task's own Bash call `bash -c "rm -rf <scratch>; mkdir -p ...; git init ..."`, refused 114 s later), 15 from a glob or built-up variable target (`rm -f $F/*`, `rm -rf $D`). [reported, not reproduced here]
-2. `grep -nE 'rm -rf "\$WORK" &&' packages/core/commands/audit-docs.md` prints line 49: `rm -rf "$WORK" && mkdir -p "$WORK"`, in one block that builds WORK from RUN_DATE and RUN_ID. Line 205 (finish step) tells the run to `rm -rf "$WORK"` unguarded. [ran] Nothing ties any of the 91 dialogs to this block; it is the one removal Ensemble runs itself, so it is fixed as a cleanup of the same shape, not as a demonstrated cause.
-3. `grep -c ':?}' packages/core/commands/implement-trd.md packages/core/workflows/sweep.js packages/core/workflows/verify-functional.js` prints 0 for each: none of the prompts that dispatch implementers, fixers, exercisers or the debugger says how to remove a folder. The verification lane note (verify-functional.js:683-687) says the agent "MUST tear it down" and nothing about how. [ran]
+2. `grep -nE 'rm -rf "\$WORK" &&' packages/core/commands/audit-docs.md` printed, before this fix, line 49: `rm -rf "$WORK" && mkdir -p "$WORK"`, in one block that builds WORK from RUN_DATE and RUN_ID (line 49 now reads `WORK="$(mktemp -d ...)"`). Line 205 (finish step; line 212 after the fix) told the run to `rm -rf "$WORK"` unguarded. [ran] Nothing ties any of the 91 dialogs to this block; it is the one removal Ensemble runs itself, so it is fixed as a cleanup of the same shape, not as a demonstrated cause.
+3. `grep -c ':?}' packages/core/commands/implement-trd.md packages/core/workflows/sweep.js packages/core/workflows/verify-functional.js` printed 0 for each before this fix: none of the prompts that dispatch implementers, fixers, exercisers or the debugger says how to remove a folder. The verification lane note (verify-functional.js:681-690, teardown wording at 686) said the agent "MUST tear it down" and nothing about how. [ran]
 
 ### Actual
 Ensemble's own audit-docs setup block, and agents following prompts with no removal guidance, issue removal commands in shapes the check stops on; unattended steps fail after ~2 minutes.
@@ -71,13 +71,14 @@ none
 | FIX-005 | Six agents (backend-, frontend-, mobile-, agent-implementer, verify-app, app-debugger): add a `## Scratch folders` section holding the sentence immediately before `## Context Awareness`, in `packages/full/agents-lib/` and the same insertion in `.claude/agents/` | O2 | None | Each of the 12 files contains the section and `rm -rf "${d:?}"`; no other line of the `.claude` agents changes |
 | FIX-006 | Design commands: widen the existing no-rm rule in `design-commands.md` (§2 line 165 and §8 line 291), `create-design.js:516`, `audit-design.js:293`, `refine-design.md:180` to also say a removal is never inside `bash -c` or in the same command as a heredoc, keeping every phrase `design-no-rm-prose.test.js` asserts; copy all to `.claude/` | O2, O4 | None | Each of the four files mentions `bash -c` and heredoc in its rule; `npx jest packages/core/commands/design-no-rm-prose.test.js` passes |
 | FIX-007 | New `packages/core/workflows/rm-shape.test.js`: scans every non-test `.js` under `packages/core/workflows/` for the three shapes, and every fenced `bash`/`sh` block in `packages/core/commands/*.md` for those plus chaining and an unguarded variable target (heredoc checked across the whole block), with its own fixtures, and asserts the shape sentence is present at every O2 site | O3, O2 | FIX-001, FIX-002, FIX-003, FIX-004, FIX-005, FIX-006 | Fixtures `bash -c "rm -rf x; mkdir x"`, `rm -rf "$d" <<EOF`, `rm -f $F/*`, a block with a heredoc on one line and `rm` on another, and `rm -rf "$WORK" && mkdir -p "$WORK"` are each flagged; `rm -rf "${d:?}"` alone and the shape sentence itself are not flagged; `npx jest packages/core/workflows/rm-shape.test.js` passes on the fixed tree and fails if the old audit-docs line 49 is restored; full `npx jest`, BATS and `pytest packages/router/tests` as green as on main |
+| AMEND-001 | [test-gap] sweep.js fixPrompt is checked only by a source-substring test; no test asserts the built fix prompt contains rm -rf "${d:?}" as FIX-004's acceptance criterion requires — promoted from a gap discovery found by audit-build — find and fix every instance of this weakness across the feature's touched files, and list each one fixed (observed: packages/core/workflows/rm-shape.test.js SITES (norm(read(f)) toContain SENTENCE); packages/core/workflows/sweep.test.js has no fixPrompt assertion) | amendment — no objective recorded | None | [test-gap] sweep.js fixPrompt is checked only by a source-substring test; no test asserts the built fix prompt contains rm -rf "${d:?}" as FIX-004's acceptance criterion requires no longer holds |
 
 ## Task Grounding
 
 ### FIX-001
 - **Touches:** `packages/core/commands/audit-docs.md`, `.claude/commands/audit-docs.md`
 - **Reuse:** the existing step-1 block (lines 46-50) and its explanatory paragraph (lines 52-55) [read]
-- **Replaces:** `rm -rf "$WORK" && mkdir -p "$WORK"` at line 49 and the unguarded `rm -rf "$WORK"` in the Finish paragraph at line 205 [ran]
+- **Replaces:** `rm -rf "$WORK" && mkdir -p "$WORK"` at line 49 (pre-fix) and the unguarded `rm -rf "$WORK"` in the Finish paragraph at line 205 (now line 212) [ran]
 - **Follow:** later steps pass `"$WORK"` to `docs-audit-deliver.js prepare/finalize` and `docs-audit-apply.js`; they take the path as an argument [read]
 - **Careful:** `docs-audit-deliver.js` checks only the run id, never the work path, and every test builds its own work path (reviewer, [read]); the random suffix cannot be rebuilt in a later Bash call, so the block must print it; line 173 "On COMMAND COMPLETE, delete it" stays true; existing tests under `packages/core/commands/` may assert audit-docs prose — run them
 
@@ -86,7 +87,7 @@ none
 - **Reuse:** `laneNote` (lines 681-690) and `changeStep` (around line 1257) [read]
 - **Replaces:** nothing; "you MUST tear it down again before you return" gains the shape [read]
 - **Follow:** the file's template-literal string concatenation style; escape `\${d:?}` [read]
-- **Careful:** `verify-functional.test.js:1854` asserts `/MUST tear it down/` and :5171 asserts `/mktemp -d/` — keep both phrases [ran]
+- **Careful:** `verify-functional.test.js:1854` asserts `/MUST tear it down/` and :5173 asserts `/mktemp -d/` — keep both phrases [ran]
 
 ### FIX-003
 - **Touches:** `packages/core/contracts/task-delegation.md`, `packages/core/commands/implement-trd.md`, `.claude/contracts/task-delegation.md`, `.claude/commands/implement-trd.md`
@@ -123,6 +124,16 @@ none
 - **Follow:** shape rules for workflow `.js` — (1) `bash -c` followed by a quoted body containing an `rm -` command; (2) a line with an `rm` command (`rm` followed by a flag or path) and `<<`; (3) an `rm` command whose target token holds `*` or `?` outside a `${...}` expansion. For fenced blocks in command `.md` files, add: (4) an `rm` command followed on the same line by `&&` or `;` and another command; (5) an `rm` target `"$X"` or `$X` with no `:?`; (2) applies to the whole block. Prose that names `rm` without a command shape (`never run rm on a glob`) and the shape sentence itself must not be flagged [inferred]
 - **Careful:** `${d:?}` contains `?` — rule (3) must skip `${...}`; only scan fenced `bash`/`sh` blocks in the command `.md` files, not prose; exclude `*.test.js` and `test-harness.js` from the workflow scan only if they hold fixtures [inferred]
 
+### AMEND-001
+
+- **Touches:** `packages/core/workflows/sweep.test.js`
+- **Reuse:** `test-harness.js` (`runWorkflow`, `makeAgentStub`) as the other sweep tests use it, to run the workflow and capture the prompt each fixer agent receives [read]
+- **Careful:** no `file` was recorded for this discovery, so no `Touches` field is written here — the file-conflict guard in `task-graph.js` cannot protect this task from a concurrent one until an owner fills in `Touches` by hand. Until then this task has no inferred conflict edges and may be scheduled alongside anything.
+
 ## Could Not Verify
-- That these shapes are exactly what triggers Claude Code's dangerous-removal check: inferred from the reported dialog log; the dialog cannot be raised from this machine. The owner / Forge PM measures dialog counts after ship (baseline 91 of 129 over 14 days).
-- That agents follow the shape sentence: prompt guidance is non-deterministic; only its presence is tested.
+
+Rewritten by /audit-build, 2026-12-05 (5 of 5 verifiers reported). Everything the tasks require of the code and tests was checked and is built; what remains below was outside what this audit could check.
+
+- That these shapes are exactly what triggers Claude Code's dangerous-removal check: inferred from the reported dialog log; the dialog cannot be raised from this machine, so no audit here can check it. The owner / Forge PM measures dialog counts after ship (baseline 91 of 129 over 14 days).
+- That agents follow the shape sentence: prompt guidance is non-deterministic; only its presence in each prompt is tested, and agent behaviour was not exercised by this audit.
+- Fidelity to the source: no PRD exists (the source is the Forge PM's defect report from 14 days of permission logs), so the audit's check of the delivered work against product requirements, and for anything the source asked for that the TRD dropped, did not run. Only TRD-to-code traceability was checked.
