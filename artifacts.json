@@ -11,5 +11,17 @@
     "url": "",
     "updated_at": "2026-12-05T09:20:32.852Z",
     "command": "/audit-build"
+  },
+  "success-definition": {
+    "path": ".trd-state/fix-dangerous-rm-prompts/success-definition.md",
+    "url": "",
+    "updated_at": "2026-12-05T09:20:44.134Z",
+    "command": "/implement-trd"
+  },
+  "verification-report": {
+    "path": ".trd-state/fix-dangerous-rm-prompts/verification-report.md",
+    "url": "",
+    "updated_at": "2026-12-05T09:25:21.401Z",
+    "command": "/implement-trd"
   }
 }

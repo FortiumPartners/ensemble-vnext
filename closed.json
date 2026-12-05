@@ -1,0 +1,13 @@
+{
+  "feature": "fix-dangerous-rm-prompts",
+  "trd": "docs/TRD/fix-dangerous-rm-prompts.md",
+  "closedAt": "2026-12-05T09:25:12Z",
+  "closedBy": "audit",
+  "note": null,
+  "audit": {
+    "verdict": "VERDICT: proceed with these caveats: no source supplied — fidelity and omission unchecked (no PRD; the source was the Forge PM's defect report, so the audit never checked the work against product requirements); the /sweep fixer prompt is never tested as built (FIX-004), only for whether its source file contains the shape sentence; two Could Not Verify rows remain open: that these command shapes are what raises Claude Code's dangerous-removal dialog, and that agents actually follow the sentence",
+    "report": ".trd-state/fix-dangerous-rm-prompts/audit-build-report.md",
+    "auditedCommit": "195bb3b3e146acc7e8ee127794cf461fe1b1658b",
+    "anchorCommit": "b6b95e90e7b1c1223b8c9fb78aebfbb6d69cf65e"
+  }
+}

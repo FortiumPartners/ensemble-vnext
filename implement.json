@@ -193,7 +193,17 @@
     "source_kind": "reproduction",
     "prd_path": "docs/TRD/fix-dangerous-rm-prompts.md § Reproduction",
     "derive_dispatched": true,
-    "runs": [],
+    "runs": [
+      {
+        "n": 1,
+        "command": "/implement-trd",
+        "started_at": "2026-12-05T09:21:04.426Z",
+        "scope": "full",
+        "outcome": "satisfied",
+        "finished_at": "2026-12-05T09:24:58.102Z",
+        "open": []
+      }
+    ],
     "target": {
       "environment": null,
       "source": "none"
@@ -227,5 +237,10 @@
     "last_checkpoint_timestamp": "2026-12-05T09:19:11.805Z",
     "interrupted": false,
     "interrupt_reason": null
+  },
+  "audit": {
+    "return": "passed, close deferred",
+    "runId": "wf_764d9fc2-f4e",
+    "calls": 1
   }
 }
