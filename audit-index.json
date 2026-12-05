@@ -1,0 +1,74 @@
+{
+  "tasks": [
+    {
+      "id": "FIX-001",
+      "touches": [
+        "packages/core/hooks/usage-telemetry.js",
+        "packages/core/hooks/usage-telemetry.test.js",
+        ".claude/hooks/usage-telemetry.js"
+      ]
+    }
+  ],
+  "requirements": [
+    {
+      "id": "O1",
+      "served_by": [
+        "FIX-001"
+      ]
+    },
+    {
+      "id": "O2",
+      "served_by": [
+        "FIX-001"
+      ]
+    },
+    {
+      "id": "O3",
+      "served_by": [
+        "FIX-001"
+      ]
+    },
+    {
+      "id": "AC-a",
+      "served_by": [
+        "FIX-001"
+      ]
+    },
+    {
+      "id": "AC-b",
+      "served_by": [
+        "FIX-001"
+      ]
+    },
+    {
+      "id": "AC-c",
+      "served_by": [
+        "FIX-001"
+      ]
+    },
+    {
+      "id": "AC-d",
+      "served_by": [
+        "FIX-001"
+      ]
+    },
+    {
+      "id": "AC-e",
+      "served_by": [
+        "FIX-001"
+      ]
+    },
+    {
+      "id": "AC-f",
+      "served_by": [
+        "FIX-001"
+      ]
+    },
+    {
+      "id": "AC-g",
+      "served_by": [
+        "FIX-001"
+      ]
+    }
+  ]
+}
