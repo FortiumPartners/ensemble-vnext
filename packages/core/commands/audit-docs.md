@@ -47,11 +47,14 @@ RUN_DATE="$(date +%Y-%m-%d)"
 RUN_ID="${RUN_DATE}-$(git rev-parse HEAD | cut -c1-7)"
 mkdir -p .trd-state/_docs-audit/work
 WORK="$(mktemp -d ".trd-state/_docs-audit/work/${RUN_ID}.XXXXXX")"
+echo "RUN_DATE=$RUN_DATE RUN_ID=$RUN_ID"
 echo "$WORK"
 ```
 
 Use the path this block printed, written out literally, wherever a later step says `$WORK`: the
-random suffix cannot be rebuilt in a later Bash call.
+random suffix cannot be rebuilt in a later Bash call. Shell variables do not carry from one Bash
+call to the next, so write the printed `RUN_DATE` and `RUN_ID` values literally too wherever a
+later step says `$RUN_DATE` or `$RUN_ID`.
 
 The run id repeats for a re-run on the same day at the same HEAD (after a STUCK run whose review
 branch was deleted, say). Finalize reads every `batch-*.json` and `applied-*.json` in `$WORK`, so

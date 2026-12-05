@@ -16,18 +16,23 @@ const TICK = String.fromCharCode(96);
 const FENCE = TICK.repeat(3);
 
 // An rm command, not prose: rm followed by a flag or a path-like token, and not git rm.
-const RM = /(?<![\w-])(?<!git )rm\s+(?=[-"'$./~])/;
+const RM = /(?<![\w-])(?<!git )rm\s+(?=[-"'$./~*]|\w[\w.-]*\/)/;
 
 // Drop ${...} expansions (JS-escaped or not): their ":?" is a guard, not a glob.
 const stripExpansions = (s) => s.replace(/\\?\$\{[^}]*\}/g, '');
 
 // The text after each rm command on a line, up to the next backtick or pipe.
 function rmCommands(line) {
+  return rmMatches(line).map((m) => m.rest.split(/[`|]/)[0]);
+}
+
+// Each rm command on a line: the text before it (from the last backtick) and the raw text after it.
+function rmMatches(line) {
   const out = [];
   const re = new RegExp(RM.source, 'g');
   let m;
   while ((m = re.exec(line))) {
-    out.push(line.slice(m.index + m[0].length).split(/[`|]/)[0]);
+    out.push({ before: line.slice(0, m.index).split(TICK).pop(), rest: line.slice(m.index + m[0].length).split(TICK)[0] });
   }
   return out;
 }
@@ -49,13 +54,18 @@ function commonShapes(text) {
 }
 
 /** Shapes checked in a fenced bash/sh block: adds chaining, unguarded variable, whole-block heredoc. */
-function blockShapes(block) {
+function blockShapes(raw) {
+  const block = raw.replace(/\\\n/g, ' '); // join continuation lines: one command, one line
   const found = commonShapes(block);
   const hasRm = block.split('\n').some((l) => RM.test(l));
   if (hasRm && /<<-?\s*['"]?\w/.test(block)) found.push('rm in a block with a heredoc');
   for (const line of block.split('\n')) {
+    for (const { before, rest } of rmMatches(line)) {
+      if (/(&&|\|\||;)\s*$/.test(before) || /^[^|]*?(&&|;)\s*\S/.test(rest) || /^[^|]*?\|\|/.test(rest)) {
+        found.push('rm chained: ' + line.trim());
+      }
+    }
     for (const c of rmCommands(line)) {
-      if (/(&&|;)\s*\S/.test(c)) found.push('rm chained: ' + line.trim());
       if (targets(c).some((t) => t.includes('$') && !t.includes(':?'))) found.push('rm on unguarded variable: ' + line.trim());
     }
   }
@@ -76,6 +86,8 @@ describe('detector fixtures', () => {
     ["bash -c 'rm -rf x'"],
     ['rm -rf "$d" <<EOF'],
     ['rm -f $F/*'],
+    ['rm build/*'],
+    ['rm -f *.log'],
   ])('flags %s', (line) => {
     expect(commonShapes(line)).not.toHaveLength(0);
   });
@@ -86,6 +98,14 @@ describe('detector fixtures', () => {
 
   test('flags rm chained with mkdir', () => {
     expect(blockShapes('rm -rf "$WORK" && mkdir -p "$WORK"')).not.toHaveLength(0);
+  });
+
+  test.each([
+    ['cd /tmp/x && rm -rf /tmp/x/y'],
+    ['rm -rf /tmp/x || true'],
+    ['rm -rf /tmp/x \\\n  && mkdir -p /tmp/x'],
+  ])('flags rm chained before, with ||, or across a continuation: %s', (b) => {
+    expect(blockShapes(b)).not.toHaveLength(0);
   });
 
   test('flags an unguarded variable target', () => {
@@ -166,11 +186,12 @@ describe('workflow prompts carry no dangerous rm shape', () => {
 });
 
 describe('command bash blocks carry no dangerous rm shape', () => {
-  const dir = path.join(REPO, 'packages/core/commands');
-  const files = fs.readdirSync(dir).filter((f) => f.endsWith('.md'));
+  const files = ['packages/core/commands', 'packages/full/commands/plugin-only'].flatMap((d) =>
+    fs.readdirSync(path.join(REPO, d)).filter((f) => f.endsWith('.md')).map((f) => d + '/' + f),
+  );
 
   test.each(files)('%s', (f) => {
-    const bad = fencedShellBlocks(fs.readFileSync(path.join(dir, f), 'utf8')).flatMap(blockShapes);
+    const bad = fencedShellBlocks(read(f)).flatMap(blockShapes);
     expect(bad).toEqual([]);
   });
 });
