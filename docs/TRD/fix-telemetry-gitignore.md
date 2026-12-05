@@ -75,5 +75,8 @@ None apply — a hook with no screen, no rendered data, no design and no journey
 - **Careful:** the hook must stay silent and exit 0 in every case; `writeOnce` returns a refusal object (no throw) when the guard refuses, and throws only on unexpected I/O errors, which the hook's outer try/catch absorbs [read]. Existing tests that read `.ensemble/telemetry` (e.g. listing it, or counting files) may need to tolerate the new `.gitignore` [inferred]. `generate-shipped-hashes.sh` covers released tags only; make no change there [read].
 
 ## Could Not Verify
-- Whether CI's Jest config picks up the test file is assumed from its location, not checked.
-- Side effect noted by the review, accepted: the `*` ignore also hides a newly created `.ensemble/telemetry/enabled` opt-in marker from `git status`; committing one now needs `git add -f`. An already-tracked marker is unaffected.
+
+Updated by /audit-build, 2026-12-04.
+
+- **Checked against no product requirements.** This fix has no PRD; its source is the workplan brief. So the audit checked only that the delivered code matches this TRD's objectives and task. Whether the TRD asks for the right thing, or leaves out something the brief wanted, was not checked.
+- **A side effect the review accepted, recorded here and not a defect:** the `*` ignore also hides a newly created `.ensemble/telemetry/enabled` opt-in marker from `git status`, so committing one now needs `git add -f`. An already-tracked marker is unaffected.
