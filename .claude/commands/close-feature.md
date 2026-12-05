@@ -119,7 +119,12 @@ and the audit fields differ.
    `node .claude/lib/record-ref.js write --state-dir .trd-state/<feature> --command /close-feature --step "closed by owner"`.
    Its outcome is one line in STATE; a failed write is one line in ISSUES, never STUCK, and never
    a gate on the PR.
-5. **Open the pull request** when the close record parsed and you are on a feature branch. Write a
+5. **Commit the verification notes** when the close record parsed and you are on a feature branch,
+   before opening the pull request: run
+   `node .claude/lib/record-files.js commit-notes --branch "<branch from .trd-state/<feature>/implement.json>"`.
+   With no `branch` in `implement.json`, do not call it and say so in one STATE line. It prints
+   `{ ok, outcome, reason, commit }`; `refused` is one ISSUES line; `skipped` and `unchanged` are silent; never STUCK, never a gate on the push or the PR.
+6. **Open the pull request** when the close record parsed and you are on a feature branch. Write a
    short PR body (the feature, closed by you, the note) to a temp file, then run
    `node .claude/lib/pull-request.js ensure --title "<feature>: <one line>" --body-file <tmp> --expect-branch "<branch from .trd-state/<feature>/implement.json>"`.
    The flag makes it skip, with a reason, when the checked-out branch is not the one the feature
@@ -138,7 +143,8 @@ The four-section readout from `.claude/rules/command-status.md`, one screen:
 - **STATE** — the record's path and what it says (closed by you, the note), the records
   write's outcome and the branch, and whether `current.json` was cleared.
 - **DECISIONS** — none.
-- **ISSUES** — a record that would not parse, or a records write that failed. Otherwise none.
+- **ISSUES** — a record that would not parse, a records write that failed, or a verification-notes
+  commit that was `refused`. Otherwise none.
 - **NEXT** — on a feature branch with a PR open: a line saying to merge the PR once you
   have reviewed it, naming it by number and URL, in words, no command. On a feature branch with no PR: a line saying to open
   a PR for the branch.

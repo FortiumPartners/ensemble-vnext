@@ -17,6 +17,7 @@
  *
  * CLI (run from the project root; prints ONE JSON line and exits 0, even on refusal):
  *   node record-files.js merge-base-in --base <ref> --branch <name> --pr-head <sha>
+ *   node record-files.js commit-notes --branch <work branch> [--message <text>]
  *
  * Every process call goes through `run`: `spawnSync` with an argument array (no shell).
  */
@@ -177,12 +178,69 @@ function mergeBase({ base, branch, prHead }, dir = process.cwd()) {
   }
 }
 
+/** Branch names that count as "the default branch": origin/HEAD, else main / master / init.defaultBranch.
+ * Same rule as record-ref.js defaultBranches, copied here because this file must not require other libs. */
+function defaultBranches(top) {
+  const prefix = 'refs/remotes/origin/';
+  const head = git(['symbolic-ref', '--quiet', 'refs/remotes/origin/HEAD'], top);
+  if (head.ok && head.out.startsWith(prefix) && head.out.length > prefix.length) return [head.out.slice(prefix.length)];
+  const names = ['main', 'master'];
+  const cfg = git(['config', '--get', 'init.defaultBranch'], top);
+  if (cfg.ok && cfg.out) names.push(cfg.out);
+  return names;
+}
+
+/**
+ * Commits the verification-notes file, and only that path, on the work branch so a later push carries it.
+ * Other staged or unstaged changes are left exactly as they were (`git commit -- <path>` is "only" mode).
+ * @example commitNotes({ branch: 'feature/x' }, process.cwd()) // => { ok: true, outcome: 'committed', commit: '<sha>' }
+ * @returns {{ok: boolean, outcome: 'committed'|'unchanged'|'skipped'|'refused', reason?: string, commit?: string}}
+ *   `skipped`: on the default branch (nothing staged or committed). `refused`: wrong or no branch, or git failed.
+ */
+function commitNotes({ branch, message } = {}, dir = process.cwd()) {
+  if (!branch) return refuse('commit-notes needs --branch');
+  const top = git(['rev-parse', '--show-toplevel'], dir);
+  if (!top.ok) return refuse(`not a git work tree: ${top.err}`);
+  const cwd = top.out;
+  const cur = git(['symbolic-ref', '--quiet', '--short', 'HEAD'], cwd);
+  if (!cur.ok || !cur.out) return refuse('HEAD is detached');
+  if (defaultBranches(cwd).includes(cur.out)) return { ok: true, outcome: 'skipped', reason: `on the default branch ${cur.out}` };
+  if (cur.out !== branch) return refuse(`current branch is ${cur.out}, not ${branch}`);
+  const st = git(['status', '--porcelain', '--', NOTES_FILE], cwd);
+  if (!st.ok) return refuse(`git status failed: ${st.err}`);
+  if (!st.out) return { ok: true, outcome: 'unchanged' };
+  // `git add` would mark a conflicted notes file resolved, and a merge in progress refuses a
+  // partial commit anyway: refuse both before touching the index.
+  if (/^(DD|AU|UD|UA|DU|AA|UU)/.test(st.out)) return refuse(`${NOTES_FILE} has an unresolved merge conflict`);
+  if (git(['rev-parse', '-q', '--verify', 'MERGE_HEAD'], cwd).ok) return refuse('a merge is in progress');
+  // The index entry before `git add`, so a failed commit can put it back exactly ("" = not in the index).
+  const before = git(['ls-files', '-s', '--', NOTES_FILE], cwd);
+  if (!before.ok) return refuse(`git ls-files failed: ${before.err}`);
+  const restore = () =>
+    before.out
+      ? git(['update-index', '--index-info'], cwd, `${before.out}\n`)
+      : git(['rm', '--cached', '-q', '--', NOTES_FILE], cwd);
+  // `git commit -- <path>` fails on an untracked path, so add it first.
+  const a = git(['add', '--', NOTES_FILE], cwd);
+  if (!a.ok) {
+    restore();
+    return refuse(`git add failed: ${a.err}`);
+  }
+  const msg = message || `docs(${branch}): verification notes from the run`;
+  const c = git(['commit', '-m', msg, '--', NOTES_FILE], cwd);
+  if (!c.ok) {
+    restore(); // a failed commit (a hook, no identity) leaves the index as it was
+    return refuse(`git commit failed: ${c.err}`);
+  }
+  return { ok: true, outcome: 'committed', commit: git(['rev-parse', 'HEAD'], cwd).out };
+}
+
 function flag(argv, name) {
   const i = argv.indexOf(name);
   return i >= 0 ? argv[i + 1] : undefined;
 }
 
-const USAGE = 'usage: record-files.js merge-base-in --base REF --branch NAME --pr-head SHA';
+const USAGE = 'usage: record-files.js merge-base-in --base REF --branch NAME --pr-head SHA | commit-notes --branch NAME [--message TEXT]';
 
 function main(argv) {
   const emit = (o) => {
@@ -192,9 +250,12 @@ function main(argv) {
   if (argv[0] === 'merge-base-in') {
     return emit(mergeBase({ base: flag(argv, '--base'), branch: flag(argv, '--branch'), prHead: flag(argv, '--pr-head') }));
   }
+  if (argv[0] === 'commit-notes') {
+    return emit(commitNotes({ branch: flag(argv, '--branch'), message: flag(argv, '--message') }));
+  }
   return emit({ ok: false, outcome: 'refused', reason: USAGE });
 }
 
 if (require.main === module) process.exit(main(process.argv.slice(2)));
 
-module.exports = { isRecordFile, classifyClash, mergeBase, run, main };
+module.exports = { isRecordFile, classifyClash, mergeBase, commitNotes, run, main };

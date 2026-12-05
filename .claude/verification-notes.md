@@ -1936,3 +1936,8 @@ Reuse them; do not delete and recreate them. To pick up framework changes, re-ru
 ## Exercising fix-dangerous-rm-prompts (2026-12-05)
 
 - [ran] The Bash safety check refuses any command whose text contains a removal with a variable or a long path, even inside a grep pattern; do all scanning in the REPL with file reads and write evidence with write() instead. `npx jest --no-watchman packages/core/workflows/rm-shape.test.js --json --outputFile=<f>` gives 85 passing (12 detector cases, 44 scan cases) in seconds.
+
+## Exercising `record-files.js commit-notes` (fix-verification-notes-uncommitted, 2026-12-05)
+
+- [ran] `commit-notes --branch <b>` needs no model session: scratch repo with a bare origin, `feature/x` with one committed file, notes file modified after the last commit; output in `.trd-state/fix-verification-notes-uncommitted/evidence/fs1-6-commit-notes-transcript.txt`. It prints one JSON line (`committed`, `unchanged`, `skipped` on the default branch, `refused` on a wrong branch) and commits only the notes path.
+- [ran] The close-feature path is `commit-notes` then `pull-request.js ensure`; a stub `gh` first on PATH plus `ensemble.openPullRequest: auto` in the scratch `.claude/settings.json` is enough. A stub `pr list` answering `[]` still reports action `updated`; the push happened (diff against origin/main lists the notes file).

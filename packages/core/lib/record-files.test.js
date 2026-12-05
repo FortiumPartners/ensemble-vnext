@@ -4,7 +4,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { spawnSync } = require('child_process');
-const { isRecordFile, classifyClash, mergeBase } = require('./record-files');
+const { isRecordFile, classifyClash, mergeBase, commitNotes } = require('./record-files');
 const { classifyPath } = require('./custody');
 
 const tmpDirs = [];
@@ -221,6 +221,147 @@ describe('mergeBase', () => {
     );
     expect(r.status).toBe(0);
     expect(JSON.parse(r.stdout)).toMatchObject({ ok: true });
+  });
+});
+
+describe('commitNotes', () => {
+  // Scratch repo on main with a bare origin, feature/x pushed-less, a checkpoint commit on it.
+  function repoWithRemote() {
+    const s = setup({ [NOTES]: 'one\n' });
+    const bare = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'recbare-')));
+    tmpDirs.push(bare);
+    git(bare, 'init', '--bare', '-b', 'main');
+    git(s.repo, 'remote', 'add', 'origin', bare);
+    git(s.repo, 'push', 'origin', 'main');
+    s.commit('checkpoint', { 'src/b.js': 'b\n' });
+    return s;
+  }
+  const status = (s) => git(s.repo, 'status', '--porcelain');
+  const head = (s) => git(s.repo, 'rev-parse', 'HEAD');
+  const cli = (s, ...args) =>
+    spawnSync('node', [path.join(__dirname, 'record-files.js'), ...args], { cwd: s.repo, encoding: 'utf8', env: cleanEnv() });
+
+  test('committed notes reach origin and leave a clean tree', () => {
+    const s = repoWithRemote();
+    s.write(NOTES, 'one\ntwo\n');
+    expect(commitNotes({ branch: 'feature/x' }, s.repo)).toMatchObject({ ok: true, outcome: 'committed' });
+    git(s.repo, 'push', '-u', 'origin', 'feature/x');
+    expect(status(s)).toBe('');
+    expect(git(s.repo, 'diff', '--name-only', 'origin/main...origin/feature/x').split('\n')).toContain(NOTES);
+    expect(git(s.repo, 'log', '-1', '--format=%s')).toBe('docs(feature/x): verification notes from the run');
+  });
+
+  test('commits only the notes path; other dirty paths stay as they were', () => {
+    const s = repoWithRemote();
+    s.write('.trd-state/x.json', '{}\n');
+    s.write('src/app.js', 'staged\n');
+    git(s.repo, 'add', 'src/app.js');
+    s.write('src/b.js', 'unstaged\n');
+    s.write(NOTES, 'one\ntwo\n');
+    const before = status(s);
+    const r = commitNotes({ branch: 'feature/x', message: 'custom' }, s.repo);
+    expect(r.outcome).toBe('committed');
+    expect(git(s.repo, 'show', '--name-only', '--format=', 'HEAD')).toBe(NOTES);
+    expect(git(s.repo, 'log', '-1', '--format=%s')).toBe('custom');
+    expect(status(s).split('\n').sort()).toEqual(before.split('\n').filter((l) => !l.includes('verification-notes')).sort());
+    expect(git(s.repo, 'diff', '--cached', '--name-only')).toBe('src/app.js');
+  });
+
+  test('unchanged notes: no commit', () => {
+    const s = repoWithRemote();
+    const h = head(s);
+    expect(commitNotes({ branch: 'feature/x' }, s.repo)).toMatchObject({ ok: true, outcome: 'unchanged' });
+    expect(head(s)).toBe(h);
+  });
+
+  test('a new untracked notes file is committed', () => {
+    const s = setup();
+    s.write(NOTES, 'new\n');
+    expect(commitNotes({ branch: 'feature/x' }, s.repo).outcome).toBe('committed');
+    expect(git(s.repo, 'ls-files', NOTES)).toBe(NOTES);
+    expect(status(s)).toBe('');
+  });
+
+  test.each([
+    ['on main', (s) => git(s.repo, 'checkout', 'main'), 'feature/x', 'skipped'],
+    ['wrong branch', (s) => git(s.repo, 'checkout', '-b', 'other'), 'feature/x', 'refused'],
+    ['detached HEAD', (s) => git(s.repo, 'checkout', '--detach'), 'feature/x', 'refused'],
+    ['missing --branch', () => {}, undefined, 'refused'],
+  ])('%s: nothing staged or committed', (_n, prep, branch, outcome) => {
+    const s = repoWithRemote();
+    prep(s);
+    s.write(NOTES, 'dirty\n');
+    const h = head(s);
+    const before = status(s);
+    const r = commitNotes({ branch }, s.repo);
+    expect(r.outcome).toBe(outcome);
+    expect(r.ok).toBe(outcome === 'skipped');
+    expect(head(s)).toBe(h);
+    expect(status(s)).toBe(before);
+  });
+
+  test('a failed commit (a rejecting pre-commit hook) leaves the index exactly as it was', () => {
+    const s = repoWithRemote();
+    const hooks = fs.mkdtempSync(path.join(os.tmpdir(), 'rechooks-'));
+    tmpDirs.push(hooks);
+    fs.writeFileSync(path.join(hooks, 'pre-commit'), '#!/bin/sh\nexit 1\n', { mode: 0o755 });
+    git(s.repo, 'config', 'core.hooksPath', hooks);
+    s.write(NOTES, 'one\nstaged\n');
+    git(s.repo, 'add', NOTES);
+    s.write(NOTES, 'one\nstaged\nmore\n');
+    s.write('.claude/new-untracked.md', 'x\n');
+    const h = head(s);
+    const before = status(s);
+    const staged = git(s.repo, 'ls-files', '-s', NOTES);
+    const r = commitNotes({ branch: 'feature/x' }, s.repo);
+    expect(r).toMatchObject({ ok: false, outcome: 'refused' });
+    expect(head(s)).toBe(h);
+    expect(status(s)).toBe(before);
+    expect(git(s.repo, 'ls-files', '-s', NOTES)).toBe(staged);
+  });
+
+  test('a failed commit of a new untracked notes file leaves it untracked', () => {
+    const s = setup();
+    const hooks = fs.mkdtempSync(path.join(os.tmpdir(), 'rechooks-'));
+    tmpDirs.push(hooks);
+    fs.writeFileSync(path.join(hooks, 'pre-commit'), '#!/bin/sh\nexit 1\n', { mode: 0o755 });
+    git(s.repo, 'config', 'core.hooksPath', hooks);
+    s.write(NOTES, 'new\n');
+    expect(commitNotes({ branch: 'feature/x' }, s.repo).outcome).toBe('refused');
+    expect(status(s)).toBe('?? .claude/');
+  });
+
+  test('a conflicted notes file is refused and left unresolved', () => {
+    const s = repoWithRemote();
+    s.commit('feature notes', { [NOTES]: 'one\nfeature\n' });
+    s.onMain('main notes', { [NOTES]: 'one\nmain\n' });
+    spawnSync('git', ['merge', 'main'], { cwd: s.repo, encoding: 'utf8', env: cleanEnv() });
+    const before = status(s);
+    expect(before).toMatch(/^UU /m);
+    const r = commitNotes({ branch: 'feature/x' }, s.repo);
+    expect(r).toMatchObject({ ok: false, outcome: 'refused' });
+    expect(status(s)).toBe(before);
+  });
+
+  test('close-feature path: helper then pull-request.js style push gives the same result', () => {
+    const s = repoWithRemote();
+    s.write(NOTES, 'one\nlate\n');
+    commitNotes({ branch: 'feature/x' }, s.repo);
+    git(s.repo, 'push', '-u', 'origin', 'feature/x');
+    expect(status(s)).toBe('');
+    expect(git(s.repo, 'rev-parse', 'origin/feature/x')).toBe(head(s));
+  });
+
+  test('CLI prints one JSON line with ok and exits 0 on every outcome', () => {
+    const s = repoWithRemote();
+    s.write(NOTES, 'one\ncli\n');
+    for (const args of [['commit-notes', '--branch', 'feature/x'], ['commit-notes', '--branch', 'feature/x'], ['commit-notes'], ['bogus']]) {
+      const r = cli(s, ...args);
+      expect(r.status).toBe(0);
+      expect(r.stdout.trim().split('\n')).toHaveLength(1);
+      expect(JSON.parse(r.stdout)).toHaveProperty('ok');
+    }
+    expect(JSON.parse(cli(s, 'bogus').stdout).outcome).toBe('refused');
   });
 });
 
