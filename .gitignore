@@ -119,3 +119,4 @@ test/.env
 
 # /audit-docs run working files (per-run assembly and batch results; never committed)
 .trd-state/_docs-audit/work/
+.ensemble/telemetry/
