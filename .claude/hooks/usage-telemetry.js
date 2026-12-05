@@ -87,8 +87,9 @@ function main(raw) {
   // The combined decision is made above; appendLine's default would read only the setting.
   appendLine(root, path.join('.ensemble', 'telemetry', 'usage.jsonl'), line, { allow: true });
   // After the append, so the line is recorded even if this fails (the caller's catch absorbs it).
-  // Create-only: an existing ignore file is never touched.
-  writeOnce(root, path.join('.ensemble', 'telemetry', '.gitignore'), '*\n', { allow: true });
+  // Create-only: an existing ignore file is never touched. 0644, not writeOnce's 0600 default, so
+  // another OS user working in the same checkout can still read it.
+  writeOnce(root, path.join('.ensemble', 'telemetry', '.gitignore'), '*\n', { allow: true, mode: 0o644 });
 }
 
 if (require.main === module) {

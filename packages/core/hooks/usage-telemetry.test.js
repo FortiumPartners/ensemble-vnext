@@ -175,6 +175,16 @@ describe('usage-telemetry.js', () => {
       expect(r.stdout).toBe('');
       expect(fs.readdirSync(target)).toEqual([]);
     });
+    test('guard: a symlinked .ensemble writes nothing in the target, silent, exit 0', () => {
+      const dir = tmpProject();
+      const target = tmpProject();
+      const before = fs.readdirSync(target);
+      fs.symlinkSync(target, path.join(dir, '.ensemble'));
+      const r = go(dir);
+      expect(r.status).toBe(0);
+      expect(r.stdout).toBe('');
+      expect(fs.readdirSync(target)).toEqual(before);
+    });
   });
 
   describe('switches', () => {

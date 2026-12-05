@@ -55,7 +55,7 @@ survives. What it does is in §6.4.
 |---|---|---|---|---|---|---|---|
 | `router.py` | UserPromptSubmit (1) | command | 60 s | only when a lifecycle start handler blocks (§10c) | the prompt, `cwd`, `session_id`; `.trd-state/_command-runs/<session>.json`; `current.json`; `<feature>/closed.json` and `implement.json`; on a stale `active` record for a framework-owned command, a tail of `dispatch.jsonl`/`_dispatch.jsonl` | `_command-runs/<session>.json` = `active`, only on a slash-command prompt; on a framework-owned one, a `start` line in `.trd-state/_command-log.jsonl` (through `command-log.js start`, §10a); passes the start reply on (a `systemMessage`, or a block's `decision` and `reason`) and, on a block, writes the run state back to `none` | the `ENSEMBLE_COMMAND` marker line (the run-state signal the Stop judge reads) on every qualifying prompt; on non-slash prompts only, the orientation hint, plus the in-flight addendum when a feature is unfinished. All three are described in §5 |
 | `formatter.sh` | PostToolUse on `Edit\|Write\|MultiEdit` (1) | command | 30 s | no | the hook payload | the edited file, reformatted in place | nothing |
-| `usage-telemetry.js` | PostToolUse on `Skill\|Task\|Agent` (2) | command | 5 s | no | the hook payload, `ensemble.sunstoneMetrics` in `.claude/settings.json`, `ENSEMBLE_TELEMETRY`, `.ensemble/telemetry/enabled` | one line in `.ensemble/telemetry/usage.jsonl`, only when a switch is on (§10b) | nothing |
+| `usage-telemetry.js` | PostToolUse on `Skill\|Task\|Agent` (2) | command | 5 s | no | the hook payload, `ensemble.sunstoneMetrics` in `.claude/settings.json`, `ENSEMBLE_TELEMETRY`, `.ensemble/telemetry/enabled` | one line in `.ensemble/telemetry/usage.jsonl`, and that folder's `.gitignore` when absent, only when a switch is on (§10b) | nothing |
 | `dispatch-ledger.js` | SubagentStart (1) | command | 5 s | no | `current.json` | a `start` row in `.trd-state/<feature>/dispatch.jsonl` | nothing |
 | `status.js` | SubagentStop (1) | command | 5 s | no | every `.trd-state/*/implement.json` | those files: `session_id` cleared, `cycle_position` advanced one step | nothing |
 | `dispatch-ledger.js` | SubagentStop (3) | command | 5 s | no | `current.json` | a `stop` row in `dispatch.jsonl` | nothing |
@@ -597,7 +597,10 @@ always exits 0) appends one line per skill or agent use to
 call, from `tool_input.skill`, else `tool_input.name`), `agent` (an `Agent` or `Task` call, from
 `tool_input.subagent_type`) or `command`. `router.py` passes it the first word of a typed
 framework slash command rather than writing JSON itself, so one writer makes every line. A name
-that does not match `^[A-Za-z0-9][A-Za-z0-9_.:-]{0,99}$` writes no line.
+that does not match `^[A-Za-z0-9][A-Za-z0-9_.:-]{0,99}$` writes no line. After each recorded line it
+also creates `.ensemble/telemetry/.gitignore` = `*` when absent (never overwriting one), so the log
+is never offered to git; a new `.ensemble/telemetry/enabled` marker is then ignored too, and
+committing one needs `git add -f`.
 
 **Three switches; any one turns it on.** `ensemble.sunstoneMetrics` is `true` in
 `.claude/settings.json`, or the environment has `ENSEMBLE_TELEMETRY=1` (exactly `1`), or the file
