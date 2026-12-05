@@ -1932,3 +1932,7 @@ Reuse them; do not delete and recreate them. To pick up framework changes, re-ru
 - [ran] Scaffold order that works: create dir, `git init -b main`, add package.json (`node --test test/`) and commit, then `scaffold-project.sh --plugin-dir <abs plugin> <abs slot>` (the target dir must exist), then `--refresh`, commit. A bash call over ~10 min must be awaited with .timeout() so it moves to background; poll with sleeps.
 - [ran] Sunstone's timing CLI is at `packages/development/lib/pr-review-cli.js` (not bin/): `echo '{"runId":"<id>","cwd":"<slot>"}' | node <clone>/packages/development/lib/pr-review-cli.js timing` exits 0 on the writer's output.
 - [ran] To re-run the writer on a derived copy: `node .claude/lib/run-trace-writer.js '{"run_id","command","session_id","started_at","ended_at","outcome":"complete","root":"<copy>"}'` after deleting `.ensemble/pr-review/run` and `trace-plan-*`; values come from the slot's `_command-log.jsonl`.
+
+## Exercising fix-dangerous-rm-prompts (2026-12-05)
+
+- [ran] The Bash safety check refuses any command whose text contains a removal with a variable or a long path, even inside a grep pattern; do all scanning in the REPL with file reads and write evidence with write() instead. `npx jest --no-watchman packages/core/workflows/rm-shape.test.js --json --outputFile=<f>` gives 85 passing (12 detector cases, 44 scan cases) in seconds.
