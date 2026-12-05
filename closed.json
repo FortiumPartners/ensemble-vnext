@@ -1,0 +1,13 @@
+{
+  "feature": "fix-verification-notes-uncommitted",
+  "trd": "docs/TRD/fix-verification-notes-uncommitted.md",
+  "closedAt": "2026-12-05T15:08:15Z",
+  "closedBy": "audit",
+  "note": null,
+  "audit": {
+    "verdict": "VERDICT: proceed with these caveats: no source supplied — fidelity and omission unchecked; a real /ship-build or /close-feature run against GitHub was not exercised (a scratch repo with a bare remote stood in for origin)",
+    "report": ".trd-state/fix-verification-notes-uncommitted/audit-build-report.md",
+    "auditedCommit": "204a9e391dc50ad8f48a3c2ee29851e9dbafa453",
+    "anchorCommit": "91da2992a20b87a61a12c14ca8ad9a35cb5065c9"
+  }
+}

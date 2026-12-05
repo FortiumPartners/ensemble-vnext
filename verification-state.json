@@ -1,0 +1,125 @@
+{
+  "iteration": 1,
+  "criteria": [
+    {
+      "id": "FS-1",
+      "status": "met",
+      "tier1": "pass",
+      "artifact": ".trd-state/fix-verification-notes-uncommitted/evidence/fs1-6-commit-notes-transcript.txt",
+      "reason": "Transcript: before the push step status lists the modified notes file; commit-notes committed it (eb44a38), and after the push `git status --porcelain` is empty (FS1 notes-lines-in-status: 0).",
+      "cause": null,
+      "provenAt": 1,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null,
+      "kind": null,
+      "settled": null,
+      "verificationDigest": null,
+      "causeKey": null,
+      "awaiting": null
+    },
+    {
+      "id": "FS-2",
+      "status": "met",
+      "tier1": "pass",
+      "artifact": ".trd-state/fix-verification-notes-uncommitted/evidence/fs1-6-commit-notes-transcript.txt",
+      "reason": "Transcript: `git diff --name-only origin/main...origin/feature/x` after the push lists both .claude/verification-notes.md and a.js.",
+      "cause": null,
+      "provenAt": 1,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null,
+      "kind": null,
+      "settled": null,
+      "verificationDigest": null,
+      "causeKey": null,
+      "awaiting": null
+    },
+    {
+      "id": "FS-3",
+      "status": "met",
+      "tier1": "pass",
+      "artifact": ".trd-state/fix-verification-notes-uncommitted/evidence/fs1-6-commit-notes-transcript.txt",
+      "reason": "Transcript: close-feature path ran commit-notes (8c71fbd) then pull-request.js ensure (stub gh, existing PR, action 'updated'); status afterwards is clean of the notes file and the diff against origin/main lists .claude/verification-notes.md.",
+      "cause": null,
+      "provenAt": 1,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null,
+      "kind": null,
+      "settled": null,
+      "verificationDigest": null,
+      "causeKey": null,
+      "awaiting": null
+    },
+    {
+      "id": "FS-4",
+      "status": "met",
+      "tier1": "pass",
+      "artifact": ".trd-state/fix-verification-notes-uncommitted/evidence/fs1-6-commit-notes-transcript.txt",
+      "reason": "Transcript: with README modified and another file staged, the notes commit (dc91f8d) contains only .claude/verification-notes.md, 0 .trd-state paths, and README plus the staged file remain dirty afterwards.",
+      "cause": null,
+      "provenAt": 1,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null,
+      "kind": null,
+      "settled": null,
+      "verificationDigest": null,
+      "causeKey": null,
+      "awaiting": null
+    },
+    {
+      "id": "FS-5",
+      "status": "met",
+      "tier1": "pass",
+      "artifact": ".trd-state/fix-verification-notes-uncommitted/evidence/fs1-6-commit-notes-transcript.txt",
+      "reason": "Transcript: with a clean notes file commit-notes reports 'unchanged', push exit 0, commit count 2 before and 2 after.",
+      "cause": null,
+      "provenAt": 1,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null,
+      "kind": null,
+      "settled": null,
+      "verificationDigest": null,
+      "causeKey": null,
+      "awaiting": null
+    },
+    {
+      "id": "FS-6",
+      "status": "met",
+      "tier1": "pass",
+      "artifact": ".trd-state/fix-verification-notes-uncommitted/evidence/fs1-6-commit-notes-transcript.txt",
+      "reason": "Transcript: main and origin/main unchanged, notes commit contained only in feature/x; on the default branch commit-notes skips, on a different branch it refuses.",
+      "cause": null,
+      "provenAt": 1,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null,
+      "kind": null,
+      "settled": null,
+      "verificationDigest": null,
+      "causeKey": null,
+      "awaiting": null
+    }
+  ],
+  "gapsClosed": [
+    0
+  ],
+  "outcome": "satisfied",
+  "causes": [],
+  "exercised": [
+    {
+      "iteration": 1,
+      "ids": [
+        "FS-1",
+        "FS-2",
+        "FS-3",
+        "FS-4",
+        "FS-5",
+        "FS-6"
+      ]
+    }
+  ]
+}
