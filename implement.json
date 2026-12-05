@@ -1,0 +1,83 @@
+{
+  "version": "4.0.0",
+  "trd_file": "docs/TRD/fix-telemetry-gitignore.md",
+  "trd_hash": "cee738a6509b9fef929b59bb002682481a140556b2046edfd948afae148616a8",
+  "branch": "feature/19-fix-telemetry-gitignore",
+  "strategy": "bug-fix",
+  "phase_cursor": 2,
+  "tasks": {
+    "FIX-001": {
+      "status": "success",
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [
+        "packages/core/hooks/usage-telemetry.js",
+        "packages/core/hooks/usage-telemetry.test.js",
+        ".claude/hooks/usage-telemetry.js"
+      ],
+      "commit": null,
+      "started_at": "2026-12-05T05:41:08.062Z",
+      "completed_at": "2026-12-05T05:41:40.328Z",
+      "description": "In packages/core/hooks/usage-telemetry.js, add writeOnce to the require('../lib/sunstone-mode') destructure and call writeOnce(root, path.join('.ensemble','telemetry','.gitignore'), '*\\n', { allow: true }) immediately after the appendLine call; update the file's header comment to say it also creates the folder's .gitignore; add Jest cases in packages/core/hooks/usage-telemetry.test.js; regenerate/copy .claude/hooks/usage-telemetry.js",
+      "phase": 1,
+      "dispatched_at": "2026-12-05T05:41:04.017Z",
+      "last_advanced": "2026-12-05T05:44:05.406Z"
+    }
+  },
+  "checkpoints": [
+    {
+      "phase": 1,
+      "commit": "0ccc3f4d590e13674dcf679c4aaf8472135fb64d",
+      "review": {
+        "findings": 0
+      },
+      "coverage": {
+        "unit": null,
+        "integration": null,
+        "reason": "The project reports no coverage figure"
+      },
+      "timestamp": "2026-12-05T05:44:51.087Z"
+    }
+  ],
+  "functional_verification": {
+    "source_kind": "reproduction",
+    "prd_resolved": true,
+    "prd_path": "docs/TRD/fix-telemetry-gitignore.md § Reproduction",
+    "derive_dispatched": true,
+    "runs": [],
+    "target": {
+      "environment": "local",
+      "source": "trd"
+    },
+    "environments": {
+      "local": {
+        "status": "usable",
+        "reason": "working tree; jest, bats, pytest installed"
+      },
+      "fixtures": {
+        "status": "usable",
+        "reason": "headless claude CLI installed; not needed for this fix"
+      },
+      "claude-artifacts": {
+        "status": "usable",
+        "reason": "always authorized"
+      },
+      "github-live-test": {
+        "status": "usable",
+        "reason": "gh logged in as islayjames with repo scope"
+      },
+      "production": {
+        "status": "unusable",
+        "reason": "must not be touched (verification.md §1)"
+      }
+    }
+  },
+  "run_started_at": "2026-12-05T05:40:26.144Z",
+  "recovery": {
+    "last_healthy_checkpoint": "0ccc3f4d590e13674dcf679c4aaf8472135fb64d",
+    "last_checkpoint_timestamp": "2026-12-05T05:44:51.087Z",
+    "interrupted": false,
+    "interrupt_reason": null
+  }
+}

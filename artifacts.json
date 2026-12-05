@@ -1,15 +1,9 @@
 {
   "version": 2,
-  "fix-brief": {
-    "path": "docs/plans/fix-telemetry-gitignore/brief.md",
+  "trd": {
+    "path": "docs/TRD/fix-telemetry-gitignore.md",
     "url": "",
-    "updated_at": "2026-12-05T05:34:36.010Z",
-    "command": "/plan-fix"
-  },
-  "workplan-input": {
-    "path": "docs/plans/fix-telemetry-gitignore/workplan-input.json",
-    "url": "",
-    "updated_at": "2026-12-05T05:35:21.447Z",
-    "command": "create-workplan"
+    "updated_at": "2026-12-05T05:39:48.854Z",
+    "command": "/plan"
   }
 }

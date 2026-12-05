@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "baseline": null,
+  "runs": {
+    "unit": {
+      "tree": "2bc5259c791e5244682bc2be41bfef69362a1f8b+e86b638012c2",
+      "status": "pass",
+      "command": "npx jest packages/core/hooks/usage-telemetry.test.js packages/core/lib/sunstone-mode.test.js",
+      "durationSeconds": 6,
+      "failures": [],
+      "at": "2026-12-05T05:43:59.189Z"
+    }
+  }
+}

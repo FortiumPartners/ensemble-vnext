@@ -1,5 +1,5 @@
 {
-  "forge_feature_id": null,
-  "branch": "main",
+  "forge_feature_id": "dca724b6-8e33-4d6a-b1b9-79f285ee1fe5",
+  "branch": "feature/19-fix-telemetry-gitignore",
   "slug": "fix-telemetry-gitignore"
 }
