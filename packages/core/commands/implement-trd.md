@@ -2683,6 +2683,15 @@ a `.trd-state/` path: `git add -- <traceability> <completion>` then
 commit is one ISSUES line and never changes the close or the banner. Reports go before the push so
 the close anchors after the report commit.
 
+**Verification notes.** Not under `--shipping`, after the Sunstone report commit and before the push,
+commit the notes file the verification run wrote, if it has uncommitted changes:
+
+```bash
+node .claude/lib/record-files.js commit-notes --branch {branch_name}
+```
+
+It prints `{ ok, outcome, reason, commit }` and commits `.claude/verification-notes.md` only. `refused` is one ISSUES line; `skipped` and `unchanged` are silent; never STUCK, never a gate on the push.
+
 ```bash
 git push -u origin {branch_name}
 ```

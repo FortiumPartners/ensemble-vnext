@@ -39,7 +39,15 @@ still to come) and `context` (every earlier result's `data`). No parameters.
    `set` or `none`: go on. `refused` (for example an audited commit that cannot be found): put
    the reason in `data.issues` and go on; the push is not gated, and the custody gate before a
    merge or release refuses on the same reason.
-3. Write the records ref first, so the push carries it to origin:
+3. **Feature and plan work only (not sweep, whose step 1 already commits every dirty path).** Commit the
+   verification notes file, if it has uncommitted changes, so the push carries it:
+   ```bash
+   node .claude/lib/record-files.js commit-notes --branch <work.branch>
+   ```
+   It prints one JSON line `{ ok, outcome, reason, commit }` and commits that one path only.
+   `refused` goes in `data.issues`; `skipped` (for example a resume on the default branch after a
+   merge) and `unchanged` are silent. Never STUCK, never a gate on the push.
+4. Write the records ref next, so the push carries it to origin:
    ```bash
    node .claude/lib/record-ref.js write --state-dir <work.stateDir> --command /ship-build \
      --step "push" --no-fallback

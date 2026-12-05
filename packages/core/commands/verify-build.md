@@ -549,6 +549,13 @@ Copy the printed `runs` into `state.functional_verification.runs`. It prints `ru
 NEXT name it (Readout, `rulingDue: true`). `finish` has already rewritten the report's `**Next**:`
 line to name it, so the published report agrees.
 
+**Commit the verification notes** on the same line and with the same exemptions (never under
+`--criteria` or `--chained`, never for a sweep file), so notes from the fix loop's later rounds are
+covered too: run `node .claude/lib/record-files.js commit-notes --branch <branch from .trd-state/<feature>/implement.json>`.
+With no recorded `branch`, do not call it and say so in one STATE line. It prints
+`{ ok, outcome, reason, commit }`; `refused` is one ISSUES line; `skipped` and `unchanged` are silent;
+never STUCK, never a gate on the push or the PR.
+
 **§8.5 applies here in full: while the loop is in flight, its gaps are not yours to fix.**
 Record them and let it finish.
 

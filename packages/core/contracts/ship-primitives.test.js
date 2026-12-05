@@ -209,6 +209,15 @@ describe('push', () => {
     const writeCmd = t.slice(iWrite, iPush);
     expect(writeCmd).toMatch(/--no-fallback/);
   });
+  test('commits the verification notes for feature and plan work before the records-ref write and the push', () => {
+    const iNotes = t.indexOf('record-files.js commit-notes --branch <work.branch>');
+    const iWrite = t.indexOf('record-ref.js write');
+    const iPush = t.indexOf('git push -u origin');
+    expect(iNotes).toBeGreaterThan(-1);
+    expect(iWrite).toBeGreaterThan(iNotes);
+    expect(iPush).toBeGreaterThan(iNotes);
+    expect(t).toMatch(/Feature and plan work only \(not sweep/);
+  });
   test('keeps every .trd-state/ path out of the first-push pathspec and out of any git add', () => {
     expect(t).toMatch(/except every `\.trd-state\/` path/);
     const gitAddLines = text('push').split('\n').filter((l) => /git add/.test(l));
