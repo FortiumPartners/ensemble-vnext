@@ -1,0 +1,9 @@
+{
+  "version": 2,
+  "audit-build": {
+    "path": ".trd-state/fix-verification-notes-uncommitted/audit-build-report.md",
+    "url": "",
+    "updated_at": "2026-12-05T15:03:17.581Z",
+    "command": "/audit-build"
+  }
+}

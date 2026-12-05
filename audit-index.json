@@ -1,0 +1,175 @@
+{
+  "requirements": [
+    {
+      "id": "O1",
+      "statement": "After a verification run followed by /ship-build's push step or /close-feature's PR step, git status --porcelain in the feature worktree no longer lists .claude/verification-notes.md, and the branch pushed to origin carries the notes change (git diff --name-only origin/main...origin/<branch> lists it) whenever the run changed the file. Must pass: yes.",
+      "source": "TRD Objectives O1 (source: the reproduction below, 2026-12-05)",
+      "served_by": [
+        "FIX-001",
+        "FIX-002"
+      ]
+    },
+    {
+      "id": "O2",
+      "statement": "The notes file is committed alone, by pathspec: no .trd-state/ path and no other dirty file enters that commit, an unchanged notes file produces no commit, and nothing is ever committed on the default branch or on a branch other than the work's own. Must pass: yes.",
+      "source": "TRD Objectives O2 (source: the brief's helper rule and the run-records rule, 2026-12-05)",
+      "served_by": [
+        "FIX-001"
+      ]
+    },
+    {
+      "id": "O3",
+      "statement": "All four places that end a run after the notes may have changed (/ship-build's push primitive, /close-feature's PR step, /implement-trd section 9.0's final push, /verify-build's section 5 report) call the same helper before they push or finish. Must pass: not marked.",
+      "source": "TRD Objectives O3 (source: the brief's Where list, 2026-12-05)",
+      "served_by": [
+        "FIX-002"
+      ]
+    },
+    {
+      "id": "FIX-001-AC1",
+      "statement": "Scratch repo, feature branch, checkpoint commit, one line appended to the notes: commitNotes then git push -u origin feature/x leaves git status --porcelain empty and git diff --name-only origin/main...origin/feature/x lists .claude/verification-notes.md (fails on today's code: no helper, and the bare push leaves the file dirty).",
+      "source": "TRD Master Task List, FIX-001 Acceptance Criteria (1)",
+      "served_by": [
+        "FIX-001"
+      ]
+    },
+    {
+      "id": "FIX-001-AC2",
+      "statement": "The new commit's file list is exactly .claude/verification-notes.md even when a dirty .trd-state/x.json and a dirty src/app.js (one staged, one not) exist; both stay dirty, the staged one still staged.",
+      "source": "TRD Master Task List, FIX-001 Acceptance Criteria (2)",
+      "served_by": [
+        "FIX-001"
+      ]
+    },
+    {
+      "id": "FIX-001-AC3",
+      "statement": "Unchanged notes produce outcome unchanged and HEAD does not move.",
+      "source": "TRD Master Task List, FIX-001 Acceptance Criteria (3)",
+      "served_by": [
+        "FIX-001"
+      ]
+    },
+    {
+      "id": "FIX-001-AC4",
+      "statement": "On main the outcome is skipped; with --branch naming a different branch, or on a detached HEAD, the outcome is refused; HEAD unmoved and status unchanged in all three.",
+      "source": "TRD Master Task List, FIX-001 Acceptance Criteria (4)",
+      "served_by": [
+        "FIX-001"
+      ]
+    },
+    {
+      "id": "FIX-001-AC5",
+      "statement": "A new untracked notes file is committed.",
+      "source": "TRD Master Task List, FIX-001 Acceptance Criteria (5)",
+      "served_by": [
+        "FIX-001"
+      ]
+    },
+    {
+      "id": "FIX-001-AC6",
+      "statement": "The same scratch flow with the helper followed by pull-request.js's push (git push -u origin <branch>), the close-feature path, gives the same result.",
+      "source": "TRD Master Task List, FIX-001 Acceptance Criteria (6)",
+      "served_by": [
+        "FIX-001"
+      ]
+    },
+    {
+      "id": "FIX-001-AC7",
+      "statement": "The CLI prints one JSON line carrying ok and exits 0 on every outcome, including a usage refusal.",
+      "source": "TRD Master Task List, FIX-001 Acceptance Criteria (7)",
+      "served_by": [
+        "FIX-001"
+      ]
+    },
+    {
+      "id": "FIX-002-AC1",
+      "statement": "ship-primitive-push.md step 3 (core and .claude/contracts/) runs node .claude/lib/record-files.js commit-notes --branch <work.branch> for feature and plan work (not sweep) before the records-ref write and git push -u origin; ship-primitives.test.js asserts the call and that it comes before both.",
+      "source": "TRD Master Task List, FIX-002 Acceptance Criteria (1)",
+      "served_by": [
+        "FIX-002"
+      ]
+    },
+    {
+      "id": "FIX-002-AC2",
+      "statement": "close-feature.md step 5 (core and .claude/commands/) runs the helper before pull-request.js ensure, with --branch = the implement.json branch (skip with a STATE line when there is none).",
+      "source": "TRD Master Task List, FIX-002 Acceptance Criteria (2)",
+      "served_by": [
+        "FIX-002"
+      ]
+    },
+    {
+      "id": "FIX-002-AC3",
+      "statement": "implement-trd.md section 9.0 runs the helper before git push -u origin {branch_name}, after the Sunstone report commit, and not under --shipping.",
+      "source": "TRD Master Task List, FIX-002 Acceptance Criteria (3)",
+      "served_by": [
+        "FIX-002"
+      ]
+    },
+    {
+      "id": "FIX-002-AC4",
+      "statement": "verify-build.md runs the helper beside the finish-the-counted-run call, with the same exemptions (never under --criteria, --chained or for a sweep file), --branch = implement.json's branch; with no recorded branch it is not called and STATE says so.",
+      "source": "TRD Master Task List, FIX-002 Acceptance Criteria (4)",
+      "served_by": [
+        "FIX-002"
+      ]
+    },
+    {
+      "id": "FIX-002-AC5",
+      "statement": "Each site states that refused is one ISSUES line, skipped and unchanged are silent, and none is STUCK.",
+      "source": "TRD Master Task List, FIX-002 Acceptance Criteria (5)",
+      "served_by": [
+        "FIX-002"
+      ]
+    },
+    {
+      "id": "FIX-002-AC6",
+      "statement": "A prose test per command file asserts the call is present and ordered before the push or ensure; cmp of each core file against its .claude/ copy passes.",
+      "source": "TRD Master Task List, FIX-002 Acceptance Criteria (6)",
+      "served_by": [
+        "FIX-002"
+      ]
+    },
+    {
+      "id": "FIX-002-AC7",
+      "statement": "Full Jest battery green, or failing only on tests already failing on the base branch.",
+      "source": "TRD Master Task List, FIX-002 Acceptance Criteria (7)",
+      "served_by": [
+        "FIX-002"
+      ]
+    }
+  ],
+  "tasks": [
+    {
+      "id": "FIX-001",
+      "description": "Add the commit-notes subcommand and an exported commitNotes({ branch, message }, cwd) to record-files.js, copied byte-for-byte to .claude/lib/ (packages/full/lib/record-files.js is a symlink to core), with Jest tests in a scratch repo with a bare remote. Serves O1, O2. Dependencies: none.",
+      "touches": [
+        "packages/core/lib/record-files.js",
+        ".claude/lib/record-files.js",
+        "packages/core/lib/record-files.test.js"
+      ]
+    },
+    {
+      "id": "FIX-002",
+      "description": "Call the helper at the four sites (push primitive step 3, close-feature step 5, implement-trd section 9.0, verify-build section 5 beside the finish-counted-run call), with prose tests pinning each call; update every mirror. Serves O3, O1. Dependencies: FIX-001.",
+      "touches": [
+        "packages/core/contracts/ship-primitive-push.md",
+        ".claude/contracts/ship-primitive-push.md",
+        "packages/core/commands/close-feature.md",
+        ".claude/commands/close-feature.md",
+        "packages/core/commands/implement-trd.md",
+        ".claude/commands/implement-trd.md",
+        "packages/core/commands/verify-build.md",
+        ".claude/commands/verify-build.md",
+        "packages/core/contracts/ship-primitives.test.js",
+        "packages/core/commands/notes-commit-prose.test.js"
+      ]
+    }
+  ],
+  "could_not_verify": [
+    "Notes written by the merge-time custody re-check stay uncommitted (Non-Goals); not exercised.",
+    "The Forge-side effect (finished-session cleanup no longer refusing these worktrees) is not exercised here; it follows from git status --porcelain being empty, which the tests prove."
+  ],
+  "open_questions": [
+    "OQ-1: Commit other uncommitted edits or OWNER-CALLS.md too? | Assumed: Notes file only, per the brief's recorded owner's-call default | owner-only"
+  ]
+}
