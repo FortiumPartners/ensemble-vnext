@@ -19,7 +19,8 @@
 
 /**
  * usage-telemetry.js - appends ONE line {ts, session_id, kind, name} to
- * <root>/.ensemble/telemetry/usage.jsonl, in Sunstone's form.
+ * <root>/.ensemble/telemetry/usage.jsonl, in Sunstone's form. It also creates the folder's
+ * .gitignore ("*") when absent, so the log is never offered to git.
  *
  * Registered on PostToolUse (Skill|Task|Agent). It also accepts a UserPromptSubmit payload
  * ({hook_event_name, session_id, cwd, prompt}) that router.py pipes in for framework commands.
@@ -70,7 +71,7 @@ function main(raw) {
   if (!payload || typeof payload !== 'object') return;
 
   // Required inside the try so a missing lib in a vendored project still exits 0.
-  const { sunstoneEnabled, resolveHookProjectRoot, appendLine } = require('../lib/sunstone-mode');
+  const { sunstoneEnabled, resolveHookProjectRoot, appendLine, writeOnce } = require('../lib/sunstone-mode');
   const root = resolveHookProjectRoot({ env: process.env, payload, cwd: process.cwd() });
   const enabled =
     sunstoneEnabled(root) ||
@@ -85,6 +86,9 @@ function main(raw) {
   const line = JSON.stringify({ ts: new Date().toISOString(), session_id: sid, kind: rec.kind, name: rec.name });
   // The combined decision is made above; appendLine's default would read only the setting.
   appendLine(root, path.join('.ensemble', 'telemetry', 'usage.jsonl'), line, { allow: true });
+  // After the append, so the line is recorded even if this fails (the caller's catch absorbs it).
+  // Create-only: an existing ignore file is never touched.
+  writeOnce(root, path.join('.ensemble', 'telemetry', '.gitignore'), '*\n', { allow: true });
 }
 
 if (require.main === module) {
