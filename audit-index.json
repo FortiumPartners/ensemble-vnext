@@ -1,0 +1,126 @@
+{
+  "requirements": [
+    {
+      "id": "O1",
+      "source": "TRD ## Objectives",
+      "statement": "No removal command Ensemble itself runs (a command file's fenced shell block) has a shape Claude Code's dangerous-removal check stops on: rm chained with && or ; to other work, inside bash -c, in the same command as a heredoc, or on a glob or unguarded built-up variable. Must pass.",
+      "served_by": [
+        "FIX-001"
+      ]
+    },
+    {
+      "id": "O2",
+      "source": "TRD ## Objectives",
+      "statement": "Every prompt that sends an agent to make or remove a scratch or fixture folder (verification Exercise lane note, verification Debug stage, /implement-trd per-task delegation, /sweep fixer, the six implementer/verify/debug agents, the design commands) carries the one plain shape sentence. Must pass.",
+      "served_by": [
+        "FIX-002",
+        "FIX-003",
+        "FIX-004",
+        "FIX-005",
+        "FIX-006",
+        "FIX-007"
+      ]
+    },
+    {
+      "id": "O3",
+      "source": "TRD ## Objectives",
+      "statement": "A deterministic Jest test fails when a workflow script under packages/core/workflows/ has rm inside bash -c, rm on the same line as a heredoc, or rm on a glob; and when a fenced bash/sh block in packages/core/commands/*.md has those shapes (heredoc anywhere in the block), an rm chained with && or ;, or an rm on an unguarded \"$VAR\" target. Must pass.",
+      "served_by": [
+        "FIX-007"
+      ]
+    },
+    {
+      "id": "O4",
+      "source": "TRD ## Objectives",
+      "statement": "Every other behaviour of every command and workflow is unchanged, and the repository's vendored .claude/ copies carry the change. Not marked must-pass.",
+      "served_by": [
+        "FIX-001",
+        "FIX-002",
+        "FIX-004",
+        "FIX-006"
+      ]
+    }
+  ],
+  "tasks": [
+    {
+      "id": "FIX-001",
+      "description": "audit-docs: make the work folder with mktemp -d instead of rm -rf and mkdir; update the explanatory paragraph; make the finish step remove it with rm -rf on the literal work path as a command by itself; copy to .claude/commands/audit-docs.md. Acceptance: grep for rm -rf \"$WORK\" in packages/core/commands/audit-docs.md prints nothing; setup block contains mktemp -d and echo; existing audit-docs tests pass.",
+      "touches": [
+        "packages/core/commands/audit-docs.md",
+        ".claude/commands/audit-docs.md"
+      ]
+    },
+    {
+      "id": "FIX-002",
+      "description": "verify-functional.js: add the shape sentence to the lane-resource teardown note (createCommand branch) and 'leave the temp folder; do not remove it' plus the sentence to the Debug stage change-record step; copy to .claude/workflows/. Keep the phrases MUST tear it down and mktemp -d that tests assert.",
+      "touches": [
+        "packages/core/workflows/verify-functional.js",
+        ".claude/workflows/verify-functional.js"
+      ]
+    },
+    {
+      "id": "FIX-003",
+      "description": "/implement-trd delegation: add a fixed <scratch_folders> element carrying the shape sentence to the per-task prompt in task-delegation.md (before <deliverables>), and a section 3.5 bullet in implement-trd.md saying it is emitted verbatim in every task prompt; copy both to .claude/.",
+      "touches": [
+        "packages/core/contracts/task-delegation.md",
+        "packages/core/commands/implement-trd.md",
+        ".claude/contracts/task-delegation.md",
+        ".claude/commands/implement-trd.md"
+      ]
+    },
+    {
+      "id": "FIX-004",
+      "description": "sweep.js: add the shape sentence to fixPrompt; copy to .claude/workflows/sweep.js.",
+      "touches": [
+        "packages/core/workflows/sweep.js",
+        ".claude/workflows/sweep.js"
+      ]
+    },
+    {
+      "id": "FIX-005",
+      "description": "Six agents (backend-, frontend-, mobile-, agent-implementer, verify-app, app-debugger): add a ## Scratch folders section holding the sentence immediately before ## Context Awareness, in packages/full/agents-lib/ and the same insertion by hand in .claude/agents/.",
+      "touches": [
+        "packages/full/agents-lib/backend-implementer.md",
+        "packages/full/agents-lib/frontend-implementer.md",
+        "packages/full/agents-lib/mobile-implementer.md",
+        "packages/full/agents-lib/agent-implementer.md",
+        "packages/full/agents-lib/verify-app.md",
+        "packages/full/agents-lib/app-debugger.md",
+        ".claude/agents/backend-implementer.md",
+        ".claude/agents/frontend-implementer.md",
+        ".claude/agents/mobile-implementer.md",
+        ".claude/agents/agent-implementer.md",
+        ".claude/agents/verify-app.md",
+        ".claude/agents/app-debugger.md"
+      ]
+    },
+    {
+      "id": "FIX-006",
+      "description": "Design commands: widen the existing no-rm rule to also say a removal is never inside bash -c or in the same command as a heredoc, keeping every phrase design-no-rm-prose.test.js asserts; copy all to .claude/.",
+      "touches": [
+        "packages/core/contracts/design-commands.md",
+        "packages/core/workflows/create-design.js",
+        "packages/core/workflows/audit-design.js",
+        "packages/core/commands/refine-design.md",
+        ".claude/contracts/design-commands.md",
+        ".claude/workflows/create-design.js",
+        ".claude/workflows/audit-design.js",
+        ".claude/commands/refine-design.md"
+      ]
+    },
+    {
+      "id": "FIX-007",
+      "description": "New packages/core/workflows/rm-shape.test.js: a Jest test scanning non-test workflow .js files for the three shapes and fenced bash/sh blocks in packages/core/commands/*.md for those plus chaining and unguarded variable targets, with its own fixtures, asserting the shape sentence is present at every O2 site. Depends on FIX-001 to FIX-006.",
+      "touches": [
+        "packages/core/workflows/rm-shape.test.js"
+      ]
+    }
+  ],
+  "could_not_verify": [
+    "That these shapes are exactly what triggers Claude Code's dangerous-removal check: inferred from the reported dialog log; the dialog cannot be raised from this machine. The owner or Forge PM measures dialog counts after ship (baseline 91 of 129 over 14 days).",
+    "That agents follow the shape sentence: prompt guidance is non-deterministic; only its presence is tested."
+  ],
+  "open_questions": [
+    "Open Questions section exists in the TRD (line 59) and reads only 'none'."
+  ]
+}

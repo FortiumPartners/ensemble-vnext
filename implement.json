@@ -143,6 +143,21 @@
       "phase": 1,
       "dispatched_at": "2026-12-05T08:05:02.502Z",
       "last_advanced": "2026-12-05T08:05:38.987Z"
+    },
+    "AMEND-001": {
+      "description": "sweep fixPrompt built-prompt test",
+      "phase": 1,
+      "status": "success",
+      "cycle_position": "complete",
+      "retry_count": 0,
+      "files_changed": [
+        "packages/core/workflows/sweep.test.js"
+      ],
+      "dispatched_at": "2026-12-05T09:18:43.438Z",
+      "started_at": "2026-12-05T09:18:43.558Z",
+      "completed_at": "2026-12-05T09:18:53.175Z",
+      "last_advanced": "2026-12-05T09:18:59.812Z",
+      "current_problem": null
     }
   },
   "checkpoints": [
@@ -158,6 +173,19 @@
         "reason": "Jest was run without --coverage, and the project reports no coverage figure for this run."
       },
       "timestamp": "2026-12-05T09:07:46.749Z"
+    },
+    {
+      "phase": 1,
+      "commit": "22a5f10cd9303abececa429bf960e52662ebbd22",
+      "review": {
+        "findings": 0
+      },
+      "coverage": {
+        "unit": null,
+        "integration": null,
+        "reason": "not measured"
+      },
+      "timestamp": "2026-12-05T09:19:11.805Z"
     }
   ],
   "functional_verification": {
@@ -195,8 +223,8 @@
   },
   "run_started_at": "2026-12-05T08:05:02.501Z",
   "recovery": {
-    "last_healthy_checkpoint": "fd7ca758a2884e860b60ef09a572627b40ee024f",
-    "last_checkpoint_timestamp": "2026-12-05T09:07:46.749Z",
+    "last_healthy_checkpoint": "22a5f10cd9303abececa429bf960e52662ebbd22",
+    "last_checkpoint_timestamp": "2026-12-05T09:19:11.805Z",
     "interrupted": false,
     "interrupt_reason": null
   }
