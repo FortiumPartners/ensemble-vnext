@@ -12,6 +12,27 @@ the work is actually released.
 
 ## [Unreleased]
 
+## [4.17.16] - 2026-12-05
+
+Three changes since 4.17.15: two fixes Forge asked for, and a security bump in two skill examples. Releases are now approved by Ensemble's Forge PM when CI on `main` is green (constitution 1.6.0).
+
+### Fixed
+
+- **Scratch-folder removals no longer set off Claude Code's dangerous-removal dialog (PR #268).** Commands and agent prompts delete scratch folders in the one shape Claude Code's removal check accepts; `rm-shape.test.js` holds the line. Forge counted 91 of its 129 permission prompts from that dialog.
+- **The verifier's notes are committed with the feature (PR #270).** The functional-verification loop appends to `.claude/verification-notes.md`, but nothing committed it, so the notes never reached `main` and kept finished worktrees dirty (and their sessions alive, for up to 2.3 days). New `record-files.js commit-notes` commits that one file by pathspec, only on the work's own non-default branch, called from `/ship-build`'s push step, `/close-feature`, `/implement-trd`'s final push and `/verify-build`.
+
+### Security
+
+- **gunicorn 21.2.0 → 22.0.0 in the two Fly.io skill example requirements files (PR #233; supersedes Dependabot #218).** Closes four high-severity alerts (CVE-2024-1135 and CVE-2024-6827, request smuggling, in each file).
+
+### Governance
+
+- **Constitution 1.6.0:** releases are delegated to Ensemble's Forge PM when CI on `main` is green at the commit to be tagged; a failing check, security or credentials keep a release with the owner.
+
+### Known open
+
+- Issue #271: neither fix is proven live yet (the dialog against a real session; the notes commit through a real `/ship-build` against GitHub).
+
 ## [4.17.15] - 2026-12-04
 
 Twenty-two changes since 4.17.14. Most are the Sunstone-metrics work: with the new `ensemble.sunstoneMetrics` setting on (it is off by default), Ensemble writes its usage, run traces, command lifecycle events, review runs, eval results and requirement figures in the file formats Sunstone's own readers accept, checked against Sunstone's captured outputs. Alongside it: optional beads (`br`) task tracking, per-task times and phase coverage in `implement.json`, and a fix for headless `/implement-trd` handing its whole job to one agent. This repository turns the setting on for itself (#266).
