@@ -1,0 +1,20 @@
+{
+  "source": "~/.claude/projects transcripts modified in last 30 days (748 files), OS user dart",
+  "judge_model_live": "claude-sonnet-5 (no live haiku data exists)",
+  "hook_verdict_rate": {
+    "evaluations": 4872,
+    "blocks": 73,
+    "block_rate_pct": 1.5,
+    "anomalous_allow_leaks": 2
+  },
+  "latency_ms_platform_durationMs": {
+    "evaluations": 4867,
+    "median": 1959,
+    "p90": 4632,
+    "p99": 9136,
+    "max": 47142,
+    "over60s": 0,
+    "from": "2026-11-08T21:18:32.870Z",
+    "to": "2026-12-05T05:29:41.496Z"
+  }
+}

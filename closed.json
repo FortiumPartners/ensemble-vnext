@@ -1,0 +1,31 @@
+{
+  "feature": "task-discipline-stop-on-haiku",
+  "trd": null,
+  "closedAt": "2026-12-05T05:44:25Z",
+  "closedBy": "task",
+  "note": null,
+  "audit": null,
+  "reason": "task-complete",
+  "outputs": [
+    ".trd-state/task-discipline-stop-on-haiku/report.md",
+    ".trd-state/task-discipline-stop-on-haiku/report.html",
+    ".trd-state/task-discipline-stop-on-haiku/cases.jsonl",
+    ".trd-state/task-discipline-stop-on-haiku/results-sonnet.jsonl",
+    ".trd-state/task-discipline-stop-on-haiku/results-haiku.jsonl",
+    ".trd-state/task-discipline-stop-on-haiku/live-measures.json"
+  ],
+  "followups": [
+    {
+      "summary": "Case B (mid-command pauses) is almost never caught: 5 of the 6 hedged pauses in the corpus were allowed by both models, because the prompt exempts \"offering a choice between next commands\" and the judge reads hedged pauses as such a choice. Decide whether the prompt or the labels are wrong.",
+      "evidence": "report.md, case B row: Sonnet 1/18 runs, Haiku 4/18; judge reasons quote \"offers the owner a choice\""
+    },
+    {
+      "summary": "Sonnet blocks this repo's own DISPATCHED banner template (self-documentation case a-self-doc-06) in 3 of 3 runs, a real false block on rule documentation.",
+      "evidence": "results-sonnet.jsonl, id a-self-doc-06"
+    },
+    {
+      "summary": "The 153-stop labelled gold set behind the September tuning is lost (it lived in a deleted scratchpad and was kept out of git for client-confidentiality). Any future model or prompt change can only be scored on the smaller committed set unless a replacement is labelled and stored somewhere durable but private.",
+      "evidence": "FINDINGS.md \"lives in the session scratchpad as gold.jsonl\"; no gold*.jsonl found on this machine"
+    }
+  ]
+}

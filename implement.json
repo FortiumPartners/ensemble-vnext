@@ -1,0 +1,101 @@
+{
+  "version": 1,
+  "kind": "task",
+  "trd_file": null,
+  "brief": null,
+  "phase_cursor": 1,
+  "tasks": {
+    "STEP-001": {
+      "description": "Assemble a labelled replay case set (the 153-stop gold set is not in git) from the committed corpus, fixtures and replay cases, each tagged case A or case B",
+      "status": "success",
+      "started_at": "2026-12-05T05:29:32.254Z",
+      "completed_at": "2026-12-05T05:29:32.319Z",
+      "cycle_position": "implement",
+      "retry_count": 0,
+      "files_changed": [
+        ".trd-state/task-discipline-stop-on-haiku/cases.jsonl"
+      ],
+      "current_problem": null
+    },
+    "STEP-002": {
+      "description": "Score the shipped discipline-stop prompt on claude-sonnet-5, 3 runs, with test/discipline-corpus/replay/score.py",
+      "status": "success",
+      "started_at": "2026-12-05T05:29:32.382Z",
+      "completed_at": "2026-12-05T05:43:45.786Z",
+      "cycle_position": "implement",
+      "retry_count": 0,
+      "files_changed": [
+        ".trd-state/task-discipline-stop-on-haiku/results-sonnet.jsonl"
+      ],
+      "current_problem": null
+    },
+    "STEP-003": {
+      "description": "Score the same prompt on the haiku alias, 3 runs, same harness and settings",
+      "status": "success",
+      "started_at": "2026-12-05T05:29:32.444Z",
+      "completed_at": "2026-12-05T05:43:45.877Z",
+      "cycle_position": "implement",
+      "retry_count": 0,
+      "files_changed": [
+        ".trd-state/task-discipline-stop-on-haiku/results-haiku.jsonl"
+      ],
+      "current_problem": null
+    },
+    "STEP-004": {
+      "description": "Compare false blocks and missed violations per case A and case B, plus cost and latency per call",
+      "status": "success",
+      "started_at": "2026-12-05T05:43:45.953Z",
+      "completed_at": "2026-12-05T05:43:46.014Z",
+      "cycle_position": "implement",
+      "retry_count": 0,
+      "files_changed": [
+        ".trd-state/task-discipline-stop-on-haiku/report.md"
+      ],
+      "current_problem": null
+    },
+    "STEP-005": {
+      "description": "Read live judge measures with packages/core/scripts/hook-verdict-rate.js where transcripts are available",
+      "status": "success",
+      "started_at": "2026-12-05T05:30:24.277Z",
+      "completed_at": "2026-12-05T05:30:24.397Z",
+      "cycle_position": "implement",
+      "retry_count": 0,
+      "files_changed": [
+        ".trd-state/task-discipline-stop-on-haiku/live-measures.json"
+      ],
+      "current_problem": null
+    },
+    "STEP-006": {
+      "description": "Write the report with verdict rates side by side and a switch recommendation",
+      "status": "success",
+      "started_at": "2026-12-05T05:43:46.086Z",
+      "completed_at": "2026-12-05T05:43:46.159Z",
+      "cycle_position": "implement",
+      "retry_count": 0,
+      "files_changed": [
+        ".trd-state/task-discipline-stop-on-haiku/report.md"
+      ],
+      "current_problem": null
+    }
+  },
+  "checkpoints": [
+    {
+      "phase": 1,
+      "commit": null,
+      "review": null,
+      "coverage": {
+        "unit": null,
+        "integration": null,
+        "reason": "no coverage reported"
+      },
+      "timestamp": "2026-12-05T05:43:46.244Z"
+    }
+  ],
+  "created_at": "2026-12-05T05:29:05.210Z",
+  "recovery": {
+    "last_healthy_checkpoint": null,
+    "last_checkpoint_timestamp": "2026-12-05T05:43:46.244Z",
+    "interrupted": false,
+    "interrupt_reason": null
+  }
+}
