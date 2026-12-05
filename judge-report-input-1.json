@@ -1,0 +1,58 @@
+{
+  "feature": "fix-telemetry-gitignore",
+  "prd": "docs/TRD/fix-telemetry-gitignore.md § Reproduction",
+  "definitionPath": ".trd-state/fix-telemetry-gitignore/success-definition.md",
+  "outcome": "satisfied",
+  "reason": "Both must-pass criteria met on iteration 1: the hook writes `.ensemble/telemetry/.gitignore` containing exactly `*\\n`, and git status lists nothing under the telemetry directory.",
+  "criteria": [
+    {
+      "id": "FS-1",
+      "statement": "After the usage-telemetry hook records a line (Steps 1-2, with `ensemble.sunstoneMetrics` true), `.ensemble/telemetry/` holds both `usage.jsonl` and a `.gitignore` whose content is exactly `*\\n` (one asterisk, one newline, nothing else)",
+      "cites": "§Reproduction, Expected (derive-source.md line 12)",
+      "status": "met",
+      "artifact": ".trd-state/fix-telemetry-gitignore/evidence/FS-1.txt",
+      "reason": "Evidence shows hook exit 0, `ls -a` of .ensemble/telemetry lists `.gitignore` and `usage.jsonl`, and `od -c` dumps `*  \\n` ending at offset 0000002 with a 2-byte size: the ignore file is exactly `*\\n`.",
+      "cause": null,
+      "provenAt": 1,
+      "attempts": 1,
+      "blocker": null,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null,
+      "kind": null,
+      "settled": null,
+      "causeKey": null,
+      "awaiting": null
+    },
+    {
+      "id": "FS-2",
+      "statement": "After the same hook run, `git status -s -uall` in the scratch repository lists nothing under `.ensemble/telemetry/` (in particular, no `?? .ensemble/telemetry/usage.jsonl` and no `?? .ensemble/telemetry/.gitignore`)",
+      "cites": "§Reproduction, Expected (derive-source.md line 12); Actual line",
+      "status": "met",
+      "artifact": ".trd-state/fix-telemetry-gitignore/evidence/FS-2.txt",
+      "reason": "Evidence shows `git status -s -uall` between BEGIN-STATUS/END-STATUS markers prints only `?? .claude/settings.json`, and the grep count of `.ensemble/telemetry/` over it is 0: nothing under the telemetry directory is listed.",
+      "cause": null,
+      "provenAt": 1,
+      "attempts": 1,
+      "blocker": null,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null,
+      "kind": null,
+      "settled": null,
+      "causeKey": null,
+      "awaiting": null
+    }
+  ],
+  "finalEnvironmentRun": {
+    "command": "",
+    "status": "skipped"
+  },
+  "mustPass": [
+    "FS-1",
+    "FS-2"
+  ],
+  "evidenceOnly": [],
+  "mustPassUncovered": [],
+  "causes": []
+}

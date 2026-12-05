@@ -1,0 +1,53 @@
+{
+  "iteration": 1,
+  "criteria": [
+    {
+      "id": "FS-1",
+      "status": "met",
+      "tier1": "pass",
+      "artifact": ".trd-state/fix-telemetry-gitignore/evidence/FS-1.txt",
+      "reason": "Evidence shows hook exit 0, `ls -a` of .ensemble/telemetry lists `.gitignore` and `usage.jsonl`, and `od -c` dumps `*  \\n` ending at offset 0000002 with a 2-byte size: the ignore file is exactly `*\\n`.",
+      "cause": null,
+      "provenAt": 1,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null,
+      "kind": null,
+      "settled": null,
+      "verificationDigest": null,
+      "causeKey": null,
+      "awaiting": null
+    },
+    {
+      "id": "FS-2",
+      "status": "met",
+      "tier1": "pass",
+      "artifact": ".trd-state/fix-telemetry-gitignore/evidence/FS-2.txt",
+      "reason": "Evidence shows `git status -s -uall` between BEGIN-STATUS/END-STATUS markers prints only `?? .claude/settings.json`, and the grep count of `.ensemble/telemetry/` over it is 0: nothing under the telemetry directory is listed.",
+      "cause": null,
+      "provenAt": 1,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null,
+      "kind": null,
+      "settled": null,
+      "verificationDigest": null,
+      "causeKey": null,
+      "awaiting": null
+    }
+  ],
+  "gapsClosed": [
+    0
+  ],
+  "outcome": "satisfied",
+  "causes": [],
+  "exercised": [
+    {
+      "iteration": 1,
+      "ids": [
+        "FS-1",
+        "FS-2"
+      ]
+    }
+  ]
+}

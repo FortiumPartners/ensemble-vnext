@@ -45,7 +45,17 @@
     "prd_resolved": true,
     "prd_path": "docs/TRD/fix-telemetry-gitignore.md § Reproduction",
     "derive_dispatched": true,
-    "runs": [],
+    "runs": [
+      {
+        "n": 1,
+        "command": "/implement-trd",
+        "started_at": "2026-12-05T05:49:11.553Z",
+        "scope": "full",
+        "outcome": "satisfied",
+        "finished_at": "2026-12-05T05:50:10.912Z",
+        "open": []
+      }
+    ],
     "target": {
       "environment": "local",
       "source": "trd"
@@ -79,5 +89,10 @@
     "last_checkpoint_timestamp": "2026-12-05T05:44:51.087Z",
     "interrupted": false,
     "interrupt_reason": null
+  },
+  "audit": {
+    "return": "passed, close deferred",
+    "runId": "wf_836f35fb-63b",
+    "calls": 1
   }
 }
