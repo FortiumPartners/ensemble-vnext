@@ -1,0 +1,203 @@
+{
+  "version": "4.0.0",
+  "trd_file": "docs/TRD/fix-dangerous-rm-prompts.md",
+  "trd_hash": "833b3137d7b1522790dbf593e4580758983af9efb9bfa998cc506dc844499210",
+  "branch": "feature/20-fix-dangerous-rm-prompts",
+  "strategy": "bug-fix",
+  "phase_cursor": 2,
+  "tasks": {
+    "FIX-001": {
+      "status": "success",
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [
+        "packages/core/commands/audit-docs.md",
+        ".claude/commands/audit-docs.md",
+        "packages/core/commands/audit-docs-work-folder.test.js"
+      ],
+      "commit": null,
+      "started_at": "2026-12-05T08:05:21.030Z",
+      "completed_at": "2026-12-05T08:05:37.473Z",
+      "description": "audit-docs: make the work folder with mktemp -d instead of rm -rf \"$WORK\" && mkdir -p \"$WORK\", update the paragraph that explains it, and make the finish step remove it with rm -rf <the literal work path> as a command by itself; copy to .claude/commands/audit-docs.md",
+      "phase": 1,
+      "dispatched_at": "2026-12-05T08:05:02.502Z",
+      "last_advanced": "2026-12-05T08:05:38.974Z"
+    },
+    "FIX-002": {
+      "status": "success",
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [
+        "packages/core/workflows/verify-functional.js",
+        ".claude/workflows/verify-functional.js",
+        "packages/core/workflows/verify-functional.test.js"
+      ],
+      "commit": null,
+      "started_at": "2026-12-05T08:05:22.980Z",
+      "completed_at": "2026-12-05T08:05:49.332Z",
+      "description": "verify-functional.js: add the shape sentence to the lane-resource teardown note (createCommand branch) and \"leave the temp folder; do not remove it\" plus the sentence to the Debug stage's change-record step; copy to .claude/workflows/",
+      "phase": 1,
+      "dispatched_at": "2026-12-05T08:05:02.502Z",
+      "last_advanced": "2026-12-05T08:05:38.987Z"
+    },
+    "FIX-003": {
+      "status": "success",
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [
+        "packages/core/contracts/task-delegation.md",
+        "packages/core/commands/implement-trd.md",
+        ".claude/contracts/task-delegation.md",
+        ".claude/commands/implement-trd.md"
+      ],
+      "commit": null,
+      "started_at": "2026-12-05T08:05:22.980Z",
+      "completed_at": "2026-12-05T08:05:35.474Z",
+      "description": "/implement-trd delegation: add a fixed <scratch_folders> element carrying the shape sentence to the per-task prompt in task-delegation.md (before <deliverables>), and a §3.5 bullet in implement-trd.md saying it is emitted verbatim in every task prompt, quoting the shape; copy both to .claude/",
+      "phase": 1,
+      "dispatched_at": "2026-12-05T08:05:02.502Z",
+      "last_advanced": "2026-12-05T08:05:38.987Z"
+    },
+    "FIX-004": {
+      "status": "success",
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [
+        "packages/core/workflows/sweep.js",
+        ".claude/workflows/sweep.js"
+      ],
+      "commit": null,
+      "started_at": "2026-12-05T08:05:22.980Z",
+      "completed_at": "2026-12-05T08:05:41.106Z",
+      "description": "sweep.js: add the shape sentence to fixPrompt; copy to .claude/workflows/sweep.js",
+      "phase": 1,
+      "dispatched_at": "2026-12-05T08:05:02.502Z",
+      "last_advanced": "2026-12-05T08:05:38.987Z"
+    },
+    "FIX-005": {
+      "status": "success",
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [
+        "packages/full/agents-lib/backend-implementer.md",
+        "packages/full/agents-lib/frontend-implementer.md",
+        "packages/full/agents-lib/mobile-implementer.md",
+        "packages/full/agents-lib/agent-implementer.md",
+        "packages/full/agents-lib/verify-app.md",
+        "packages/full/agents-lib/app-debugger.md",
+        ".claude/agents/backend-implementer.md",
+        ".claude/agents/frontend-implementer.md",
+        ".claude/agents/mobile-implementer.md",
+        ".claude/agents/agent-implementer.md",
+        ".claude/agents/verify-app.md",
+        ".claude/agents/app-debugger.md"
+      ],
+      "commit": null,
+      "started_at": "2026-12-05T08:05:22.979Z",
+      "completed_at": "2026-12-05T08:05:39.009Z",
+      "description": "Six agents (backend-, frontend-, mobile-, agent-implementer, verify-app, app-debugger): add a ## Scratch folders section holding the sentence immediately before ## Context Awareness, in packages/full/agents-lib/ and the same insertion in .claude/agents/",
+      "phase": 1,
+      "dispatched_at": "2026-12-05T08:05:02.502Z",
+      "last_advanced": "2026-12-05T08:05:38.987Z"
+    },
+    "FIX-006": {
+      "status": "success",
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [
+        "packages/core/contracts/design-commands.md",
+        "packages/core/workflows/create-design.js",
+        "packages/core/workflows/audit-design.js",
+        "packages/core/commands/refine-design.md",
+        ".claude/contracts/design-commands.md",
+        ".claude/workflows/create-design.js",
+        ".claude/workflows/audit-design.js",
+        ".claude/commands/refine-design.md"
+      ],
+      "commit": null,
+      "started_at": "2026-12-05T08:05:22.980Z",
+      "completed_at": "2026-12-05T08:05:41.005Z",
+      "description": "Design commands: widen the existing no-rm rule in design-commands.md (§2 line 165 and §8 line 291), create-design.js:516, audit-design.js:293, refine-design.md:180 to also say a removal is never inside bash -c or in the same command as a heredoc, keeping every phrase design-no-rm-prose.test.js asserts; copy all to .claude/",
+      "phase": 1,
+      "dispatched_at": "2026-12-05T08:05:02.502Z",
+      "last_advanced": "2026-12-05T08:05:38.987Z"
+    },
+    "FIX-007": {
+      "status": "success",
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [
+        "packages/core/workflows/rm-shape.test.js"
+      ],
+      "commit": null,
+      "started_at": "2026-12-05T08:05:49.458Z",
+      "completed_at": "2026-12-05T08:06:58.202Z",
+      "description": "New packages/core/workflows/rm-shape.test.js: scans every non-test .js under packages/core/workflows/ for the three shapes, and every fenced bash/sh block in packages/core/commands/*.md for those plus chaining and an unguarded variable target (heredoc checked across the whole block), with its own fixtures, and asserts the shape sentence is present at every O2 site",
+      "phase": 1,
+      "dispatched_at": "2026-12-05T08:05:02.502Z",
+      "last_advanced": "2026-12-05T08:05:38.987Z"
+    }
+  },
+  "checkpoints": [
+    {
+      "phase": 1,
+      "commit": "fd7ca758a2884e860b60ef09a572627b40ee024f",
+      "review": {
+        "findings": 0
+      },
+      "coverage": {
+        "unit": null,
+        "integration": null,
+        "reason": "Jest was run without --coverage, and the project reports no coverage figure for this run."
+      },
+      "timestamp": "2026-12-05T09:07:46.749Z"
+    }
+  ],
+  "functional_verification": {
+    "prd_resolved": true,
+    "source_kind": "reproduction",
+    "prd_path": "docs/TRD/fix-dangerous-rm-prompts.md § Reproduction",
+    "derive_dispatched": true,
+    "runs": [],
+    "target": {
+      "environment": null,
+      "source": "none"
+    },
+    "environments": {
+      "local": {
+        "status": "usable",
+        "reason": "jest, bats, pytest installed; runs from the working tree"
+      },
+      "fixtures": {
+        "status": "usable",
+        "reason": "claude CLI and scaffold script present; may write"
+      },
+      "claude-artifacts": {
+        "status": "usable",
+        "reason": "always authorized"
+      },
+      "github-live-test": {
+        "status": "usable",
+        "reason": "gh logged in as islayjames with repo scope"
+      },
+      "production": {
+        "status": "unusable",
+        "reason": "must not be touched (verification.md §1)"
+      }
+    }
+  },
+  "run_started_at": "2026-12-05T08:05:02.501Z",
+  "recovery": {
+    "last_healthy_checkpoint": "fd7ca758a2884e860b60ef09a572627b40ee024f",
+    "last_checkpoint_timestamp": "2026-12-05T09:07:46.749Z",
+    "interrupted": false,
+    "interrupt_reason": null
+  }
+}

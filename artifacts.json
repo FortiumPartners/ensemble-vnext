@@ -1,15 +1,9 @@
 {
   "version": 2,
-  "fix-brief": {
-    "path": "docs/plans/fix-dangerous-rm-prompts/brief.md",
+  "trd": {
+    "path": "docs/TRD/fix-dangerous-rm-prompts.md",
     "url": "",
-    "updated_at": "2026-12-05T07:55:52.527Z",
-    "command": "/plan-fix"
-  },
-  "workplan-input": {
-    "path": "docs/plans/fix-dangerous-rm-prompts/workplan-input.json",
-    "url": "",
-    "updated_at": "2026-12-05T07:56:58.462Z",
-    "command": "create-workplan"
+    "updated_at": "2026-12-05T08:04:09.856Z",
+    "command": "/plan"
   }
 }

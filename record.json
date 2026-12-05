@@ -1,5 +1,5 @@
 {
-  "forge_feature_id": null,
-  "branch": "main",
+  "forge_feature_id": "3586c156-302b-4014-9567-05dca64ccf38",
+  "branch": "feature/20-fix-dangerous-rm-prompts",
   "slug": "fix-dangerous-rm-prompts"
 }
