@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "kind": "task",
+  "trd_file": null,
+  "brief": null,
+  "phase_cursor": 1,
+  "tasks": {
+    "STEP-001": {
+      "description": "Read every hook Ensemble ships (packages/core/hooks manifest, generated .claude/settings.json and packages/full settings, template) and list each hook's event, type and whether it uses asyncRewake/async",
+      "status": "success",
+      "started_at": "2026-12-05T05:26:48.029Z",
+      "completed_at": "2026-12-05T05:26:52.994Z",
+      "cycle_position": "implement",
+      "retry_count": 0,
+      "current_problem": null
+    },
+    "STEP-002": {
+      "description": "Read the current Claude Code docs and changelog for asyncRewake and CLAUDE_CODE_STOP_HOOK_BLOCK_CAP",
+      "status": "success",
+      "started_at": "2026-12-05T05:26:52.995Z",
+      "completed_at": "2026-12-05T05:30:04.203Z",
+      "cycle_position": "implement",
+      "retry_count": 0,
+      "current_problem": null
+    },
+    "STEP-003": {
+      "description": "Inspect the installed Claude Code binary for which code paths read CLAUDE_CODE_STOP_HOOK_BLOCK_CAP (Stop, SubagentStop, asyncRewake)",
+      "status": "success",
+      "started_at": "2026-12-05T05:30:04.203Z",
+      "completed_at": "2026-12-05T05:31:30.132Z",
+      "cycle_position": "implement",
+      "retry_count": 0,
+      "current_problem": null
+    },
+    "STEP-004": {
+      "description": "Write the report: what the cap governs today, which Ensemble hooks it affects, whether the value should change",
+      "status": "success",
+      "started_at": "2026-12-05T05:31:30.132Z",
+      "completed_at": "2026-12-05T05:31:30.340Z",
+      "cycle_position": "implement",
+      "retry_count": 0,
+      "files_changed": [
+        ".trd-state/task-spike-stop-hook-block-cap/report.md"
+      ],
+      "current_problem": null
+    }
+  },
+  "checkpoints": [
+    {
+      "phase": 1,
+      "commit": null,
+      "review": null,
+      "coverage": {
+        "unit": null,
+        "integration": null,
+        "reason": "no coverage reported"
+      },
+      "timestamp": "2026-12-05T05:31:30.441Z"
+    }
+  ],
+  "created_at": "2026-12-05T05:26:37.480Z",
+  "recovery": {
+    "last_healthy_checkpoint": null,
+    "last_checkpoint_timestamp": "2026-12-05T05:31:30.441Z",
+    "interrupted": false,
+    "interrupt_reason": null
+  }
+}

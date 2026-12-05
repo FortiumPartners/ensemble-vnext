@@ -1,0 +1,22 @@
+{
+  "feature": "task-spike-stop-hook-block-cap",
+  "trd": null,
+  "closedAt": "2026-12-05T05:31:51Z",
+  "closedBy": "task",
+  "note": null,
+  "audit": null,
+  "reason": "task-complete",
+  "outputs": [
+    ".trd-state/task-spike-stop-hook-block-cap/report.md"
+  ],
+  "followups": [
+    {
+      "summary": "Document in .claude/rules/async-discipline.md (Override), its template copy and docs/reference/hooks.md that CLAUDE_CODE_STOP_HOOK_BLOCK_CAP also caps background asyncRewake wakes (summed across hooks, held to the next turn, not dropped) and that /goal shares the Stop block counter",
+      "evidence": "2.1.333 changelog entry; 2.1.337 binary: the KTn() wake limiter and the Stop loop's Co=CAP??8 check; goal registered via sessionHooksRegistry.add(...,'Stop',...)"
+    },
+    {
+      "summary": "Confirm both cap behaviours with a live fixture-slot probe (cap=1: second quick asyncRewake wake held; second consecutive text-only Stop block ends the turn), in the style of docs/modernization/probes/U3-loop-bound.md",
+      "evidence": "Findings come from reading the binary and the docs, not from an observed run"
+    }
+  ]
+}
