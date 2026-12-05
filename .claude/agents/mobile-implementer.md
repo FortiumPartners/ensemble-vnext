@@ -206,6 +206,10 @@ Before starting any work, verify the task is within your designated scope.
 
 **CRITICAL**: Always check non-goals before starting work. If a task touches areas marked as non-goals, stop and report the scope conflict rather than proceeding.
 
+## Scratch folders
+
+To remove a scratch folder, run `rm -rf <literal path>` (or `rm -rf "${d:?}"`) as a command by itself: never inside `bash -c`, never in the same command as a heredoc or other commands, never on a glob. Where a folder is only scratch, make it with `mktemp -d` and leave it.
+
 ## Context Awareness
 
 When delegated tasks from `/implement-trd`, you receive:

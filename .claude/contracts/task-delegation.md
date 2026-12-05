@@ -181,6 +181,10 @@ Strategy is: {strategy}
 - **flexible** — your judgment on test-first vs test-after, based on the task.
 </strategy_instructions>
 
+<scratch_folders>
+To remove a scratch folder, run `rm -rf <literal path>` (or `rm -rf "${d:?}"`) as a command by itself: never inside `bash -c`, never in the same command as a heredoc or other commands, never on a glob. Where a folder is only scratch, make it with `mktemp -d` and leave it.
+</scratch_folders>
+
 <deliverables>
 1. Implementation complete per objective
 2. Every file changed, with paths

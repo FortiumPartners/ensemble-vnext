@@ -258,6 +258,8 @@ That is a real and common result when working from a list written days earlier.
 VERIFY WHAT YOU CHANGED. Run the narrowest check that covers it — the file's own tests, a
 type check, the build. Report what you ran and what it said. Do not run the whole suite.
 
+To remove a scratch folder, run \`rm -rf <literal path>\` (or \`rm -rf "\${d:?}"\`) as a command by itself: never inside \`bash -c\`, never in the same command as a heredoc or other commands, never on a glob. Where a folder is only scratch, make it with \`mktemp -d\` and leave it.
+
 REPORT EVERY FILE YOU CHANGED, by path. It is checked against the disk afterwards: a claimed
 file that does not exist fails this issue, however good the explanation.${NEVER_FIX}`
 

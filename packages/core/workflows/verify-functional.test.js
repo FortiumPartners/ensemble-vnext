@@ -1852,6 +1852,8 @@ describe('verify-functional: lane-based Exercise slicing', () => {
     expect(prompts.create).toMatch(/MAY create AT MOST ONE instance/);
     expect(prompts.create).toMatch(/xcrun simctl create/);
     expect(prompts.create).toMatch(/MUST tear it down/);
+    expect(prompts.create).toContain('rm -rf "${d:?}"');
+    expect(prompts.create).toContain('never inside `bash -c`');
     expect(prompts.noCreate).toMatch(/No create\/destroy command is declared/);
     expect(prompts.noCreate).toMatch(/you may NOT create one/);
   });
@@ -5169,6 +5171,8 @@ describe('verify-functional: shared-cause targeting (causes D1-D6, D13, D16-D18)
         // the temp index is a copy of the real one at a path that did not exist, and the excluded
         // folders are left out by pathspec, so an empty mktemp file or an embedded repo cannot fail it
         expect(prompt).toMatch(/mktemp -d/);
+        expect(prompt).toContain('do not remove it');
+        expect(prompt).toContain('rm -rf "${d:?}"');
         expect(prompt).toContain('cp "$(git rev-parse --git-path index)" <fresh temp path>');
         expect(prompt).toContain("git add -A -- . ':(exclude).trd-state/example' ':(exclude).trd-state/example/pages'");
       });

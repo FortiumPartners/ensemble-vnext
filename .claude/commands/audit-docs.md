@@ -45,14 +45,18 @@ stdout.
 ```bash
 RUN_DATE="$(date +%Y-%m-%d)"
 RUN_ID="${RUN_DATE}-$(git rev-parse HEAD | cut -c1-7)"
-WORK=".trd-state/_docs-audit/work/${RUN_ID}"
-rm -rf "$WORK" && mkdir -p "$WORK"
+mkdir -p .trd-state/_docs-audit/work
+WORK="$(mktemp -d ".trd-state/_docs-audit/work/${RUN_ID}.XXXXXX")"
+echo "$WORK"
 ```
+
+Use the path this block printed, written out literally, wherever a later step says `$WORK`: the
+random suffix cannot be rebuilt in a later Bash call.
 
 The run id repeats for a re-run on the same day at the same HEAD (after a STUCK run whose review
 branch was deleted, say). Finalize reads every `batch-*.json` and `applied-*.json` in `$WORK`, so
 a directory left by the earlier run would fold its stale results into this run's change set;
-start from an empty one.
+`mktemp -d` gives each run a fresh, empty folder, so nothing needs removing first.
 
 ### 2. Prepare the review branch
 
@@ -202,7 +206,7 @@ screen, written for someone who was not in the session. Any section may be "none
 ## Output discipline (see `.claude/rules/command-status.md`)
 
 **Finish**, in this order, on the final turn: delete the working directory
-(`rm -rf "$WORK"`), send a `PushNotification` (one line, under 200 characters, lead with what
+(run `rm -rf <the literal work path printed in step 1>` as a command by itself: never inside `bash -c`, never in the same command as a heredoc or other commands, never on a glob), send a `PushNotification` (one line, under 200 characters, lead with what
 the owner acts on, e.g. `audit-docs done: 12 corrected, 3 cut, branch docs-audit/<id> ready to review`),
 then invoke the programmatic notify below, then print the readout and the banner.
 

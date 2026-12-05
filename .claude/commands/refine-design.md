@@ -177,7 +177,7 @@ A caller with nobody to ask drives `--auto` through its argument. The record for
    (contract section 8) on each changed board's rendered frames: scores, measured values and
    findings, ranked as that section says. Visual agents are `code-reviewer` on `opus`, at most
    20 at once, render to a scratch folder outside `docs/ui/<slug>/`, take the floors from the
-   direction, and relay measured values verbatim. Each renders into a fresh `mktemp -d` folder, never runs `rm` on a glob or an unresolved path, and leaves cleanup to the scratchpad. Their findings go into the one fix round.
+   direction, and relay measured values verbatim. Each renders into a fresh `mktemp -d` folder, never runs `rm` on a glob or an unresolved path, and leaves cleanup to the scratchpad. Not even inside `bash -c` or in the same command as a heredoc: an `rm` there raises the same prompt. Their findings go into the one fix round.
    Merge into `docs/ui/<slug>/critique.md` per board, committed with the design; never
    overwrite it whole. Each board section is a table of dimension, score or "not judged",
    versus the predecessor, frames read and reason, then the measured values.
