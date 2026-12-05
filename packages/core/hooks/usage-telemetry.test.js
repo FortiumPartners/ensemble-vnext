@@ -140,6 +140,53 @@ describe('usage-telemetry.js', () => {
     expect(fs.existsSync(path.join(dir, USAGE))).toBe(false);
   });
 
+  describe('telemetry folder .gitignore', () => {
+    const IGNORE = path.join('.ensemble', 'telemetry', '.gitignore');
+    const go = (dir) => run(HOOK, dir, JSON.stringify(payloadFor.skill(dir)), { ENSEMBLE_TELEMETRY: '1' });
+
+    test('the first recorded line creates .gitignore = "*\\n" beside usage.jsonl', () => {
+      const dir = tmpProject();
+      go(dir);
+      expect(fs.readFileSync(path.join(dir, IGNORE), 'utf8')).toBe('*\n');
+      expect(fs.existsSync(path.join(dir, USAGE))).toBe(true);
+    });
+    test('a folder already holding usage.jsonl but no ignore file gains one on the next line', () => {
+      const dir = tmpProject();
+      fs.mkdirSync(path.join(dir, '.ensemble', 'telemetry'), { recursive: true });
+      fs.writeFileSync(path.join(dir, USAGE), '{}\n');
+      go(dir);
+      expect(fs.readFileSync(path.join(dir, IGNORE), 'utf8')).toBe('*\n');
+    });
+    test('guard: an existing .gitignore is left unchanged', () => {
+      const dir = tmpProject();
+      fs.mkdirSync(path.join(dir, '.ensemble', 'telemetry'), { recursive: true });
+      fs.writeFileSync(path.join(dir, IGNORE), 'custom\n');
+      go(dir);
+      expect(fs.readFileSync(path.join(dir, IGNORE), 'utf8')).toBe('custom\n');
+      expect(lines(dir)).toHaveLength(1);
+    });
+    test('guard: a symlinked .ensemble/telemetry writes nothing in the target, silent, exit 0', () => {
+      const dir = tmpProject();
+      const target = tmpProject();
+      fs.mkdirSync(path.join(dir, '.ensemble'));
+      fs.symlinkSync(target, path.join(dir, '.ensemble', 'telemetry'));
+      const r = go(dir);
+      expect(r.status).toBe(0);
+      expect(r.stdout).toBe('');
+      expect(fs.readdirSync(target)).toEqual([]);
+    });
+    test('guard: a symlinked .ensemble writes nothing in the target, silent, exit 0', () => {
+      const dir = tmpProject();
+      const target = tmpProject();
+      const before = fs.readdirSync(target);
+      fs.symlinkSync(target, path.join(dir, '.ensemble'));
+      const r = go(dir);
+      expect(r.status).toBe(0);
+      expect(r.stdout).toBe('');
+      expect(fs.readdirSync(target)).toEqual(before);
+    });
+  });
+
   describe('switches', () => {
     test('setting true alone turns it on', () => {
       const dir = tmpProject({ ensemble: { sunstoneMetrics: true } });
