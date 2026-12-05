@@ -231,6 +231,19 @@ describe('sweep', () => {
     expect(byId('3').opts.agentType).toBe('backend-implementer');
   });
 
+  it('builds the scratch-folder removal shape into every fixer prompt', async () => {
+    // Asserts the prompt a fixer actually receives, not the source text: a source-substring
+    // check would still pass if the sentence moved out of the built prompt.
+    const { agent } = await sweep({ triage: { fix: ISSUES, deferred: [] } });
+    const fixes = fixCalls(agent);
+    expect(fixes).toHaveLength(3);
+    for (const c of fixes) {
+      expect(c.prompt).toContain('rm -rf "${d:?}"');
+      expect(c.prompt).toContain('never inside `bash -c`');
+      expect(c.prompt).toContain('mktemp -d');
+    }
+  });
+
   describe('never-unattended fragments (plan-sweep-chain)', () => {
     it('names the fragments to triage and requires a touching item to be deferred', async () => {
       const { agent } = await sweep(

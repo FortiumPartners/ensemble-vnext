@@ -102,6 +102,10 @@ Document: Risk R-003 has materialized. Applying mitigation strategy.
 
 If no risk match is found, proceed with standard debugging methodology.
 
+## Scratch folders
+
+To remove a scratch folder, run `rm -rf <literal path>` (or `rm -rf "${d:?}"`) as a command by itself: never inside `bash -c`, never in the same command as a heredoc or other commands, never on a glob. Where a folder is only scratch, make it with `mktemp -d` and leave it.
+
 ## Context Awareness
 
 When invoked, you receive:

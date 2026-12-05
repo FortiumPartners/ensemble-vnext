@@ -696,6 +696,7 @@ For task `id`:
   failed gate and a repair pass. **Two tasks of one change must not have to rediscover its
   decision independently.**
 
+- `<scratch_folders>` — emitted verbatim in every task prompt, just before `<deliverables>`; it carries the one shape sentence for removing a scratch folder: "To remove a scratch folder, run `rm -rf <literal path>` (or `rm -rf "${d:?}"`) as a command by itself: never inside `bash -c`, never in the same command as a heredoc or other commands, never on a glob. Where a folder is only scratch, make it with `mktemp -d` and leave it."
 - `<scope_boundaries>` — non-goals from Step 1.6.
 - `<objective>` — the task's acceptance criteria (Master Task List row).
 - `<skills>` — `matched_skills[]` from Step 3.4.
