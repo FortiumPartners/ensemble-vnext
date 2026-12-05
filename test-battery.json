@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "baseline": {
+    "base": "86377f1208633d6a75a8f658c3f869921611f804",
+    "capturedAt": "2026-12-05T14:58:07.842Z",
+    "suites": {
+      "unit": {
+        "command": "npx jest",
+        "durationSeconds": 156,
+        "failures": [
+          "packages/core/lib/__tests__/style-packs.test.js",
+          "packages/core/lib/ci-baseline.test.js",
+          "packages/core/lib/ci-workflow-jest-job.test.js",
+          "packages/core/lib/design-bundle.test.js",
+          "packages/core/lib/design-render-walk.test.js",
+          "packages/core/lib/design-render.test.js",
+          "packages/skills/design-grounding/__tests__/skill-md.test.js",
+          "packages/skills/design-setup/__tests__/skill-md.test.js",
+          "packages/skills/designing-on-canvas/__tests__/skill-md.test.js",
+          "packages/skills/framework-detector/__tests__/detect-framework.test.js",
+          "packages/skills/frontend-design/__tests__/skill-md.test.js",
+          "packages/skills/ship-setup/__tests__/skill-md.test.js",
+          "packages/skills/verification-setup/__tests__/skill-md.test.js",
+          "packages/skills/verify-data-fidelity/__tests__/skill-md.test.js",
+          "packages/skills/verify-design-comparison/__tests__/skill-md.test.js",
+          "packages/skills/verify-design-structure/__tests__/skill-md.test.js",
+          "packages/skills/verify-flow-as-built/__tests__/skill-md.test.js"
+        ]
+      }
+    }
+  },
+  "runs": {
+    "unit": {
+      "tree": "e03669405407836dcdeab04ee2cd841a15283cd9+56ac8a46b980",
+      "status": "fail",
+      "command": "npx jest",
+      "durationSeconds": 156,
+      "failures": [
+        "packages/core/lib/__tests__/style-packs.test.js",
+        "packages/core/lib/ci-baseline.test.js",
+        "packages/core/lib/ci-workflow-jest-job.test.js",
+        "packages/core/lib/design-bundle.test.js",
+        "packages/core/lib/design-criteria.test.js",
+        "packages/core/lib/design-render-walk.test.js",
+        "packages/core/lib/design-render.test.js",
+        "packages/skills/design-grounding/__tests__/skill-md.test.js",
+        "packages/skills/design-setup/__tests__/skill-md.test.js",
+        "packages/skills/designing-on-canvas/__tests__/skill-md.test.js",
+        "packages/skills/framework-detector/__tests__/detect-framework.test.js",
+        "packages/skills/frontend-design/__tests__/skill-md.test.js",
+        "packages/skills/ship-setup/__tests__/skill-md.test.js",
+        "packages/skills/verification-setup/__tests__/skill-md.test.js",
+        "packages/skills/verify-data-fidelity/__tests__/skill-md.test.js",
+        "packages/skills/verify-design-comparison/__tests__/skill-md.test.js",
+        "packages/skills/verify-design-structure/__tests__/skill-md.test.js",
+        "packages/skills/verify-flow-as-built/__tests__/skill-md.test.js"
+      ],
+      "at": "2026-12-05T14:58:07.973Z"
+    }
+  }
+}

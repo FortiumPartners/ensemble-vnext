@@ -1,0 +1,108 @@
+{
+  "version": "4.0.0",
+  "trd_file": "docs/TRD/fix-verification-notes-uncommitted.md",
+  "trd_hash": "1c8869b9708d60bec55ac85ddc6f201a342d95289d82e1033a454ff5a16af679",
+  "branch": "feature/21-fix-verification-notes-uncommitted",
+  "strategy": null,
+  "phase_cursor": 2,
+  "tasks": {
+    "FIX-001": {
+      "status": "success",
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [
+        "packages/core/lib/record-files.js",
+        ".claude/lib/record-files.js",
+        "packages/core/lib/record-files.test.js"
+      ],
+      "commit": null,
+      "started_at": "2026-12-05T14:39:42.966Z",
+      "completed_at": "2026-12-05T14:40:18.484Z",
+      "description": "Add the commit-notes subcommand and an exported commitNotes({ branch, message }, cwd) to record-files.js, copied byte-for-byte to .claude/lib/ (packages/full/lib/record-files.js is a symlink to core), with Jest tests in a scratch repo with a bare remote",
+      "phase": 1,
+      "dispatched_at": "2026-12-05T14:39:38.147Z",
+      "last_advanced": "2026-12-05T14:46:31.007Z"
+    },
+    "FIX-002": {
+      "status": "success",
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [
+        "packages/core/contracts/ship-primitive-push.md",
+        ".claude/contracts/ship-primitive-push.md",
+        "packages/core/commands/close-feature.md",
+        ".claude/commands/close-feature.md",
+        "packages/core/commands/implement-trd.md",
+        ".claude/commands/implement-trd.md",
+        "packages/core/commands/verify-build.md",
+        ".claude/commands/verify-build.md",
+        "packages/core/contracts/ship-primitives.test.js",
+        "packages/core/commands/notes-commit-prose.test.js"
+      ],
+      "commit": null,
+      "started_at": "2026-12-05T14:40:18.559Z",
+      "completed_at": "2026-12-05T14:46:30.996Z",
+      "description": "Call the helper at the four sites, before the push or at the end of the run, with prose tests pinning each call; update every mirror",
+      "phase": 1,
+      "dispatched_at": "2026-12-05T14:39:38.147Z",
+      "last_advanced": "2026-12-05T14:46:31.007Z"
+    }
+  },
+  "checkpoints": [
+    {
+      "phase": 1,
+      "commit": "f0ee7c4f42d797b66b79b8b6661240f0f11d135a",
+      "review": {
+        "findings": 0
+      },
+      "coverage": {
+        "unit": null,
+        "integration": null,
+        "reason": "Jest was run without --coverage, so the runner reported no coverage figure."
+      },
+      "timestamp": "2026-12-05T14:58:13.558Z"
+    }
+  ],
+  "functional_verification": {
+    "prd_resolved": true,
+    "source_kind": "reproduction",
+    "prd_path": "docs/TRD/fix-verification-notes-uncommitted.md § Reproduction",
+    "derive_dispatched": true,
+    "runs": [],
+    "target": {
+      "environment": "local",
+      "source": "trd"
+    },
+    "environments": {
+      "local": {
+        "status": "usable",
+        "reason": "working tree; jest/bats/pytest installed"
+      },
+      "fixtures": {
+        "status": "usable",
+        "reason": "claude CLI headless + scaffold-project.sh present"
+      },
+      "claude-artifacts": {
+        "status": "usable",
+        "reason": "always authorized"
+      },
+      "github-live-test": {
+        "status": "usable",
+        "reason": "gh login with repo scope"
+      },
+      "production": {
+        "status": "unusable",
+        "reason": "must not be touched"
+      }
+    }
+  },
+  "run_started_at": "2026-12-05T14:39:01.054Z",
+  "recovery": {
+    "last_healthy_checkpoint": "f0ee7c4f42d797b66b79b8b6661240f0f11d135a",
+    "last_checkpoint_timestamp": "2026-12-05T14:58:13.558Z",
+    "interrupted": false,
+    "interrupt_reason": null
+  }
+}
