@@ -60,7 +60,7 @@ At every call site a `refused` result is one ISSUES line, `skipped` and `unchang
 - the push primitive, step 3, for feature and plan work only, with `--branch <work.branch>`; sweep work is skipped because step 1 already commits every dirty path, the notes included;
 - /close-feature step 5, inside its "on a feature branch" condition, with `--branch` = implement.json's `branch`;
 - /implement-trd §9.0, before `git push -u origin {branch_name}`, **not under `--shipping`** (`{branch_name}` is unset there and Step 8 does not run, so no notes are written);
-- /verify-build, on the same line and with the same exemptions as the "finish the counted run" call (never under `--criteria` or `--chained`, never for a sweep file), so notes from the fix loop's later rounds are covered too. Under `--chained`, a commit would break the custody gate's "commit nothing between the gate and the act" rule (`ship-custody-gate.md:73`), and /plan's sweep chain already commits the notes with its swept fixes (`plan.md` Step 7a.5).
+- /verify-build, on the same line and with the same exemptions as the "finish the counted run" call (never under `--criteria` or `--chained`, never for a sweep file), so notes from the fix loop's later rounds are covered too. Under `--chained`, a commit would break the custody gate's "commit nothing between the gate and the act" rule (`ship-custody-gate.md:73`), and /plan's sweep chain already commits the notes with its swept fixes (`plan.md` Step 7a.5, the `commit` item).
 
 Rejected alternative: committing the notes inside the verification workflow itself — the workflow runs before review and audit fixes, may run several iterations, and under `--chained`/`--criteria` sits inside another command's run; committing at the end-of-run sites is where the brief and the existing Sunstone report commit (§9.0) already place commits.
 
@@ -110,9 +110,13 @@ None apply — no screen, design, data-rendering view or journey is touched; the
 - **Reuse:** `ship-primitives.test.js` `flat('push')` + `indexOf` ordering pattern (lines 187–220) [read]; `implement-trd-sunstone-prose.test.js` for reading a command file in a prose test [inferred]
 - **Replaces:** nothing; the push primitive's step 1 sweep commit is unchanged [read]
 - **Follow:** call sites state results in one line and never STUCK, matching how `record-ref.js write` outcomes are reported in each file [read]; `packages/full/contracts` and `packages/full/commands/core` are symlinks into core — edit core and `.claude/` only [ran]
-- **Careful:** `ship-primitives.test.js` line 212 asserts no `git add` line in the push contract carries `.trd-state/` — the new prose must not either; in ship-primitive-push the call goes before the records-ref write so the push carries the commit; /ship-build after a merge often runs on `main` — the helper refuses there, which is the intended outcome, and the contract must not treat that as an error [read]
+- **Careful:** `ship-primitives.test.js` lines 221–225 assert no `git add` line in the push contract carries `.trd-state/` — the new prose must not either; in ship-primitive-push the call goes before the records-ref write so the push carries the commit; /ship-build after a merge often runs on `main` — the helper returns `skipped` there, which is the intended outcome, and the contract must not treat that as an error [read]
 
 ## Could Not Verify
 
-- Notes written by the merge-time custody re-check stay uncommitted (Non-Goals); not exercised.
+After the delivered-code audit of 2026-12-05 (5 of 5 verifiers reported; 17 requirements and 2 tasks indexed):
+
+- **No PRD exists for this defect**, so the delivered code was checked against this TRD only (traceability and task verification). Whether the TRD itself captures everything the source brief asked for was not checked by this audit.
+- Notes written by /ship-build's merge-time custody re-check stay uncommitted by design (Non-Goals); out of scope, not exercised.
+- A real /ship-build or /close-feature run against GitHub is not exercised; the Jest tests use a scratch repo with a bare remote standing in for origin (Verification Environment: local only).
 - The Forge-side effect (finished-session cleanup no longer refusing these worktrees) is not exercised here; it follows from `git status --porcelain` being empty, which the tests prove.
