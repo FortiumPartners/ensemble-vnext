@@ -313,25 +313,24 @@ if (!normalizedPath.startsWith(absoluteBase + path.sep)) {
 
 ## Current Status
 
-Released **4.17.14** (2026-12-02). 28 commands, 13 subagents. Test battery: 3233 Jest,
-125 pytest, 641 BATS. **History: `CHANGELOG.md`.**
+Released **4.17.15** (2026-12-04). 28 commands, 13 subagents. Test battery: 6855 Jest,
+175 pytest, 668 BATS. **History: `CHANGELOG.md`.**
 
 4.15.0–4.16.1: the design stage (`/create-design` and siblings). 4.17.0–4.17.2: `/ship-build`
 and `/ship-setup` (#74–#77), docs and live-test fixes (#79–#84).
 4.17.3–4.17.5: custody gates the merge (#93–#95), parallel ship (#99–#104), ship cost (#106–#111).
 4.17.6–4.17.8: run records on a git ref (#116–#124); targeted verify (#114–#130); moved-head resume (#141).
-4.17.9: audit first, run cap, re-proof scope, per-kind publish, Core boards (#164–#171).
-4.17.10: skipped verify loop recorded (#174); `/plan` sizes the delta (#176).
-4.17.11: scripted rebase (#181–#186); token count (#179); Stop judge (#185).
-4.17.12: stop check, audit coverage (#189); graded merge (#191–#199).
-4.17.13: Jest (#207); Dependabot (#215); docs-only `/plan` (#223); sync head (#225).
+4.17.9–4.17.10: audit first, run cap, per-kind publish (#164–#171); `/plan` sizes the delta (#176).
+4.17.11–4.17.13: scripted rebase (#181–#186); Stop judge (#185); graded merge (#191–#199).
 4.17.14: served-checkout setup check (#237); security bumps (#234).
+4.17.15: Sunstone-form metrics (#240–#266); beads (#254); headless `/implement-trd` (#262).
 
 Every framework-shipped skill is named once, in `packages/skills/framework-skills.txt`,
 marked `check` or `support`, and `/rebase-project` reads that list rather than a hardcoded
 one (4.10.0/4.9.0).
 
 **Known open**, newest first (details and older ones in `CHANGELOG.md`):
+- 4.17.15: Sunstone metrics (#249); lifecycle events, stale constitution line (#252); `br` in stack.md? (#256).
 - 4.17.7–4.17.14: unproven live: waived-failure filing (#131), moved-head resume (#145), #167, #170, #172, #175,
   #180, #182, #184, #187, #190, #194, #195, #197, #214, #222, #224, #226, #238.
 - 4.17.3–4.17.5: not live on GitHub: #95, #99–#103, #106–#111, a second-account approval,
