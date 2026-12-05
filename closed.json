@@ -1,0 +1,22 @@
+{
+  "feature": "task-spike-pretooluse-onfailure-block",
+  "trd": null,
+  "closedAt": "2026-12-05T05:40:46Z",
+  "closedBy": "task",
+  "note": null,
+  "audit": null,
+  "reason": "task-complete",
+  "outputs": [
+    ".trd-state/task-spike-pretooluse-onfailure-block/report.md"
+  ],
+  "followups": [
+    {
+      "summary": "Add an optional onFailure field (continue|block) to the hooks.manifest.json schema and have generate-hooks-artifacts.sh emit it on the handler object for command-type entries only, rejecting it on prompt entries and on Stop/SubagentStop, with a generator test, so the first PreToolUse guard Ensemble adds fails closed in Code Mode",
+      "evidence": "No current hook needs it: hooks.manifest.json and every generated settings/hooks.json carry 0 PreToolUse entries; the docs (code.claude.com/docs/en/hooks) place onFailure on the handler object and default to proceeding on failure"
+    },
+    {
+      "summary": "Owner decision: whether router.py's UserPromptSubmit lifecycle-start block (Sunstone metrics mode) should ever fail closed; recommended: no",
+      "evidence": "router.py relays a block from command-log.js lifecycle start handlers; onFailure: block on it would make a router crash refuse every prompt"
+    }
+  ]
+}
