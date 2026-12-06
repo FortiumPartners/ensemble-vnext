@@ -2,3 +2,6 @@ celery==5.3.6
 redis==5.0.1
 requests==2.31.0
 python-decouple==3.8
+
+# Security pins (transitive)
+certifi==2026.11.20
