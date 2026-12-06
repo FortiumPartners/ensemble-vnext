@@ -22,3 +22,7 @@ celery==5.3.6
 
 # Monitoring
 prometheus-fastapi-instrumentator==6.1.0
+
+# Security pins (transitive)
+certifi==2026.11.20
+anyio==4.14.2

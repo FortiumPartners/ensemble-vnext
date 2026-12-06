@@ -23,3 +23,6 @@ django-cors-headers==4.3.1
 
 # Monitoring
 sentry-sdk==1.39.2
+
+# Security pins (transitive)
+certifi==2026.11.20
