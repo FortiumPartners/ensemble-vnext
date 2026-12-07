@@ -136,13 +136,15 @@ Story/Idea --> PRD --> TRD (with Execution Plan) --> Implementation
 `CLAUDE.md` is updated by explicitly invoking `/update-project` (capture learnings) or
 `/cleanup-project` (prune). No hook rewrites `CLAUDE.md` on its own.
 
-There is no `SessionEnd` hook anywhere in the framework as of 4.1.0. `learning.sh` (which
-staged files at session end) and `save-remote-logs.js` (which committed session transcripts
-when `ENSEMBLE_SAVE_REMOTE_LOGS=1`) were both retired: `learning.sh` was invoked by nothing —
-`/update-project` does its own analysis and does not call it — and `save-remote-logs.js` wrote
-to git on an ambient env var, which is not a thing that should happen without an explicit
-request. Their removal is what makes the "no auto-commit in `SessionEnd`" prohibition below
-structural rather than aspirational.
+The framework's one `SessionEnd` hook is `command-log.js` (added in 4.17.15): it closes the
+open command run in `.trd-state/_command-log.jsonl` as cancelled and, with
+`ensemble.sunstoneMetrics` on, delivers the trusted command-lifecycle end handlers. It records;
+it never stages or commits. `learning.sh` (which staged files at session end) and
+`save-remote-logs.js` (which committed session transcripts when `ENSEMBLE_SAVE_REMOTE_LOGS=1`)
+were both retired in 4.1.0: `learning.sh` was invoked by nothing — `/update-project` does its
+own analysis and does not call it — and `save-remote-logs.js` wrote to git on an ambient env
+var, which is not a thing that should happen without an explicit request. The "no auto-commit
+in `SessionEnd`" prohibition below still holds for every hook on that event.
 
 ---
 
@@ -294,6 +296,12 @@ Given the non-deterministic nature of LLM-based systems:
 ---
 
 ## Changelog
+
+### Version 1.6.1 (2026-12-06)
+
+- Factual correction only, owner-approved: Governance Split said there is no `SessionEnd`
+  hook; `command-log.js` has run there since 4.17.15, recording and never committing. No rule
+  changed.
 
 ### Version 1.6.0 (2026-12-05)
 

@@ -97,6 +97,7 @@ N/A - This is a plugin development project without database requirements.
 
 - jq (for JSON parsing in scripts)
 - OpenTelemetry (for execution tracing)
+- br 0.6.0, the beads CLI (only with `ensemble.beads` on; `cargo install beads_rust --version 0.6.0 --locked`)
 
 ---
 
