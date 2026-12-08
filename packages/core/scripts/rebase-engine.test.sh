@@ -157,6 +157,12 @@ _render() {
     [ "$status" -ne 0 ]
 }
 
+@test "rebase: an empty plugin directory exits 1 with a REBASE_RESULT error last" {
+    mkdir -p "$TEST_DIR/empty"
+    run -1 "$SCAFFOLD" --rebase --plugin-dir "$TEST_DIR/empty" "$TARGET"
+    [[ "${lines[${#lines[@]}-1]}" == 'REBASE_RESULT {'*'"error"'* ]]
+}
+
 # --- normhash and the exclude list --------------------------------------------
 
 _inject() {

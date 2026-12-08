@@ -432,6 +432,52 @@ _get_plugin_dir() {
     [ "$count" -eq 13 ]
 }
 
+@test "Plugin copy: a relative --plugin-dir installs the plugin content" {
+    cd "$REPO_ROOT"
+    run "$SCAFFOLD_SCRIPT" --plugin-dir packages/full "$TEST_DIR"
+    [ "$status" -eq 0 ]
+
+    local count
+    count=$(ls -1 "$TEST_DIR/.claude/agents/"*.md 2>/dev/null | wc -l)
+    [ "$count" -eq 13 ]
+    [ -n "$(ls -A "$TEST_DIR/.claude/hooks")" ]
+}
+
+# --refresh never creates an absent file, so staleness is simulated by
+# overwriting an installed agent and hook rather than deleting them.
+@test "Plugin copy: --refresh with a relative --plugin-dir replaces stale files" {
+    cd "$REPO_ROOT"
+    run "$SCAFFOLD_SCRIPT" --plugin-dir "$(_get_plugin_dir)" "$TEST_DIR"
+    [ "$status" -eq 0 ]
+    echo "stale-marker" > "$TEST_DIR/.claude/agents/verify-app.md"
+    echo "stale-marker" > "$TEST_DIR/.claude/hooks/notify.sh"
+
+    run "$SCAFFOLD_SCRIPT" --refresh --plugin-dir packages/full "$TEST_DIR"
+    [ "$status" -eq 0 ]
+    [[ "$output" != *"directory not found"* ]]
+    [ -z "$(grep -l "stale-marker" "$TEST_DIR/.claude/agents/verify-app.md" "$TEST_DIR/.claude/hooks/notify.sh")" ]
+}
+
+# Run the scaffold with a bad --plugin-dir value: it must fail, name the option
+# and write nothing into the target.
+_assert_plugin_dir_rejected() {
+    run "$SCAFFOLD_SCRIPT" --plugin-dir "$1" "$TEST_DIR/project"
+    [ "$status" -ne 0 ]
+    [[ "$output" == *"--plugin-dir"* ]]
+    [ ! -e "$TEST_DIR/project/.claude" ]
+}
+
+@test "Plugin copy: a nonexistent --plugin-dir fails and writes nothing" {
+    mkdir "$TEST_DIR/project"
+    _assert_plugin_dir_rejected "$TEST_DIR/no-such-plugin"
+}
+
+@test "Plugin copy: an empty directory or empty value for --plugin-dir fails and writes nothing" {
+    mkdir "$TEST_DIR/project" "$TEST_DIR/empty"
+    _assert_plugin_dir_rejected "$TEST_DIR/empty"
+    _assert_plugin_dir_rejected ""
+}
+
 @test "Plugin copy: Copies specific agents (product-manager, backend-implementer)" {
     local plugin_dir
     plugin_dir="$(_get_plugin_dir)"

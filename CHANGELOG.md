@@ -12,6 +12,11 @@ the work is actually released.
 
 ## [Unreleased]
 
+### Fixed
+
+- **A relative `--plugin-dir` now installs the plugin.** `scaffold-project.sh` read it against the target folder, so scaffold and `--refresh` exited 0 having copied no agents, commands or hooks. It is now resolved against the caller's working directory in every mode.
+- **A bad `--plugin-dir` now fails.** An empty value, a path that is not a readable directory, or a directory holding no plugin content exits 1, names the option and writes nothing (`--stamp-version` still needs only the plugin manifest). **Behaviour change:** these used to exit 0.
+
 ## [4.17.16] - 2026-12-05
 
 Three changes since 4.17.15: two fixes Forge asked for, and a security bump in two skill examples. Releases are now approved by Ensemble's Forge PM when CI on `main` is green (constitution 1.6.0).
