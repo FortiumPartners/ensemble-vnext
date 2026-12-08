@@ -1,0 +1,101 @@
+{
+  "version": "4.0.0",
+  "trd_file": "docs/TRD/fix-scaffold-relative-plugin-dir.md",
+  "trd_hash": "0afb6b4e6ac8b16124d21633021d9301add74b74600eb55517d705cc0f7b5d41",
+  "branch": "feature/22-fix-scaffold-relative-plugin-dir",
+  "strategy": "bug-fix",
+  "phase_cursor": 1,
+  "tasks": {
+    "FIX-001": {
+      "status": "success",
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [
+        "packages/core/scripts/scaffold-project.sh",
+        "packages/core/scripts/scaffold-project.test.sh",
+        "packages/core/scripts/rebase-engine.test.sh",
+        "CHANGELOG.md"
+      ],
+      "commit": null,
+      "started_at": "2026-12-08T09:12:34.656Z",
+      "completed_at": "2026-12-08T09:22:14.804Z",
+      "description": "Resolve and validate --plugin-dir for every mode in scaffold-project.sh, with BATS tests written first and a CHANGELOG entry under Unreleased",
+      "phase": 1,
+      "dispatched_at": "2026-12-08T09:12:34.448Z",
+      "last_advanced": "2026-12-08T09:22:14.805Z"
+    },
+    "FIX-002": {
+      "status": "success",
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [
+        "packages/core/templates/shipped-hashes.json"
+      ],
+      "commit": null,
+      "started_at": "2026-12-08T09:12:35.954Z",
+      "completed_at": "2026-12-08T09:16:25.303Z",
+      "description": "Add the v4.17.16 release to the shipped-file hash list with generate-shipped-hashes.sh --append v4.17.16",
+      "phase": 1,
+      "dispatched_at": "2026-12-08T09:12:34.448Z",
+      "last_advanced": "2026-12-08T09:22:14.806Z"
+    }
+  },
+  "checkpoints": [
+    {
+      "phase": 1,
+      "commit": "cc2f9239c332e7070143b7c5843d50fc8e97f28d",
+      "review": {
+        "findings": 0
+      },
+      "coverage": {
+        "unit": null,
+        "integration": null,
+        "reason": "BATS shell tests; no coverage tool"
+      },
+      "quality_gate": "Quality gate result: PASS | unit: n/a | integration: n/a | strategy: bug-fix",
+      "timestamp": "2026-12-08T09:28:45.048Z"
+    }
+  ],
+  "run_started_at": "2026-12-08T09:12:34.447Z",
+  "functional_verification": {
+    "runs": [],
+    "source_kind": "reproduction",
+    "prd_resolved": true,
+    "prd_path": "docs/TRD/fix-scaffold-relative-plugin-dir.md (## Reproduction)",
+    "derive_dispatched": true,
+    "target": {
+      "environment": "local",
+      "source": "trd"
+    },
+    "environments": {
+      "local": {
+        "status": "usable",
+        "reason": "working tree; jest, bats installed"
+      },
+      "fixtures": {
+        "status": "usable",
+        "reason": "claude CLI logged in; scaffold script present"
+      },
+      "claude-artifacts": {
+        "status": "unusable",
+        "reason": "the Artifact tool is not available in this session"
+      },
+      "github-live-test": {
+        "status": "usable",
+        "reason": "gh login with repo and workflow scopes"
+      },
+      "production": {
+        "status": "unusable",
+        "reason": "must not be touched"
+      }
+    }
+  },
+  "recovery": {
+    "last_healthy_checkpoint": "cc2f9239c332e7070143b7c5843d50fc8e97f28d",
+    "last_checkpoint_timestamp": "2026-12-08T09:28:45.048Z",
+    "interrupted": false,
+    "interrupt_reason": null
+  }
+}

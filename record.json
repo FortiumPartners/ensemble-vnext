@@ -1,5 +1,5 @@
 {
-  "forge_feature_id": null,
-  "branch": "main",
+  "forge_feature_id": "df244d4b-da6e-40da-8454-ba58a038d047",
+  "branch": "feature/22-fix-scaffold-relative-plugin-dir",
   "slug": "fix-scaffold-relative-plugin-dir"
 }

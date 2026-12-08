@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "baseline": {
+    "base": "2987669c0b77e93d8a42ab4651102783bf9b40b4",
+    "capturedAt": "2026-12-08T09:28:41.263Z",
+    "suites": {
+      "smoke": {
+        "command": "npm run smoke",
+        "durationSeconds": 11,
+        "failures": [
+          "artifact-contracts: no retired component referenced"
+        ]
+      }
+    }
+  },
+  "runs": {
+    "unit": {
+      "tree": "2987669c0b77e93d8a42ab4651102783bf9b40b4+a95ded0e0100",
+      "status": "pass",
+      "command": "bats packages/core/scripts/scaffold-project.test.sh",
+      "durationSeconds": 190,
+      "failures": [],
+      "at": "2026-12-08T09:26:50.835Z"
+    },
+    "integration": {
+      "tree": "2987669c0b77e93d8a42ab4651102783bf9b40b4+a95ded0e0100",
+      "status": "pass",
+      "command": "bats packages/core/scripts/rebase-engine.test.sh",
+      "durationSeconds": 246,
+      "failures": [],
+      "at": "2026-12-08T09:26:50.937Z"
+    }
+  }
+}

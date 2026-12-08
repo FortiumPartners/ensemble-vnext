@@ -1,15 +1,9 @@
 {
   "version": 2,
-  "fix-brief": {
-    "path": "docs/plans/fix-scaffold-relative-plugin-dir/brief.md",
+  "trd": {
+    "path": "docs/TRD/fix-scaffold-relative-plugin-dir.md",
     "url": "",
-    "updated_at": "2026-12-08T09:02:46.638Z",
-    "command": "/plan-fix"
-  },
-  "workplan-input": {
-    "path": "docs/plans/fix-scaffold-relative-plugin-dir/workplan-input.json",
-    "url": "",
-    "updated_at": "2026-12-08T09:03:29.808Z",
-    "command": "create-workplan"
+    "updated_at": "2026-12-08T09:11:49.369Z",
+    "command": "/plan"
   }
 }
