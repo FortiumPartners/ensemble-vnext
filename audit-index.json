@@ -1,0 +1,118 @@
+{
+  "requirements": [
+    {
+      "id": "O1",
+      "statement": "A relative --plugin-dir resolves against the caller's working directory and installs the same content as the absolute form, on scaffold and on --refresh.",
+      "source": "TRD Objectives, O1 (must pass: yes)",
+      "served_by": [
+        "FIX-001"
+      ]
+    },
+    {
+      "id": "O2",
+      "statement": "A given --plugin-dir that is not a readable directory, or holds no plugin, exits non-zero naming the option and writes nothing into the target.",
+      "source": "TRD Objectives, O2 (must pass: yes)",
+      "served_by": [
+        "FIX-001"
+      ]
+    },
+    {
+      "id": "O3",
+      "statement": "Behaviour with --plugin-dir omitted is unchanged, and --rebase still ends its error output with a REBASE_RESULT {\"error\": ...} line.",
+      "source": "TRD Objectives, O3 (must pass: not marked)",
+      "served_by": [
+        "FIX-001"
+      ]
+    },
+    {
+      "id": "O4",
+      "statement": "scaffold-project.test.sh and rebase-engine.test.sh pass.",
+      "source": "TRD Objectives, O4 (must pass: not marked)",
+      "served_by": [
+        "FIX-002"
+      ]
+    },
+    {
+      "id": "FIX-001-AC-a",
+      "statement": "From the repository root, relative packages/full exits 0 with 13 agent files and a non-empty hooks directory.",
+      "source": "TRD Master Task List, FIX-001 acceptance criteria (a)",
+      "served_by": [
+        "FIX-001"
+      ]
+    },
+    {
+      "id": "FIX-001-AC-b",
+      "statement": "After an initial scaffold, overwriting one agent and one hook with a stale marker, then --refresh with the relative path replaces both and prints no 'directory not found' (files deleted earlier stay deleted).",
+      "source": "TRD Master Task List, FIX-001 acceptance criteria (b)",
+      "served_by": [
+        "FIX-001"
+      ]
+    },
+    {
+      "id": "FIX-001-AC-c",
+      "statement": "A nonexistent --plugin-dir directory exits non-zero, names --plugin-dir, and leaves no .claude/.",
+      "source": "TRD Master Task List, FIX-001 acceptance criteria (c)",
+      "served_by": [
+        "FIX-001"
+      ]
+    },
+    {
+      "id": "FIX-001-AC-d",
+      "statement": "An existing empty directory, and an empty --plugin-dir value, each exit non-zero naming the option and leave no .claude/.",
+      "source": "TRD Master Task List, FIX-001 acceptance criteria (d)",
+      "served_by": [
+        "FIX-001"
+      ]
+    },
+    {
+      "id": "FIX-001-AC-e",
+      "statement": "In rebase-engine.test.sh, --rebase on an empty plugin directory exits 1 with a REBASE_RESULT error as its last line (already passing; regression guard).",
+      "source": "TRD Master Task List, FIX-001 acceptance criteria (e)",
+      "served_by": [
+        "FIX-001"
+      ]
+    },
+    {
+      "id": "FIX-002-AC",
+      "statement": "generate-shipped-hashes.sh --check exits 0 and rebase-engine.test.sh has no failures, after appending tag v4.17.16 to shipped-hashes.json.",
+      "source": "TRD Master Task List, FIX-002 acceptance criteria",
+      "served_by": [
+        "FIX-002"
+      ]
+    },
+    {
+      "id": "DEC-HOLDS-PLUGIN",
+      "statement": "'Holds a plugin' means at least one of agents-lib/, agents/, hooks/, commands/, skills-lib/, skills/ in the directory, or ../core/commands beside it. --stamp-version is exempt from this check (path resolution still applies).",
+      "source": "TRD Decision (decision bullet, OWNER-CALL 2026-12-08)",
+      "served_by": [
+        "FIX-001"
+      ]
+    }
+  ],
+  "tasks": [
+    {
+      "id": "FIX-001",
+      "description": "Resolve and validate --plugin-dir for every mode in scaffold-project.sh (replacing the rebase-only resolve block), with BATS tests written first and a CHANGELOG entry under Unreleased. Serves O1, O2, O3. No dependencies. Acceptance criteria (a) to (e) as listed in requirements.",
+      "touches": [
+        "packages/core/scripts/scaffold-project.sh",
+        "packages/core/scripts/scaffold-project.test.sh",
+        "packages/core/scripts/rebase-engine.test.sh",
+        "CHANGELOG.md"
+      ]
+    },
+    {
+      "id": "FIX-002",
+      "description": "Add the v4.17.16 release to the shipped-file hash list with generate-shipped-hashes.sh --append v4.17.16 (append only, never --seed, never hand-edit). Serves O4. No dependencies.",
+      "touches": [
+        "packages/core/templates/shipped-hashes.json"
+      ]
+    }
+  ],
+  "open_questions": [
+    "none (TRD section 'Open Questions' reads: 'none')"
+  ],
+  "could_not_verify": [
+    "The 'holds a plugin' test accepts any directory with a ../core/commands sibling, for example another folder under packages/. This follows the brief's definition. (TRD Could Not Verify, row 1)",
+    "The installed marketplace plugin cache layout was not exercised; it carries hooks/, which satisfies the check [inferred]. (TRD Could Not Verify, row 2)"
+  ]
+}

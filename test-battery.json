@@ -15,20 +15,20 @@
   },
   "runs": {
     "unit": {
-      "tree": "2987669c0b77e93d8a42ab4651102783bf9b40b4+a95ded0e0100",
+      "tree": "a1c29649903d2e32d140d97a2377c8c9e3f6c996+38a8d61d0d81",
       "status": "pass",
       "command": "bats packages/core/scripts/scaffold-project.test.sh",
-      "durationSeconds": 190,
+      "durationSeconds": 181,
       "failures": [],
-      "at": "2026-12-08T09:26:50.835Z"
+      "at": "2026-12-08T10:05:59.041Z"
     },
     "integration": {
-      "tree": "2987669c0b77e93d8a42ab4651102783bf9b40b4+a95ded0e0100",
+      "tree": "a1c29649903d2e32d140d97a2377c8c9e3f6c996+38a8d61d0d81",
       "status": "pass",
       "command": "bats packages/core/scripts/rebase-engine.test.sh",
-      "durationSeconds": 246,
+      "durationSeconds": 230,
       "failures": [],
-      "at": "2026-12-08T09:26:50.937Z"
+      "at": "2026-12-08T10:05:59.208Z"
     }
   }
 }

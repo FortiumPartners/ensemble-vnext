@@ -40,6 +40,54 @@
       "phase": 1,
       "dispatched_at": "2026-12-08T09:12:34.448Z",
       "last_advanced": "2026-12-08T09:22:14.806Z"
+    },
+    "AMEND-001": {
+      "description": "[test-gap] No test covers a --plugin-dir holding only agents/, hooks/, commands/, skills/ or a ../core/commands sibling; removing any of those five entries from the holds-a-plugin list would leave the suites green — promoted from a gap discovery found by audit-build — find and fix every instance of this weakness across the feature's touched files, and list each one fixed (observed: packages/core/scripts/scaffold-project.sh:291 loop; existing tests rely only on agents-lib or skills-lib; manual runs with each of the five alone exit 0)",
+      "phase": 1,
+      "status": "success",
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [
+        "packages/core/scripts/scaffold-project.test.sh"
+      ],
+      "commit": null,
+      "dispatched_at": "2026-12-08T09:59:10.430Z",
+      "started_at": "2026-12-08T09:59:10.514Z",
+      "completed_at": "2026-12-08T10:00:09.240Z",
+      "last_advanced": "2026-12-08T10:01:48.696Z"
+    },
+    "AMEND-002": {
+      "description": "[test-gap] The relative --plugin-dir test checks only the agent count and that hooks is non-empty, not commands or the full tree, so it does not prove 'same content as the absolute form' — promoted from a gap discovery found by audit-build — find and fix every instance of this weakness across the feature's touched files, and list each one fixed (observed: packages/core/scripts/scaffold-project.test.sh:435-445; manual diff -rq of relative vs absolute scaffold targets showed no difference)",
+      "phase": 1,
+      "status": "success",
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [
+        "packages/core/scripts/scaffold-project.test.sh"
+      ],
+      "commit": null,
+      "dispatched_at": "2026-12-08T09:59:10.430Z",
+      "started_at": "2026-12-08T10:00:09.318Z",
+      "completed_at": "2026-12-08T10:01:48.695Z",
+      "last_advanced": "2026-12-08T10:01:48.697Z"
+    },
+    "AMEND-003": {
+      "description": "[test-gap] No test checks that a nonexistent or unreadable --plugin-dir under --rebase ends with a REBASE_RESULT error line; the only new rebase test uses an empty folder and already passed on main — promoted from a gap discovery found by audit-build — find and fix every instance of this weakness across the feature's touched files, and list each one fixed (observed: packages/core/scripts/rebase-engine.test.sh:160-164; plugin_dir_error at scaffold-project.sh:268; manual --rebase --plugin-dir /nonexistent exits 1 with a REBASE_RESULT error last)",
+      "phase": 1,
+      "status": "success",
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [
+        "packages/core/scripts/rebase-engine.test.sh"
+      ],
+      "commit": null,
+      "dispatched_at": "2026-12-08T09:59:10.430Z",
+      "started_at": "2026-12-08T09:59:11.720Z",
+      "completed_at": "2026-12-08T10:00:07.285Z",
+      "last_advanced": "2026-12-08T10:01:48.697Z"
     }
   },
   "checkpoints": [
@@ -56,6 +104,20 @@
       },
       "quality_gate": "Quality gate result: PASS | unit: n/a | integration: n/a | strategy: bug-fix",
       "timestamp": "2026-12-08T09:28:45.048Z"
+    },
+    {
+      "phase": 1,
+      "commit": "2207ff6d2270c2ff97218401753b5382f0bd147d",
+      "review": {
+        "findings": 0
+      },
+      "coverage": {
+        "unit": null,
+        "integration": null,
+        "reason": "BATS shell tests; no coverage tool"
+      },
+      "quality_gate": "Quality gate result: PASS | unit: n/a | integration: n/a | strategy: bug-fix",
+      "timestamp": "2026-12-08T10:06:12.764Z"
     }
   ],
   "run_started_at": "2026-12-08T09:12:34.447Z",
@@ -93,8 +155,8 @@
     }
   },
   "recovery": {
-    "last_healthy_checkpoint": "cc2f9239c332e7070143b7c5843d50fc8e97f28d",
-    "last_checkpoint_timestamp": "2026-12-08T09:28:45.048Z",
+    "last_healthy_checkpoint": "2207ff6d2270c2ff97218401753b5382f0bd147d",
+    "last_checkpoint_timestamp": "2026-12-08T10:06:12.764Z",
     "interrupted": false,
     "interrupt_reason": null
   }
