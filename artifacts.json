@@ -5,5 +5,11 @@
     "url": "",
     "updated_at": "2026-12-08T09:11:49.369Z",
     "command": "/plan"
+  },
+  "audit-build": {
+    "path": ".trd-state/fix-scaffold-relative-plugin-dir/audit-build-report.md",
+    "url": "",
+    "updated_at": "2026-12-08T10:21:39.351Z",
+    "command": "/audit-build"
   }
 }
