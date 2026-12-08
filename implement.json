@@ -1,0 +1,118 @@
+{
+  "version": 1,
+  "kind": "task",
+  "trd_file": null,
+  "brief": null,
+  "phase_cursor": 1,
+  "tasks": {
+    "STEP-001": {
+      "description": "Record prior state of ~/.ensemble (backup) and scaffold slot-1 with ensemble.sunstoneMetrics true, a .ensemble/hooks.yaml recording start/end payloads",
+      "status": "success",
+      "started_at": "2026-12-08T08:54:55.023Z",
+      "completed_at": "2026-12-08T08:55:17.095Z",
+      "cycle_position": "implement",
+      "retry_count": 0,
+      "files_changed": [
+        ".trd-state/task-live-test-command-lifecycle-events/evidence/live/work/slot-1/.ensemble/hooks.yaml",
+        ".trd-state/task-live-test-command-lifecycle-events/evidence/live/work/slot-1/rec.js",
+        ".trd-state/task-live-test-command-lifecycle-events/home-ensemble-prior-state.txt"
+      ],
+      "current_problem": null
+    },
+    "STEP-002": {
+      "description": "Add exactly one trust record for slot-1 via sunstone-lifecycle.js trust",
+      "status": "success",
+      "started_at": "2026-12-08T08:55:17.206Z",
+      "completed_at": "2026-12-08T08:55:32.519Z",
+      "cycle_position": "implement",
+      "retry_count": 0,
+      "files_changed": [
+        ".trd-state/task-live-test-command-lifecycle-events/trust-run.txt"
+      ],
+      "current_problem": null
+    },
+    "STEP-003": {
+      "description": "Run one short framework command (/task) headless in slot-1, ending COMMAND COMPLETE",
+      "status": "success",
+      "started_at": "2026-12-08T08:55:32.604Z",
+      "completed_at": "2026-12-08T08:56:27.909Z",
+      "cycle_position": "implement",
+      "retry_count": 0,
+      "files_changed": [
+        ".trd-state/task-live-test-command-lifecycle-events/evidence/session.jsonl"
+      ],
+      "current_problem": null
+    },
+    "STEP-004": {
+      "description": "Check handler output holds command.start and command.end (succeeded), compare each with sunstone-form.js against the fixture, and check the slot's _command-log.jsonl",
+      "status": "success",
+      "started_at": "2026-12-08T08:56:28.013Z",
+      "completed_at": "2026-12-08T08:56:28.095Z",
+      "cycle_position": "implement",
+      "retry_count": 0,
+      "files_changed": [
+        ".trd-state/task-live-test-command-lifecycle-events/evidence/lifecycle-payloads.jsonl",
+        ".trd-state/task-live-test-command-lifecycle-events/evidence/_command-log.jsonl",
+        ".trd-state/task-live-test-command-lifecycle-events/evidence/form-comparison.json"
+      ],
+      "current_problem": null
+    },
+    "STEP-005": {
+      "description": "Remove the trust record and verify ~/.ensemble is back to its prior state (absent)",
+      "status": "success",
+      "started_at": "2026-12-08T08:56:28.179Z",
+      "completed_at": "2026-12-08T08:56:28.260Z",
+      "cycle_position": "implement",
+      "retry_count": 0,
+      "files_changed": [
+        ".trd-state/task-live-test-command-lifecycle-events/trusted-hooks-before-removal.txt",
+        ".trd-state/task-live-test-command-lifecycle-events/home-ensemble-after-state.txt"
+      ],
+      "current_problem": null
+    },
+    "STEP-006": {
+      "description": "Delete slot-1",
+      "status": "success",
+      "started_at": "2026-12-08T08:56:28.336Z",
+      "completed_at": "2026-12-08T08:56:28.751Z",
+      "cycle_position": "implement",
+      "retry_count": 0,
+      "files_changed": [
+        ".trd-state/task-live-test-command-lifecycle-events/slot-deleted.txt"
+      ],
+      "current_problem": null
+    },
+    "STEP-007": {
+      "description": "Write the report with per-check pass/fail, quoted payloads, and whether issue #252 item 1 can close",
+      "status": "success",
+      "started_at": "2026-12-08T08:56:50.160Z",
+      "completed_at": "2026-12-08T08:56:50.391Z",
+      "cycle_position": "implement",
+      "retry_count": 0,
+      "files_changed": [
+        ".trd-state/task-live-test-command-lifecycle-events/report.md"
+      ],
+      "current_problem": null
+    }
+  },
+  "checkpoints": [
+    {
+      "phase": 1,
+      "commit": null,
+      "review": null,
+      "coverage": {
+        "unit": null,
+        "integration": null,
+        "reason": "no coverage reported"
+      },
+      "timestamp": "2026-12-08T08:56:50.460Z"
+    }
+  ],
+  "created_at": "2026-12-08T08:54:42.560Z",
+  "recovery": {
+    "last_healthy_checkpoint": null,
+    "last_checkpoint_timestamp": "2026-12-08T08:56:50.460Z",
+    "interrupted": false,
+    "interrupt_reason": null
+  }
+}

@@ -1,0 +1,4 @@
+Prior state of ~/.ensemble before the test (backup):
+ls: /Users/islaygold/.ensemble: No such file or directory
+exit=1
+2026-12-08T08:54:55Z

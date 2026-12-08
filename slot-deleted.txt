@@ -1,0 +1,8 @@
+ls: /private/tmp/ensemble-vnext-feature-0-live-test-command-lifecycle-events/.trd-state/task-live-test-command-lifecycle-events/evidence/live/work/slot-1: No such file or directory
+_command-log.jsonl
+form-comparison.json
+hooks.yaml
+lifecycle-payloads.jsonl
+rec.js
+session.jsonl
+ls: /Users/islaygold/.ensemble: No such file or directory

@@ -1,0 +1,28 @@
+{
+  "feature": "task-live-test-command-lifecycle-events",
+  "trd": null,
+  "closedAt": "2026-12-08T08:57:16Z",
+  "closedBy": "task",
+  "note": null,
+  "audit": null,
+  "reason": "task-complete",
+  "outputs": [
+    ".trd-state/task-live-test-command-lifecycle-events/report.md",
+    ".trd-state/task-live-test-command-lifecycle-events/report.html",
+    ".trd-state/task-live-test-command-lifecycle-events/evidence/"
+  ],
+  "followups": [
+    {
+      "summary": "Issue #252 item 1 (the live headless proof of command lifecycle events, LCE-T002) can be marked done: a real session delivered command.start and command.end (succeeded) in Sunstone's form.",
+      "evidence": ".trd-state/task-live-test-command-lifecycle-events/report.md; .trd-state/task-live-test-command-lifecycle-events/evidence/lifecycle-payloads.jsonl; .trd-state/task-live-test-command-lifecycle-events/evidence/form-comparison.json"
+    },
+    {
+      "summary": "Issue #252 item 3 (the out-of-date constitution line) looks already fixed by constitution 1.6.1 (owner ruling 2026-12-06), which leaves item 2 (process-group kill unproven on Linux) as the only open item.",
+      "evidence": ".claude/rules/constitution.md Changelog 1.6.1"
+    },
+    {
+      "summary": "scaffold-project.sh given a relative --plugin-dir exits 0 but installs no hooks, agents or commands; it should resolve the path or fail loudly.",
+      "evidence": "this run: `--plugin-dir packages/full` reported 'Hooks: 0 files/dirs' and the target had no .claude/hooks/; an absolute path worked"
+    }
+  ]
+}

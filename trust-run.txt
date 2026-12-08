@@ -1,0 +1,22 @@
+exit 0
+Trust this project's lifecycle hooks?
+shell rec: node ./rec.js (timeout 5000ms, on_error continue)
+command ensemble:task: start [rec], end [rec]
+[1G[0JType yes to trust: [20Gyes
+Trusted. The hooks run until .ensemble/hooks.yaml or a file it names changes.
+---
+total 8
+drwx------@  3 islaygold  staff    96 Dec  8 00:55 .
+drwxr-xr-x@ 57 islaygold  staff  1824 Dec  8 00:55 ..
+-rw-------@  1 islaygold  staff   343 Dec  8 00:55 trusted-hooks.json
+drwx------ /Users/islaygold/.ensemble
+-rw------- /Users/islaygold/.ensemble/trusted-hooks.json
+{
+  "version": 1,
+  "projects": {
+    "/private/tmp/ensemble-vnext-feature-0-live-test-command-lifecycle-events/.trd-state/task-live-test-command-lifecycle-events/evidence/live/work/slot-1": {
+      "digest": "sha256:96ede3c7058d45b7d6eb71880269e99fec4f3b9e8125d3ef92438d5fcaf2e3d9",
+      "trusted_at": "2026-12-08T08:55:19.334Z"
+    }
+  }
+}
