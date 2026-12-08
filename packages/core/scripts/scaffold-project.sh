@@ -101,6 +101,13 @@ FRAMEWORK_SKILLS=()
 while [[ $# -gt 0 ]]; do
     case "$1" in
         --plugin-dir)
+            if [[ $# -lt 2 ]]; then
+                echo "Error: --plugin-dir needs a value" >&2
+                if [[ "$REBASE" == "true" ]]; then
+                    echo 'REBASE_RESULT {"error": "--plugin-dir needs a value"}'
+                fi
+                exit 1
+            fi
             PLUGIN_DIR="$2"
             PLUGIN_DIR_GIVEN=true
             shift 2
@@ -271,9 +278,10 @@ plugin_dir_error() {
 # and refused before anything is written if it could install nothing.
 if [[ "$PLUGIN_DIR_GIVEN" == "true" ]]; then
     # `cd ""` can succeed, so empty is tested explicitly. CDPATH is cleared so it
-    # cannot redirect a relative path or print into the substitution.
+    # cannot redirect a relative path or print into the substitution. -P reads `..`
+    # as the filesystem does (and as the -r test does), not by trimming a symlink's name.
     if [[ -z "$PLUGIN_DIR" || ! -r "$PLUGIN_DIR" ]] \
-        || ! resolved_plugin_dir="$(CDPATH='' cd "$PLUGIN_DIR" 2>/dev/null && pwd)"; then
+        || ! resolved_plugin_dir="$(CDPATH='' cd -P -- "$PLUGIN_DIR" 2>/dev/null && pwd)"; then
         plugin_dir_error "--plugin-dir is not a readable directory" "$PLUGIN_DIR"
     fi
     # --stamp-version reads only .claude-plugin/plugin.json and reports its own

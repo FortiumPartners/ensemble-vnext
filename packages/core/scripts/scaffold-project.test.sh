@@ -455,7 +455,9 @@ _get_plugin_dir() {
     run "$SCAFFOLD_SCRIPT" --refresh --plugin-dir packages/full "$TEST_DIR"
     [ "$status" -eq 0 ]
     [[ "$output" != *"directory not found"* ]]
-    [ -z "$(grep -l "stale-marker" "$TEST_DIR/.claude/agents/verify-app.md" "$TEST_DIR/.claude/hooks/notify.sh")" ]
+    # grep exits 1 for "no match" and 2 for a missing file, so a removed file fails.
+    run grep -l "stale-marker" "$TEST_DIR/.claude/agents/verify-app.md" "$TEST_DIR/.claude/hooks/notify.sh"
+    [ "$status" -eq 1 ]
 }
 
 # Run the scaffold with a bad --plugin-dir value: it must fail, name the option
@@ -476,6 +478,28 @@ _assert_plugin_dir_rejected() {
     mkdir "$TEST_DIR/project" "$TEST_DIR/empty"
     _assert_plugin_dir_rejected "$TEST_DIR/empty"
     _assert_plugin_dir_rejected ""
+}
+
+@test "Plugin copy: --plugin-dir with no value fails and names the option" {
+    run "$SCAFFOLD_SCRIPT" "$TEST_DIR" --plugin-dir
+    [ "$status" -eq 1 ]
+    [[ "$output" == *"--plugin-dir needs a value"* ]]
+}
+
+# From inside a symlinked folder, "../full" means the real folder's sibling, not
+# the sibling of the symlink's name.
+@test "Plugin copy: a relative --plugin-dir follows the filesystem through a symlink" {
+    mkdir -p "$TEST_DIR/real/core" "$TEST_DIR/real/full/hooks" "$TEST_DIR/real/full/.claude-plugin" \
+        "$TEST_DIR/decoy/full/hooks" "$TEST_DIR/decoy/full/.claude-plugin" "$TEST_DIR/project/.claude"
+    echo '{"version":"1.1.1"}' > "$TEST_DIR/real/full/.claude-plugin/plugin.json"
+    echo '{"version":"9.9.9"}' > "$TEST_DIR/decoy/full/.claude-plugin/plugin.json"
+    echo '{}' > "$TEST_DIR/project/.claude/settings.json"
+    ln -s "$TEST_DIR/real/core" "$TEST_DIR/decoy/link"
+
+    cd "$TEST_DIR/decoy/link"
+    run "$SCAFFOLD_SCRIPT" --stamp-version --plugin-dir ../full "$TEST_DIR/project"
+    [ "$status" -eq 0 ]
+    grep -q '1\.1\.1' "$TEST_DIR/project/.claude/settings.json"
 }
 
 @test "Plugin copy: Copies specific agents (product-manager, backend-implementer)" {
