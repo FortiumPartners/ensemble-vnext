@@ -9,7 +9,7 @@
   "workplan-input": {
     "path": "docs/plans/fix-scaffold-relative-plugin-dir/workplan-input.json",
     "url": "",
-    "updated_at": "2026-12-08T09:02:46.691Z",
-    "command": "/plan-fix"
+    "updated_at": "2026-12-08T09:03:29.808Z",
+    "command": "create-workplan"
   }
 }
