@@ -3,13 +3,16 @@
     "agents/agent-implementer.md": [
       "48b026772612afcbe97b181b6abc6cb07f006fbd",
       "7639557d31345df907161300c22af7872a769cea",
-      "8d4a38c143405e340bd37c62dc93c93a257e95a7"
+      "8d4a38c143405e340bd37c62dc93c93a257e95a7",
+      "cc3ac556e14a5eb56e8f7e714dd4edad0c7fac6d"
     ],
     "agents/app-debugger.md": [
+      "bd4b1c5e940b3efc5f7c288cf12b84e23a181625",
       "d7ff0f88a0e4b2aea0c9db4694c6f2ea295a2f35",
       "fe63be5aaeaaae5f4801a7b2a2089f233fce58e6"
     ],
     "agents/backend-implementer.md": [
+      "44bba0a3b1182c0504b0bb72aa0a5ed4ff59d2be",
       "7c0de44ebd092258500476f4021551589f3a239a",
       "d0d3c644433033dadac6f92d32edb5a48880cd68",
       "fda4fb812150435c2d13e4bfc072c208b3d5d9f2"
@@ -32,9 +35,11 @@
     "agents/frontend-implementer.md": [
       "3e5f38c602f4f2b18864b04f5e3569f37c5e0717",
       "eabf3776b50e2e76431d0cb1b3350ddbcfe09750",
-      "ef848f17d53e0f74e4d821c446a34620cf0f7061"
+      "ef848f17d53e0f74e4d821c446a34620cf0f7061",
+      "f0e651d222346a8934ca523a3be961d784da0883"
     ],
     "agents/mobile-implementer.md": [
+      "11a32422a562eeddb5a6827aee8a68ce0a0e75db",
       "269220ac020ddd5d1e8429415c042b331fc372af",
       "a7a83b9320ba73360210528a2334e26c28a77b89",
       "b6f71e7112a52e421cb1b92196676cbc373fe516"
@@ -55,7 +60,8 @@
     "agents/verify-app.md": [
       "4efe4890408f10b560528878b13dda7717d9bcff",
       "5ea72ffe19deacb525067acc3efdac4440b2cab1",
-      "bcb4412f0b463f03f1d18b1678428f6909bbd1ed"
+      "bcb4412f0b463f03f1d18b1678428f6909bbd1ed",
+      "c4e038cf85b2dd8df92fc6a319024fabf676b605"
     ],
     "commands/amend.md": [
       "30cffbf358a61dab3f034b8c42861d101ed95d43",
@@ -95,6 +101,7 @@
       "e08251e0b40ba89b0416b63efece61f86a189d8f"
     ],
     "commands/audit-docs.md": [
+      "17d2381d65a49924e87cb9850e929312e05551fe",
       "2813158dc7b5c56a704575029069130475ac4ecb",
       "b71cebe940cb9822f124ea7bbe81a17d69ceb8c8",
       "c743334edc7eccc0eb7ecbce3ec045392e1cdf70"
@@ -140,6 +147,7 @@
       "4ccf43e3f24e98472b6757f228fe627ebf53e2f1",
       "59338625dc310e220e0a421f53cabcd0157512e8",
       "84a2d88c25430a646e7c84fe28b6beabedb05389",
+      "99edf60c5a1b166c36e7fc3ad90f4bafe5cdaf14",
       "b05866b58b8744f6b944d9c4abdc5848cf931f91",
       "ca2c19cbf7806d83482b2e146d0cc8db7ca7b333"
     ],
@@ -218,7 +226,8 @@
       "d423eb4849c19e1d9470d18e6ac4d9c410be5400",
       "e83c0e05d724bf07e01c544e81824ccbb4a9c41d",
       "e9a107000962bd93c0646f27262714f49cadbc7e",
-      "f187bc5fc39f94ac1b3222e8dbe29b4f89b85fc4"
+      "f187bc5fc39f94ac1b3222e8dbe29b4f89b85fc4",
+      "f9724f36b5adf5e45fff1bb8bd5c189530241c8a"
     ],
     "commands/investigate.md": [
       "1ad476ec976829d9c71331cb4c9be103e674d102",
@@ -248,6 +257,7 @@
       "fc40a190e2116662486ad91cdcb63f0a80b84162"
     ],
     "commands/refine-design.md": [
+      "0816bb5586cbec7c0a4c6bf2cc3c114406f102a3",
       "ac70beebf0840f0ec853620dc264fa2950f766a9",
       "c7323012a98f3071b00e10abfe2d2e8dcd3d1d26",
       "cf075fa14aaae5299882e76c14537e28d0a0b009",
@@ -338,11 +348,13 @@
       "9e0767a24d99485e1f31da1177d66945b3be4630",
       "9fdf41c7ad48540b3d5cc20c4fcdd9e8ecb28566",
       "b5379baf3996ce2e0152a9ea151247df1beb7693",
+      "d39f39a2d60c26dce3800212bb9f5654acd62048",
       "e34025a92b8e7382ecbfe0e2dc2f0aa131351bb8",
       "ec17689d26d83c67dc279634e4ef2fdd2191cb29",
       "fa9f978a70f1141bb1522bf04e3462f1761383e6"
     ],
     "contracts/design-commands.md": [
+      "366e4ca3e52fd3e32bc44b469fc0f242f57861ed",
       "73d4e631679c2c0e27530d3d178e4d6a113dbcdb",
       "b793273e7f443a38af8c4bb07e338c31a450ee2f",
       "c4e4a8fec10cbe601601eeee5594414825d34c2b"
@@ -422,6 +434,7 @@
       "fef5e3de2e98b7015b97852c6dfaff97d4daf25e"
     ],
     "contracts/ship-primitive-push.md": [
+      "ad02d6f8d3d824f59b5d3861984392b534b46f9a",
       "ba4772b4ad6bd08562530b53e0d3c9d39bca637a",
       "c42c71fbae3443dba39e3bb39db82adc090d9456",
       "fab4457cfbab880b34f58acfe82f15b16f918f50"
@@ -451,6 +464,7 @@
       "fcdf91663254601f94746c5ddc0b21d449b26a95"
     ],
     "contracts/task-delegation.md": [
+      "2e1af304b151c9122a3c4ce66d1aac0d51f820cc",
       "499526966221e26030e14b0484424f0f3366458e",
       "aa2986c78d6358cc4c293e316dafac1198958681"
     ],
@@ -754,6 +768,7 @@
     "lib/record-files.js": [
       "62b3268e7f06eed3f1ddaec3111496ee03ece506",
       "898bc5c7eecbfe0f715f55be54f18272374ad122",
+      "c507e25cca8def3223b81693c370c06883a73cfb",
       "e1f321be3fa6d23dff66cf432adcfaea28f7ebaf"
     ],
     "lib/record-ref.js": [
@@ -1383,6 +1398,7 @@
       "39eef0968292493e661b94e2617137e84c6fe4bf"
     ],
     "skills/flyio/examples/python-django-web/requirements.txt": [
+      "2928bd27f8adfbdaf34abb6d013d697b3ce2e09f",
       "38257fa1160ae6cf964d473d98e3f914aa13b144",
       "38cf301cd37c1304caf2eae707a5bb0cc495bf15",
       "d6928e4bce8ef52bc74a81098d7e1fe0694949d5"
@@ -1421,6 +1437,7 @@
       "78a6b64400d80be36f8aac53b0d737a08ead862c"
     ],
     "skills/flyio/examples/python-flask-redis/requirements.txt": [
+      "5f56d525789c8174d197a15009698bfdafa641c3",
       "85b7ff3928c9b2b4e2b432ed448e8429bf33adce"
     ],
     "skills/flyio/examples/ruby-rails-api/Dockerfile": [
@@ -2360,6 +2377,7 @@
     ],
     "workflows/audit-design.js": [
       "0c42435c3335ae7ba9926034149d0b90fca0ce99",
+      "1e73b384e7405c06dfb9125e3fcfb18cb3449f60",
       "5a8fd2c7652e653a3815ad87dd85d125ac1863c8",
       "ab02796011f024749bea6828f8534178cd1ad31f",
       "b038bd961a973bef91eecaa1da9a31571e0f6f94"
@@ -2388,6 +2406,7 @@
       "021df6595015639b76d6e7713128bfdd6d204232",
       "15fec0208260b20317f2e44d46580a9bcd0f2c07",
       "4d901c8707c544ddb938b9bb0d8b53a23317bd63",
+      "83686e2a5842dcac5bdfc8961d563c67314ba932",
       "b057ab137bfe5ea0b2c34d3b14f6543e69d34515"
     ],
     "workflows/create-prd.js": [
@@ -2419,6 +2438,7 @@
       "117ef8fec8880a6ce8ee9eebd8a6aab2e0fd03be",
       "1ca4b881ec5f76e8ae082f13e84e51373ab716c6",
       "3154370a7c9c85de4760a38ee7316df6997738f4",
+      "376e8b003ff9d6314789fc3d0aa5b4d895acbf84",
       "68401dc7bc947a6a908dfcf3fc0afa3b6c833326",
       "bfb6f15bd1afb82fb8729bdf3b41b936a0a6ca73",
       "c1011db2f65a64860ae779e35251d113254bfd58"
@@ -2436,6 +2456,7 @@
       "58682a1c607fa60ca203c15663a35dd9fb7fdca3",
       "6aebfa1db8ea792659dd54f9e2c34835c2823919",
       "70ebfddbf7bdc877760f7638d73e4b06f8bc40ef",
+      "8433ef9f87be51f4663b91414b995cbeff55d97f",
       "88142f5861e8e8585623bbc764cf788dd61ee6ae",
       "b833dfe810bf0cc0966451abf064f4a08a80d7a8",
       "bfec72461666fcbe145466b84ddb6fe43562c183",
@@ -2508,7 +2529,8 @@
     "v4.17.12",
     "v4.17.13",
     "v4.17.14",
-    "v4.17.15"
+    "v4.17.15",
+    "v4.17.16"
   ],
   "version": 1
 }

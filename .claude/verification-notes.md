@@ -1941,3 +1941,7 @@ Reuse them; do not delete and recreate them. To pick up framework changes, re-ru
 
 - [ran] `commit-notes --branch <b>` needs no model session: scratch repo with a bare origin, `feature/x` with one committed file, notes file modified after the last commit; output in `.trd-state/fix-verification-notes-uncommitted/evidence/fs1-6-commit-notes-transcript.txt`. It prints one JSON line (`committed`, `unchanged`, `skipped` on the default branch, `refused` on a wrong branch) and commits only the notes path.
 - [ran] The close-feature path is `commit-notes` then `pull-request.js ensure`; a stub `gh` first on PATH plus `ensemble.openPullRequest: auto` in the scratch `.claude/settings.json` is enough. A stub `pr list` answering `[]` still reports action `updated`; the push happened (diff against origin/main lists the notes file).
+
+## Correction: relative `--plugin-dir` now works (fix-scaffold-relative-plugin-dir, 2026-12-08)
+
+- [ran] The earlier notes saying a relative `scaffold-project.sh --plugin-dir packages/full` copies 0 files and exits 0 are superseded as of f4ead1b1: run from the repo root, relative and absolute paths install identical `.claude/` trees (13 agents, 26 commands; `diff -r` empty) for both scaffold and `--refresh`. `/nonexistent`, `''` and an empty directory exit 1 and write nothing. A plain `mktemp -d` target avoids the setgid `cp: chmod` failure. Walk transcripts: `.trd-state/fix-scaffold-relative-plugin-dir/evidence/fs1..fs6-transcript.txt`.

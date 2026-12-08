@@ -16,6 +16,8 @@ setup() {
 }
 
 teardown() {
+    # A test may drop read permission; restore it so the tree can be removed.
+    [ ! -d "$TEST_DIR/locked" ] || chmod u+r "$TEST_DIR/locked"
     rm -rf "$TEST_DIR"
 }
 
@@ -73,10 +75,42 @@ print(eval(sys.argv[2]))' "$1" "$2"
     done
 }
 
-@test "rebase: missing --plugin-dir exits 1" {
-    run "$SCAFFOLD" --rebase "$TARGET"
-    [ "$status" -eq 1 ]
-    [[ "$output" == *"--plugin-dir"* ]]
+# --rebase callers parse the last stdout line, so every refusal must end it with a
+# REBASE_RESULT error and leave the target untouched.
+# $1 expected error, rest: arguments after --rebase.
+_assert_rebase_error() {
+    local expected="$1" rc=0
+    shift
+    "$SCAFFOLD" --rebase "$@" >"$TEST_DIR/err.out" 2>/dev/null || rc=$?
+    [ "$rc" -eq 1 ]
+    [ "$(_res "$TEST_DIR/err.out" "d['error']")" = "$expected" ]
+    [ -z "$(ls -A "$TARGET")" ]
+}
+
+@test "rebase: missing or empty --plugin-dir exits 1 with a REBASE_RESULT error last" {
+    _assert_rebase_error "--rebase requires --plugin-dir" "$TARGET"
+    _assert_rebase_error "--rebase requires --plugin-dir" --plugin-dir "" "$TARGET"
+}
+
+@test "rebase: --plugin-dir with no value exits 1 with a REBASE_RESULT error last" {
+    _assert_rebase_error "--plugin-dir needs a value" "$TARGET" --plugin-dir
+}
+
+@test "rebase: a nonexistent --plugin-dir exits 1 with a REBASE_RESULT error last" {
+    _assert_rebase_error "--plugin-dir is not a readable directory" \
+        --plugin-dir "$TEST_DIR/no-such-plugin" "$TARGET"
+}
+
+# Searchable but not readable, and holding plugin content: `cd` succeeds, so only
+# the readability test can refuse it.
+@test "rebase: an unreadable --plugin-dir exits 1 with a REBASE_RESULT error last" {
+    mkdir -p "$TEST_DIR/locked/hooks"
+    chmod a-r "$TEST_DIR/locked"
+    if [ -r "$TEST_DIR/locked" ]; then
+        skip "this user can read a directory without read permission"
+    fi
+    _assert_rebase_error "--plugin-dir is not a readable directory" \
+        --plugin-dir "$TEST_DIR/locked" "$TARGET"
 }
 
 # --- authored_rules ---------------------------------------------------------
@@ -155,6 +189,11 @@ _render() {
     mkdir -p "$TEST_DIR/empty" "$TEST_DIR/r"
     run bash -c "set --; source '$SCAFFOLD'; PLUGIN_DIR='$TEST_DIR/empty'; render_plugin_tree '$TARGET' '$TEST_DIR/r'"
     [ "$status" -ne 0 ]
+}
+
+@test "rebase: an empty plugin directory exits 1 with a REBASE_RESULT error last" {
+    mkdir -p "$TEST_DIR/empty"
+    _assert_rebase_error "--plugin-dir holds no plugin" --plugin-dir "$TEST_DIR/empty" "$TARGET"
 }
 
 # --- normhash and the exclude list --------------------------------------------

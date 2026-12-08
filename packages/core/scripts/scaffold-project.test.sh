@@ -432,6 +432,135 @@ _get_plugin_dir() {
     [ "$count" -eq 13 ]
 }
 
+# The absolute form is the reference, and nothing in a scaffolded tree depends
+# on the target's own path, so the two targets are compared whole.
+@test "Plugin copy: a relative --plugin-dir installs the same content as the absolute form" {
+    mkdir "$TEST_DIR/rel" "$TEST_DIR/abs"
+    cd "$REPO_ROOT"
+    run "$SCAFFOLD_SCRIPT" --plugin-dir packages/full "$TEST_DIR/rel"
+    [ "$status" -eq 0 ]
+    run "$SCAFFOLD_SCRIPT" --plugin-dir "$(_get_plugin_dir)" "$TEST_DIR/abs"
+    [ "$status" -eq 0 ]
+
+    # Two equally empty trees would also match, so require the content itself.
+    local count
+    count=$(ls -1 "$TEST_DIR/rel/.claude/agents/"*.md 2>/dev/null | wc -l)
+    [ "$count" -eq 13 ]
+    [ -f "$TEST_DIR/rel/.claude/commands/create-prd.md" ]
+    [ -f "$TEST_DIR/rel/.claude/hooks/notify.sh" ]
+    diff -r "$TEST_DIR/abs" "$TEST_DIR/rel"
+}
+
+# --refresh never creates an absent file, so staleness is simulated by
+# overwriting installed files rather than deleting them.
+@test "Plugin copy: --refresh with a relative --plugin-dir gives the same content as the absolute form" {
+    local target file
+    cd "$REPO_ROOT"
+    for target in "$TEST_DIR/rel" "$TEST_DIR/abs"; do
+        mkdir "$target"
+        run "$SCAFFOLD_SCRIPT" --plugin-dir "$(_get_plugin_dir)" "$target"
+        [ "$status" -eq 0 ]
+        for file in agents/verify-app.md commands/create-prd.md hooks/notify.sh \
+            lib/discovered.js workflows/implement-phase.js; do
+            [ -f "$target/.claude/$file" ]
+            echo "stale-marker" > "$target/.claude/$file"
+        done
+    done
+
+    run "$SCAFFOLD_SCRIPT" --refresh --plugin-dir packages/full "$TEST_DIR/rel"
+    [ "$status" -eq 0 ]
+    [[ "$output" != *"directory not found"* ]]
+    run "$SCAFFOLD_SCRIPT" --refresh --plugin-dir "$(_get_plugin_dir)" "$TEST_DIR/abs"
+    [ "$status" -eq 0 ]
+
+    run grep -rl "^stale-marker$" "$TEST_DIR/rel/.claude"
+    [ "$status" -eq 1 ]
+    diff -r "$TEST_DIR/abs" "$TEST_DIR/rel"
+}
+
+# Run the scaffold with a bad --plugin-dir value: it must fail, name the option
+# and write nothing into the target.
+_assert_plugin_dir_rejected() {
+    run "$SCAFFOLD_SCRIPT" --plugin-dir "$1" "$TEST_DIR/project"
+    [ "$status" -ne 0 ]
+    [[ "$output" == *"--plugin-dir"* ]]
+    [ ! -e "$TEST_DIR/project/.claude" ]
+}
+
+@test "Plugin copy: a nonexistent --plugin-dir fails and writes nothing" {
+    mkdir "$TEST_DIR/project"
+    _assert_plugin_dir_rejected "$TEST_DIR/no-such-plugin"
+}
+
+@test "Plugin copy: an empty directory or empty value for --plugin-dir fails and writes nothing" {
+    mkdir "$TEST_DIR/project" "$TEST_DIR/empty"
+    _assert_plugin_dir_rejected "$TEST_DIR/empty"
+    _assert_plugin_dir_rejected ""
+}
+
+# One test per entry of the holds-a-plugin list that no other test depends on
+# alone. The plugin folder sits one level down so that "../core/commands" stays
+# inside this test's temp folder, and exists only for the case that creates it.
+_assert_plugin_dir_accepted_with_only() {
+    mkdir -p "$TEST_DIR/project" "$TEST_DIR/plugin/full" "$TEST_DIR/plugin/full/$1"
+    run "$SCAFFOLD_SCRIPT" --plugin-dir "$TEST_DIR/plugin/full" "$TEST_DIR/project"
+    [ "$status" -eq 0 ]
+}
+
+@test "Plugin copy: a --plugin-dir holding only agents is accepted" {
+    _assert_plugin_dir_accepted_with_only agents
+}
+
+@test "Plugin copy: a --plugin-dir holding only hooks is accepted" {
+    _assert_plugin_dir_accepted_with_only hooks
+}
+
+@test "Plugin copy: a --plugin-dir holding only commands is accepted" {
+    _assert_plugin_dir_accepted_with_only commands
+}
+
+@test "Plugin copy: a --plugin-dir holding only skills is accepted" {
+    _assert_plugin_dir_accepted_with_only skills
+}
+
+@test "Plugin copy: a --plugin-dir holding only ../core/commands is accepted" {
+    _assert_plugin_dir_accepted_with_only ../core/commands
+}
+
+@test "Plugin copy: --plugin-dir with no value fails and names the option" {
+    run "$SCAFFOLD_SCRIPT" "$TEST_DIR" --plugin-dir
+    [ "$status" -eq 1 ]
+    [[ "$output" == *"--plugin-dir needs a value"* ]]
+}
+
+# From inside a symlinked folder, "../full" means the real folder's sibling, not
+# the sibling of the symlink's name.
+@test "Plugin copy: a relative --plugin-dir follows the filesystem through a symlink" {
+    mkdir -p "$TEST_DIR/real/core" "$TEST_DIR/real/full/hooks" "$TEST_DIR/real/full/.claude-plugin" \
+        "$TEST_DIR/decoy/full/hooks" "$TEST_DIR/decoy/full/.claude-plugin" "$TEST_DIR/project/.claude"
+    echo '{"version":"1.1.1"}' > "$TEST_DIR/real/full/.claude-plugin/plugin.json"
+    echo '{"version":"9.9.9"}' > "$TEST_DIR/decoy/full/.claude-plugin/plugin.json"
+    echo '{}' > "$TEST_DIR/project/.claude/settings.json"
+    ln -s "$TEST_DIR/real/core" "$TEST_DIR/decoy/link"
+
+    cd "$TEST_DIR/decoy/link"
+    run "$SCAFFOLD_SCRIPT" --stamp-version --plugin-dir ../full "$TEST_DIR/project"
+    [ "$status" -eq 0 ]
+    grep -q '1\.1\.1' "$TEST_DIR/project/.claude/settings.json"
+}
+
+# A relative --plugin-dir becomes absolute, so it takes on the caller's folder names.
+@test "Plugin copy: a relative --plugin-dir under a folder with a quote in its name is read" {
+    mkdir -p "$TEST_DIR/o'brien/full/.claude-plugin" "$TEST_DIR/project/.claude"
+    echo '{"version":"1.1.1"}' > "$TEST_DIR/o'brien/full/.claude-plugin/plugin.json"
+    echo '{}' > "$TEST_DIR/project/.claude/settings.json"
+
+    cd "$TEST_DIR/o'brien"
+    run "$SCAFFOLD_SCRIPT" --stamp-version --plugin-dir full "$TEST_DIR/project"
+    [ "$status" -eq 0 ]
+    grep -q '1\.1\.1' "$TEST_DIR/project/.claude/settings.json"
+}
+
 @test "Plugin copy: Copies specific agents (product-manager, backend-implementer)" {
     local plugin_dir
     plugin_dir="$(_get_plugin_dir)"

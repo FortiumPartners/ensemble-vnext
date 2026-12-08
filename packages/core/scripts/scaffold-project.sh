@@ -16,7 +16,11 @@
 #   ./scaffold-project.sh --rebase --plugin-dir DIR [--dry-run] [--preserve-all] [project-directory]
 #
 # Options:
-#   --plugin-dir DIR   Plugin directory containing agents, skills, hooks
+#   --plugin-dir DIR   Plugin directory containing agents, skills, hooks. A relative
+#                       path is resolved against the caller's directory. An empty value,
+#                       an unreadable directory or one holding no plugin content exits 1
+#                       before anything is written (--stamp-version needs only the
+#                       plugin manifest).
 #   --copy-skills      Copy skills listed in .claude/selected-skills.txt
 #   --force            Overwrite existing files (for "Replace All" scenarios)
 #   --refresh          Replace only components already present under the target's
@@ -51,9 +55,8 @@
 #   --new-only         With --sync-agents: copy only new agents (--preserve-all).
 #   --rebase           Deterministic rebase of the vendored runtime (docs/TRD/
 #                       deterministic-rebase-engine.md). Renders the plugin as a scaffold
-#                       would install it, outside the target. Requires --plugin-dir (a
-#                       relative path is resolved to an absolute one). Exclusive with every
-#                       other mode, --force, --copy-skills and --new-only.
+#                       would install it, outside the target. Requires --plugin-dir.
+#                       Exclusive with every other mode, --force, --copy-skills and --new-only.
 #   --dry-run          With --rebase: report what would change; write nothing.
 #   --preserve-all     With --rebase: add new files only for agents and skills, never
 #                       replace framework rules, remove nothing.
@@ -71,6 +74,7 @@ TEMPLATES_DIR="${SCRIPT_DIR}/../templates"
 
 # Default values
 PLUGIN_DIR=""
+PLUGIN_DIR_GIVEN=false
 COPY_SKILLS=false
 FORCE=false
 REFRESH=false
@@ -97,7 +101,15 @@ FRAMEWORK_SKILLS=()
 while [[ $# -gt 0 ]]; do
     case "$1" in
         --plugin-dir)
+            if [[ $# -lt 2 ]]; then
+                echo "Error: --plugin-dir needs a value" >&2
+                if [[ "$REBASE" == "true" ]]; then
+                    echo 'REBASE_RESULT {"error": "--plugin-dir needs a value"}'
+                fi
+                exit 1
+            fi
             PLUGIN_DIR="$2"
+            PLUGIN_DIR_GIVEN=true
             shift 2
             ;;
         --copy-skills)
@@ -240,14 +252,6 @@ if [[ "$REBASE" == "true" ]]; then
         echo 'REBASE_RESULT {"error": "--rebase requires --plugin-dir"}'
         exit 1
     fi
-    # scaffold_project() cd's into its target before copying, so a relative
-    # plugin path would resolve against the wrong directory and render only
-    # rules and settings. Resolve once, here.
-    if ! PLUGIN_DIR="$(cd "$PLUGIN_DIR" 2>/dev/null && pwd)"; then
-        echo "Error: --plugin-dir is not a readable directory" >&2
-        echo 'REBASE_RESULT {"error": "--plugin-dir is not a readable directory"}'
-        exit 1
-    fi
 else
     if [[ "$DRY_RUN" == "true" ]]; then
         echo "Error: --dry-run is only valid with --rebase" >&2
@@ -257,6 +261,43 @@ else
         echo "Error: --preserve-all is only valid with --rebase" >&2
         exit 1
     fi
+fi
+
+# Fail on a bad --plugin-dir: <message> <value as given>. --rebase callers parse
+# the last stdout line, so they also get it as a REBASE_RESULT.
+plugin_dir_error() {
+    echo "Error: $1: '$2'" >&2
+    if [[ "$REBASE" == "true" ]]; then
+        echo "REBASE_RESULT {\"error\": \"$1\"}"
+    fi
+    exit 1
+}
+
+# scaffold_project() and refresh_project() cd into their target before copying,
+# so a given --plugin-dir is resolved against the caller's directory once, here,
+# and refused before anything is written if it could install nothing.
+if [[ "$PLUGIN_DIR_GIVEN" == "true" ]]; then
+    # `cd ""` can succeed, so empty is tested explicitly. CDPATH is cleared so it
+    # cannot redirect a relative path or print into the substitution. -P reads `..`
+    # as the filesystem does (and as the -r test does), not by trimming a symlink's name.
+    if [[ -z "$PLUGIN_DIR" || ! -r "$PLUGIN_DIR" ]] \
+        || ! resolved_plugin_dir="$(CDPATH='' cd -P -- "$PLUGIN_DIR" 2>/dev/null && pwd)"; then
+        plugin_dir_error "--plugin-dir is not a readable directory" "$PLUGIN_DIR"
+    fi
+    # --stamp-version reads only .claude-plugin/plugin.json and reports its own
+    # absence, so it needs no plugin content.
+    if [[ "$STAMP_VERSION" != "true" ]]; then
+        holds_plugin=false
+        for content_dir in agents-lib agents hooks commands skills-lib skills ../core/commands; do
+            if [[ -d "$resolved_plugin_dir/$content_dir" ]]; then
+                holds_plugin=true
+            fi
+        done
+        if [[ "$holds_plugin" != "true" ]]; then
+            plugin_dir_error "--plugin-dir holds no plugin" "$PLUGIN_DIR"
+        fi
+    fi
+    PLUGIN_DIR="$resolved_plugin_dir"
 fi
 
 # Default project directory to current directory if not specified
@@ -1740,10 +1781,12 @@ stamp_ensemble_version() {
     fi
 
     local version
-    version="$(python3 -c "
-import json
-print(json.load(open('$plugin_manifest')).get('version', ''))
-" 2>/dev/null)" || version=""
+    # The path goes in as an argument: spliced into the program, a quote in any
+    # parent folder's name would break it.
+    version="$(python3 -c '
+import json, sys
+print(json.load(open(sys.argv[1])).get("version", ""))
+' "$plugin_manifest" 2>/dev/null)" || version=""
 
     if [[ -z "$version" ]]; then
         if [[ "$strict" == "strict" ]]; then error "Could not read plugin version from $plugin_manifest"; return 1; fi
