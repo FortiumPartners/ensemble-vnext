@@ -1,0 +1,13 @@
+{
+  "feature": "fix-scaffold-relative-plugin-dir",
+  "trd": "docs/TRD/fix-scaffold-relative-plugin-dir.md",
+  "closedAt": "2026-12-08T10:24:29Z",
+  "closedBy": "audit",
+  "note": null,
+  "audit": {
+    "verdict": "VERDICT: proceed with these caveats: no source supplied — fidelity and omission unchecked (the fix has a defect brief, not a PRD, so the code was checked against the TRD only); tests do not cover five of the seven folder names that make a --plugin-dir count as holding a plugin; the relative-path test checks only agents and hooks, so it does not prove \"same content as the absolute form\"; nothing tests that a nonexistent --plugin-dir under --rebase still ends with a REBASE_RESULT line; a scaffold run from the installed marketplace plugin cache was not tried",
+    "report": ".trd-state/fix-scaffold-relative-plugin-dir/audit-build-report.md",
+    "auditedCommit": "a1c29649903d2e32d140d97a2377c8c9e3f6c996",
+    "anchorCommit": "02eb24c012a05ad8f81d7a2840deadf7e74d909c"
+  }
+}

@@ -11,5 +11,17 @@
     "url": "",
     "updated_at": "2026-12-08T10:21:39.351Z",
     "command": "/audit-build"
+  },
+  "success-definition": {
+    "path": ".trd-state/fix-scaffold-relative-plugin-dir/success-definition.md",
+    "url": "",
+    "updated_at": "2026-12-08T10:21:53.567Z",
+    "command": "/implement-trd"
+  },
+  "verification-report": {
+    "path": ".trd-state/fix-scaffold-relative-plugin-dir/verification-report.md",
+    "url": "",
+    "updated_at": "2026-12-08T10:24:39.197Z",
+    "command": "/implement-trd"
   }
 }

@@ -1,0 +1,27 @@
+{
+  "head": "f4ead1b19dd1acdeb84289a07af2dd4773267463",
+  "checkout": "/private/tmp/ensemble-vnext-feature-22-fix-scaffold-relative-plugin-dir",
+  "facts": [
+    {
+      "environment": "local",
+      "refreshable": false,
+      "reach": {
+        "ok": null,
+        "detail": "target names no url"
+      },
+      "identity": {
+        "command": "",
+        "output": null,
+        "exitCode": null,
+        "ancestry": []
+      },
+      "servedFrom": "",
+      "holderCheck": "not-applicable",
+      "listeners": []
+    }
+  ],
+  "refreshCommand": "",
+  "refreshCount": 0,
+  "refreshExitCode": null,
+  "debugRefresh": null
+}

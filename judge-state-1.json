@@ -1,0 +1,125 @@
+{
+  "iteration": 1,
+  "criteria": [
+    {
+      "id": "FS-1",
+      "status": "met",
+      "tier1": "pass",
+      "artifact": ".trd-state/fix-scaffold-relative-plugin-dir/evidence/fs1-transcript.txt",
+      "reason": "Relative and absolute --plugin-dir runs both exit 0 with Agents 13, Commands 26, Hooks 14; diff -r of the two installed .claude/ trees exits 0.",
+      "cause": null,
+      "provenAt": 1,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null,
+      "kind": null,
+      "settled": null,
+      "verificationDigest": null,
+      "causeKey": null,
+      "awaiting": null
+    },
+    {
+      "id": "FS-2",
+      "status": "met",
+      "tier1": "pass",
+      "artifact": ".trd-state/fix-scaffold-relative-plugin-dir/evidence/fs2-transcript.txt",
+      "reason": "Relative and absolute --refresh both exit 0, reset 3 aged files to 0 in each target, leave 13 agents / 26 commands / 17 hook files, identical refresh summaries; diff -r exits 0.",
+      "cause": null,
+      "provenAt": 1,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null,
+      "kind": null,
+      "settled": null,
+      "verificationDigest": null,
+      "causeKey": null,
+      "awaiting": null
+    },
+    {
+      "id": "FS-3",
+      "status": "met",
+      "tier1": "pass",
+      "artifact": ".trd-state/fix-scaffold-relative-plugin-dir/evidence/fs3-transcript.txt",
+      "reason": "--plugin-dir /nonexistent prints 'not a readable directory' and exits 1.",
+      "cause": null,
+      "provenAt": 1,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null,
+      "kind": null,
+      "settled": null,
+      "verificationDigest": null,
+      "causeKey": null,
+      "awaiting": null
+    },
+    {
+      "id": "FS-4",
+      "status": "met",
+      "tier1": "pass",
+      "artifact": ".trd-state/fix-scaffold-relative-plugin-dir/evidence/fs4-transcript.txt",
+      "reason": "--plugin-dir '' prints 'not a readable directory' and exits 1.",
+      "cause": null,
+      "provenAt": 1,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null,
+      "kind": null,
+      "settled": null,
+      "verificationDigest": null,
+      "causeKey": null,
+      "awaiting": null
+    },
+    {
+      "id": "FS-5",
+      "status": "met",
+      "tier1": "pass",
+      "artifact": ".trd-state/fix-scaffold-relative-plugin-dir/evidence/fs5-transcript.txt",
+      "reason": "After both rejected runs (/nonexistent and ''), find shows the target holds no entries; no .claude/ created.",
+      "cause": null,
+      "provenAt": 1,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null,
+      "kind": null,
+      "settled": null,
+      "verificationDigest": null,
+      "causeKey": null,
+      "awaiting": null
+    },
+    {
+      "id": "FS-6",
+      "status": "met",
+      "tier1": "pass",
+      "artifact": ".trd-state/fix-scaffold-relative-plugin-dir/evidence/fs6-transcript.txt",
+      "reason": "An existing empty plugin dir is rejected with 'holds no plugin', exit 1, and the target holds no entries.",
+      "cause": null,
+      "provenAt": 1,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null,
+      "kind": null,
+      "settled": null,
+      "verificationDigest": null,
+      "causeKey": null,
+      "awaiting": null
+    }
+  ],
+  "gapsClosed": [
+    0
+  ],
+  "outcome": "satisfied",
+  "causes": [],
+  "exercised": [
+    {
+      "iteration": 1,
+      "ids": [
+        "FS-1",
+        "FS-2",
+        "FS-3",
+        "FS-4",
+        "FS-5",
+        "FS-6"
+      ]
+    }
+  ]
+}

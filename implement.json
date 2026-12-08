@@ -122,7 +122,17 @@
   ],
   "run_started_at": "2026-12-08T09:12:34.447Z",
   "functional_verification": {
-    "runs": [],
+    "runs": [
+      {
+        "n": 1,
+        "command": "/implement-trd",
+        "started_at": "2026-12-08T10:22:06.171Z",
+        "scope": "full",
+        "outcome": "satisfied",
+        "finished_at": "2026-12-08T10:23:44.357Z",
+        "open": []
+      }
+    ],
     "source_kind": "reproduction",
     "prd_resolved": true,
     "prd_path": "docs/TRD/fix-scaffold-relative-plugin-dir.md (## Reproduction)",
@@ -159,5 +169,10 @@
     "last_checkpoint_timestamp": "2026-12-08T10:06:12.764Z",
     "interrupted": false,
     "interrupt_reason": null
+  },
+  "audit": {
+    "return": "passed, close deferred",
+    "runId": "wf_d24a04ef-63e",
+    "calls": 1
   }
 }
