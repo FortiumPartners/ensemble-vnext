@@ -432,32 +432,50 @@ _get_plugin_dir() {
     [ "$count" -eq 13 ]
 }
 
-@test "Plugin copy: a relative --plugin-dir installs the plugin content" {
+# The absolute form is the reference, and nothing in a scaffolded tree depends
+# on the target's own path, so the two targets are compared whole.
+@test "Plugin copy: a relative --plugin-dir installs the same content as the absolute form" {
+    mkdir "$TEST_DIR/rel" "$TEST_DIR/abs"
     cd "$REPO_ROOT"
-    run "$SCAFFOLD_SCRIPT" --plugin-dir packages/full "$TEST_DIR"
+    run "$SCAFFOLD_SCRIPT" --plugin-dir packages/full "$TEST_DIR/rel"
+    [ "$status" -eq 0 ]
+    run "$SCAFFOLD_SCRIPT" --plugin-dir "$(_get_plugin_dir)" "$TEST_DIR/abs"
     [ "$status" -eq 0 ]
 
+    # Two equally empty trees would also match, so require the content itself.
     local count
-    count=$(ls -1 "$TEST_DIR/.claude/agents/"*.md 2>/dev/null | wc -l)
+    count=$(ls -1 "$TEST_DIR/rel/.claude/agents/"*.md 2>/dev/null | wc -l)
     [ "$count" -eq 13 ]
-    [ -n "$(ls -A "$TEST_DIR/.claude/hooks")" ]
+    [ -f "$TEST_DIR/rel/.claude/commands/create-prd.md" ]
+    [ -f "$TEST_DIR/rel/.claude/hooks/notify.sh" ]
+    diff -r "$TEST_DIR/abs" "$TEST_DIR/rel"
 }
 
 # --refresh never creates an absent file, so staleness is simulated by
-# overwriting an installed agent and hook rather than deleting them.
-@test "Plugin copy: --refresh with a relative --plugin-dir replaces stale files" {
+# overwriting installed files rather than deleting them.
+@test "Plugin copy: --refresh with a relative --plugin-dir gives the same content as the absolute form" {
+    local target file
     cd "$REPO_ROOT"
-    run "$SCAFFOLD_SCRIPT" --plugin-dir "$(_get_plugin_dir)" "$TEST_DIR"
-    [ "$status" -eq 0 ]
-    echo "stale-marker" > "$TEST_DIR/.claude/agents/verify-app.md"
-    echo "stale-marker" > "$TEST_DIR/.claude/hooks/notify.sh"
+    for target in "$TEST_DIR/rel" "$TEST_DIR/abs"; do
+        mkdir "$target"
+        run "$SCAFFOLD_SCRIPT" --plugin-dir "$(_get_plugin_dir)" "$target"
+        [ "$status" -eq 0 ]
+        for file in agents/verify-app.md commands/create-prd.md hooks/notify.sh \
+            lib/discovered.js workflows/implement-phase.js; do
+            [ -f "$target/.claude/$file" ]
+            echo "stale-marker" > "$target/.claude/$file"
+        done
+    done
 
-    run "$SCAFFOLD_SCRIPT" --refresh --plugin-dir packages/full "$TEST_DIR"
+    run "$SCAFFOLD_SCRIPT" --refresh --plugin-dir packages/full "$TEST_DIR/rel"
     [ "$status" -eq 0 ]
     [[ "$output" != *"directory not found"* ]]
-    # grep exits 1 for "no match" and 2 for a missing file, so a removed file fails.
-    run grep -l "stale-marker" "$TEST_DIR/.claude/agents/verify-app.md" "$TEST_DIR/.claude/hooks/notify.sh"
+    run "$SCAFFOLD_SCRIPT" --refresh --plugin-dir "$(_get_plugin_dir)" "$TEST_DIR/abs"
+    [ "$status" -eq 0 ]
+
+    run grep -rl "^stale-marker$" "$TEST_DIR/rel/.claude"
     [ "$status" -eq 1 ]
+    diff -r "$TEST_DIR/abs" "$TEST_DIR/rel"
 }
 
 # Run the scaffold with a bad --plugin-dir value: it must fail, name the option
@@ -478,6 +496,35 @@ _assert_plugin_dir_rejected() {
     mkdir "$TEST_DIR/project" "$TEST_DIR/empty"
     _assert_plugin_dir_rejected "$TEST_DIR/empty"
     _assert_plugin_dir_rejected ""
+}
+
+# One test per entry of the holds-a-plugin list that no other test depends on
+# alone. The plugin folder sits one level down so that "../core/commands" stays
+# inside this test's temp folder, and exists only for the case that creates it.
+_assert_plugin_dir_accepted_with_only() {
+    mkdir -p "$TEST_DIR/project" "$TEST_DIR/plugin/full" "$TEST_DIR/plugin/full/$1"
+    run "$SCAFFOLD_SCRIPT" --plugin-dir "$TEST_DIR/plugin/full" "$TEST_DIR/project"
+    [ "$status" -eq 0 ]
+}
+
+@test "Plugin copy: a --plugin-dir holding only agents is accepted" {
+    _assert_plugin_dir_accepted_with_only agents
+}
+
+@test "Plugin copy: a --plugin-dir holding only hooks is accepted" {
+    _assert_plugin_dir_accepted_with_only hooks
+}
+
+@test "Plugin copy: a --plugin-dir holding only commands is accepted" {
+    _assert_plugin_dir_accepted_with_only commands
+}
+
+@test "Plugin copy: a --plugin-dir holding only skills is accepted" {
+    _assert_plugin_dir_accepted_with_only skills
+}
+
+@test "Plugin copy: a --plugin-dir holding only ../core/commands is accepted" {
+    _assert_plugin_dir_accepted_with_only ../core/commands
 }
 
 @test "Plugin copy: --plugin-dir with no value fails and names the option" {

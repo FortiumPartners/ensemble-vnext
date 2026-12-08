@@ -62,6 +62,9 @@ none
 |---------|-------------|--------|--------------|---------------------|
 | FIX-001 | Resolve and validate `--plugin-dir` for every mode in scaffold-project.sh, with BATS tests written first and a CHANGELOG entry under Unreleased | O1, O2, O3 | None | Tests (a) to (d) fail before the script change and pass after; (e) already passes and guards against regression: (a) from the repository root, relative `packages/full` exits 0 with 13 agent files and a non-empty hooks directory; (b) after an initial scaffold, overwrite one agent and one hook with a stale marker, then `--refresh` with the relative path replaces both and prints no "directory not found" (`--refresh` replaces only files already present, so a deleted one stays deleted); (c) a nonexistent directory exits non-zero, names `--plugin-dir`, and leaves no `.claude/`; (d) an existing empty directory, and an empty value, do the same; (e) in rebase-engine.test.sh, `--rebase` on an empty plugin directory exits 1 with a `REBASE_RESULT` error as its last line |
 | FIX-002 | Add the v4.17.16 release to the shipped-file hash list with `generate-shipped-hashes.sh --append v4.17.16` | O4 | None | `generate-shipped-hashes.sh --check` exits 0 and `rebase-engine.test.sh` has no failures |
+| AMEND-001 | [test-gap] No test covers a --plugin-dir holding only agents/, hooks/, commands/, skills/ or a ../core/commands sibling; removing any of those five entries from the holds-a-plugin list would leave the suites green — promoted from a gap discovery found by audit-build — find and fix every instance of this weakness across the feature's touched files, and list each one fixed (observed: packages/core/scripts/scaffold-project.sh:291 loop; existing tests rely only on agents-lib or skills-lib; manual runs with each of the five alone exit 0) | amendment — no objective recorded | None | [test-gap] No test covers a --plugin-dir holding only agents/, hooks/, commands/, skills/ or a ../core/commands sibling; removing any of those five entries from the holds-a-plugin list would leave the suites green no longer holds |
+| AMEND-002 | [test-gap] The relative --plugin-dir test checks only the agent count and that hooks is non-empty, not commands or the full tree, so it does not prove 'same content as the absolute form' — promoted from a gap discovery found by audit-build — find and fix every instance of this weakness across the feature's touched files, and list each one fixed (observed: packages/core/scripts/scaffold-project.test.sh:435-445; manual diff -rq of relative vs absolute scaffold targets showed no difference) | amendment — no objective recorded | None | [test-gap] The relative --plugin-dir test checks only the agent count and that hooks is non-empty, not commands or the full tree, so it does not prove 'same content as the absolute form' no longer holds |
+| AMEND-003 | [test-gap] No test checks that a nonexistent or unreadable --plugin-dir under --rebase ends with a REBASE_RESULT error line; the only new rebase test uses an empty folder and already passed on main — promoted from a gap discovery found by audit-build — find and fix every instance of this weakness across the feature's touched files, and list each one fixed (observed: packages/core/scripts/rebase-engine.test.sh:160-164; plugin_dir_error at scaffold-project.sh:268; manual --rebase --plugin-dir /nonexistent exits 1 with a REBASE_RESULT error last) | amendment — no objective recorded | None | [test-gap] No test checks that a nonexistent or unreadable --plugin-dir under --rebase ends with a REBASE_RESULT error line; the only new rebase test uses an empty folder and already passed on main no longer holds |
 
 ## Task Grounding
 
@@ -78,6 +81,27 @@ none
 - **Follow:** the release step recorded in CHANGELOG ("--append <previous tag>"); never hand-edit the JSON [read]
 - **Careful:** append only; do not `--seed`
 
+### AMEND-001
+
+- **Touches:** `packages/core/scripts/scaffold-project.test.sh`
+- **Follow:** the "Plugin Content Copy Tests" / rebase tests already in that file [read]
+- **Careful:** test-only change; do not edit `scaffold-project.sh` unless a new test shows it is wrong
+
+### AMEND-002
+
+- **Touches:** `packages/core/scripts/scaffold-project.test.sh`
+- **Follow:** the "Plugin Content Copy Tests" / rebase tests already in that file [read]
+- **Careful:** test-only change; do not edit `scaffold-project.sh` unless a new test shows it is wrong
+
+### AMEND-003
+
+- **Touches:** `packages/core/scripts/rebase-engine.test.sh`
+- **Follow:** the "Plugin Content Copy Tests" / rebase tests already in that file [read]
+- **Careful:** test-only change; do not edit `scaffold-project.sh` unless a new test shows it is wrong
+
 ## Could Not Verify
-- The "holds a plugin" test accepts any directory with a `../core/commands` sibling, for example another folder under `packages/`. This follows the brief's definition.
-- The installed marketplace plugin cache layout was not exercised; it carries `hooks/`, which satisfies the check [inferred].
+
+After the delivered-code audit of 2026-12-08 (five of five verifiers reported):
+
+- **No PRD was supplied to the audit.** This fix has a defect brief (`docs/plans/fix-scaffold-relative-plugin-dir/brief.md`), not a PRD, so the delivered code was checked against this TRD only. Whether the TRD itself captures everything the brief asks for (fidelity and omission) was not re-checked by this audit.
+- **Scaffolding from the installed marketplace plugin cache was not run.** The audit read the cache on disk (`~/.claude/plugins/cache/ensemble-vnext/full/4.17.16/` holds `hooks/`, `commands/`, `agents-lib/` and `skills-lib/`), so it passes the "holds a plugin" check [read]. A real scaffold or `--rebase` from that folder was not run: the installed plugin is not one of the environments listed in `.claude/rules/verification.md`. The nearest tested case is `rebase-engine.test.sh`, which copies `packages/full` with `cp -RL` into a stand-in cache folder.
