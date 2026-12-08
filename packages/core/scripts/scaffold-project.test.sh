@@ -549,6 +549,18 @@ _assert_plugin_dir_accepted_with_only() {
     grep -q '1\.1\.1' "$TEST_DIR/project/.claude/settings.json"
 }
 
+# A relative --plugin-dir becomes absolute, so it takes on the caller's folder names.
+@test "Plugin copy: a relative --plugin-dir under a folder with a quote in its name is read" {
+    mkdir -p "$TEST_DIR/o'brien/full/.claude-plugin" "$TEST_DIR/project/.claude"
+    echo '{"version":"1.1.1"}' > "$TEST_DIR/o'brien/full/.claude-plugin/plugin.json"
+    echo '{}' > "$TEST_DIR/project/.claude/settings.json"
+
+    cd "$TEST_DIR/o'brien"
+    run "$SCAFFOLD_SCRIPT" --stamp-version --plugin-dir full "$TEST_DIR/project"
+    [ "$status" -eq 0 ]
+    grep -q '1\.1\.1' "$TEST_DIR/project/.claude/settings.json"
+}
+
 @test "Plugin copy: Copies specific agents (product-manager, backend-implementer)" {
     local plugin_dir
     plugin_dir="$(_get_plugin_dir)"

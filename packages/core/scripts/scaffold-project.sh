@@ -1781,10 +1781,12 @@ stamp_ensemble_version() {
     fi
 
     local version
-    version="$(python3 -c "
-import json
-print(json.load(open('$plugin_manifest')).get('version', ''))
-" 2>/dev/null)" || version=""
+    # The path goes in as an argument: spliced into the program, a quote in any
+    # parent folder's name would break it.
+    version="$(python3 -c '
+import json, sys
+print(json.load(open(sys.argv[1])).get("version", ""))
+' "$plugin_manifest" 2>/dev/null)" || version=""
 
     if [[ -z "$version" ]]; then
         if [[ "$strict" == "strict" ]]; then error "Could not read plugin version from $plugin_manifest"; return 1; fi
