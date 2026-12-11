@@ -43,7 +43,7 @@ size: 7 files touched (the command, its vendored copy in `.claude/`, one new pro
 
 predecessor: the CLAUDE.md size warning (merged 2026-12-10, d5fc46f6) already provides: `claude-md-size.js`, which owns the limit, its unit test, and `claude-md-growth-prose.test.js`. Nothing planned here rebuilds or re-tests them; the command calls the library.
 
-**The change is to the command's text, with a few plain shell commands in Step 6 so the text is copied and not retyped.** Rejected: a new library that moves the notes. Deciding what is a design note is the model's job; what is left is copying line ranges, which `sed` and `awk` already do, and the brief asks for a small change in this one file.
+**The change is to the command's text, with a few plain shell commands in Step 6 so the text is copied and not retyped.** Rejected: a new library that moves the notes. Deciding what is a design note is the model's job; what is left is copying line ranges, which `sed` and `grep` already do, and the brief asks for a small change in this one file.
 
 **The order in Step 6 is the safety property:**
 
