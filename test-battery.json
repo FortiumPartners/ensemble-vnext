@@ -3,12 +3,12 @@
   "baseline": null,
   "runs": {
     "unit": {
-      "tree": "dcccd275eb3e8981cd2b8fe33cf84af347b06b4c+5eef9319dcb2",
+      "tree": "836f4922cc108153a6ea8b35d42bcc56c34d6d8a+5ba93c9db0cf",
       "status": "pass",
       "command": "npx jest --no-watchman (same files, plain checkout)",
-      "durationSeconds": 134,
+      "durationSeconds": 129,
       "failures": [],
-      "at": "2026-12-11T03:59:33.795Z"
+      "at": "2026-12-11T04:07:03.799Z"
     }
   }
 }
