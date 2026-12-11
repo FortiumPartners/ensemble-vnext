@@ -235,7 +235,7 @@ transcript and does not change what the owner does next.
 | Response | Action |
 |----------|--------|
 | "Yes, apply cleanup" | Proceed to Step 6 |
-| "Show detailed changes first" | Show diff, then re-ask |
+| "Show detailed changes first" | Show diff and each note to move (line range, section or table), then re-ask |
 | "No, keep current content" | Report "Cleanup cancelled" and exit |
 
 </interactive-cleanup>
@@ -248,7 +248,7 @@ transcript and does not change what the owner does next.
 
 1. **Choose the notes** as line ranges of the backup. With no notes to move, skip 2 and 3, start 4 from a plain copy of the backup, and in 5 run only the first `grep`.
 
-2. **Append them to `docs/claude-md-notes.md`** by copying, never by retyping. The block creates the file if absent, ends its last line, adds the sentence about paths if it is missing, and leaves a blank line before the notes:
+2. **Append them to `docs/claude-md-notes.md`** by copying, never by retyping. The block creates the file if absent, ends its last line, adds the sentence about paths if it is missing, and leaves a blank line before the notes. If the file already exists, an earlier run may have stopped after this point: before the block, run the check in 3 on each range. Exit 1 with no output means that range is already there, so leave it out of this `sed -n` (with none left, skip the block); lines printed only mean it still has to be appended.
    ```bash
    mkdir -p docs
    [ -e docs/claude-md-notes.md ] || printf '# CLAUDE.md design notes\n' > docs/claude-md-notes.md
@@ -258,8 +258,6 @@ transcript and does not change what the owner does next.
    sed -n '[a],[b]p;[c],[d]p' [backup] >> docs/claude-md-notes.md
    ```
    Notes taken from part of a section need that section's heading line first, and moved table rows need the table's header and separator rows first (when every row moves, they are in the range already). Include the blank line after each range too, or the next note can render as part of a table. Add those line numbers to this `sed -n` only. They stay in `CLAUDE.md`: never put them in the delete in 4, because the check in 5 cannot see that mistake.
-
-   If an earlier run stopped after this point, its notes are already in the file: run the check in 3 on each range first, and do not append a range it finds complete.
 
 3. **Check the copy.** Pipe the same ranges into `grep`; it prints every moved line missing from the notes file:
    ```bash
@@ -322,7 +320,8 @@ transcript and does not change what the owner does next.
    - Entries removed: [X]
    - Entries consolidated: [Y]
    - Each learning removed or consolidated, named: [list]
-   - Notes moved: [W]
+   - Notes moved to docs/claude-md-notes.md: [W]
+   - Size: [before] bytes, now [after] bytes
 
    Backup at: [path]
    ```
@@ -440,7 +439,8 @@ Auto-cleanup applied:
 - Entries removed: 3 (exact duplicates and clearly outdated)
 - Entries consolidated: 1
 - Each learning removed or consolidated, named: [one line each]
-- Notes moved: 1
+- Notes moved to docs/claude-md-notes.md: 1
+- Size: 9120 bytes, now 7304 bytes
 
 Backup preserved at: .claude/backups/CLAUDE.md.backup.2024-01-15T10:30:00
 ```

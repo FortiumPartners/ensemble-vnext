@@ -48,6 +48,7 @@ describe('cleanup-project moves design notes', () => {
     expect(step5).toContain('Notes to move');
     const rawStep5 = raw.slice(raw.indexOf('### Step 5:'), raw.indexOf('### Step 6:'));
     expect(rawStep5.match(/Question:/g)).toHaveLength(1);
+    expect(step5).toContain('Show diff and each note to move');
   });
 
   test('Step 6 runs append, copy check, build, gone check, replace in order', () => {
@@ -64,7 +65,16 @@ describe('cleanup-project moves design notes', () => {
       expect(i).toBeGreaterThan(at);
       at = i;
     }
-    expect(step6.match(/leave `CLAUDE.md` unchanged/g).length).toBeGreaterThanOrEqual(2);
+    // One stop instruction after each check: the copy, what is gone, and CLAUDE.md itself.
+    for (const [from, to] of [['3. **Check the copy.**', '4. **Build'], ['5. **Check what is gone.**', '6. **Replace'], ['6. **Replace CLAUDE.md**', '7. **Report']]) {
+      expect(slice(step6, from, to)).toContain('stop, leave `CLAUDE.md` unchanged and report it');
+    }
+  });
+
+  test('Step 6 looks for notes an earlier run appended before it appends', () => {
+    const at = step6.indexOf('run the check in 3 on each range');
+    expect(at).toBeGreaterThan(-1);
+    expect(at).toBeLessThan(step6.indexOf('mkdir -p docs'));
   });
 
   test('Step 6 handles a prune-only run and keeps copied headings in CLAUDE.md', () => {
@@ -80,6 +90,7 @@ describe('cleanup-project moves design notes', () => {
   test('Step 7 applies clear moves through Step 6 and skips ambiguous ones', () => {
     expect(step7).toContain('Move clear design notes, through Step 6');
     expect(step7).toContain('ambiguous moves');
+    expect(step7).toContain('Size: [before] bytes, now [after] bytes');
   });
 
   test('the Readout asks for bytes before and after and the still-over statement', () => {
