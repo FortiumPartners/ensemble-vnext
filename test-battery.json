@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "baseline": {
+    "base": "b0c703eda9412e391904029d84f9d9d74b9c3c0e",
+    "capturedAt": "2026-12-11T02:08:18.274Z",
+    "suites": {
+      "unit": {
+        "command": "npx jest",
+        "durationSeconds": 125,
+        "failures": [
+          "CLI › exits 1 with the message on stderr for an over-cap map",
+          "comparisonRows on the 12-board fixture › keeps the row for a deleted PNG and lists it in missing",
+          "comparisonRows on the 12-board fixture › throws on an over-cap map",
+          "packages/skills/design-setup/SKILL.md › template.md (D5) › cp -RL (the scaffolding mechanism) dereferences it into a real file, never a link",
+          "packages/skills/verification-setup/SKILL.md › template.md (D5) › cp -RL (the scaffolding mechanism) dereferences it into a real file, never a link",
+          "template.md and the workflow link › cp -RL dereferences both into real files"
+        ]
+      },
+      "bats-scripts": {
+        "command": "npx bats packages/core/scripts/rebase-engine.test.sh packages/core/scripts/scaffold-project.test.sh",
+        "durationSeconds": 350,
+        "failures": []
+      }
+    }
+  },
+  "runs": {
+    "unit": {
+      "tree": "2e326058838b0181bd3cf9931ff473340468fb84+b8a5238dfa31",
+      "status": "fail",
+      "command": "npx jest",
+      "durationSeconds": 179,
+      "failures": [
+        "CLI › exits 1 with the message on stderr for an over-cap map",
+        "comparisonRows on the 12-board fixture › keeps the row for a deleted PNG and lists it in missing",
+        "comparisonRows on the 12-board fixture › throws on an over-cap map",
+        "packages/skills/design-setup/SKILL.md › template.md (D5) › cp -RL (the scaffolding mechanism) dereferences it into a real file, never a link",
+        "packages/skills/verification-setup/SKILL.md › template.md (D5) › cp -RL (the scaffolding mechanism) dereferences it into a real file, never a link",
+        "template.md and the workflow link › cp -RL dereferences both into real files"
+      ],
+      "at": "2026-12-11T02:29:36.566Z"
+    },
+    "bats-scripts": {
+      "tree": "2e326058838b0181bd3cf9931ff473340468fb84+b8a5238dfa31",
+      "status": "pass",
+      "command": "npx bats packages/core/scripts/rebase-engine.test.sh packages/core/scripts/scaffold-project.test.sh",
+      "durationSeconds": 430,
+      "failures": [],
+      "at": "2026-12-11T02:29:36.706Z"
+    }
+  }
+}

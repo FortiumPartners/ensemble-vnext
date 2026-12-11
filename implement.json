@@ -1,0 +1,131 @@
+{
+  "version": "4.0.0",
+  "trd_file": "docs/TRD/fix-claude-md-growth.md",
+  "trd_hash": "d95161e6e92fec4e4eb288bc7283aa592c65cedaaf87bc9962fdd7f01fc44f13",
+  "branch": "feature/23-fix-claude-md-growth",
+  "strategy": "tdd",
+  "phase_cursor": 2,
+  "tasks": {
+    "CMG-001": {
+      "status": "success",
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [
+        "packages/core/lib/claude-md-size.js",
+        "packages/core/lib/claude-md-size.test.js",
+        "packages/full/lib/claude-md-size.js",
+        ".claude/lib/claude-md-size.js"
+      ],
+      "commit": null,
+      "started_at": "2026-12-11T02:08:18.760Z",
+      "completed_at": "2026-12-11T02:10:38.232Z",
+      "description": "Backend library: add claude-md-size.js (the limit, the wording and the command-line entry) with its Jest test, the packages/full/lib symlink and the vendored .claude/lib copy",
+      "phase": 1,
+      "dispatched_at": "2026-12-11T02:08:18.440Z",
+      "last_advanced": "2026-12-11T02:20:05.402Z"
+    },
+    "CMG-002": {
+      "status": "success",
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [
+        "packages/core/scripts/scaffold-project.sh",
+        "packages/core/scripts/rebase-engine.test.sh"
+      ],
+      "commit": null,
+      "started_at": "2026-12-11T02:13:06.717Z",
+      "completed_at": "2026-12-11T02:20:05.402Z",
+      "description": "Backend script: rebase_project in scaffold-project.sh adds claudeMdWarning to the result when the library prints a warning; BATS tests",
+      "phase": 1,
+      "dispatched_at": "2026-12-11T02:08:18.440Z",
+      "last_advanced": "2026-12-11T02:20:05.402Z"
+    },
+    "CMG-003": {
+      "status": "success",
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [
+        "packages/core/contracts/trd-authoring.md",
+        "packages/core/commands/plan.md",
+        "packages/core/commands/rebase-project.md",
+        "packages/core/commands/update-project.md",
+        ".claude/contracts/trd-authoring.md",
+        ".claude/commands/plan.md",
+        ".claude/commands/rebase-project.md",
+        ".claude/commands/update-project.md",
+        "packages/full/commands/plugin-only/rebase-project.md",
+        "packages/core/commands/claude-md-growth-prose.test.js",
+        "docs/reference/other-commands.md",
+        "CHANGELOG.md"
+      ],
+      "commit": null,
+      "started_at": "2026-12-11T02:08:18.760Z",
+      "completed_at": "2026-12-11T02:13:06.652Z",
+      "description": "Backend prose: put the rule in trd-authoring.md and section 5a of plan.md; make rebase-project.md relay claudeMdWarning and update-project.md run the check after its write; refresh the .claude/ copies; Jest prose test; reference doc and changelog",
+      "phase": 1,
+      "dispatched_at": "2026-12-11T02:08:18.440Z",
+      "last_advanced": "2026-12-11T02:20:05.402Z"
+    }
+  },
+  "checkpoints": [
+    {
+      "phase": 1,
+      "commit": "fe5280675f88fe433d166964c6dc67c23323170b",
+      "review": {
+        "findings": 0,
+        "applied": 0,
+        "reported": 0,
+        "summary": []
+      },
+      "coverage": {
+        "unit": 73.33,
+        "integration": null,
+        "reason": "Unit figure is statement coverage of packages/core/lib/claude-md-size.js; the project reports no integration coverage figure for the BATS suites."
+      },
+      "quality_gate": "Quality gate result: PASS | unit: 73.33% | integration: n/a | strategy: tdd",
+      "timestamp": "2026-12-11T02:30:10.133Z"
+    }
+  ],
+  "run_started_at": "2026-12-11T02:00:35.778Z",
+  "functional_verification": {
+    "prd_resolved": true,
+    "source_kind": "intended-change",
+    "prd_path": "docs/TRD/fix-claude-md-growth.md § Intended Change",
+    "derive_dispatched": true,
+    "target": {
+      "environment": "local",
+      "source": "trd"
+    },
+    "environments": {
+      "local": {
+        "status": "usable",
+        "reason": "tests, libraries and scripts run from the working tree; jest, bats and pytest installed"
+      },
+      "fixtures": {
+        "status": "usable",
+        "reason": "claude CLI logged in; scaffold script present; up to 4 sessions"
+      },
+      "claude-artifacts": {
+        "status": "unusable",
+        "reason": "no Artifact tool in this session; nothing here needs it"
+      },
+      "github-live-test": {
+        "status": "usable",
+        "reason": "gh logged in; nothing here needs it"
+      },
+      "production": {
+        "status": "unusable",
+        "reason": "verification.md marks it must not be touched"
+      }
+    }
+  },
+  "recovery": {
+    "last_healthy_checkpoint": "fe5280675f88fe433d166964c6dc67c23323170b",
+    "last_checkpoint_timestamp": "2026-12-11T02:30:10.133Z",
+    "interrupted": false,
+    "interrupt_reason": null
+  }
+}

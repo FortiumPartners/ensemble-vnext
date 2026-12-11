@@ -1,15 +1,9 @@
 {
   "version": 2,
-  "fix-brief": {
-    "path": "docs/plans/fix-claude-md-growth/brief.md",
+  "trd": {
+    "path": "docs/TRD/fix-claude-md-growth.md",
     "url": "",
-    "updated_at": "2026-12-11T01:48:30.818Z",
-    "command": "/plan-fix"
-  },
-  "workplan-input": {
-    "path": "docs/plans/fix-claude-md-growth/workplan-input.json",
-    "url": "",
-    "updated_at": "2026-12-11T01:48:30.873Z",
-    "command": "/plan-fix"
+    "updated_at": "2026-12-11T02:00:06.032Z",
+    "command": "/plan"
   }
 }

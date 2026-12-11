@@ -1,5 +1,5 @@
 {
-  "forge_feature_id": null,
-  "branch": "main",
+  "forge_feature_id": "fc1e8bdd-5ac9-487c-932a-3837f8d1bbf0",
+  "branch": "feature/23-fix-claude-md-growth",
   "slug": "fix-claude-md-growth"
 }
