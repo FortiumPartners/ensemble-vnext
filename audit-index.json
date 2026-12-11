@@ -1,0 +1,102 @@
+{
+ "tasks": [
+  {
+   "id": "CMG-001",
+   "description": "Backend library: add claude-md-size.js (the 40960-byte limit, the warning wording, and a command-line entry) with its Jest test, the packages/full/lib symlink, and the vendored .claude/lib copy. Serves O2, O3. No dependencies.",
+   "touches": [
+    "packages/core/lib/claude-md-size.js",
+    "packages/core/lib/claude-md-size.test.js",
+    "packages/full/lib/claude-md-size.js",
+    "packages/core/lib/claude-md-size.test.js",
+    ".claude/lib/claude-md-size.js"
+   ]
+  },
+  {
+   "id": "CMG-002",
+   "description": "Backend script: rebase_project in scaffold-project.sh adds a claudeMdWarning key to the REBASE_RESULT JSON when the library prints a warning, on apply and dry run; BATS tests in rebase-engine.test.sh. Depends on CMG-001. Serves O2.",
+   "touches": [
+    "packages/core/scripts/scaffold-project.sh",
+    "packages/core/scripts/rebase-engine.test.sh"
+   ]
+  },
+  {
+   "id": "CMG-003",
+   "description": "Backend prose: put the no-design-records rule in trd-authoring.md and section 5a of plan.md; make rebase-project.md relay claudeMdWarning and update-project.md run the check after its write; refresh the .claude/ copies; Jest prose test; reference doc and changelog. No dependencies. Serves O1, O2, O3.",
+   "touches": [
+    "packages/core/contracts/trd-authoring.md",
+    "packages/core/commands/plan.md",
+    "packages/core/commands/rebase-project.md",
+    "packages/core/commands/update-project.md",
+    ".claude/contracts/trd-authoring.md",
+    ".claude/commands/plan.md",
+    ".claude/commands/rebase-project.md",
+    ".claude/commands/update-project.md",
+    "packages/core/commands/claude-md-growth-prose.test.js",
+    "docs/reference/other-commands.md",
+    "CHANGELOG.md"
+   ]
+  }
+ ],
+ "requirements": [
+  {
+   "id": "O1",
+   "source": "TRD Objectives table",
+   "statement": "Anyone writing a TRD through /create-trd or /plan at any weight is told: feature design and decision notes go in docs/; a TRD plans a CLAUDE.md change only for a rule or command every session needs.",
+   "served_by": [
+    "CMG-003"
+   ]
+  },
+  {
+   "id": "O2",
+   "source": "TRD Objectives table",
+   "statement": "When the project CLAUDE.md is over 40960 bytes, /rebase-project shows one warning giving the size and pointing at /cleanup-project, on an apply and on a dry run; at or below that, or with no CLAUDE.md, it shows none. The script decides and words it; the command relays it. Exit code, file changes and version stamp are the same with and without it.",
+   "served_by": [
+    "CMG-001",
+    "CMG-002",
+    "CMG-003"
+   ]
+  },
+  {
+   "id": "O3",
+   "source": "TRD Objectives table",
+   "statement": "/update-project shows the same warning, under the same condition, after it has written CLAUDE.md.",
+   "served_by": [
+    "CMG-001",
+    "CMG-003"
+   ]
+  },
+  {
+   "id": "CMG-001-AC",
+   "source": "TRD Master Task List, CMG-001 acceptance criteria",
+   "statement": "Run as a script: prints nothing at 40959 and 40960 bytes, with no CLAUDE.md, and when CLAUDE.md is a directory; at 40961 bytes prints exactly one line containing 40961 and /cleanup-project. Exit 0 in all five cases and when CLAUDE.md cannot be read. packages/full/lib/claude-md-size.js is a symlink to ../../core/lib/claude-md-size.js; .claude/lib/claude-md-size.js is byte-identical to the source.",
+   "served_by": [
+    "CMG-001"
+   ]
+  },
+  {
+   "id": "CMG-002-AC",
+   "source": "TRD Master Task List, CMG-002 acceptance criteria",
+   "statement": "In rebase-engine.test.sh: the last stdout line parses as REBASE_RESULT JSON whose claudeMdWarning contains 40961 and /cleanup-project at 40961 bytes, on apply and dry run; the key is absent at 40960 bytes and with no CLAUDE.md. With the warning on apply: exit 0, CLAUDE.md bytes unchanged, steps.stamp is ok, and the result minus that key equals an identical apply without the warning. With node missing from PATH, or a stub node that prints boom and exits 1, the rebase exits 0, the key is absent, and the last line still parses.",
+   "served_by": [
+    "CMG-002"
+   ]
+  },
+  {
+   "id": "CMG-003-AC",
+   "source": "TRD Master Task List, CMG-003 acceptance criteria",
+   "statement": "A new Jest test checks the rule sentences in trd-authoring.md and plan.md section 5a, Section 10 of the contract, the rebase-project.md Step 1 field list and Step 3 ISSUES bullet, and the update-project.md check step. Guards: create-trd.js still names .claude/contracts/trd-authoring.md; neither command file states the limit as a number; the four .claude/ copies are byte-identical to packages/core/.",
+   "served_by": [
+    "CMG-003"
+   ]
+  },
+  {
+   "id": "OQ-1",
+   "source": "TRD Open Questions, OQ-1",
+   "statement": "What 40 KB means exactly. Assumed 40960 bytes (40 x 1024), file size in bytes, warning only above it. Owner-only.",
+   "served_by": []
+  }
+ ],
+ "open_questions": [
+  "OQ-1: What '40 KB' means exactly. The TRD assumed 40960 bytes (40 x 1024), file size in bytes, warning only above it; the brief recorded this default on 2026-12-10. Owner-only."
+ ]
+}
