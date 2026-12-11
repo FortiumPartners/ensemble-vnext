@@ -1,0 +1,44 @@
+{
+  "head": "d3583f64c59fcf3aa9fe7a00d92a55f310741961",
+  "checkout": "/private/tmp/ensemble-vnext-feature-23-fix-claude-md-growth",
+  "facts": [
+    {
+      "environment": "local",
+      "refreshable": false,
+      "reach": {
+        "ok": null,
+        "detail": "target names no url"
+      },
+      "identity": {
+        "command": "",
+        "output": null,
+        "exitCode": null,
+        "ancestry": []
+      },
+      "servedFrom": "",
+      "holderCheck": "not-applicable",
+      "listeners": []
+    },
+    {
+      "environment": "fixtures",
+      "refreshable": false,
+      "reach": {
+        "ok": null,
+        "detail": "target names no url"
+      },
+      "identity": {
+        "command": "",
+        "output": null,
+        "exitCode": null,
+        "ancestry": []
+      },
+      "servedFrom": "",
+      "holderCheck": "not-applicable",
+      "listeners": []
+    }
+  ],
+  "refreshCommand": "",
+  "refreshCount": 0,
+  "refreshExitCode": null,
+  "debugRefresh": null
+}

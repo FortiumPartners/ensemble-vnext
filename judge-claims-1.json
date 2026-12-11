@@ -1,0 +1,66 @@
+[
+ {
+  "criterion": "FS-1",
+  "artifact": ".trd-state/fix-claude-md-growth/evidence/FS1-trd-authoring.txt",
+  "locator": "Feature design and decision notes go in `docs/`. A TRD plans a `CLAUDE.md` change only for a rule or command every session needs.",
+  "reason": "",
+  "screenshot": null,
+  "judgeOnly": false
+ },
+ {
+  "criterion": "FS-2",
+  "artifact": ".trd-state/fix-claude-md-growth/evidence/FS2-plan-5a.txt",
+  "locator": "Feature design and decision notes go in `docs/`. A TRD plans a `CLAUDE.md` change only for a rule or command every session needs.",
+  "reason": "The passage sits under the heading '### 5a. Light TRD (`trivial`, `small`)' (plan.md line 643). The passage itself names no weight, but the 5a heading names trivial and small only; whether that counts as 'not limited to one weight' is for the judge.",
+  "screenshot": null,
+  "judgeOnly": false
+ },
+ {
+  "criterion": "FS-3",
+  "artifact": ".trd-state/fix-claude-md-growth/evidence/FS3-7-rebase-transcript.txt",
+  "locator": "=== big dry (CLAUDE.md bytes: 40961)",
+  "reason": "",
+  "screenshot": null,
+  "judgeOnly": false
+ },
+ {
+  "criterion": "FS-4",
+  "artifact": ".trd-state/fix-claude-md-growth/evidence/FS3-7-rebase-transcript.txt",
+  "locator": "=== edge dry (CLAUDE.md bytes: 40960)",
+  "reason": "Fixtures at 40960 bytes, 100 bytes and absent, each dry and applied: key lists contain no claudeMdWarning and has_claudeMdWarning= False in all six.",
+  "screenshot": null,
+  "judgeOnly": false
+ },
+ {
+  "criterion": "FS-5",
+  "artifact": ".trd-state/fix-claude-md-growth/evidence/FS3-7-rebase-transcript.txt",
+  "locator": "CLAUDE.md is 40961 bytes, over 40 KB (40960 bytes). Claude Code loads it into every session; run /cleanup-project to prune it.",
+  "reason": "",
+  "screenshot": null,
+  "judgeOnly": false
+ },
+ {
+  "criterion": "FS-7",
+  "artifact": ".trd-state/fix-claude-md-growth/evidence/FS3-7-rebase-transcript.txt",
+  "locator": "mode compare: result minus claudeMdWarning and target identical = True",
+  "reason": "Compared 40961-byte and 40960-byte copies of one fixture, dry and applied: exit=0 in both, result identical except the claudeMdWarning key, git status lists of changed files identical, ensemble.version stamp 4.17.16 in both.",
+  "screenshot": null,
+  "judgeOnly": false
+ },
+ {
+  "criterion": "FS-6",
+  "artifact": ".trd-state/fix-claude-md-growth/evidence/rbbig-final.txt",
+  "locator": "CLAUDE.md is 45412 bytes, over 40 KB (40960 bytes). Claude Code loads it into every session; run /cleanup-project to prune it.",
+  "reason": "Headless /rebase-project in a fixture with a 45412-byte CLAUDE.md printed that line once under ISSUES. The matching under-limit run (29-byte CLAUDE.md) is .trd-state/fix-claude-md-growth/evidence/rbsmall-final.txt: its ISSUES section has no size line. Raw sessions: rbbig-session.jsonl, rbsmall-session.jsonl.",
+  "screenshot": null,
+  "judgeOnly": false
+ },
+ {
+  "criterion": "FS-8",
+  "artifact": ".trd-state/fix-claude-md-growth/evidence/upbig-write-final.txt",
+  "locator": "CLAUDE.md is 45629 bytes, over 40 KB (40960 bytes). Claude Code loads it into every session; run /cleanup-project to prune it.",
+  "reason": "Headless /update-project with a learning argument in a 45412-byte CLAUDE.md fixture: the session appended a Learnings section (the tool call that appended it comes first). The ISSUES line reports 45629 bytes, the post-write size, so the check ran after the write. diffstat: 8 insertions. Under-limit counterpart: upsmall-write-final.txt (CLAUDE.md written, grew to 242 bytes, ISSUES has no size line). Earlier no-write runs (upbig-final.txt, upsmall-final.txt) agree: size line only for the big fixture. Fixture scaffold exited 1 (known cp chmod issue) but left a usable .claude/.",
+  "screenshot": null,
+  "judgeOnly": false
+ }
+]

@@ -11,5 +11,17 @@
     "url": "",
     "updated_at": "2026-12-11T02:40:00.598Z",
     "command": "/audit-build"
+  },
+  "success-definition": {
+    "path": ".trd-state/fix-claude-md-growth/success-definition.md",
+    "url": "",
+    "updated_at": "2026-12-11T02:40:12.694Z",
+    "command": "/implement-trd"
+  },
+  "verification-report": {
+    "path": ".trd-state/fix-claude-md-growth/verification-report.md",
+    "url": "",
+    "updated_at": "2026-12-11T02:55:42.423Z",
+    "command": "/implement-trd"
   }
 }

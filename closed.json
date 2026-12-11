@@ -1,0 +1,13 @@
+{
+  "feature": "fix-claude-md-growth",
+  "trd": "docs/TRD/fix-claude-md-growth.md",
+  "closedAt": "2026-12-11T02:55:29Z",
+  "closedBy": "audit",
+  "note": null,
+  "audit": {
+    "verdict": "VERDICT: proceed with these caveats: no source supplied — fidelity and omission unchecked; the owner has not confirmed that \"40 KB\" means 40960 bytes (open question OQ-1); no live `/rebase-project` or `/update-project` readout was seen, only the script's output and the command text; `/cleanup-project`, which the warning recommends, prunes only learning entries, so the warning can repeat after it runs; whether the new rule changes what TRD authors plan is unproven",
+    "report": ".trd-state/fix-claude-md-growth/audit-build-report.md",
+    "auditedCommit": "255212d29620c4722024ef2b21be420735edfd3f",
+    "anchorCommit": "1ae01f339adc46706925e66878edb542e7a2b21c"
+  }
+}
