@@ -279,9 +279,9 @@ transcript and does not change what the owner does next.
    ```
    Anything printed that is not a planned learnings change: stop, leave `CLAUDE.md` unchanged and report it.
 
-6. **Replace CLAUDE.md** with the temporary file, then confirm it. Use `cp`, not `mv`: it keeps a symlinked `CLAUDE.md` and the file's permissions.
+6. **Replace CLAUDE.md** with the temporary file, then confirm it. Use `cp`, not `mv`: it keeps a symlinked `CLAUDE.md` and the file's permissions. Leave the temporary file where it is; the next run overwrites it.
    ```bash
-   cmp [backup] CLAUDE.md && cp .claude/backups/CLAUDE.md.new CLAUDE.md && rm .claude/backups/CLAUDE.md.new && wc -c < CLAUDE.md
+   cmp [backup] CLAUDE.md && cp .claude/backups/CLAUDE.md.new CLAUDE.md && wc -c < CLAUDE.md
    ```
    If `cmp` reports a difference, `CLAUDE.md` was edited after the backup: stop, leave `CLAUDE.md` unchanged and report it.
 
