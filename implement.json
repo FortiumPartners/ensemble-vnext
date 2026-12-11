@@ -1,0 +1,88 @@
+{
+  "version": "4.0.0",
+  "trd_file": "docs/TRD/fix-cleanup-project-design-notes.md",
+  "trd_hash": "401ee8d6c9bf78dac526069ebbecfdce471ffd10a101825b520307c03b289033",
+  "branch": "feature/24-fix-cleanup-project-design-notes",
+  "strategy": "bug-fix",
+  "phase_cursor": 2,
+  "tasks": {
+    "CDN-001": {
+      "status": "success",
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [
+        "packages/core/commands/cleanup-project.md",
+        ".claude/commands/cleanup-project.md",
+        "packages/core/commands/cleanup-project-notes-prose.test.js",
+        "docs/reference/other-commands.md",
+        "docs/reference/README.md",
+        "docs/guides/PROCESS.md",
+        "CHANGELOG.md"
+      ],
+      "commit": null,
+      "started_at": "2026-12-11T03:23:22.528Z",
+      "completed_at": "2026-12-11T03:26:07.978Z",
+      "description": "Backend prose: teach cleanup-project.md to move design notes to docs/claude-md-notes.md (Steps 1, 3, 4, 5, 6 and 7, the Readout, and every goal, expected output, error row, example and note that contradicts it); refresh the .claude/ copy; add the Jest prose test; update the three docs and the changelog",
+      "phase": 1,
+      "dispatched_at": "2026-12-11T03:23:22.198Z",
+      "last_advanced": "2026-12-11T03:36:01.372Z"
+    }
+  },
+  "checkpoints": [
+    {
+      "phase": 1,
+      "commit": "c79dfadf1fbfd925d1fe1e6965d46dd5f0d6a596",
+      "review": {
+        "findings": 0
+      },
+      "coverage": {
+        "unit": null,
+        "integration": null,
+        "reason": "npx jest was run without --coverage, so the runner reported no coverage figures."
+      },
+      "quality_gate": "Quality gate result: PASS | unit: n/a | integration: n/a | strategy: bug-fix",
+      "timestamp": "2026-12-11T03:42:04.031Z"
+    }
+  ],
+  "run_started_at": "2026-12-11T03:23:21.994Z",
+  "functional_verification": {
+    "runs": [],
+    "prd_resolved": true,
+    "source_kind": "reproduction",
+    "prd_path": "docs/TRD/fix-cleanup-project-design-notes.md § Reproduction",
+    "derive_dispatched": true,
+    "target": {
+      "environment": "fixtures",
+      "source": "trd"
+    },
+    "environments": {
+      "local": {
+        "status": "usable",
+        "reason": "declared, working tree; node, jest, bats present"
+      },
+      "fixtures": {
+        "status": "usable",
+        "reason": "declared; claude CLI logged in; headless run worked today in slot-1"
+      },
+      "claude-artifacts": {
+        "status": "unusable",
+        "reason": "the Artifact tool is not available in this session; nothing here needs it"
+      },
+      "github-live-test": {
+        "status": "usable",
+        "reason": "declared; gh login present; nothing here needs it"
+      },
+      "production": {
+        "status": "unusable",
+        "reason": "must not be touched"
+      }
+    }
+  },
+  "recovery": {
+    "last_healthy_checkpoint": "c79dfadf1fbfd925d1fe1e6965d46dd5f0d6a596",
+    "last_checkpoint_timestamp": "2026-12-11T03:42:04.031Z",
+    "interrupted": false,
+    "interrupt_reason": null
+  }
+}
