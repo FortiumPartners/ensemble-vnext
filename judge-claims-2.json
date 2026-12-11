@@ -1,0 +1,10 @@
+[
+  {
+    "criterion": "FS-2",
+    "artifact": ".trd-state/fix-cleanup-project-design-notes/evidence/slot1-fs2-sections.txt",
+    "locator": "slot-1 ## Rules: before=136 after=136 -> identical",
+    "reason": "Fresh `/cleanup-project --auto` run in slot-1 on a 42,290-byte CLAUDE.md (notes shape). Section text of ## Commands and ## Rules compared before (saved copy) and after; the file prints one identical/different line per section. Both identical. Raw run output: .trd-state/fix-cleanup-project-design-notes/evidence/slot1-run-output.txt.",
+    "screenshot": null,
+    "judgeOnly": false
+  }
+]

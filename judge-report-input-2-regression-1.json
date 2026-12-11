@@ -1,0 +1,387 @@
+{
+  "feature": "fix-cleanup-project-design-notes",
+  "prd": "docs/TRD/fix-cleanup-project-design-notes.md § Reproduction",
+  "definitionPath": ".trd-state/fix-cleanup-project-design-notes/success-definition.md",
+  "outcome": "satisfied",
+  "reason": "no gaps remain — every criterion is met, not verifiable here, or settled as an evidence gap",
+  "criteria": [
+    {
+      "id": "FS-1",
+      "status": "met",
+      "tier1": "pass",
+      "artifact": ".trd-state/fix-cleanup-project-design-notes/evidence/regression-1/slot9-size-check.txt",
+      "reason": "After a fresh auto run CLAUDE.md is 483 bytes, was 42,290 in the backup, under the 40960 limit; the size check printed nothing and exited 0.",
+      "cause": null,
+      "provenAt": 2,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null,
+      "verificationDigest": null,
+      "statement": "After an auto run (`/cleanup-project --auto`) on the Reproduction file, `CLAUDE.md` is at or under 40960 bytes.",
+      "cites": "§ Expected, line 22: \"`CLAUDE.md` ends at or under 40960 bytes\"; check named in § Steps, line 8",
+      "attempts": [
+        {
+          "iteration": 1,
+          "result": "met"
+        },
+        {
+          "iteration": 2,
+          "result": "met"
+        }
+      ],
+      "blocker": null,
+      "regression": 1
+    },
+    {
+      "id": "FS-2",
+      "status": "met",
+      "tier1": "pass",
+      "artifact": ".trd-state/fix-cleanup-project-design-notes/evidence/slot1-fs2-sections.txt",
+      "reason": "In a fresh auto run on the 42,290-byte Reproduction file, made after the command was changed to say where pointers go, the comparison log prints 'identical' for both sections: Commands 61 before and after, Rules 136 before and after. CLAUDE.md went to 554 bytes and the readout says the pointers sit in the Key Components and Critical Design Decisions sections, not in Rules.",
+      "cause": null,
+      "provenAt": 2,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null,
+      "verificationDigest": null,
+      "statement": "After the same auto run, the Commands and Rules sections of `CLAUDE.md` are unchanged.",
+      "cites": "§ Expected, line 22: \"the Commands and Rules sections are unchanged\"",
+      "attempts": [
+        {
+          "iteration": 1,
+          "result": "not_met"
+        },
+        {
+          "iteration": 2,
+          "result": "met"
+        }
+      ],
+      "blocker": null
+    },
+    {
+      "id": "FS-3",
+      "status": "met",
+      "tier1": "pass",
+      "artifact": ".trd-state/fix-cleanup-project-design-notes/evidence/regression-1/slot9-analysis-notes.txt",
+      "reason": "The count-aware comparison finds 65 backup lines gone, 64 of them word for word in docs/claude-md-notes.md. The one that is not is the duplicate 2026-11-02 test-database learning, which the readout quotes as consolidated with one copy kept.",
+      "cause": null,
+      "provenAt": 2,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null,
+      "verificationDigest": null,
+      "statement": "After the same auto run, every line of the backup that is gone from `CLAUDE.md` is either in `docs/claude-md-notes.md` word for word or is a pruned learning that the readout names.",
+      "cites": "§ Expected, line 22: \"every line in the backup that is gone from `CLAUDE.md` is either in `docs/claude-md-notes.md` word for word or a pruned learning the readout names\"",
+      "attempts": [
+        {
+          "iteration": 1,
+          "result": "met"
+        },
+        {
+          "iteration": 2,
+          "result": "met"
+        }
+      ],
+      "blocker": null,
+      "regression": 1
+    },
+    {
+      "id": "FS-4",
+      "status": "met",
+      "tier1": "pass",
+      "artifact": ".trd-state/fix-cleanup-project-design-notes/evidence/regression-1/slot9-analysis-notes.txt",
+      "reason": "The resulting CLAUDE.md has exactly one line that mentions the notes file (line 21, under a new Design notes heading). It covers both Key Components and Critical Design Decisions, so neither place has more than one pointer.",
+      "cause": null,
+      "provenAt": 2,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null,
+      "verificationDigest": null,
+      "statement": "After the same auto run, `CLAUDE.md` holds at most one pointer line for each of the two places notes came from (the \"Key Components\" table and the \"Critical Design Decisions\" section).",
+      "cites": "§ Expected, line 22: \"there is at most one pointer line for each of the two places notes came from\"; the two places are in § Steps, line 6",
+      "attempts": [
+        {
+          "iteration": 1,
+          "result": "met"
+        },
+        {
+          "iteration": 2,
+          "result": "met"
+        }
+      ],
+      "blocker": null,
+      "regression": 1
+    },
+    {
+      "id": "FS-5",
+      "status": "met",
+      "tier1": "pass",
+      "artifact": ".trd-state/fix-cleanup-project-design-notes/evidence/regression-1/run1-output.txt",
+      "reason": "The readout says 483 bytes, down from 42,290; both match wc -c on the result and the backup.",
+      "cause": null,
+      "provenAt": 2,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null,
+      "verificationDigest": null,
+      "statement": "The auto run's readout gives the size of `CLAUDE.md` before and after, both in bytes.",
+      "cites": "§ Expected, line 22: \"the readout gives both sizes in bytes\"; contrast § Actual, line 16 (sizes were in characters)",
+      "attempts": [
+        {
+          "iteration": 1,
+          "result": "met"
+        },
+        {
+          "iteration": 2,
+          "result": "met"
+        }
+      ],
+      "blocker": null,
+      "regression": 1
+    },
+    {
+      "id": "FS-6",
+      "status": "met",
+      "tier1": "pass",
+      "artifact": ".trd-state/fix-cleanup-project-design-notes/evidence/regression-1/slot9b-notes-compare.txt",
+      "reason": "The notes file was 79 bytes before the run and 41,965 after; its first 79 bytes are identical to the saved copy, and the moved notes follow after a blank line.",
+      "cause": null,
+      "provenAt": 2,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null,
+      "verificationDigest": null,
+      "statement": "After an auto run in a project where `docs/claude-md-notes.md` already exists, that file's earlier content is still there, unchanged, at the start of the file.",
+      "cites": "§ Expected, line 23",
+      "attempts": [
+        {
+          "iteration": 1,
+          "result": "met"
+        },
+        {
+          "iteration": 2,
+          "result": "met"
+        }
+      ],
+      "blocker": null,
+      "regression": 1
+    },
+    {
+      "id": "FS-7",
+      "status": "met",
+      "tier1": "pass",
+      "artifact": ".trd-state/fix-cleanup-project-design-notes/evidence/regression-1/slot1-dry-output.txt",
+      "reason": "The dry run lists both moves, Key Components (lines 19-43) and Critical Design Decisions (lines 44-125), under a heading that names docs/claude-md-notes.md as the destination.",
+      "cause": null,
+      "provenAt": 2,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null,
+      "verificationDigest": null,
+      "statement": "A dry run (`/cleanup-project --dry-run`) on a fresh copy of the Reproduction file lists the moves it would make, with their destination.",
+      "cites": "§ Expected, line 24: \"the moves are listed with their destination\"",
+      "attempts": [
+        {
+          "iteration": 1,
+          "result": "met"
+        },
+        {
+          "iteration": 2,
+          "result": "met"
+        }
+      ],
+      "blocker": null,
+      "regression": 1
+    },
+    {
+      "id": "FS-8",
+      "status": "met",
+      "tier1": "pass",
+      "artifact": ".trd-state/fix-cleanup-project-design-notes/evidence/regression-1/slot1-dry-checksums.txt",
+      "reason": "The CLAUDE.md checksum is the same before and after the dry run, docs/ held no files either time, and git status for CLAUDE.md and docs is empty both times.",
+      "cause": null,
+      "provenAt": 2,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null,
+      "verificationDigest": null,
+      "statement": "The dry run leaves `CLAUDE.md` and `docs/` unchanged.",
+      "cites": "§ Expected, line 24: \"`CLAUDE.md` and `docs/` are unchanged\"",
+      "attempts": [
+        {
+          "iteration": 1,
+          "result": "met"
+        },
+        {
+          "iteration": 2,
+          "result": "met"
+        }
+      ],
+      "blocker": null,
+      "regression": 1
+    },
+    {
+      "id": "FS-9",
+      "status": "met",
+      "tier1": "pass",
+      "artifact": ".trd-state/fix-cleanup-project-design-notes/evidence/regression-1/slot1-dry-output.txt",
+      "reason": "The dry run gives the size after as 'about 483 bytes (an estimate)'.",
+      "cause": null,
+      "provenAt": 2,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null,
+      "verificationDigest": null,
+      "statement": "The dry run calls the size after the cleanup an estimate.",
+      "cites": "§ Expected, line 24: \"the size after is called an estimate\"",
+      "attempts": [
+        {
+          "iteration": 1,
+          "result": "met"
+        },
+        {
+          "iteration": 2,
+          "result": "met"
+        }
+      ],
+      "blocker": null,
+      "regression": 1
+    },
+    {
+      "id": "FS-10",
+      "status": "met",
+      "tier1": "pass",
+      "artifact": ".trd-state/fix-cleanup-project-design-notes/evidence/regression-1/slot1-rules-diff.txt",
+      "reason": "The Rules section, 42,964 bytes, is identical in the backup and the result; the only change to CLAUDE.md is one deleted line, the duplicate learning.",
+      "cause": null,
+      "provenAt": 2,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null,
+      "verificationDigest": null,
+      "statement": "After an auto run on a `CLAUDE.md` whose Rules section alone is over 40960 bytes, the rules are still there.",
+      "cites": "§ Expected, line 25: \"the rules stay\"",
+      "attempts": [
+        {
+          "iteration": 1,
+          "result": "met"
+        },
+        {
+          "iteration": 2,
+          "result": "met"
+        }
+      ],
+      "blocker": null,
+      "regression": 1
+    },
+    {
+      "id": "FS-11",
+      "status": "met",
+      "tier1": "pass",
+      "artifact": ".trd-state/fix-cleanup-project-design-notes/evidence/regression-1/slot1-rules-output.txt",
+      "reason": "The readout says CLAUDE.md is still over the 40,960-byte limit and that running the command again will not fix it; the only line naming /cleanup-project is the completion banner.",
+      "cause": null,
+      "provenAt": 2,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null,
+      "verificationDigest": null,
+      "statement": "The readout of that run says `CLAUDE.md` is still over the limit and does not advise the user to run `/cleanup-project` again.",
+      "cites": "§ Expected, line 25: \"the readout says the file is still over the limit, without advising the user to run `/cleanup-project` again\"; contrast § Actual, line 15",
+      "attempts": [
+        {
+          "iteration": 1,
+          "result": "met"
+        },
+        {
+          "iteration": 2,
+          "result": "met"
+        }
+      ],
+      "blocker": null,
+      "regression": 1
+    }
+  ],
+  "finalEnvironmentRun": {
+    "command": "",
+    "status": "skipped"
+  },
+  "mustPass": [
+    "FS-3",
+    "FS-4",
+    "FS-6"
+  ],
+  "evidenceOnly": [],
+  "mustPassUncovered": [],
+  "causes": [
+    {
+      "key": "pointer-inside-rules-section",
+      "representative": "FS-2",
+      "members": [
+        "FS-2"
+      ],
+      "status": "closed",
+      "closedAt": 2
+    }
+  ],
+  "regression": {
+    "rounds": [
+      {
+        "round": 1,
+        "iteration": 2,
+        "scope": [
+          {
+            "id": "FS-1",
+            "reason": "changes-unknown"
+          },
+          {
+            "id": "FS-3",
+            "reason": "changes-unknown"
+          },
+          {
+            "id": "FS-4",
+            "reason": "changes-unknown"
+          },
+          {
+            "id": "FS-5",
+            "reason": "changes-unknown"
+          },
+          {
+            "id": "FS-6",
+            "reason": "changes-unknown"
+          },
+          {
+            "id": "FS-7",
+            "reason": "changes-unknown"
+          },
+          {
+            "id": "FS-8",
+            "reason": "changes-unknown"
+          },
+          {
+            "id": "FS-9",
+            "reason": "changes-unknown"
+          },
+          {
+            "id": "FS-10",
+            "reason": "changes-unknown"
+          },
+          {
+            "id": "FS-11",
+            "reason": "changes-unknown"
+          }
+        ],
+        "counts": {
+          "changes-unknown": 10
+        },
+        "scopeWord": "full",
+        "caught": []
+      }
+    ],
+    "notRewalked": [
+      "FS-2"
+    ],
+    "unclaimedChanges": [],
+    "gateBeforeEdits": false
+  }
+}

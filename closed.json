@@ -1,0 +1,13 @@
+{
+  "feature": "fix-cleanup-project-design-notes",
+  "trd": "docs/TRD/fix-cleanup-project-design-notes.md",
+  "closedAt": "2026-12-11T04:21:17Z",
+  "closedBy": "audit",
+  "note": null,
+  "audit": {
+    "verdict": "VERDICT: proceed with these caveats: no source supplied — fidelity and omission unchecked; no `/cleanup-project` run with the new text has been recorded, so the main result (`CLAUDE.md` at or under 40960 bytes, Commands and Rules untouched) is unproven; the command never tells the readout to name each pruned learning; no test asserts the \"never relay the library's sentence\" instruction; whether the model stops when a Step 6 check fails is unproven",
+    "report": ".trd-state/fix-cleanup-project-design-notes/audit-build-report.md",
+    "auditedCommit": "dcccd275eb3e8981cd2b8fe33cf84af347b06b4c",
+    "anchorCommit": "0e59315bb197bfac241ff080cebf65a600239304"
+  }
+}

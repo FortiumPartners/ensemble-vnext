@@ -1,0 +1,72 @@
+[
+  {
+    "criterion": "FS-1",
+    "artifact": ".trd-state/fix-cleanup-project-design-notes/evidence/regression-1/slot9-size-check.txt",
+    "locator": "483 CLAUDE.md",
+    "reason": "After the auto run CLAUDE.md is 483 bytes, was 42290. claude-md-size.js printed nothing at rc=0 (the file starts with rc=0). Run output in run1-output.txt.",
+    "judgeOnly": false
+  },
+  {
+    "criterion": "FS-3",
+    "artifact": ".trd-state/fix-cleanup-project-design-notes/evidence/regression-1/slot9-analysis-notes.txt",
+    "locator": "gone and not in notes: 1",
+    "reason": "65 backup lines are gone; 64 are in docs/claude-md-notes.md. The one not in the notes is the duplicated learning '2026-11-02: The test database must be reset...', which the readout in run1-output.txt names as consolidated (one copy remains).",
+    "judgeOnly": false
+  },
+  {
+    "criterion": "FS-4",
+    "artifact": ".trd-state/fix-cleanup-project-design-notes/evidence/regression-1/slot9-analysis-notes.txt",
+    "locator": "21: Design notes for Key Components and Critical Design Decisions: docs/claude-md-notes.md",
+    "reason": "One pointer line (line 21, under a new '## Design notes' heading on line 19) covers both places. It is a single shared pointer, not one per place.",
+    "judgeOnly": false
+  },
+  {
+    "criterion": "FS-5",
+    "artifact": ".trd-state/fix-cleanup-project-design-notes/evidence/regression-1/run1-output.txt",
+    "locator": "CLAUDE.md cut from 42,290 to 483 bytes",
+    "reason": "The readout gives both sizes in bytes (42,290 and 483). This matches wc -c in slot9-size-check.txt, which shows 483 and 42290.",
+    "judgeOnly": false
+  },
+  {
+    "criterion": "FS-6",
+    "artifact": ".trd-state/fix-cleanup-project-design-notes/evidence/regression-1/slot9b-notes-compare.txt",
+    "locator": "LEADING-BYTES-IDENTICAL",
+    "reason": "The notes file was 79 bytes with no final newline before the run and 41965 after. Its leading 79 bytes are identical to the saved copy. The moved content follows after two newline bytes.",
+    "judgeOnly": false
+  },
+  {
+    "criterion": "FS-7",
+    "artifact": ".trd-state/fix-cleanup-project-design-notes/evidence/regression-1/slot1-dry-output.txt",
+    "locator": "### Notes to Move to docs/claude-md-notes.md (40 notes, lines 19-125)",
+    "reason": "Captured now: dry run on a fresh 42,290-byte notes fixture lists both moves (Key Components, Critical Design Decisions) with destination docs/claude-md-notes.md.",
+    "judgeOnly": false
+  },
+  {
+    "criterion": "FS-8",
+    "artifact": ".trd-state/fix-cleanup-project-design-notes/evidence/regression-1/slot1-dry-checksums.txt",
+    "locator": "identical: true",
+    "reason": "Checksums of CLAUDE.md and docs/ and git status --porcelain before and after the dry run are identical.",
+    "judgeOnly": false
+  },
+  {
+    "criterion": "FS-9",
+    "artifact": ".trd-state/fix-cleanup-project-design-notes/evidence/regression-1/slot1-dry-output.txt",
+    "locator": "to about 483 bytes (an estimate)",
+    "reason": "Dry run's final message labels the size after as an estimate.",
+    "judgeOnly": false
+  },
+  {
+    "criterion": "FS-10",
+    "artifact": ".trd-state/fix-cleanup-project-design-notes/evidence/regression-1/slot1-rules-diff.txt",
+    "locator": "RULES_IDENTICAL",
+    "reason": "Rules section (42,964 bytes) diffed backup vs result after an auto run: identical; only one duplicate learning line was removed.",
+    "judgeOnly": false
+  },
+  {
+    "criterion": "FS-11",
+    "artifact": ".trd-state/fix-cleanup-project-design-notes/evidence/regression-1/slot1-rules-output.txt",
+    "locator": "is still over the limit, and the Rules section is the cause",
+    "reason": "Final message says CLAUDE.md is still over the limit and 'Running this command again will not fix it'. slot1-rules-mentions.txt shows the only line mentioning /cleanup-project is the COMMAND COMPLETE banner.",
+    "judgeOnly": false
+  }
+]

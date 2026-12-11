@@ -95,7 +95,17 @@
   ],
   "run_started_at": "2026-12-11T03:23:21.994Z",
   "functional_verification": {
-    "runs": [],
+    "runs": [
+      {
+        "n": 1,
+        "command": "/implement-trd",
+        "started_at": "2026-12-11T04:07:58.046Z",
+        "scope": "full",
+        "outcome": "satisfied",
+        "finished_at": "2026-12-11T04:18:38.783Z",
+        "open": []
+      }
+    ],
     "prd_resolved": true,
     "source_kind": "reproduction",
     "prd_path": "docs/TRD/fix-cleanup-project-design-notes.md § Reproduction",
@@ -132,5 +142,10 @@
     "last_checkpoint_timestamp": "2026-12-11T03:59:34.150Z",
     "interrupted": false,
     "interrupt_reason": null
+  },
+  "audit": {
+    "return": "passed, close deferred",
+    "runId": "wf_5ef8be7c-d7c",
+    "calls": 1
   }
 }

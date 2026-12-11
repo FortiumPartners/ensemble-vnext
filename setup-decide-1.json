@@ -1,0 +1,27 @@
+{
+ "head": "836f4922cc108153a6ea8b35d42bcc56c34d6d8a",
+ "checkout": "/private/tmp/ensemble-vnext-feature-24-fix-cleanup-project-design-notes",
+ "facts": [
+  {
+   "environment": "fixtures",
+   "refreshable": true,
+   "reach": {
+    "ok": null,
+    "detail": "target names no url"
+   },
+   "identity": {
+    "command": "",
+    "output": null,
+    "exitCode": null,
+    "ancestry": []
+   },
+   "servedFrom": "",
+   "holderCheck": "not-applicable",
+   "listeners": []
+  }
+ ],
+ "refreshCommand": "for n in 1 2 3 4; do d=/private/tmp/ensemble-vnext-feature-24-fix-cleanup-project-design-notes/.trd-state/fix-cleanup-project-design-notes/evidence/live/work/slot-$n; if [ -d \"$d\" ]; then packages/core/scripts/scaffold-project.sh --refresh --plugin-dir /private/tmp/ensemble-vnext-feature-24-fix-cleanup-project-design-notes/packages/full \"$d\"; fi; done",
+ "refreshCount": 0,
+ "refreshExitCode": null,
+ "debugRefresh": null
+}

@@ -1,0 +1,68 @@
+[
+ {
+  "criterion": "FS-1",
+  "artifact": ".trd-state/fix-cleanup-project-design-notes/evidence/live/slot3-fs1-sizes.txt",
+  "locator": "466 CLAUDE.md",
+  "judgeOnly": false
+ },
+ {
+  "criterion": "FS-2",
+  "artifact": ".trd-state/fix-cleanup-project-design-notes/evidence/live/slot3-4-fs2-sections.txt",
+  "locator": "slot-3 Commands: identical",
+  "judgeOnly": false
+ },
+ {
+  "criterion": "FS-3",
+  "artifact": ".trd-state/fix-cleanup-project-design-notes/evidence/live/slot3-4-analysis.txt",
+  "locator": "NOT-IN-NOTES x1 (in notes 0): - 2026-11-02: The test database must be reset between integration runs.",
+  "judgeOnly": false
+ },
+ {
+  "criterion": "FS-4",
+  "artifact": ".trd-state/fix-cleanup-project-design-notes/evidence/live/slot3-4-analysis.txt",
+  "locator": "21: Design notes for Key Components: docs/claude-md-notes.md",
+  "judgeOnly": false
+ },
+ {
+  "criterion": "FS-5",
+  "artifact": ".trd-state/fix-cleanup-project-design-notes/evidence/live/slot3-run-output.txt",
+  "locator": "`CLAUDE.md` is now 466 bytes, was 42,290",
+  "judgeOnly": false
+ },
+ {
+  "criterion": "FS-6",
+  "artifact": ".trd-state/fix-cleanup-project-design-notes/evidence/live/slot3-4-analysis.txt",
+  "locator": "slot4 notes before=64 after=41950; leading bytes equal=true",
+  "judgeOnly": false
+ },
+ {
+  "criterion": "FS-7",
+  "artifact": ".trd-state/fix-cleanup-project-design-notes/evidence/slot2-dry-output.txt",
+  "locator": "Notes to move to `docs/claude-md-notes.md` (40 notes, in 2 blocks)",
+  "judgeOnly": false
+ },
+ {
+  "criterion": "FS-8",
+  "artifact": ".trd-state/fix-cleanup-project-design-notes/evidence/slot2-dry-after.txt",
+  "locator": "fe3a6f5ae0130abd96d0e7008ef2ce84c8bcc480  CLAUDE.md",
+  "judgeOnly": false
+ },
+ {
+  "criterion": "FS-9",
+  "artifact": ".trd-state/fix-cleanup-project-design-notes/evidence/slot2-dry-output.txt",
+  "locator": "about 554 bytes (an estimate)",
+  "judgeOnly": false
+ },
+ {
+  "criterion": "FS-10",
+  "artifact": ".trd-state/fix-cleanup-project-design-notes/evidence/slot2-rules-diff.txt",
+  "locator": "CLAUDE.md:229",
+  "judgeOnly": false
+ },
+ {
+  "criterion": "FS-11",
+  "artifact": ".trd-state/fix-cleanup-project-design-notes/evidence/slot2-rules-output.txt",
+  "locator": "It is still over the 40,960-byte limit.",
+  "judgeOnly": false
+ }
+]
