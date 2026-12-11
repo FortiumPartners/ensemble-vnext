@@ -1,0 +1,87 @@
+{
+  "tasks": [
+    {
+      "id": "CDN-001",
+      "description": "Backend prose: teach cleanup-project.md to move design notes from CLAUDE.md to docs/claude-md-notes.md (Steps 1, 3, 4, 5, 6, 7, the Readout, and contradicting text); refresh the .claude/ copy; add the Jest prose test packages/core/commands/cleanup-project-notes-prose.test.js; update three docs and the changelog. Dependencies: none.",
+      "touches": [
+        "packages/core/commands/cleanup-project.md",
+        ".claude/commands/cleanup-project.md",
+        "packages/core/commands/cleanup-project-notes-prose.test.js",
+        "docs/reference/other-commands.md",
+        "docs/reference/README.md",
+        "docs/guides/PROCESS.md",
+        "CHANGELOG.md"
+      ]
+    }
+  ],
+  "requirements": [
+    {
+      "id": "O1",
+      "source": "TRD, Objectives table",
+      "statement": "/cleanup-project recognises feature design and decision notes anywhere in CLAUDE.md (table rows, headed sections or bullets) and proposes moving each one, naming the note and docs/claude-md-notes.md. Rules, commands and anything unclear stay.",
+      "served_by": [
+        "CDN-001"
+      ]
+    },
+    {
+      "id": "O2",
+      "source": "TRD, Objectives table (must pass: yes)",
+      "statement": "A moved note is never lost or reworded: its lines are copied into docs/claude-md-notes.md, appended when that file exists, and confirmed there before the shorter CLAUDE.md is written. If the check fails, CLAUDE.md is unchanged and the failure is reported. At most one pointer line is left per section or table the notes came from.",
+      "served_by": [
+        "CDN-001"
+      ]
+    },
+    {
+      "id": "O3",
+      "source": "TRD, Objectives table",
+      "statement": "The moves follow the pruning flow: backup first; the dry run lists them and changes neither CLAUDE.md nor docs/; the one existing confirmation question covers them; the auto option applies clear cases and skips ambiguous ones.",
+      "served_by": [
+        "CDN-001"
+      ]
+    },
+    {
+      "id": "O4",
+      "source": "TRD, Objectives table",
+      "statement": "The readout gives the size of CLAUDE.md before and after in bytes and says plainly when the file is still over the limit.",
+      "served_by": [
+        "CDN-001"
+      ]
+    },
+    {
+      "id": "E1",
+      "source": "TRD, Reproduction > Expected, auto run bullet",
+      "statement": "Auto run on the reproduction file: CLAUDE.md ends at or under 40960 bytes; Commands and Rules sections unchanged; every line in the backup that is gone from CLAUDE.md is either in docs/claude-md-notes.md word for word or a pruned learning the readout names; at most one pointer line for each of the two places notes came from; readout gives both sizes in bytes.",
+      "served_by": [
+        "CDN-001"
+      ]
+    },
+    {
+      "id": "E2",
+      "source": "TRD, Reproduction > Expected, second bullet",
+      "statement": "Auto run where docs/claude-md-notes.md already exists: its earlier content is still there, unchanged, at the start of the file.",
+      "served_by": [
+        "CDN-001"
+      ]
+    },
+    {
+      "id": "E3",
+      "source": "TRD, Reproduction > Expected, third bullet",
+      "statement": "Dry run on a fresh copy: moves listed with their destination; CLAUDE.md and docs/ unchanged; the size after is called an estimate.",
+      "served_by": [
+        "CDN-001"
+      ]
+    },
+    {
+      "id": "E4",
+      "source": "TRD, Reproduction > Expected, fourth bullet",
+      "statement": "Still over: with a CLAUDE.md whose Rules section alone exceeds 40960 bytes, the rules stay and the readout says the file is still over the limit, without advising the user to run /cleanup-project again.",
+      "served_by": [
+        "CDN-001"
+      ]
+    }
+  ],
+  "open_questions": [
+    "OQ-1 (owner-only): Which file under docs/ receives the notes. Assumed: one file, docs/claude-md-notes.md, created if absent; brief records this default as taken 2026-12-10.",
+    "OQ-2 (owner-only): How many pointers to leave. Assumed: one line per section or table the notes came from; brief records this default as taken 2026-12-10."
+  ]
+}
