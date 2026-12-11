@@ -46,7 +46,7 @@ section may be "none". STATE gives the CLAUDE.md size before and after in bytes 
 the limit. Then ISSUES says so and names what still takes the space (the largest sections left).
 Never relay the library's sentence: it tells the user to run this command again. If it cannot
 run, still give both sizes. On a dry run the size after, and whether it is still over, are Step 4's
-estimate. No section for what was dispatched or which stages ran: that is in the
+estimate. STATE names each learning removed or consolidated, not only the counts. No section for what was dispatched or which stages ran: that is in the
 transcript and does not change what the owner does next.
 
 ## Workflow
@@ -291,6 +291,7 @@ transcript and does not change what the owner does next.
 
    - Entries removed: [X]
    - Entries consolidated: [Y]
+   - Each learning removed or consolidated, named: [list]
    - Notes moved to docs/claude-md-notes.md: [W]
    - Size: [before] bytes, now [after] bytes
 
@@ -320,6 +321,7 @@ transcript and does not change what the owner does next.
    Auto-cleanup applied:
    - Entries removed: [X]
    - Entries consolidated: [Y]
+   - Each learning removed or consolidated, named: [list]
    - Notes moved: [W]
 
    Backup at: [path]
@@ -419,6 +421,7 @@ Apply this cleanup?
 Cleanup Applied:
 - Entries removed: 5
 - Entries consolidated: 2
+- Each learning removed or consolidated, named: [one line each]
 - Notes moved to docs/claude-md-notes.md: 1
 - Size: 9120 bytes, now 6566 bytes
 
@@ -436,6 +439,7 @@ Backup created: .claude/backups/CLAUDE.md.backup.2024-01-15T10:30:00
 Auto-cleanup applied:
 - Entries removed: 3 (exact duplicates and clearly outdated)
 - Entries consolidated: 1
+- Each learning removed or consolidated, named: [one line each]
 - Notes moved: 1
 
 Backup preserved at: .claude/backups/CLAUDE.md.backup.2024-01-15T10:30:00

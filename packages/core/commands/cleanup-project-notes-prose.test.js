@@ -88,6 +88,22 @@ describe('cleanup-project moves design notes', () => {
     expect(readout).toContain('still over');
   });
 
+  test('the Readout never relays the library sentence and covers the other cases', () => {
+    expect(readout).toContain("Never relay the library's sentence");
+    expect(readout).toContain('tells the user to run this command again');
+    expect(readout).toContain('only as yes or no');
+    expect(readout).toContain('names what still takes the space (the largest sections left)');
+    expect(readout).toContain('If it cannot run, still give both sizes');
+    expect(readout).toContain("are Step 4's estimate");
+    expect(readout).toContain('No section for what was dispatched');
+  });
+
+  test('the Readout and the reports name each pruned learning, not only count them', () => {
+    expect(readout).toContain('names each learning removed or consolidated, not only the counts');
+    expect(step6).toContain('Each learning removed or consolidated, named');
+    expect(step7).toContain('Each learning removed or consolidated, named');
+  });
+
   test('the old non-learnings and CLAUDE.md-only lines are gone', () => {
     expect(raw).not.toContain('Keep all non-learnings sections unchanged');
     expect(raw).not.toContain('This command only affects CLAUDE.md');
