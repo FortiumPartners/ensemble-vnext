@@ -575,7 +575,8 @@ context.
   session learned in `CLAUDE.md` without asking. It *proposes* changes to `constitution.md` or
   `stack.md` and applies them only if you approve.
 - **[`/cleanup-project [--dry-run] [--auto]`](../../packages/core/commands/cleanup-project.md)**
-  prunes stale or duplicate entries from `CLAUDE.md`, backing up first. Use `--dry-run` to
+  prunes stale or duplicate entries from `CLAUDE.md` and moves its design notes to
+  `docs/claude-md-notes.md`, backing up first. Use `--dry-run` to
   preview the changes.
 - **[`/rebase-project [--dry-run] [--preserve-all] [--force]`](../../packages/core/commands/rebase-project.md)**
   upgrades the vendored runtime in `.claude/` to the installed plugin version. It needs a clean

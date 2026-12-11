@@ -30,6 +30,7 @@ Supported flags:
 
 - Review accumulated content in CLAUDE.md for relevance and freshness
 - Prune outdated or superseded learnings
+- Move design notes to `docs/claude-md-notes.md`, so every session loads less
 - Consolidate duplicate or similar entries
 - Create backup before making changes
 - Support dry-run for previewing changes
@@ -40,7 +41,11 @@ Supported flags:
 
 **Format: the four-section readout in `.claude/rules/command-status.md`** — STATE, DECISIONS,
 ISSUES, NEXT, in that order, one screen, written for someone who was not in the session. Any
-section may be "none". No section for what was dispatched or which stages ran: that is in the
+section may be "none". STATE gives the CLAUDE.md size before and after in bytes (`wc -c`). Run
+`node .claude/lib/claude-md-size.js` only as yes or no: any output means CLAUDE.md is still over
+the limit. Then ISSUES says so and names what still takes the space (the largest sections left).
+Never relay the library's sentence: it tells the user to run this command again. If it cannot
+run, still give both sizes. No section for what was dispatched or which stages ran: that is in the
 transcript and does not change what the owner does next.
 
 ## Workflow
@@ -64,7 +69,7 @@ transcript and does not change what the owner does next.
 4. **Report initial state:**
    ```
    Cleanup Target: CLAUDE.md
-   Current size: [X] lines
+   Current size: [X] lines, [B] bytes
    Learnings entries: [Y]
    Last modified: [date]
    ```
@@ -88,7 +93,7 @@ transcript and does not change what the owner does next.
    ```
 
 3. **Copy current CLAUDE.md to backup:**
-   - Preserve exact content
+   - Preserve exact content (later steps take every line number from this backup)
    - Record backup location
 
 4. **Report:**
@@ -117,15 +122,18 @@ transcript and does not change what the owner does next.
 | **Duplicate** | Consolidate | Same or similar to another entry |
 | **Temporary** | Remove | Workaround for fixed issue |
 | **Obsolete** | Remove | References removed code/features |
+| **Design note** | Move | How one feature works, or why it was built so; not needed by other work |
 
-2. **Apply aggressiveness based on flag:**
+2. **Find design notes in every section, Learnings included.** A design note is text about how one feature or component works, or why it was built that way, that a session working on something else does not need. Note each as a line range of the backup. Text that mixes a note with a rule or command every session needs stays whole, and so does anything unclear. A design note under Learnings is moved, never removed, `--aggressive` included. The Outdated, Temporary and Obsolete removals and the 30-day rule apply to learning entries only. Moved notes go to `docs/claude-md-notes.md`.
+
+3. **Apply aggressiveness based on flag:**
 
 | Flag | Behavior |
 |------|----------|
 | (default) | Only remove clearly outdated/duplicate |
 | `--aggressive` | Also remove entries older than 30 days if not referenced |
 
-3. **Build cleanup plan:**
+4. **Build cleanup plan:**
 
    ```
    Cleanup Analysis:
@@ -142,15 +150,20 @@ transcript and does not change what the owner does next.
 
    REMOVE (temporary workaround):
    - [entry 6] - Reason: Issue fixed in commit abc123
+
+   MOVE (design notes, to docs/claude-md-notes.md):
+   - lines [a-b] of [section or table]
    ```
 
-4. **Calculate impact:**
+5. **Calculate impact:**
    ```
    Cleanup Impact:
    - Entries before: [X]
    - Entries after: [Y]
    - Entries removed: [Z]
    - Lines reduced: [N]
+   - Notes moved: [W]
+   - Bytes before: [X], estimated after: [Y]
    ```
 
 </content-analysis>
@@ -171,12 +184,16 @@ transcript and does not change what the owner does next.
    ### Entries to Consolidate
    [before/after pairs]
 
+   ### Notes to Move to docs/claude-md-notes.md
+   [line range, section or table, pointer to leave]
+
    ### Entries to Keep
    [count]
 
    ---
 
-   Would reduce CLAUDE.md from [X] to [Y] entries.
+   Would reduce CLAUDE.md from [X] to [Y] entries, and from [B] to about [C] bytes (an estimate).
+   [If the estimate is still over `LIMIT_BYTES` from `.claude/lib/claude-md-size.js`, say so.]
 
    To apply these changes, run: /cleanup-project
    ```
@@ -197,6 +214,7 @@ transcript and does not change what the owner does next.
 
    Entries to remove: [X]
    Entries to consolidate: [Y]
+   Notes to move to docs/claude-md-notes.md: [W]
    Estimated reduction: [Z]%
 
    Backup already created at: [path]
@@ -225,24 +243,50 @@ transcript and does not change what the owner does next.
 
 <apply-cleanup>
 
-**Write cleaned content to CLAUDE.md.**
+**Move the design notes first, then write the shorter CLAUDE.md. Keep this order.** Take every line number from the Step 2 backup, never from a half-edited file. Write the backup path out in full in each command: shell variables do not last between tool calls.
 
-1. **Build new content:**
-   - Keep all non-learnings sections unchanged
-   - Replace learnings section with pruned/consolidated version
-   - Maintain proper formatting
+1. **Choose the notes** as line ranges of the backup.
 
-2. **Write updated CLAUDE.md:**
-   - Use atomic write if possible
-   - Verify file was written correctly
+2. **Append them to `docs/claude-md-notes.md`** by copying, never by retyping. Create the file if absent, with a title and the sentence "Paths are relative to the repository root."; if an existing file lacks that sentence, append it first. The file may lack a final newline, so write a blank line before each addition:
+   ```bash
+   mkdir -p docs
+   [ -e docs/claude-md-notes.md ] || printf '# CLAUDE.md design notes\n\nPaths are relative to the repository root.\n' > docs/claude-md-notes.md
+   [ -n "$(tail -c1 docs/claude-md-notes.md)" ] && echo >> docs/claude-md-notes.md; echo >> docs/claude-md-notes.md
+   sed -n '[a],[b]p;[c],[d]p' [backup] >> docs/claude-md-notes.md
+   ```
+   Notes taken from part of a section get that section's heading line first; moved table rows get the table's header and separator rows first (when every row moves, they are in the range already).
 
-3. **Report completion:**
+3. **Check the copy.** Pipe the same ranges into `grep`; it prints every moved line missing from the notes file:
+   ```bash
+   sed -n '[a],[b]p;[c],[d]p' [backup] | grep -vxFf docs/claude-md-notes.md -
+   ```
+   Exit 1 with no output means every line is there. Exit 0 (lines printed) or exit 2 or more: stop, leave `CLAUDE.md` unchanged and report it.
+
+4. **Build the shorter file** from the backup into a temporary file, deleting exactly those ranges:
+   ```bash
+   sed '[a],[b]d;[c],[d]d' [backup] > .claude/backups/CLAUDE.md.new
+   ```
+   Then, in that temporary file only, add the pointers and prune the learnings (Step 3). Every other line stays as it was. One pointer per section or table the notes came from, not one per note; sections at the same level share one pointer under their parent (one for the whole file when top-level). A pointer is plain text with the path, for example "Design notes for [section]: docs/claude-md-notes.md", never `@docs/claude-md-notes.md`: an `@` path is an import and would load the notes into every session again. After a table that keeps some rows, put the pointer after a blank line, or it renders as a row. A pointer from an earlier run is not a note: do not move it and do not add it twice.
+
+5. **Check what is gone.** Every backup line missing from the temporary file must be in the notes file or be a planned learnings change:
+   ```bash
+   grep -vxFf .claude/backups/CLAUDE.md.new [backup] | grep -vxFf docs/claude-md-notes.md -
+   ```
+   Anything printed that is not a planned learnings change: stop, leave `CLAUDE.md` unchanged and report it.
+
+6. **Replace CLAUDE.md** with the temporary file, then confirm it:
+   ```bash
+   mv .claude/backups/CLAUDE.md.new CLAUDE.md && wc -c < CLAUDE.md
+   ```
+
+7. **Report completion:**
    ```
    Cleanup Applied:
 
    - Entries removed: [X]
    - Entries consolidated: [Y]
-   - Size reduction: [Z]%
+   - Notes moved to docs/claude-md-notes.md: [W]
+   - Size: [before] bytes, now [after] bytes
 
    Backup preserved at: [path]
 
@@ -260,7 +304,8 @@ transcript and does not change what the owner does next.
 1. **Apply only conservative cleanup:**
    - Remove only clearly outdated entries
    - Consolidate exact duplicates
-   - Skip ambiguous cases
+   - Move clear design notes, through Step 6 in its order
+   - Skip ambiguous cases, ambiguous moves included
 
 2. **Apply changes directly**
 
@@ -269,6 +314,7 @@ transcript and does not change what the owner does next.
    Auto-cleanup applied:
    - Entries removed: [X]
    - Entries consolidated: [Y]
+   - Notes moved: [W]
 
    Backup at: [path]
    ```
@@ -286,7 +332,7 @@ transcript and does not change what the owner does next.
 **Interactive Mode:**
 - Backup created
 - User confirmation received
-- CLAUDE.md updated
+- CLAUDE.md updated, design notes moved to docs/claude-md-notes.md
 - Summary of changes
 
 **Auto Mode:**
@@ -303,6 +349,7 @@ transcript and does not change what the owner does next.
 | CLAUDE.md missing | Report "Nothing to clean" and exit |
 | Backup directory creation fails | Error and abort |
 | Write fails | Report error, point to backup |
+| Notes file cannot be written, or the copy check or the check of what is gone fails | Leave CLAUDE.md unchanged, report it |
 | Parse error in CLAUDE.md | Warn and skip affected section |
 
 ---
@@ -331,6 +378,10 @@ Current state:
 ### Entries to Consolidate (2)
 
 - "Use factory pattern" + "Factories for test data" -> "Use factory pattern for test data"
+
+### Notes to Move to docs/claude-md-notes.md (1)
+
+- Lines 40-62, "Billing design": pointer left in CLAUDE.md
 
 ---
 
@@ -390,7 +441,7 @@ Backup preserved at: .claude/backups/CLAUDE.md.backup.2024-01-15T10:30:00
 - Auto mode is conservative to avoid removing valuable learnings
 - Aggressive mode should be used sparingly
 - Backups are kept indefinitely (user can clean up manually)
-- This command only affects CLAUDE.md, not constitution.md or stack.md
+- This command only changes CLAUDE.md and docs/claude-md-notes.md, not constitution.md or stack.md
 
 ---
 
