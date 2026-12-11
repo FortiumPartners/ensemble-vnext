@@ -26,7 +26,7 @@ After:
 
 ## Decision
 
-size: 17 files touched (8 edited or new sources: the library, its test, the script, its test, the contract and three commands; 1 new prose test; 1 symlink; 5 vendored copies in `.claude/`; 1 reference doc; the changelog)
+size: 18 files touched (8 edited or new sources: the library, its test, the script, its test, the contract and three commands; 1 new prose test; 1 symlink; 5 vendored copies in `.claude/`; 1 generated copy in `packages/full/commands/plugin-only/`; 1 reference doc; the changelog)
 
 predecessor: the relative plugin-dir fix (merged 2026-12-08, b0c703ed) changed `scaffold-project.sh` and already provides path resolution and its tests. Nothing planned here rebuilds it.
 
@@ -95,7 +95,7 @@ None apply — no screen, design or rendered data is involved; every criterion i
 - **Careful:** the script runs under `set -e`, so guard the `node` call and the Python merge, and assign the merged JSON to `result` only when the merge succeeded. Do not touch `rc`. Run the check on a dry run too; it only reads. Use the resolved `$target_dir`. Do not call it from `refresh_project`. Do not copy `records_cutover`'s `out="$(node ... || true)"`: it keeps what a failed run printed, so a failing `node` would put junk in the warning; use the output only when `node` exited 0. [read]
 
 ### CMG-003
-- **Touches:** `packages/core/contracts/trd-authoring.md`, `packages/core/commands/plan.md`, `packages/core/commands/rebase-project.md`, `packages/core/commands/update-project.md`, `.claude/contracts/trd-authoring.md`, `.claude/commands/plan.md`, `.claude/commands/rebase-project.md`, `.claude/commands/update-project.md`, `packages/core/commands/claude-md-growth-prose.test.js`, `docs/reference/other-commands.md`, `CHANGELOG.md`
+- **Touches:** `packages/core/contracts/trd-authoring.md`, `packages/core/commands/plan.md`, `packages/core/commands/rebase-project.md`, `packages/core/commands/update-project.md`, `.claude/contracts/trd-authoring.md`, `.claude/commands/plan.md`, `.claude/commands/rebase-project.md`, `.claude/commands/update-project.md`, `packages/full/commands/plugin-only/rebase-project.md`, `packages/core/commands/claude-md-growth-prose.test.js`, `docs/reference/other-commands.md`, `CHANGELOG.md`
 - **Reuse:** `packages/core/commands/plan-always-trd-prose.test.js` for the prose-test shape (read the file, slice between two headings, flatten whitespace). [read]
 - **Replaces:** nothing [read]
 - **Follow:** in the contract, put the rule under "TRD Document Structure" (line 96), after the "Sections are containers, not quotas" and diagram paragraphs and before "Document Header". In `plan.md` put it in 5a between "run through `/implement-trd` unmodified" and "**Required:**", outside the template's code fence. In `rebase-project.md`, add the field beside `derivedSkills` in Step 1's list and extend Step 3's ISSUES bullet: relay the text unchanged as one line, on a dry run too. In `update-project.md`, extend Step 2 after item 5, and say no output means no line. Changelog entries go under `[Unreleased]`. [read]
@@ -103,6 +103,10 @@ None apply — no screen, design or rendered data is involved; every criterion i
 
 ## Could Not Verify
 
-- The reporter's figures (11 KB to 449 KB, 213 of 304 TRDs) were not re-measured here.
-- **Pruning may not remove this kind of growth.** The warning points at `/cleanup-project`, as the brief asks. That command sorts and prunes learning entries and keeps other sections unchanged, so a `CLAUDE.md` grown by one row per feature may still be over the limit after it runs, and the warning would repeat. Not absorbed: the warning and the rule work without it, and changing what `/cleanup-project` prunes is the owner's decision.
-- Whether the rule changes what an author model plans. The tests prove the author is told, not that it obeys.
+State after the delivered-code audit of 2026-12-10. All three tasks are built, and their checks passed when re-run.
+
+- **Nothing checked the delivery against a product requirements document.** None was supplied (this is a small change planned from `docs/plans/fix-claude-md-growth/brief.md`), so the audit compared the code with this TRD only.
+- **No live readout was seen.** The tests prove the script returns the warning and the two command files tell the model to relay it. The audit did not run `/rebase-project` or `/update-project` in a model session, so whether the line appears in their ISSUES section is for functional verification.
+- The reporter's figures (11 KB to 449 KB, 213 of 304 TRDs) were not re-measured: they describe another repository, and no objective depends on them.
+- **Pruning may not remove this kind of growth.** The warning points at `/cleanup-project`, as the brief asks. That command's Step 6 prunes learning entries and keeps every other section unchanged (confirmed by reading it, not by running it), so a `CLAUDE.md` grown by one row per feature may still be over the limit after it runs, and the warning would repeat. Not absorbed: the warning and the rule work without it, and changing what `/cleanup-project` prunes is the owner's decision.
+- Whether the rule changes what an author model plans. The tests prove the author is told, not that it obeys; out of scope for a code audit, since it needs TRDs written under the new rule.
