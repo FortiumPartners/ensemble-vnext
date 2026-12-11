@@ -1,0 +1,1 @@
+../../core/lib/claude-md-size.js

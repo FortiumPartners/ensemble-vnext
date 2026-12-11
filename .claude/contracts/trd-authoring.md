@@ -105,6 +105,8 @@ invention. Never populate a section to make the document look complete.
 The same applies to diagrams: include a diagram where it clarifies something a reader would
 otherwise have to reconstruct. There is no diagram quota.
 
+**`CLAUDE.md` is not a design record.** Claude Code loads it into every session, so every line in it is a cost on every turn. Feature design and decision notes go in `docs/`. A TRD plans a `CLAUDE.md` change only for a rule or command every session needs.
+
 ### Document Header
 
 ```markdown
@@ -814,6 +816,8 @@ Reconcile the plan against the repository on four axes:
 | **(b)** | **Maximises reuse** | Reimplementing what exists — the most common silent waste |
 | **(c)** | **Deprecates and removes what it refactors out** | Dead code that still *looks* live |
 | **(d)** | **Documented per task** | Every implementer rediscovering the same context |
+
+List `CLAUDE.md` under Touches only when the task changes a rule or command every session needs.
 
 Emit one block per task, keyed by task ID:
 

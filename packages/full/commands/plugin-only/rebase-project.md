@@ -206,6 +206,7 @@ bash "<plugin-root>/scripts/scaffold-project.sh" --rebase --plugin-dir "<plugin-
 - `totals`: `added`, `replaced`, `removed`, `preserved`, `conflicts`, each summed by the engine over every category, and `gitFiles`, the count of git files (`.gitignore`, `.gitattributes`) the run changed, kept apart from the category sums (0 under `--dry-run`);
 - `steps`: `modes`, `selection`, `preloads`, `gitFiles`, `recordsCutover`, `stamp`, each `ok`, `skipped: <why>`, `failed: <why>` or `not run` (every step is `not run` under `--dry-run`);
 - `derivedSkills`, present only when there was no `selected-skills.txt` and `stack.md` named skills: the skills derived from it;
+- `claudeMdWarning`, present only when the project's `CLAUDE.md` is over the size limit: one line of text to relay unchanged;
 - `error`, present only when the run failed.
 
 **`error` present, or no `REBASE_RESULT` line at all (the engine refused its arguments or crashed): COMMAND STUCK.** Never fall back to doing any part of the update by hand.
@@ -277,7 +278,7 @@ Build the four-section readout (see "Readout") from the result and from git. Say
 - **Version**: before (Step 0's value, which the stamp's `ensemble.previous_version` confirms when the version changed) and after (`ensemble.version` as now stamped; `pluginVersion` under `--dry-run`).
 - **Totals**: every total in the readout and in the banner's one-line summary comes from `totals` (`added`, `replaced`, `removed`, `preserved`, `conflicts`, `gitFiles`); never add up the lists yourself. **Per category**: added, replaced, removed, preserved, from `categories`; name the framework rules (`async-discipline.md`, `autonomy.md`, `command-status.md`) that changed.
 - **Governance files preserved**: `constitution.md`, `stack.md`, `process.md`, `verification.md`, `design.md`, `ship.md`, untouched.
-- **ISSUES**: every `steps` entry that is `failed: <why>`, and every `skipped: <why>` that is not an expected skip (no remote is expected). A `stamp` that failed or was skipped means the version is not recorded: re-run.
+- **ISSUES**: every `steps` entry that is `failed: <why>`, and every `skipped: <why>` that is not an expected skip (no remote is expected). A `stamp` that failed or was skipped means the version is not recorded: re-run. When `claudeMdWarning` is present, add its text unchanged as one line, on a dry run too.
 - **Git files and records cutover** (not under `--dry-run`), read from git:
   - files untracked: `git diff --cached --name-only --diff-filter=D -- .trd-state`, named by feature folder;
   - refs seeded: records refs present now that Step 0 did not list (`git for-each-ref refs/ensemble/records/`);

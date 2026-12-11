@@ -12,6 +12,10 @@ the work is actually released.
 
 ## [Unreleased]
 
+### Added
+
+- **Warning when `CLAUDE.md` grows too large.** `/update-project` and `/rebase-project` report it in ISSUES when the file is over 40 KB (40960 bytes), via `claude-md-size.js`. `/create-trd` and `/plan` now state that `CLAUDE.md` is not a design record and a TRD plans a change to it only for a rule or command every session needs. Nothing is edited or trimmed automatically.
+
 ### Fixed
 
 - **A relative `--plugin-dir` now installs the plugin.** `scaffold-project.sh` read it against the target folder, so scaffold and `--refresh` exited 0 having copied no agents, commands or hooks. It is now resolved against the caller's working directory in every mode.

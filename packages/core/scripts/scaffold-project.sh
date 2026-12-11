@@ -3098,6 +3098,20 @@ res = json.load(sys.stdin)
 res["derivedSkills"] = sys.argv[1].split()
 print(json.dumps(res))' "$derived")"
     fi
+    # Warn when CLAUDE.md is over the size limit. Report-only: any failure here (no node, no
+    # library, a failed merge) leaves the result exactly as it was, and rc is never touched.
+    local size_lib="${SCRIPT_DIR}/../lib/claude-md-size.js" size_warn="" merged=""
+    if command -v node >/dev/null 2>&1 && [[ -f "$size_lib" ]]; then
+        # Output is used only when node exited 0; a failing node's stdout is not a warning.
+        if size_warn="$(node "$size_lib" "$target_dir" 2>/dev/null)" && [[ -n "$size_warn" ]]; then
+            if merged="$(printf '%s' "$result" | python3 -c 'import json, sys
+res = json.load(sys.stdin)
+res["claudeMdWarning"] = sys.argv[1].strip()
+print(json.dumps(res))' "$size_warn" 2>/dev/null)" && [[ -n "$merged" ]]; then
+                result="$merged"
+            fi
+        fi
+    fi
     printf 'REBASE_RESULT %s\n' "$result"
     return "$rc"
 }
