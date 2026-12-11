@@ -1267,15 +1267,17 @@ _rebase_result() {
     _make_target
     _claude_md_of_size "$TARGET" 40961
     mkdir "$TEST_DIR/nonode"
-    local d f
+    local d
     local -a dirs
     IFS=: read -r -a dirs <<< "$PATH"
     for d in "${dirs[@]}"; do
         [ -d "$d" ] || continue
-        for f in "$d"/*; do
-            [ -x "$f" ] && [ ! -d "$f" ] && [ "$(basename "$f")" != node ] && ln -sf "$f" "$TEST_DIR/nonode/$(basename "$f")" 2>/dev/null
-        done
+        # No -f: a name already linked stays, so the first PATH entry wins as it does in a lookup.
+        ln -s "$d"/* "$TEST_DIR/nonode/" 2>/dev/null || true
     done
+    rm -f "$TEST_DIR/nonode/node"
+    [ -x "$TEST_DIR/nonode/python3" ]
+    [ ! -e "$TEST_DIR/nonode/node" ]
     PATH="$TEST_DIR/nonode" run --separate-stderr "$SCAFFOLD" --rebase --plugin-dir "$PLUGIN" "$TARGET"
     [ "$status" -eq 0 ]
     printf '%s\n' "${lines[-1]}" > "$TEST_DIR/result"
