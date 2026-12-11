@@ -56,7 +56,7 @@ describe('cleanup-project moves design notes', () => {
       '| grep -vxFf docs/claude-md-notes.md -',
       '> .claude/backups/CLAUDE.md.new',
       'grep -vxFf .claude/backups/CLAUDE.md.new',
-      'mv .claude/backups/CLAUDE.md.new CLAUDE.md',
+      'cmp [backup] CLAUDE.md && cp .claude/backups/CLAUDE.md.new CLAUDE.md',
     ];
     let at = -1;
     for (const m of marks) {
@@ -65,6 +65,12 @@ describe('cleanup-project moves design notes', () => {
       at = i;
     }
     expect(step6.match(/leave `CLAUDE.md` unchanged/g).length).toBeGreaterThanOrEqual(2);
+  });
+
+  test('Step 6 handles a prune-only run and keeps copied headings in CLAUDE.md', () => {
+    expect(step6).toContain('With no notes to move, skip 2 and 3');
+    expect(step6).toContain('never put them in the delete');
+    expect(step6).not.toContain('mv .claude/backups');
   });
 
   test('Step 6 says a pointer is never an @ import', () => {
