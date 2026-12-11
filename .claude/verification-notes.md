@@ -1949,3 +1949,12 @@ Reuse them; do not delete and recreate them. To pick up framework changes, re-ru
 ## Exercising claudeMdWarning (fix-claude-md-growth, 2026-12-10)
 
 - [ran] `scaffold-project.sh --plugin-dir packages/full <dir>` already writes a ~6 KB `CLAUDE.md`; an "absent CLAUDE.md" fixture needs an explicit `rm` after the scaffold. Dry and applied `--rebase` runs on four copies of one scaffolded git repo (40961, 40960, 100 bytes, absent) take seconds; the last stdout line is `REBASE_RESULT {json}`. Driver: `.trd-state/fix-claude-md-growth/evidence/fcmg-driver.sh`.
+
+- [ran] (fix-cleanup-project-design-notes, slot-2, 2026-12-10) `/cleanup-project --dry-run` and `--auto` on separate scaffolded slot folders (`slot-2-dry`, `slot-2-rules`) each finished in under 25s headless, run in parallel; the folder-trust warning ("Ignoring 40 permissions.allow") is harmless. Evidence: `.trd-state/fix-cleanup-project-design-notes/evidence/slot2-*`.
+
+- [ran] (fix-cleanup-project-design-notes, 2026-12-10) `/cleanup-project --auto` headless on a scaffolded fixture with the 42290-byte `mk-claude-md.js notes` file finished in under 60s; two slots can run in parallel. Evidence: `.trd-state/fix-cleanup-project-design-notes/evidence/live/slot3-*`, `slot4-*`, `slot3-4-analysis.txt`. A heading-bounded diff of "## Rules" shows a pointer line the run placed after the Rules bullets when the notes sections were removed.
+
+- [ran] (fix-cleanup-project-design-notes, iteration 2) A fresh notes-file auto run in slot-1 finished in about 3 min; Commands and Rules sections were byte-identical before and after (evidence: slot1-fs2-sections.txt). Both /cleanup-project copies were identical before the run.
+
+- [ran] (fix-cleanup-project-design-notes, regression-1) One slot can serve a dry run then a rules auto run: reset CLAUDE.md with `mk-claude-md.js <path> rules`, commit, run. Dry run and rules auto run each finished in about 1-3 min; evidence in `.trd-state/fix-cleanup-project-design-notes/evidence/regression-1/slot1-*`.
+- [ran] (fix-cleanup-project-design-notes, regression-1, 2026-12-10) Two sequential `/cleanup-project --auto` runs in one rescaffolded slot (`evidence/regression-1/work/slot-9`, notes file, then notes file plus a 79-byte pre-existing `docs/claude-md-notes.md` with no final newline) each finished in about 1 min; `claude-md-size.js` prints nothing at rc 0 when under the limit. Evidence: `evidence/regression-1/slot9-*`, `run1-output.txt`, `run2-output.txt`.

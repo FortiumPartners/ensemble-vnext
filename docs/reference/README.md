@@ -97,7 +97,7 @@ The other shorter paths:
 | `/init-project` | scaffold `.claude/` into a project (plugin only; runs `scaffold-project.sh`) | `init-project.md` Steps 0–14 |
 | `/rebase-project` | refresh a project's vendored runtime from the plugin (plugin only) | `rebase-project.md`; engine: `scaffold-project.sh --rebase` |
 | `/update-project` | capture learnings into `CLAUDE.md`; *propose* constitution and `stack.md` changes, which apply only when you confirm | `update-project.md` Steps 3b, 4b |
-| `/cleanup-project` | prune `CLAUDE.md` with a backup and dry run | `cleanup-project.md` Steps 1–7 |
+| `/cleanup-project` | prune `CLAUDE.md` and move its design notes to `docs/claude-md-notes.md`, with a backup and dry run | `cleanup-project.md` Steps 1–7 |
 | `/fold-prompt` | tighten `CLAUDE.md` and related context for continued work | `fold-prompt.md` |
 | `/audit-docs` | bring `docs/` back in line with the code as built, on a local review branch (light by default; `--comprehensive` for everything) | `audit-docs.md` Steps 1–7; see [other-commands.md](other-commands.md) |
 
@@ -143,7 +143,7 @@ does all the work itself.
 | `/audit-design` | `.trd-state/<slug>/audit-design-report.md`; changes no board | `audit-design.js` | backend-implementer (index, verifiers, reconcile) | [design](design.md) |
 | `/sync-design` | boards moved to `shipped` or rebuilt; a History page on the canvas | `sync-design.js` | frontend-implementer (compare, rebuild); may chain `/design-system --sync --chained` | [design](design.md) |
 | `/update-project` | `CLAUDE.md` edits; proposed governance changes | none | lead only | [other-commands](other-commands.md) |
-| `/cleanup-project` | pruned `CLAUDE.md`, plus a backup | none | lead only | [other-commands](other-commands.md) |
+| `/cleanup-project` | pruned `CLAUDE.md`, `docs/claude-md-notes.md`, plus a backup | none | lead only | [other-commands](other-commands.md) |
 | `/fold-prompt` | optimised context files | none | lead only | [other-commands](other-commands.md) |
 | `/init-project` | `.claude/` scaffold and governance files | none (runs `scaffold-project.sh`) | lead only | [other-commands](other-commands.md) |
 | `/rebase-project` | refreshed `.claude/` runtime | none (runs `scaffold-project.sh`) | lead only | [other-commands](other-commands.md) |

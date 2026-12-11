@@ -15,6 +15,7 @@ the work is actually released.
 ### Added
 
 - **Warning when `CLAUDE.md` grows too large.** `/update-project` and `/rebase-project` report it in ISSUES when the file is over 40 KB (40960 bytes), via `claude-md-size.js`. `/create-trd` and `/plan` now state that `CLAUDE.md` is not a design record and a TRD plans a change to it only for a rule or command every session needs. Nothing is edited or trimmed automatically.
+- **`/cleanup-project` moves design notes out of `CLAUDE.md`.** Text about how one feature works, or why it was built so, goes to `docs/claude-md-notes.md` and one plain-path pointer is left behind. Each move is copied with `sed`, checked, and `CLAUDE.md` is replaced only if nothing else was lost. Anything unclear stays.
 
 ### Fixed
 
