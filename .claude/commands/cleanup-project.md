@@ -269,7 +269,12 @@ transcript and does not change what the owner does next.
    ```bash
    sed '[a],[b]d;[c],[d]d' [backup] > .claude/backups/CLAUDE.md.new
    ```
-   Then, in that temporary file only, add the pointers and prune the learnings (Step 3). Every other line stays as it was. One pointer per section or table the notes came from, not one per note; sections at the same level share one pointer under their parent (one for the whole file when top-level). A pointer is plain text with the path, for example "Design notes for [section]: docs/claude-md-notes.md", never `@docs/claude-md-notes.md`: an `@` path is an import and would load the notes into every session again. After a table that keeps some rows, put the pointer after a blank line, or it renders as a row. A pointer from an earlier run is not a note: do not move it and do not add it twice.
+   Then, in that temporary file only, add the pointers and prune the learnings (Step 3). Every other line stays as it was. One pointer per section or table the notes came from, not one per note; sections at the same level that moved whole share one pointer under their parent (one for the whole file when top-level). Place it by what moved, never inside a section no note came from:
+   - Part of a section, or table rows: in that section, where the notes stood.
+   - Whole subsections: directly under the parent's heading, before any subsection that stays.
+   - Whole top-level sections: under its own `## Design notes` heading, where the first of them stood. Without that heading the line would join the section above, such as Rules.
+
+   A pointer is plain text with the path, for example "Design notes for [section]: docs/claude-md-notes.md", never `@docs/claude-md-notes.md`: an `@` path is an import and would load the notes into every session again. After a table that keeps some rows, put the pointer after a blank line, or it renders as a row. A pointer from an earlier run, and its `## Design notes` heading, are not notes: do not move them and do not add them twice.
 
 5. **Check what is gone.** Every backup line missing from the temporary file must be in the notes file or be a planned learnings change:
    ```bash

@@ -87,6 +87,13 @@ describe('cleanup-project moves design notes', () => {
     expect(step6).toContain('never `@docs/claude-md-notes.md`');
   });
 
+  test('Step 6 keeps a pointer out of a section no note came from', () => {
+    const build = slice(step6, '4. **Build the shorter file**', '5. **Check what is gone.**');
+    expect(build).toContain('never inside a section no note came from');
+    expect(build).toContain('directly under the parent\'s heading');
+    expect(build).toContain('its own `## Design notes` heading');
+  });
+
   test('Step 7 applies clear moves through Step 6 and skips ambiguous ones', () => {
     expect(step7).toContain('Move clear design notes, through Step 6');
     expect(step7).toContain('ambiguous moves');
