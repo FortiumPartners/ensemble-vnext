@@ -1210,3 +1210,88 @@ _make_no_selection_target() {
     [ ! -e "$TARGET/.claude/selected-skills.txt" ]
     [ ! -e "$TARGET/.claude/skills/jest" ]
 }
+
+# --- CLAUDE.md size warning (CMG-002) -------------------------------------
+
+_claude_md_of_size() { head -c "$2" /dev/zero | tr '\0' 'x' > "$1/CLAUDE.md"; }
+
+# The last stdout line of a rebase of $TARGET with the given extra flags, in $TEST_DIR/result.
+_rebase_result() {
+    run --separate-stderr "$SCAFFOLD" --rebase --plugin-dir "$PLUGIN" "$@" "$TARGET"
+    [ "$status" -eq 0 ]
+    printf '%s\n' "${lines[-1]}" > "$TEST_DIR/result"
+}
+
+@test "claude-md warning: apply at 40961 bytes carries claudeMdWarning" {
+    _make_target
+    _claude_md_of_size "$TARGET" 40961
+    _rebase_result
+    [ "$(_res "$TEST_DIR/result" "'40961' in d['claudeMdWarning'] and '/cleanup-project' in d['claudeMdWarning']")" = "True" ]
+    [ "$(_res "$TEST_DIR/result" "d['steps']['stamp']")" = "ok" ]
+    [ "$(wc -c < "$TARGET/CLAUDE.md" | tr -d ' ')" = "40961" ]
+}
+
+@test "claude-md warning: dry run at 40961 bytes carries claudeMdWarning" {
+    _make_target
+    _claude_md_of_size "$TARGET" 40961
+    _rebase_result --dry-run
+    [ "$(_res "$TEST_DIR/result" "'40961' in d['claudeMdWarning'] and '/cleanup-project' in d['claudeMdWarning']")" = "True" ]
+}
+
+@test "claude-md warning: absent at 40960 bytes and with no CLAUDE.md" {
+    _make_target
+    _claude_md_of_size "$TARGET" 40960
+    _rebase_result
+    [ "$(_res "$TEST_DIR/result" "'claudeMdWarning' in d")" = "False" ]
+    _make_target
+    rm -f "$TARGET/CLAUDE.md"
+    _rebase_result --dry-run
+    [ "$(_res "$TEST_DIR/result" "'claudeMdWarning' in d")" = "False" ]
+}
+
+@test "claude-md warning: the result minus the key equals that of an identical 40960-byte copy" {
+    _make_target
+    cp -R "$TARGET" "$TEST_DIR/copy"
+    _claude_md_of_size "$TARGET" 40961
+    _claude_md_of_size "$TEST_DIR/copy" 40960
+    _rebase_result
+    cp "$TEST_DIR/result" "$TEST_DIR/big.result"
+    run --separate-stderr "$SCAFFOLD" --rebase --plugin-dir "$PLUGIN" "$TEST_DIR/copy"
+    [ "$status" -eq 0 ]
+    printf '%s\n' "${lines[-1]}" > "$TEST_DIR/small.result"
+    [ "$(_res "$TEST_DIR/big.result" "[d.pop('claudeMdWarning', None), d.pop('target', None), str(sorted(d.items()))][2]")" = \
+      "$(_res "$TEST_DIR/small.result" "[d.pop('claudeMdWarning', None), d.pop('target', None), str(sorted(d.items()))][2]")" ]
+}
+
+@test "claude-md warning: node missing from the path leaves the result unchanged" {
+    _make_target
+    _claude_md_of_size "$TARGET" 40961
+    mkdir "$TEST_DIR/nonode"
+    local d
+    local -a dirs
+    IFS=: read -r -a dirs <<< "$PATH"
+    for d in "${dirs[@]}"; do
+        [ -d "$d" ] || continue
+        # No -f: a name already linked stays, so the first PATH entry wins as it does in a lookup.
+        ln -s "$d"/* "$TEST_DIR/nonode/" 2>/dev/null || true
+    done
+    rm -f "$TEST_DIR/nonode/node"
+    [ -x "$TEST_DIR/nonode/python3" ]
+    [ ! -e "$TEST_DIR/nonode/node" ]
+    PATH="$TEST_DIR/nonode" run --separate-stderr "$SCAFFOLD" --rebase --plugin-dir "$PLUGIN" "$TARGET"
+    [ "$status" -eq 0 ]
+    printf '%s\n' "${lines[-1]}" > "$TEST_DIR/result"
+    [ "$(_res "$TEST_DIR/result" "'claudeMdWarning' in d")" = "False" ]
+}
+
+@test "claude-md warning: a node that prints boom and exits 1 leaves no warning" {
+    _make_target
+    _claude_md_of_size "$TARGET" 40961
+    mkdir "$TEST_DIR/stub"
+    printf '#!/bin/sh\necho boom\nexit 1\n' > "$TEST_DIR/stub/node"
+    chmod +x "$TEST_DIR/stub/node"
+    PATH="$TEST_DIR/stub:$PATH" run --separate-stderr "$SCAFFOLD" --rebase --plugin-dir "$PLUGIN" "$TARGET"
+    [ "$status" -eq 0 ]
+    printf '%s\n' "${lines[-1]}" > "$TEST_DIR/result"
+    [ "$(_res "$TEST_DIR/result" "'claudeMdWarning' in d")" = "False" ]
+}

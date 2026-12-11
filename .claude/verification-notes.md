@@ -1945,3 +1945,7 @@ Reuse them; do not delete and recreate them. To pick up framework changes, re-ru
 ## Correction: relative `--plugin-dir` now works (fix-scaffold-relative-plugin-dir, 2026-12-08)
 
 - [ran] The earlier notes saying a relative `scaffold-project.sh --plugin-dir packages/full` copies 0 files and exits 0 are superseded as of f4ead1b1: run from the repo root, relative and absolute paths install identical `.claude/` trees (13 agents, 26 commands; `diff -r` empty) for both scaffold and `--refresh`. `/nonexistent`, `''` and an empty directory exit 1 and write nothing. A plain `mktemp -d` target avoids the setgid `cp: chmod` failure. Walk transcripts: `.trd-state/fix-scaffold-relative-plugin-dir/evidence/fs1..fs6-transcript.txt`.
+
+## Exercising claudeMdWarning (fix-claude-md-growth, 2026-12-10)
+
+- [ran] `scaffold-project.sh --plugin-dir packages/full <dir>` already writes a ~6 KB `CLAUDE.md`; an "absent CLAUDE.md" fixture needs an explicit `rm` after the scaffold. Dry and applied `--rebase` runs on four copies of one scaffolded git repo (40961, 40960, 100 bytes, absent) take seconds; the last stdout line is `REBASE_RESULT {json}`. Driver: `.trd-state/fix-claude-md-growth/evidence/fcmg-driver.sh`.

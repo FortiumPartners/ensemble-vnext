@@ -645,6 +645,8 @@ then commit the map.
 `docs/TRD/<slug>.md` — the **same format** every other TRD uses, with fewer sections. It must
 parse with `trd-parser.js` and run through `/implement-trd` unmodified.
 
+**`CLAUDE.md` is not a design record.** Claude Code loads it into every session, so every line in it is a cost on every turn. Feature design and decision notes go in `docs/`. A TRD plans a `CLAUDE.md` change only for a rule or command every session needs.
+
 **Required:**
 
 ```markdown

@@ -113,6 +113,8 @@ Before executing, understand the governance split defined in the project constit
 
 5. **Write updated CLAUDE.md**
 
+   Then run `node .claude/lib/claude-md-size.js 2>/dev/null` and send any output, unchanged, to ISSUES as one line. No output means no line; if the check cannot run, carry on without a warning.
+
 6. **Report to user:**
    ```
    Updated CLAUDE.md with session learnings:
