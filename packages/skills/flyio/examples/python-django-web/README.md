@@ -275,7 +275,7 @@ flyctl ssh console -C "python -c 'import redis; r=redis.from_url(\"$REDIS_URL\")
 
 ## Resources
 
-- [Django Deployment Checklist](https://docs.djangoproject.com/en/5.1/howto/deployment/checklist/)
+- [Django Deployment Checklist](https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/)
 - [Fly.io Django Guide](https://fly.io/docs/languages-and-frameworks/django/)
 - [Gunicorn Documentation](https://docs.gunicorn.org/)
 - [Celery Best Practices](https://docs.celeryq.dev/en/stable/userguide/tasks.html)
