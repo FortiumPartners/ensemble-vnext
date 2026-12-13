@@ -4,7 +4,7 @@ Production-ready Django template with Gunicorn, PostgreSQL, and Celery support.
 
 ## Features
 
-- ✅ Django 5.1 with production settings
+- ✅ Django 5.2 with production settings
 - ✅ Gunicorn WSGI server with optimal workers
 - ✅ PostgreSQL database integration
 - ✅ Celery for background tasks
