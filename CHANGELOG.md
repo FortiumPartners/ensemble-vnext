@@ -12,15 +12,31 @@ the work is actually released.
 
 ## [Unreleased]
 
+## [4.17.17] - 2026-12-12
+
+Six changes since 4.17.16: a scaffold fix, a `CLAUDE.md` size warning and a `/cleanup-project` follow-up Forge asked for, security pins in three skill examples, two governance edits, and old session logs removed from test fixtures.
+
 ### Added
 
-- **Warning when `CLAUDE.md` grows too large.** `/update-project` and `/rebase-project` report it in ISSUES when the file is over 40 KB (40960 bytes), via `claude-md-size.js`. `/create-trd` and `/plan` now state that `CLAUDE.md` is not a design record and a TRD plans a change to it only for a rule or command every session needs. Nothing is edited or trimmed automatically.
-- **`/cleanup-project` moves design notes out of `CLAUDE.md`.** Text about how one feature works, or why it was built so, goes to `docs/claude-md-notes.md` and one plain-path pointer is left behind. Each move is copied with `sed`, checked, and `CLAUDE.md` is replaced only if nothing else was lost. Anything unclear stays.
+- **Warning when `CLAUDE.md` grows too large.** `/update-project` and `/rebase-project` report it in ISSUES when the file is over 40 KB (40960 bytes), via `claude-md-size.js` (PR #276). `/create-trd` and `/plan` now state that `CLAUDE.md` is not a design record and a TRD plans a change to it only for a rule or command every session needs. Nothing is edited or trimmed automatically.
+- **`/cleanup-project` moves design notes out of `CLAUDE.md`.** Text about how one feature works, or why it was built so, goes to `docs/claude-md-notes.md` and one plain-path pointer is left behind. Each move is copied with `sed`, checked, and `CLAUDE.md` is replaced only if nothing else was lost. Anything unclear stays (PR #277).
 
 ### Fixed
 
-- **A relative `--plugin-dir` now installs the plugin.** `scaffold-project.sh` read it against the target folder, so scaffold and `--refresh` exited 0 having copied no agents, commands or hooks. It is now resolved against the caller's working directory in every mode.
+- **A relative `--plugin-dir` now installs the plugin.** `scaffold-project.sh` read it against the target folder, so scaffold and `--refresh` exited 0 having copied no agents, commands or hooks. It is now resolved against the caller's working directory in every mode (PR #275).
 - **A bad `--plugin-dir` now fails.** An empty value, a path that is not a readable directory, or a directory holding no plugin content exits 1, names the option and writes nothing (`--stamp-version` still needs only the plugin manifest). **Behaviour change:** these used to exit 0.
+
+### Removed
+
+- **Committed `.claude-sessions` logs deleted from the test fixtures (PR #269).**
+
+### Security
+
+- **certifi and anyio pinned in the three Fly.io skill example requirements files (PR #273).** certifi 2026.11.20 in each (GHSA-6q48-6c7w-9gw2) and anyio 4.14.2 in `python-fastapi-async` (GHSA-82r6-8w77-94w6). Documentation examples only; nothing here deploys them.
+
+### Governance
+
+- **`stack.md` lists br 0.6.0 (beads) as an optional dependency; constitution 1.6.1 corrects its stale "no `SessionEnd` hook" line (PR #274).** Both owner-approved; no rule changed.
 
 ## [4.17.16] - 2026-12-05
 
