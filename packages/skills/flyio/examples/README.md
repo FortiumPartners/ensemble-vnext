@@ -79,7 +79,7 @@ Full-featured Django application with Celery workers.
 - Admin interfaces
 - Content management
 
-**Stack:** Django 5.1, PostgreSQL, Celery, Redis
+**Stack:** Django 5.2, PostgreSQL, Celery, Redis
 **Image Size:** ~200MB
 **Memory:** 512MB
 **Features:** ORM, admin, migrations, background jobs
