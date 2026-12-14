@@ -1,0 +1,102 @@
+{
+  "version": "4.0.0",
+  "trd_file": "docs/TRD/fix-review-judges-tests.md",
+  "trd_hash": "269d2009fd502fdbc6bf710d8dbed46d5e613d0ab889aa0e0d11b51939d1def9",
+  "branch": "feature/25-fix-review-judges-tests",
+  "strategy": "bug-fix",
+  "phase_cursor": 1,
+  "tasks": {
+    "FIX-001": {
+      "status": "success",
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [
+        "packages/core/commands/implement-trd.md",
+        ".claude/commands/implement-trd.md",
+        "packages/core/commands/implement-trd-review-tests-prose.test.js",
+        "docs/reference/implement-trd.md",
+        "CHANGELOG.md"
+      ],
+      "commit": null,
+      "started_at": "2026-12-14T01:01:32.394Z",
+      "completed_at": "2026-12-14T01:04:11.857Z",
+      "description": "Add the test-judging instruction to §7.2's Skill args, make the --shipping paragraph refer to it, refresh the .claude/ copy, add the prose test, update the reference doc and CHANGELOG",
+      "phase": 1,
+      "dispatched_at": "2026-12-14T01:01:30.618Z",
+      "last_advanced": "2026-12-14T01:04:11.868Z"
+    },
+    "FIX-002": {
+      "status": "success",
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [
+        "packages/core/lib/review-run-writer.js",
+        "packages/core/lib/review-run-writer.test.js",
+        ".claude/lib/review-run-writer.js"
+      ],
+      "commit": null,
+      "started_at": "2026-12-14T01:01:32.411Z",
+      "completed_at": "2026-12-14T01:03:06.905Z",
+      "description": "Make resolveBase find the <base>...HEAD range anywhere in the label, with a test, and refresh the .claude/lib copy",
+      "phase": 1,
+      "dispatched_at": "2026-12-14T01:01:30.618Z",
+      "last_advanced": "2026-12-14T01:04:11.869Z"
+    }
+  },
+  "checkpoints": [
+    {
+      "phase": 1,
+      "commit": "366971c788a0b88f9425e736d81e80814392cb7b",
+      "review": {
+        "findings": 0
+      },
+      "coverage": {
+        "unit": null,
+        "integration": null,
+        "reason": "jest run without --coverage"
+      },
+      "timestamp": "2026-12-14T01:24:47.569Z"
+    }
+  ],
+  "run_started_at": "2026-12-14T01:01:30.617Z",
+  "functional_verification": {
+    "source_kind": "reproduction",
+    "prd_resolved": true,
+    "prd_path": "docs/TRD/fix-review-judges-tests.md § Reproduction",
+    "derive_dispatched": true,
+    "target": {
+      "environment": null,
+      "source": "none"
+    },
+    "environments": {
+      "local": {
+        "status": "usable",
+        "reason": "working tree; jest installed"
+      },
+      "fixtures": {
+        "status": "usable",
+        "reason": "claude CLI headless and scaffold script present"
+      },
+      "claude-artifacts": {
+        "status": "usable",
+        "reason": "artifact tools present"
+      },
+      "github-live-test": {
+        "status": "usable",
+        "reason": "gh login present"
+      },
+      "production": {
+        "status": "unusable",
+        "reason": "declared must not be touched"
+      }
+    }
+  },
+  "recovery": {
+    "last_healthy_checkpoint": "366971c788a0b88f9425e736d81e80814392cb7b",
+    "last_checkpoint_timestamp": "2026-12-14T01:24:47.569Z",
+    "interrupted": false,
+    "interrupt_reason": null
+  }
+}
