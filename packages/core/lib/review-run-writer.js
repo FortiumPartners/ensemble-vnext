@@ -226,14 +226,21 @@ function readShipRecords(root) {
   return out;
 }
 
-/** The base named by a label's whole `<base>...HEAD` range, resolved to a full id; else {sha: null, warning}. */
+/**
+ * The base named by a label's first whole `<base>...HEAD` range, resolved to a full id; else {sha: null, warning}.
+ * The range may sit anywhere: a multi-line args string is labelled `<base>...HEAD\n\nAlso …`, cut after the range.
+ * A label cut inside the base or inside `...HEAD` has no whole range and warns.
+ */
 function resolveBase(root, label) {
   if (typeof label !== 'string' || !label) return { sha: null, warning: 'baseSha is null: the agent label is empty' };
-  if (label.endsWith('…')) {
-    return { sha: null, warning: 'baseSha is null: the agent label was cut short by Claude Code, so its range base is not resolved from a prefix' };
+  // HEAD must be followed by space or the end, so a cut `...HEAD…` never counts as whole.
+  const m = /(\S+)\.\.\.HEAD(?=\s|$)/.exec(label);
+  if (!m) {
+    const why = label.endsWith('…')
+      ? 'the agent label was cut short by Claude Code, so its range base is not resolved from a prefix'
+      : 'the agent label holds no <base>...HEAD range';
+    return { sha: null, warning: `baseSha is null: ${why}` };
   }
-  const m = /(\S+)\.\.\.HEAD\s*$/.exec(label);
-  if (!m) return { sha: null, warning: 'baseSha is null: the agent label holds no <base>...HEAD range' };
   const base = m[1];
   if (!/^[0-9a-f]{7,40}$/i.test(base)) {
     return { sha: null, warning: `baseSha is null: the label's base "${base.slice(0, 60)}" is not a commit id (a branch name may have moved since the review)` };
