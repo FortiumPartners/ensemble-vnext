@@ -136,6 +136,7 @@
       "e8ae3b77abcbe2f63b9167a74022eeab17d43a77"
     ],
     "commands/cleanup-project.md": [
+      "496001ec3e5d7d4cb417c3e4e39a279e18aba373",
       "d2af713790362113ee78b70f0e02d3f624ad48a5",
       "f8008d19e78a2862ea02cc976a543ef973da5de5"
     ],
@@ -245,6 +246,7 @@
       "a78504d500666a310184de35166c6100b82c03c1",
       "abdbd9aa0205d3c7db27f781bd77288f89ff537b",
       "d44f56812913b76fa10b534f84d9baa86d88c40c",
+      "d5b2bfbcc37aebe0e35053de42a3487a7b6a54c8",
       "df6d67d4de6487c2afbae5e109d7a0a878a4127d",
       "dfd262d6ee1ef32d450a7c58b85b62814889d3c4",
       "e18892f64575f983821969fa2e455399209a9f8d",
@@ -327,6 +329,7 @@
       "6f28e2d520d2f8861b9cf3a355d81c601ae36947",
       "88511191b21b0bfcc0770c542ac8b0dc840a3c8e",
       "bb5a07d632c5db80c8da14035b714aed624cb0c8",
+      "cb56fc7e3d291ced58a9b9ba2183892ecaff5fda",
       "ce338dc6194b76df98dd6028f5a82333a152cbfe"
     ],
     "commands/verify-build.md": [
@@ -476,6 +479,7 @@
       "65d1e5fbb7f3a17f75d93ed9e7b03e63c6c63cf3",
       "6a87c9aaef8a0c17148ace030c88f110751ae621",
       "72fcfb1a208eb2059988b6df8a342edf272ad337",
+      "92fb386451031c61369146b58581ed320683ae71",
       "944ba038acdb59d6ecf42bf9d83df3a563e2d70a",
       "972febbe44985f8e26675db39e4ac93b21f622b5",
       "a9bb2646e1ab3467f58c58a987c36f9b19cac12e",
@@ -603,6 +607,9 @@
     ],
     "lib/ci-time.js": [
       "c14b5ddb79f021c82cb595f7becd11b6243c5c6c"
+    ],
+    "lib/claude-md-size.js": [
+      "4c34b6681960936e942bc3cb4ad4b06f4a918dad"
     ],
     "lib/conflict-classifier.js": [
       "2f66696340e0a75aa04f86e151ebdfc50a4bbf03"
@@ -1279,7 +1286,8 @@
       "af6a6b1b1b79449be538e777515f990956655f3b"
     ],
     "skills/flyio/examples/background-worker/requirements.txt": [
-      "94dd5f0c5b22dae0ee363c2e5192c9caabed2554"
+      "94dd5f0c5b22dae0ee363c2e5192c9caabed2554",
+      "c4e38646c7f1b07ed0f30f06d5ddabd86f5f3cf1"
     ],
     "skills/flyio/examples/background-worker/tasks.py": [
       "a56ee001e01b3188dbbbbd68f53ea5a0c1d0ac2f"
@@ -1401,6 +1409,7 @@
       "2928bd27f8adfbdaf34abb6d013d697b3ce2e09f",
       "38257fa1160ae6cf964d473d98e3f914aa13b144",
       "38cf301cd37c1304caf2eae707a5bb0cc495bf15",
+      "85380e727b27ef2b7ab65b1058e51f9613cfe02f",
       "d6928e4bce8ef52bc74a81098d7e1fe0694949d5"
     ],
     "skills/flyio/examples/python-fastapi-async/Dockerfile": [
@@ -1419,7 +1428,8 @@
       "70ccddda041b217e05a71750ddca4afca82249ca"
     ],
     "skills/flyio/examples/python-fastapi-async/requirements.txt": [
-      "591619039311952825035577866ec132bed6eda0"
+      "591619039311952825035577866ec132bed6eda0",
+      "c0609db80f440f4920db5a3a33b663de9c95d75c"
     ],
     "skills/flyio/examples/python-flask-redis/Dockerfile": [
       "8686babd303559609ae35b212afaad41c9150c6d"
@@ -2530,7 +2540,8 @@
     "v4.17.13",
     "v4.17.14",
     "v4.17.15",
-    "v4.17.16"
+    "v4.17.16",
+    "v4.17.17"
   ],
   "version": 1
 }
