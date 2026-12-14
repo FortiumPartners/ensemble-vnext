@@ -1,0 +1,15 @@
+{
+  "version": 2,
+  "fix-brief": {
+    "path": "docs/plans/fix-review-judges-tests/brief.md",
+    "url": "",
+    "updated_at": "2026-12-14T00:56:00.082Z",
+    "command": "/plan-fix"
+  },
+  "workplan-input": {
+    "path": "docs/plans/fix-review-judges-tests/workplan-input.json",
+    "url": "",
+    "updated_at": "2026-12-14T00:56:55.552Z",
+    "command": "create-workplan"
+  }
+}
