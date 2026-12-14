@@ -1,0 +1,58 @@
+{
+  "requirements": [
+    {
+      "id": "O1",
+      "statement": "The end-of-build review (§7.2) is told, verbatim, to judge the tests as well as the code (the instruction sits in the Skill call's args, after a blank line).",
+      "source": "TRD, Objectives table (O1, 'your instruction, 2026-12-13', must pass: yes)",
+      "served_by": [
+        "FIX-001"
+      ]
+    },
+    {
+      "id": "O2",
+      "statement": "The run records still read the review's base commit from its label when the /code-review args carry more than one line.",
+      "source": "TRD, Objectives table (O2, not marked must-pass)",
+      "served_by": [
+        "FIX-002"
+      ]
+    },
+    {
+      "id": "FIX-001-AC",
+      "statement": "`npx jest packages/core/commands/implement-trd-review-tests-prose.test.js` passes and would fail if the instruction were removed, reworded or moved out of the args; `diff packages/core/commands/implement-trd.md .claude/commands/implement-trd.md` prints nothing.",
+      "source": "TRD, Master Task List, acceptance criteria for FIX-001",
+      "served_by": [
+        "FIX-001"
+      ]
+    },
+    {
+      "id": "FIX-002-AC",
+      "statement": "A test with label `/code-review high --fix <sha7>...HEAD\\n\\nAlso …` and no recorded base yields the full base id and no warning, and fails without the change; the same label with newlines flattened to spaces resolves too; a label cut inside the base or inside `...HEAD` still warns.",
+      "source": "TRD, Master Task List, acceptance criteria for FIX-002",
+      "served_by": [
+        "FIX-002"
+      ]
+    }
+  ],
+  "tasks": [
+    {
+      "id": "FIX-001",
+      "description": "Add the test-judging instruction to §7.2's Skill args, make the --shipping paragraph refer to it, refresh the .claude/ copy, add the prose test, update the reference doc and CHANGELOG. Serves O1.",
+      "touches": [
+        "packages/core/commands/implement-trd.md",
+        ".claude/commands/implement-trd.md",
+        "packages/core/commands/implement-trd-review-tests-prose.test.js",
+        "docs/reference/implement-trd.md",
+        "CHANGELOG.md"
+      ]
+    },
+    {
+      "id": "FIX-002",
+      "description": "Make resolveBase find the <base>...HEAD range anywhere in the label, with a test, and refresh the .claude/lib copy. Serves O2.",
+      "touches": [
+        "packages/core/lib/review-run-writer.js",
+        "packages/core/lib/review-run-writer.test.js",
+        ".claude/lib/review-run-writer.js"
+      ]
+    }
+  ]
+}

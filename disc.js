@@ -1,0 +1,4 @@
+const d=require(require('path').resolve('.claude/lib/discovered')); const dir='.trd-state/fix-review-judges-tests';
+d.record(dir,{kind:'bug',foundBy:'code-review',summary:'[review:pre_existing] /verify-build can start verifying while the end-of-build review is still editing files; only --shipping waits for the review result (longer window now: 7.2 minutes, was 2.9)',file:'packages/core/commands/verify-build.md',evidence:'verify-build.md line 878; implement-trd.md §3.7'});
+d.record(dir,{kind:'risk',foundBy:'code-review',summary:'[review:nit] the instruction asks for tests for every uncovered requirement in all project requirements and design documents, not just this feature, so a small review may write tests well outside the branch; wording is the owner\'s verbatim text',file:'packages/core/commands/implement-trd.md'});
+const row=d.readAll(dir).find(x=>x.summary.startsWith('[review-pending]')); d.resolve(dir,{ts:row.ts,summary:row.summary},'review result received');

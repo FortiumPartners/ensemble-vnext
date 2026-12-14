@@ -1,3 +1,3 @@
-chore(phase 1): checkpoint (battery green bar 6 worktree-permission failures; verify-app pass)
+docs(audit): audit-build citation fixes for fix-review-judges-tests
 
 Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
