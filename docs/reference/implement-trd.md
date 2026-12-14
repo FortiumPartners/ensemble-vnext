@@ -273,10 +273,13 @@ happens.
 ## 7. End-of-run review and audit (Step 7)
 
 `Skill({ skill: "code-review", args: "high --fix {branch_base}...HEAD" })`, run once over the
-whole branch diff. **model.** The built-in reviewer forks its own background agents and applies
-what it finds to the working tree. The lead reports only that the review was dispatched and
-does not claim it will report back later. There is no per-phase review and no three-lens
-hardening pass. Both were removed on 2026-08-28; the reasoning is in §7.1.
+whole branch diff, with one blank line and a test-judging instruction after the range in `args`
+(the text lives in §7.2 of the command). The instruction has the reviewer report, and fix, every
+test that would still pass if its behaviour broke, every test that asserts nothing or the wrong
+thing, and every requirement no test covers. **model.** The built-in reviewer forks its own
+background agents and applies what it finds to the working tree. The lead reports only that the
+review was dispatched and does not claim it will report back later. There is no per-phase review
+and no three-lens hardening pass. Both were removed on 2026-08-28; the reasoning is in §7.1.
 
 **Then the audit (§7.3).** Skipped under `--chained`, not by `--no-verify`. Once the review's
 result has arrived and its commit is made, the lead calls `/audit-build <trd> --prd <prd>

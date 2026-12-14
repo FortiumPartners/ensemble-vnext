@@ -12,6 +12,10 @@ the work is actually released.
 
 ## [Unreleased]
 
+### Changed
+
+- **The end-of-build review now judges the tests as well as the code.** `/implement-trd` §7.2 passes the instruction in the `code-review` call's arguments. Measured with the instruction: 22 of 22 planted defects found (was 17), 4 of 4 weak or wrong tests (was 0), and 13 of 13 weak or missing tests in unmodified builds (was 0). Cost is 7.2 minutes and $2.96 a run (was 2.9 minutes and $1.77). On unmodified builds it found 11 real non-test flaws against 14, one run each, so the difference may be chance.
+
 ## [4.17.17] - 2026-12-12
 
 Six changes since 4.17.16: a scaffold fix, a `CLAUDE.md` size warning and a `/cleanup-project` follow-up Forge asked for, security pins in three skill examples, two governance edits, and old session logs removed from test fixtures.

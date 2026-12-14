@@ -1214,8 +1214,8 @@ Parsed alongside the other flags (User Input, above). Under it:
   that result has arrived and §7.2's commit of the review's edits has been made, so no review
   edit is left uncommitted when `/ship-build` goes on to re-verify.
 
-**Unchanged**: phase gates, checkpoints, commits, and Step 7.2's end-of-run
-`Skill({ skill: "code-review", args: "high --fix {branch_base}...HEAD" })` still run exactly as
+**Unchanged**: phase gates, checkpoints, commits, and §7.2's end-of-run
+`code-review` call still run exactly as
 in an ordinary build: §7.2's review still runs and Step 7.3 does not.
 
 **The readout is replaced by one line**, in place of Step 9's four-section template and its
@@ -1873,7 +1873,9 @@ better pass that now also applies. Review still happens automatically, in-loop, 
 ### 7.2 End-of-run full-branch code review
 
 ```
-Skill({ skill: "code-review", args: "high --fix {branch_base}...HEAD" })
+Skill({ skill: "code-review", args: "high --fix {branch_base}...HEAD
+
+Also judge the tests, with the same care as the code. For each test in the diff, decide whether it would fail if the behaviour it names were broken. Report as a finding: every test that would still pass, every test that asserts nothing or asserts the wrong thing, and every requirement in the project's requirements and design documents that no test covers. These are correctness findings, not nits. List each one separately, in addition to your other findings: they do not count towards the usual limit on the number of findings, and no other finding is left out to make room for them. Fix each one by correcting the test or adding the missing one, and run the tests afterwards." })
 ```
 
 This is the run's only code review, over the **full branch diff** (AC-F8.5). Per the attested finding (ITR-P002/ITR-P003), `/code-review` is

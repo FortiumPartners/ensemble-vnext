@@ -649,6 +649,21 @@ describe('review-run-writer: the base recorded in the [review-pending] row', () 
     expect(noBaseWarning(r).join()).toMatch(/cut short/);
   });
 
+  // Claude Code cuts a multi-line args string to `<first line>\n\nAlso …`, so the range is mid-label.
+  test.each([['a newline', '\n\n'], ['a space', ' ']])('a range followed by %s and a cut tail resolves when the row has none', (_, gap) => {
+    const p = mkProject();
+    const r = baseOf(p, labelled(`/code-review high --fix ${p.base.slice(0, 7)}...HEAD${gap}Also …`), [pendingRow(T('11:41:29'), HEAD1)]);
+    expect(r.baseSha).toBe(p.base);
+    expect(noBaseWarning(r)).toEqual([]);
+  });
+
+  test.each(['...HE…', '...…', '…'])('a label cut after the base as %s gives null and a warning', (tail) => {
+    const p = mkProject();
+    const r = baseOf(p, labelled(`/code-review high --fix ${p.base.slice(0, 7)}${tail}`), [pendingRow(T('11:41:29'), HEAD1)]);
+    expect(r.baseSha).toBeNull();
+    expect(noBaseWarning(r).join()).toMatch(/cut short/);
+  });
+
   test('a hex base in the label still resolves when the row has none', () => {
     const p = mkProject();
     const r = baseOf(p, labelled(`/code-review high --fix ${p.base.slice(0, 7)}...HEAD`), [pendingRow(T('11:41:29'), HEAD1)]);
