@@ -47,7 +47,32 @@ describe('implement-trd end-of-run review judges the tests', () => {
   test("the --shipping paragraph refers to §7.2's call instead of quoting it", () => {
     const shipping = flat(slice(raw, '**Unchanged**: phase gates', '**The readout is replaced by one line**'));
     expect(shipping).toContain("§7.2's end-of-run `code-review` call");
-    expect(shipping).not.toContain('args:');
+    // Any form of the call quoted here could drift from §7.2: no args, no slash form, no range.
+    expect(shipping).not.toMatch(/args:|Skill\(|\/code-review|--fix|\.\.\.HEAD/);
+  });
+
+  test('the reference doc says §7.2 also passes the test-judging instruction', () => {
+    const step7 = flat(slice(read('docs/reference/implement-trd.md'), '## 7. End-of-run review and audit', '**Then the audit'));
+    expect(step7).toContain('a test-judging instruction after the range in `args`');
+    expect(step7).toContain('every test that would still pass if its behaviour broke');
+    expect(step7).toContain('every test that asserts nothing or the wrong thing');
+    expect(step7).toContain('every requirement no test covers');
+  });
+
+  // Found anywhere in the file, so it still holds once a release renames [Unreleased].
+  test('the CHANGELOG states the change with its measured result and cost', () => {
+    const entry = read('CHANGELOG.md')
+      .split('\n')
+      .find((l) => l.includes('The end-of-build review now judges the tests as well as the code.'));
+    expect(entry).toBeDefined();
+    [
+      '22 of 22 planted defects found (was 17)',
+      '4 of 4 weak or wrong tests (was 0)',
+      '13 of 13 weak or missing tests in unmodified builds (was 0)',
+      '7.2 minutes and $2.96 a run (was 2.9 minutes and $1.77)',
+      '11 real non-test flaws against 14',
+      'may be chance',
+    ].forEach((figure) => expect(entry).toContain(figure));
   });
 
   test.each(['commands/implement-trd.md', 'lib/review-run-writer.js'])(
