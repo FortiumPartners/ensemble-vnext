@@ -1,0 +1,27 @@
+{
+  "head": "31f9fec8d288ef8b6a089920858b692f9256bf48",
+  "checkout": "/private/tmp/ensemble-vnext-feature-25-fix-review-judges-tests",
+  "facts": [
+    {
+      "environment": "local",
+      "refreshable": false,
+      "reach": {
+        "ok": null,
+        "detail": "target names no url"
+      },
+      "identity": {
+        "command": "",
+        "output": null,
+        "exitCode": null,
+        "ancestry": []
+      },
+      "servedFrom": "",
+      "holderCheck": "not-applicable",
+      "listeners": []
+    }
+  ],
+  "refreshCommand": "",
+  "refreshCount": 0,
+  "refreshExitCode": null,
+  "debugRefresh": null
+}

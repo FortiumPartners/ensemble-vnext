@@ -1,0 +1,13 @@
+{
+  "feature": "fix-review-judges-tests",
+  "trd": "docs/TRD/fix-review-judges-tests.md",
+  "closedAt": "2026-12-14T01:46:45Z",
+  "closedBy": "audit",
+  "note": null,
+  "audit": {
+    "verdict": "VERDICT: proceed with these caveats: no product requirements document, so the audit checked the plan against the code and not against its brief (docs/plans/fix-review-judges-tests/brief.md); the CHANGELOG's measured gain is Forge's figure and was not re-measured here",
+    "report": ".trd-state/fix-review-judges-tests/audit-build-report.md",
+    "auditedCommit": "2f07f705da8ea3af28559eef0dc71625bb0bc185",
+    "anchorCommit": "c25ad30b5c6d9e46125d7074562cd11931700201"
+  }
+}

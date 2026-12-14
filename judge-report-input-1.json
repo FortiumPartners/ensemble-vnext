@@ -1,0 +1,58 @@
+{
+  "feature": "fix-review-judges-tests",
+  "prd": "docs/TRD/fix-review-judges-tests.md § Reproduction",
+  "definitionPath": ".trd-state/fix-review-judges-tests/success-definition.md",
+  "outcome": "satisfied",
+  "reason": "no gaps remain — every criterion is met, not verifiable here, or settled as an evidence gap",
+  "criteria": [
+    {
+      "id": "FS-1",
+      "statement": "In `packages/core/commands/implement-trd.md` §7.2, the `Skill` call for the end-of-build `/code-review` has `args` holding `high --fix {branch_base}...HEAD`, then one blank line, then the test-judging instruction, word for word",
+      "cites": "Reproduction §Steps, §Actual, §Expected",
+      "status": "met",
+      "artifact": ".trd-state/fix-review-judges-tests/evidence/FS-1-args-compare.txt",
+      "reason": "Evidence shows grep count 1 and the extracted §7.2 code-review Skill args (712 bytes) byte-identical to the expected string (same sha256); independent grep re-run confirms the count.",
+      "cause": null,
+      "provenAt": 1,
+      "attempts": 1,
+      "blocker": null,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null,
+      "kind": null,
+      "settled": null,
+      "causeKey": null,
+      "awaiting": null
+    },
+    {
+      "id": "FS-2",
+      "statement": "In `.claude/commands/implement-trd.md` §7.2, the `Skill` call for the end-of-build `/code-review` has `args` holding `high --fix {branch_base}...HEAD`, then one blank line, then the test-judging instruction, word for word",
+      "cites": "Reproduction §Steps, §Actual, §Expected",
+      "status": "met",
+      "artifact": ".trd-state/fix-review-judges-tests/evidence/FS-2-args-compare.txt",
+      "reason": "Evidence shows grep count 1 and the extracted §7.2 code-review Skill args (712 bytes) byte-identical to the expected string (same sha256); independent grep re-run confirms the count.",
+      "cause": null,
+      "provenAt": 1,
+      "attempts": 1,
+      "blocker": null,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null,
+      "kind": null,
+      "settled": null,
+      "causeKey": null,
+      "awaiting": null
+    }
+  ],
+  "finalEnvironmentRun": {
+    "command": "",
+    "status": "skipped"
+  },
+  "mustPass": [
+    "FS-1",
+    "FS-2"
+  ],
+  "evidenceOnly": [],
+  "mustPassUncovered": [],
+  "causes": []
+}

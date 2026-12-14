@@ -91,12 +91,28 @@
         "status": "unusable",
         "reason": "declared must not be touched"
       }
-    }
+    },
+    "runs": [
+      {
+        "n": 1,
+        "command": "/implement-trd",
+        "started_at": "2026-12-14T01:38:06.965Z",
+        "scope": "full",
+        "outcome": "satisfied",
+        "finished_at": "2026-12-14T01:39:10.166Z",
+        "open": []
+      }
+    ]
   },
   "recovery": {
     "last_healthy_checkpoint": "366971c788a0b88f9425e736d81e80814392cb7b",
     "last_checkpoint_timestamp": "2026-12-14T01:24:47.569Z",
     "interrupted": false,
     "interrupt_reason": null
+  },
+  "audit": {
+    "return": "passed, close deferred",
+    "runId": "wf_2718719f-2ba",
+    "calls": 1
   }
 }

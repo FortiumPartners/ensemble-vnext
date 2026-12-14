@@ -1,0 +1,53 @@
+{
+  "iteration": 1,
+  "criteria": [
+    {
+      "id": "FS-1",
+      "status": "met",
+      "tier1": "pass",
+      "artifact": ".trd-state/fix-review-judges-tests/evidence/FS-1-args-compare.txt",
+      "reason": "Evidence shows grep count 1 and the extracted §7.2 code-review Skill args (712 bytes) byte-identical to the expected string (same sha256); independent grep re-run confirms the count.",
+      "cause": null,
+      "provenAt": 1,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null,
+      "kind": null,
+      "settled": null,
+      "verificationDigest": null,
+      "causeKey": null,
+      "awaiting": null
+    },
+    {
+      "id": "FS-2",
+      "status": "met",
+      "tier1": "pass",
+      "artifact": ".trd-state/fix-review-judges-tests/evidence/FS-2-args-compare.txt",
+      "reason": "Evidence shows grep count 1 and the extracted §7.2 code-review Skill args (712 bytes) byte-identical to the expected string (same sha256); independent grep re-run confirms the count.",
+      "cause": null,
+      "provenAt": 1,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null,
+      "kind": null,
+      "settled": null,
+      "verificationDigest": null,
+      "causeKey": null,
+      "awaiting": null
+    }
+  ],
+  "gapsClosed": [
+    0
+  ],
+  "outcome": "satisfied",
+  "causes": [],
+  "exercised": [
+    {
+      "iteration": 1,
+      "ids": [
+        "FS-1",
+        "FS-2"
+      ]
+    }
+  ]
+}
