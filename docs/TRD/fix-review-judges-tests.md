@@ -64,4 +64,7 @@ None apply — this change has no UI design, no interaction diagram and renders 
 - **Careful:** the two copies of the lib are identical today and must stay so [ran]
 
 ## Could Not Verify
-The review's improvement with the instruction is Forge's harness measurement (records ref `refs/ensemble/records/task-open-code-review-isolated-harness` in islayjames/forge), not re-measured here.
+State after `/audit-build` on 2026-12-13. Both tasks (FIX-001, FIX-002) were checked against the delivered code and their tests pass; they are not listed here.
+
+- **The review's measured improvement with the instruction** (22 of 22 planted defects, 4 of 4 weak tests, the cost figures in the CHANGELOG) is Forge's harness measurement (records ref `refs/ensemble/records/task-open-code-review-isolated-harness` in islayjames/forge). Out of scope: the audit checks that the CHANGELOG states the figures, not that they hold; nothing here re-ran the harness.
+- **Validation against product requirements.** No PRD was supplied to the audit (this defect's source is `docs/plans/fix-review-judges-tests/brief.md`), so the audit checked the TRD against the code, not the TRD against its source: whether the TRD left out or narrowed anything the brief asked for is unchecked.
