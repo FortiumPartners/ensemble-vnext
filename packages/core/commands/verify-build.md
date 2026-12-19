@@ -661,8 +661,8 @@ in plain words), and the Diagnosis line above counts for `must-pass-unproven` to
 ({id}) as must-pass but the definition has no criterion for it — add the source it needs or remove
 the mark; you decide"), each `Must pass` cell in the Objectives table that is neither `yes` nor
 `no` (read as must-pass; write `yes` or `no`), and each `unknown` mark `must-pass-coverage`
-returned. ISSUES also has one line per untestable note: "{id} has no criterion, untestable:
-{why}". For a must-pass objective, add "it is must-pass, so it blocks `satisfied`"; that line
+returned. ISSUES also has one line per untestable note: "'{objective text}' ({id}) has no
+criterion, untestable: {why}". For a must-pass objective, add "it is must-pass, so it blocks `satisfied`"; that line
 replaces its "no criterion" line above.
 
 **A sweep file's NEXT replaces the rule above.** Its explaining line is `renderReport`'s own
@@ -708,8 +708,8 @@ flag is ignored and none of this section applies. Under it:
 - **Prints each owner-rules notice step 2's `resolve` returned**, one `owner-rules notice:
   <notice>` line each, above the RETURN line: there is no readout to carry them, so this is
   where the caller and the owner see them.
-- **Prints each untestable note** in the definition, one `untestable objective: <id>: <why>` line
-  each, above the RETURN line (a must-pass one adds "(must-pass, blocks satisfied)").
+- **Prints each untestable note** in the definition, one `untestable objective: <objective text> (<id>): <why>`
+  line each, above the RETURN line (a must-pass one adds "(must-pass, blocks satisfied)").
 - **Ends with one line, not the readout:**
 
 ```

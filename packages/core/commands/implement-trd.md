@@ -2138,7 +2138,10 @@ straight to Step 9 exactly as §8.1 already sends them.
 4. **Write them (D15).** Re-read `.trd-state/<feature>/success-definition.md` immediately
    before writing — §8.1a's habit of re-reading a file at the moment it is needed, applied here
    too, since another agent produced it. Keep every derived row (the deriver's own, non-`check:`
-   rows) **verbatim** — do not touch them. Replace every existing `check:`-derivation row with
+   rows) **verbatim** — do not touch them. Check rows go inside the criteria table, directly under
+   its last row, never at the end of the file: a `## Untestable objectives` list may follow the
+   table, and a row written after that heading is outside the table and is never read. Replace
+   every existing `check:`-derivation row with
    the freshly built set (a resumed or re-run pass regenerates from the current section, it
    never accumulates stale ones), and set the `**Check criteria**: <n>` header line under the
    deriver's own `**Criteria**:` line. When the table predates the `Tier 1` / `Parts` columns,
@@ -2854,7 +2857,8 @@ ISSUES
     source: " — the PRD or spec gave nothing to cite, so none was written"}. Add the source it
     needs, or remove the mark from the TRD's Objectives (you decide)."}
   {unless `--no-verify`, for each bullet under `## Untestable objectives` in
-    `success-definition.md`: "{id} is untestable, so it has no criterion: {why}." For an id in
+    `success-definition.md`: "'{objective text}' ({id}) is untestable, so it has no criterion:
+    {why}." For an id in
     `mustPass.uncovered`, this one line replaces the entry above: "The TRD marks '{objective text}'
     ({id}) as must-pass, but it is untestable: {why}. This blocks `satisfied`. Reword the objective
     or remove the mark from the TRD's Objectives (you decide)."}

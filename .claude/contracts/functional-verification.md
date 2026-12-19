@@ -125,8 +125,9 @@ excerpt beyond the section, or TRD path.
 source** — a PRD line, the reproduction's expected-behaviour line, the recorded decision — or, on
 a section source only, an objective id from the two lists — or
 the row is labelled `domain-derived` with its reasoning written out inline in that same
-column — never bare. A row that can do neither — nothing in the source supports it and no
-domain reasoning is stated — is **dropped, not invented**. This mirrors the PRD-authoring contract's
+column — never bare. A row that can do none of these — nothing in the source supports it, it
+cites no objective id (section sources only) and no domain reasoning is stated —
+is **dropped, not invented**. This mirrors the PRD-authoring contract's
 own rule: a missing criterion surfaces as a gap in coverage someone can notice; a fabricated
 one is executed as if it were real and consumes a debug round before anyone questions it.
 
