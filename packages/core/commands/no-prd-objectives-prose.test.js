@@ -211,6 +211,10 @@ describe.each(['packages/core', '.claude'])('%s: functional-verification.md', (r
     expect(section()).toContain('An objective is a legitimate `Cites` source here');
   });
 
+  test('one criterion may prove several objectives, provided it names each', () => {
+    expect(section()).toContain('One criterion may prove several objectives if it names each.');
+  });
+
   test('a Must pass cell names marked objectives only', () => {
     expect(section()).toContain('A `Must pass` cell names only ids from "Must-pass objectives"');
     expect(section()).toContain('leaves it blank and names the objective in `Cites`');
