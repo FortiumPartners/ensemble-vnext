@@ -1,0 +1,79 @@
+[
+ {
+  "criterion": "FS-1",
+  "artifact": ".trd-state/fix-no-prd-objectives-criteria/evidence/it1-wt/fs1-fs2-derive-instructions.txt",
+  "locator": "- `reproduction`, `intended-change`, `behaviour-preserved`: every row, in two lists labelled",
+  "screenshot": null,
+  "judgeOnly": false
+ },
+ {
+  "criterion": "FS-2",
+  "artifact": ".trd-state/fix-no-prd-objectives-criteria/evidence/it1-wt/fs2-live-derive-prompt.txt",
+  "locator": "docs/TRD: absent",
+  "screenshot": null,
+  "judgeOnly": false
+ },
+ {
+  "criterion": "FS-3",
+  "artifact": ".trd-state/fix-no-prd-objectives-criteria/evidence/it1-wt/fs3-fs6-contract-and-derive.txt",
+  "locator": "**Criteria**: 2",
+  "screenshot": null,
+  "judgeOnly": false
+ },
+ {
+  "criterion": "FS-4",
+  "artifact": ".trd-state/fix-no-prd-objectives-criteria/evidence/it1-wt/fs4-contract-sentence.txt",
+  "locator": "objectives if it names each.",
+  "reason": "The contract sentence is present, but the criterion's expected evidence also names a test assertion on it, and no-prd-objectives-prose.test.js has none (0 matches for 'several').",
+  "screenshot": null,
+  "judgeOnly": false
+ },
+ {
+  "criterion": "FS-5",
+  "artifact": ".trd-state/fix-no-prd-objectives-criteria/evidence/it1-wt/fs3-fs5-contract.txt",
+  "locator": "An objective is a legitimate `Cites` source here",
+  "screenshot": null,
+  "judgeOnly": false
+ },
+ {
+  "criterion": "FS-6",
+  "artifact": ".trd-state/fix-no-prd-objectives-criteria/evidence/it1-wt/fs3-fs6-contract-and-derive.txt",
+  "locator": "criterion for an unmarked",
+  "screenshot": null,
+  "judgeOnly": false
+ },
+ {
+  "criterion": "FS-7",
+  "artifact": ".trd-state/fix-no-prd-objectives-criteria/evidence/it1-wt/fs7-must-pass-coverage.txt",
+  "locator": "\"action\":\"exit-must-pass-unproven\"",
+  "screenshot": null,
+  "judgeOnly": false
+ },
+ {
+  "criterion": "FS-8",
+  "artifact": ".trd-state/fix-no-prd-objectives-criteria/evidence/it1-wt/fs8-readout-instructions.txt",
+  "locator": "({id}) is untestable, so it has no criterion:",
+  "screenshot": null,
+  "judgeOnly": false
+ },
+ {
+  "criterion": "FS-9",
+  "artifact": ".trd-state/fix-no-prd-objectives-criteria/evidence/it1-wt/fs9-diff.txt",
+  "locator": "NO SPEC-PATH LINES CHANGED in verify-build",
+  "screenshot": null,
+  "judgeOnly": false
+ },
+ {
+  "criterion": "FS-10",
+  "artifact": ".trd-state/fix-no-prd-objectives-criteria/evidence/it1-wt/fs10-jest-run.txt",
+  "locator": "SUMMARY suites=5/5 tests passed=1186 failed=0 total=1186",
+  "screenshot": null,
+  "judgeOnly": false
+ },
+ {
+  "criterion": "FS-11",
+  "artifact": ".trd-state/fix-no-prd-objectives-criteria/evidence/it1/FS-11-evidence.md",
+  "locator": "recording its stderr (holding the usage line) and its exit code (2) | [read] | locator | | |",
+  "judgeOnly": false
+ }
+]

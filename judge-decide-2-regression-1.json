@@ -1,0 +1,44 @@
+{
+  "iteration": 2,
+  "gaps": [],
+  "unbuilt": [],
+  "previousGaps": [
+    "FS-4"
+  ],
+  "cap": 2,
+  "coverageFloor": 0.5,
+  "settledEvidenceGaps": [],
+  "refreshFailed": false,
+  "met": [
+    "FS-8",
+    "FS-9",
+    "FS-10",
+    "FS-4",
+    "FS-1",
+    "FS-2",
+    "FS-3",
+    "FS-5",
+    "FS-6",
+    "FS-7",
+    "FS-11"
+  ],
+  "total": 11,
+  "mustPass": [
+    "FS-1",
+    "FS-2",
+    "FS-3",
+    "FS-4",
+    "FS-5",
+    "FS-6",
+    "FS-7",
+    "FS-11"
+  ],
+  "evidenceOnly": [],
+  "coreMustPass": [],
+  "mustPassUncovered": [],
+  "causes": [],
+  "previousCauses": [
+    "no-test-asserts-several-objectives-sentence"
+  ],
+  "awaitingRegression": []
+}

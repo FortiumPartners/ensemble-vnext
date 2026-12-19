@@ -102,7 +102,28 @@
     "prd_resolved": true,
     "prd_path": "docs/TRD/fix-no-prd-objectives-criteria.md ## Reproduction",
     "derive_dispatched": true,
-    "runs": [],
+    "runs": [
+      {
+        "n": 1,
+        "command": "/implement-trd",
+        "started_at": "2026-12-19T09:10:21.758Z",
+        "scope": "full",
+        "outcome": "setup-failure",
+        "finished_at": "2026-12-19T09:18:13.703Z",
+        "open": [
+          "FS-2"
+        ]
+      },
+      {
+        "n": 2,
+        "command": "/implement-trd",
+        "started_at": "2026-12-19T09:18:13.752Z",
+        "scope": "full",
+        "outcome": "satisfied",
+        "finished_at": "2026-12-19T09:35:11.312Z",
+        "open": []
+      }
+    ],
     "target": {
       "environment": "fixtures",
       "source": "trd"
@@ -135,5 +156,10 @@
     "last_checkpoint_timestamp": "2026-12-19T08:59:18.612Z",
     "interrupted": false,
     "interrupt_reason": null
+  },
+  "audit": {
+    "runId": "wf_88831724-6ec",
+    "return": "passed, close deferred",
+    "calls": 1
   }
 }

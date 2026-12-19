@@ -1,0 +1,232 @@
+{
+  "iteration": 2,
+  "criteria": [
+    {
+      "id": "FS-1",
+      "status": "met",
+      "tier1": "pass",
+      "artifact": ".trd-state/fix-no-prd-objectives-criteria/evidence/it1-wt/fs1-fs2-derive-instructions.txt",
+      "reason": "Both command files pass every objective on a section source in two labelled lists, id and text only; live prompt and tests confirm.",
+      "cause": null,
+      "provenAt": 1,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null,
+      "kind": null,
+      "settled": null,
+      "verificationDigest": null,
+      "causeKey": null,
+      "awaiting": null
+    },
+    {
+      "id": "FS-2",
+      "status": "met",
+      "tier1": "pass",
+      "artifact": ".trd-state/fix-no-prd-objectives-criteria/evidence/it1-wt/fs2-live-derive-prompt.txt",
+      "reason": "Live derive prompt carries no Source column, plan, task id or TRD path.",
+      "cause": null,
+      "provenAt": 1,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null,
+      "kind": null,
+      "settled": null,
+      "verificationDigest": null,
+      "causeKey": null,
+      "awaiting": null
+    },
+    {
+      "id": "FS-3",
+      "status": "met",
+      "tier1": "pass",
+      "artifact": ".trd-state/fix-no-prd-objectives-criteria/evidence/it1-wt/fs3-fs6-contract-and-derive.txt",
+      "reason": "Contract states the rule; live definition covers O1, O2 with criteria and O3 with an untestable note.",
+      "cause": null,
+      "provenAt": 1,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null,
+      "kind": null,
+      "settled": null,
+      "verificationDigest": null,
+      "causeKey": null,
+      "awaiting": null
+    },
+    {
+      "id": "FS-4",
+      "status": "met",
+      "tier1": "pass",
+      "artifact": ".trd-state/fix-no-prd-objectives-criteria/evidence/it2/fs4-contract-and-test.txt",
+      "reason": "Contract sentence 'One criterion may prove several objectives if it names each.' is in both copies of functional-verification.md, and no-prd-objectives-prose.test.js now asserts it for each copy; both tests pass (65/65).",
+      "cause": null,
+      "provenAt": 2,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null,
+      "kind": null,
+      "settled": null,
+      "verificationDigest": null,
+      "causeKey": null,
+      "awaiting": null
+    },
+    {
+      "id": "FS-5",
+      "status": "met",
+      "tier1": "pass",
+      "artifact": ".trd-state/fix-no-prd-objectives-criteria/evidence/it1-wt/fs3-fs5-contract.txt",
+      "reason": "Contract makes an objective a legitimate Cites source on a section source; tests assert it.",
+      "cause": null,
+      "provenAt": 1,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null,
+      "kind": null,
+      "settled": null,
+      "verificationDigest": null,
+      "causeKey": null,
+      "awaiting": null
+    },
+    {
+      "id": "FS-6",
+      "status": "met",
+      "tier1": "pass",
+      "artifact": ".trd-state/fix-no-prd-objectives-criteria/evidence/it1-wt/fs3-fs6-contract-and-derive.txt",
+      "reason": "Contract states both halves; live FS-2 row cites unmarked O2 with blank Must pass.",
+      "cause": null,
+      "provenAt": 1,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null,
+      "kind": null,
+      "settled": null,
+      "verificationDigest": null,
+      "causeKey": null,
+      "awaiting": null
+    },
+    {
+      "id": "FS-7",
+      "status": "met",
+      "tier1": "pass",
+      "artifact": ".trd-state/fix-no-prd-objectives-criteria/evidence/it1-wt/fs7-must-pass-coverage.txt",
+      "reason": "must-pass-coverage lists O2 uncovered; decide-next returns exit-must-pass-unproven.",
+      "cause": null,
+      "provenAt": 1,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null,
+      "kind": null,
+      "settled": null,
+      "verificationDigest": null,
+      "causeKey": null,
+      "awaiting": null
+    },
+    {
+      "id": "FS-8",
+      "status": "met",
+      "tier1": "pass",
+      "artifact": ".trd-state/fix-no-prd-objectives-criteria/evidence/it1-wt/fs8-readout-instructions.txt",
+      "reason": "Both readouts name each untestable objective; tests assert each file and mirror.",
+      "cause": null,
+      "provenAt": 1,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null,
+      "kind": null,
+      "settled": null,
+      "verificationDigest": null,
+      "causeKey": null,
+      "awaiting": null
+    },
+    {
+      "id": "FS-9",
+      "status": "met",
+      "tier1": "pass",
+      "artifact": ".trd-state/fix-no-prd-objectives-criteria/evidence/it1-wt/fs9-diff.txt",
+      "reason": "No spec-path or library change; PRD path still must-pass only; its tests pass.",
+      "cause": null,
+      "provenAt": 1,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null,
+      "kind": null,
+      "settled": null,
+      "verificationDigest": null,
+      "causeKey": null,
+      "awaiting": null
+    },
+    {
+      "id": "FS-10",
+      "status": "met",
+      "tier1": "pass",
+      "artifact": ".trd-state/fix-no-prd-objectives-criteria/evidence/it1-wt/fs10-jest-run.txt",
+      "reason": "All four named suites pass; 1186 tests, 0 failed.",
+      "cause": null,
+      "provenAt": 1,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null,
+      "kind": null,
+      "settled": null,
+      "verificationDigest": null,
+      "causeKey": null,
+      "awaiting": null
+    },
+    {
+      "id": "FS-11",
+      "status": "met",
+      "tier1": "pass",
+      "artifact": ".trd-state/fix-no-prd-objectives-criteria/evidence/it1/FS-11-evidence.md",
+      "reason": "Live fixture derive: FS-2 cites unmarked O2 with blank Must pass; O3 has an untestable note; transcript shows the derive dispatch.",
+      "cause": null,
+      "provenAt": 1,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null,
+      "kind": null,
+      "settled": null,
+      "verificationDigest": null,
+      "causeKey": null,
+      "awaiting": null
+    }
+  ],
+  "gapsClosed": [
+    0,
+    1
+  ],
+  "outcome": null,
+  "causes": [
+    {
+      "key": "no-test-asserts-several-objectives-sentence",
+      "representative": "FS-4",
+      "members": [
+        "FS-4"
+      ],
+      "status": "closed",
+      "closedAt": 2
+    }
+  ],
+  "exercised": [
+    {
+      "iteration": 1,
+      "ids": [
+        "FS-1",
+        "FS-2",
+        "FS-3",
+        "FS-4",
+        "FS-5",
+        "FS-6",
+        "FS-7",
+        "FS-8",
+        "FS-9",
+        "FS-10",
+        "FS-11"
+      ]
+    },
+    {
+      "iteration": 2,
+      "ids": [
+        "FS-4"
+      ]
+    }
+  ]
+}

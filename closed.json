@@ -1,0 +1,13 @@
+{
+  "feature": "fix-no-prd-objectives-criteria",
+  "trd": "docs/TRD/fix-no-prd-objectives-criteria.md",
+  "closedAt": "2026-12-19T09:37:10Z",
+  "closedBy": "audit",
+  "note": null,
+  "audit": {
+    "verdict": "VERDICT: proceed with these caveats: no source supplied — fidelity and omission unchecked (this defect has no PRD, only the brief, so the code was checked against this TRD only); no live run yet shows a real deriver following the new objectives rule (the live derive, criterion FS-11 in the success definition, has not run).",
+    "report": ".trd-state/fix-no-prd-objectives-criteria/audit-build-report.md",
+    "auditedCommit": "0304768843142e25c7cc05e08c953bd55e7e5829",
+    "anchorCommit": "a79660da5b9aeb3ca775753f61d404e867ac8e77"
+  }
+}

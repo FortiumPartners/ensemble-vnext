@@ -1,0 +1,51 @@
+[
+  {
+    "criterion": "FS-1",
+    "artifact": ".trd-state/fix-no-prd-objectives-criteria/evidence/regression-1/s1/FS-1.txt",
+    "locator": "- `reproduction`, `intended-change`, `behaviour-preserved`: every row, in two lists labelled",
+    "screenshot": null,
+    "judgeOnly": false
+  },
+  {
+    "criterion": "FS-2",
+    "artifact": ".trd-state/fix-no-prd-objectives-criteria/evidence/regression-1/s1/FS-2.txt",
+    "locator": "passed | packages/core: implement-trd.md the dispatch carries no TRD path, excerpt or task list",
+    "screenshot": null,
+    "judgeOnly": false
+  },
+  {
+    "criterion": "FS-3",
+    "artifact": ".trd-state/fix-no-prd-objectives-criteria/evidence/regression-1/s1/FS-3.txt",
+    "locator": "- O3: \"Maintainers ten years from now feel a sense of joy when they read the code\"",
+    "screenshot": null,
+    "judgeOnly": false
+  },
+  {
+    "criterion": "FS-5",
+    "artifact": ".trd-state/fix-no-prd-objectives-criteria/evidence/regression-1/s1/FS-5.txt",
+    "locator": "- An objective is a legitimate `Cites` source here: a criterion for an objective the section does",
+    "screenshot": null,
+    "judgeOnly": false
+  },
+  {
+    "criterion": "FS-6",
+    "artifact": ".trd-state/fix-no-prd-objectives-criteria/evidence/regression-1/s1/FS-6.txt",
+    "locator": "| O2 (no argument prints a usage line to stderr and exits with code 2) |",
+    "screenshot": null,
+    "judgeOnly": false
+  },
+  {
+    "criterion": "FS-7",
+    "artifact": ".trd-state/fix-no-prd-objectives-criteria/evidence/regression-1/s1/FS-7.txt",
+    "locator": "\"uncovered\":[{\"id\":\"O2\"",
+    "screenshot": null,
+    "judgeOnly": false
+  },
+  {
+    "criterion": "FS-11",
+    "artifact": ".trd-state/fix-no-prd-objectives-criteria/evidence/regression-1/fs11-derive-proof.txt",
+    "locator": "the exit status line reads `2` | [read] | locator | | |",
+    "screenshot": null,
+    "judgeOnly": false
+  }
+]

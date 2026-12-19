@@ -11,5 +11,17 @@
     "url": "",
     "updated_at": "2026-12-19T09:09:57.126Z",
     "command": "/audit-build"
+  },
+  "success-definition": {
+    "path": ".trd-state/fix-no-prd-objectives-criteria/success-definition.md",
+    "url": "",
+    "updated_at": "2026-12-19T09:10:10.965Z",
+    "command": "/implement-trd"
+  },
+  "verification-report": {
+    "path": ".trd-state/fix-no-prd-objectives-criteria/verification-report.md",
+    "url": "",
+    "updated_at": "2026-12-19T09:37:23.874Z",
+    "command": "/implement-trd"
   }
 }
