@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "baseline": null,
+  "runs": {
+    "unit": {
+      "tree": "0aaa4e77447ec15fcee3cf05489814ca85ee0a49+4f7a47e7552b",
+      "status": "pass",
+      "command": "npx jest",
+      "durationSeconds": 95,
+      "failures": [],
+      "at": "2026-12-19T08:58:42.466Z"
+    }
+  }
+}

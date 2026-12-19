@@ -1,15 +1,9 @@
 {
   "version": 2,
-  "fix-brief": {
-    "path": "docs/plans/fix-no-prd-objectives-criteria/brief.md",
+  "trd": {
+    "path": "docs/TRD/fix-no-prd-objectives-criteria.md",
     "url": "",
-    "updated_at": "2026-12-19T08:44:18.744Z",
-    "command": "/plan-fix"
-  },
-  "workplan-input": {
-    "path": "docs/plans/fix-no-prd-objectives-criteria/workplan-input.json",
-    "url": "",
-    "updated_at": "2026-12-19T08:44:53.779Z",
-    "command": "create-workplan"
+    "updated_at": "2026-12-19T08:49:57.050Z",
+    "command": "/plan"
   }
 }

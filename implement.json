@@ -1,0 +1,139 @@
+{
+  "version": "4.0.0",
+  "trd_file": "docs/TRD/fix-no-prd-objectives-criteria.md",
+  "trd_hash": "d1bcb23de3ead86887d10b233daa8303808e134a05aae83e23d38149aca9ab47",
+  "branch": "feature/26-fix-no-prd-objectives-criteria",
+  "strategy": "bug-fix",
+  "phase_cursor": 2,
+  "tasks": {
+    "FIX-001": {
+      "status": "success",
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [
+        "packages/core/contracts/functional-verification.md",
+        ".claude/contracts/functional-verification.md"
+      ],
+      "commit": null,
+      "started_at": "2026-12-19T08:50:32.991Z",
+      "completed_at": "2026-12-19T08:50:56.893Z",
+      "description": "Contract: objectives rule per source kind, untestable-note format, citation and Must pass rules; mirror copy",
+      "phase": 1,
+      "dispatched_at": "2026-12-19T08:50:32.881Z",
+      "last_advanced": "2026-12-19T08:51:03.593Z"
+    },
+    "FIX-002": {
+      "status": "success",
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [
+        "packages/core/commands/implement-trd.md",
+        ".claude/commands/implement-trd.md"
+      ],
+      "commit": null,
+      "started_at": "2026-12-19T08:50:32.991Z",
+      "completed_at": "2026-12-19T08:51:09.168Z",
+      "description": "implement-trd: step 2a, dispatch prompt and surrounding text, §8.1 re-derive, readout ISSUES; mirror copy",
+      "phase": 1,
+      "dispatched_at": "2026-12-19T08:50:32.881Z",
+      "last_advanced": "2026-12-19T08:51:03.594Z"
+    },
+    "FIX-003": {
+      "status": "success",
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [
+        "packages/core/commands/verify-build.md",
+        ".claude/commands/verify-build.md"
+      ],
+      "commit": null,
+      "started_at": "2026-12-19T08:50:32.991Z",
+      "completed_at": "2026-12-19T08:50:49.796Z",
+      "description": "verify-build: step 3a dispatch, readout ISSUES and --chained lines; mirror copy",
+      "phase": 1,
+      "dispatched_at": "2026-12-19T08:50:32.881Z",
+      "last_advanced": "2026-12-19T08:51:03.594Z"
+    },
+    "FIX-004": {
+      "status": "success",
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [
+        "packages/core/commands/no-prd-objectives-prose.test.js",
+        "docs/reference/verification.md",
+        "CHANGELOG.md",
+        "docs/TRD/verification-must-pass.md",
+        "packages/core/commands/plan.md",
+        ".claude/commands/plan.md",
+        "packages/core/contracts/trd-authoring.md",
+        ".claude/contracts/trd-authoring.md"
+      ],
+      "commit": null,
+      "started_at": "2026-12-19T08:51:09.234Z",
+      "completed_at": "2026-12-19T08:55:04.225Z",
+      "description": "New no-prd-objectives-prose.test.js, reference doc, CHANGELOG, the D3 annotation, and the \"behaves as it does today\" sentence",
+      "phase": 1,
+      "dispatched_at": "2026-12-19T08:50:32.881Z",
+      "last_advanced": "2026-12-19T08:51:03.594Z"
+    }
+  },
+  "checkpoints": [
+    {
+      "phase": 1,
+      "commit": "aec18e6cd9f7c14edf3f35c9dc417a1ff6afc3c0",
+      "review": {
+        "findings": 0
+      },
+      "coverage": {
+        "unit": null,
+        "integration": null,
+        "reason": "prompt text and a prose test; no coverage reported"
+      },
+      "timestamp": "2026-12-19T08:59:18.612Z"
+    }
+  ],
+  "run_started_at": "2026-12-19T08:50:18.144Z",
+  "functional_verification": {
+    "source_kind": "reproduction",
+    "prd_resolved": true,
+    "prd_path": "docs/TRD/fix-no-prd-objectives-criteria.md ## Reproduction",
+    "derive_dispatched": true,
+    "runs": [],
+    "target": {
+      "environment": "fixtures",
+      "source": "trd"
+    },
+    "environments": {
+      "local": {
+        "status": "usable",
+        "reason": "working tree; jest, bats, pytest installed"
+      },
+      "fixtures": {
+        "status": "usable",
+        "reason": "headless claude sessions allowed, may write"
+      },
+      "claude-artifacts": {
+        "status": "usable",
+        "reason": "authorized"
+      },
+      "github-live-test": {
+        "status": "usable",
+        "reason": "gh login present"
+      },
+      "production": {
+        "status": "unusable",
+        "reason": "must not be touched"
+      }
+    }
+  },
+  "recovery": {
+    "last_healthy_checkpoint": "aec18e6cd9f7c14edf3f35c9dc417a1ff6afc3c0",
+    "last_checkpoint_timestamp": "2026-12-19T08:59:18.612Z",
+    "interrupted": false,
+    "interrupt_reason": null
+  }
+}
