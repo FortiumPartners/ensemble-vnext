@@ -31,7 +31,7 @@ When the source is a TRD section (`reproduction`, `intended-change` or `behaviou
 - A criterion's `Must pass` cell names only objectives the TRD marks; a criterion for an unmarked objective leaves it blank and names the objective in `Cites`. A must-pass objective with only an untestable note is still uncovered and still blocks `satisfied`.
 - Untestable notes are named in the readout of both commands.
 - The PRD path and the spec path are unchanged.
-- `npx jest packages/core/commands/no-prd-objectives-prose.test.js` passes, and `verify-command-surface.test.js`, `functional-verification.test.js` and `verification-not-run-prose.test.js` still pass.
+- `npx jest packages/core/commands/no-prd-objectives-prose.test.js` passes, and `verify-command-surface.test.js`, `packages/core/contracts/functional-verification.test.js` and `verification-not-run-prose.test.js` still pass.
 - A live derive in a fixture session (the `fixtures` environment), from a no-PRD TRD with one unmarked objective its section does not mention and one that cannot be tested, produces a criterion citing the first with a blank `Must pass` cell and an untestable note for the second.
 
 ## Decision
@@ -85,14 +85,14 @@ None apply — the change is prompt text and tests; no screens, data flows or de
 - **Reuse:** the "stated exception to the isolation rule" paragraph (line 69), the "Deriving the success definition" intro (line 45), the citation and empty-definition rules, the Output template, and "Must pass" (line 259) [read]
 - **Replaces:** the single must-pass-only rule in those places [read]
 - **Follow:** split the exception paragraph into a PRD rule and a section-source rule; show the `## Untestable objectives` list in the Output template
-- **Careful:** `functional-verification.test.js:254` pins "stated exception to the isolation rule", "`{id, text}` only", "no Source column, no tasks, no TRD path", "never a `Cites` source" and "never writes a criterion to cover"; keep them as the PRD-path rule. The note must not be a table with an `ID` column [read]
+- **Careful:** `packages/core/contracts/functional-verification.test.js:254` pins "stated exception to the isolation rule", "`{id, text}` only", "no Source column, no tasks, no TRD path", "never a `Cites` source" and "never writes a criterion to cover"; keep them as the PRD-path rule. The note must not be a table with an `ID` column [read]
 
 ### FIX-002
 - **Touches:** `packages/core/commands/implement-trd.md`, `.claude/commands/implement-trd.md`
 - **Reuse:** step 2a's `spec-scope.js objectives --trd` call [read]
 - **Replaces:** "Keep the entries with `mustPass: true`" as the only rule, at lines 896, 988, 1006, 1014 [read]
 - **Follow:** name the two lists `Must-pass objectives` and `Other objectives`; readout entries sit beside the `mustPass.uncovered` ISSUES entry near line 2835
-- **Careful:** `verify-command-surface.test.js:1866` requires "id and text only" [read]
+- **Careful:** `verify-command-surface.test.js:1867` requires "id and text only" [read]
 
 ### FIX-003
 - **Touches:** `packages/core/commands/verify-build.md`, `.claude/commands/verify-build.md`
@@ -109,5 +109,6 @@ None apply — the change is prompt text and tests; no screens, data flows or de
 - **Careful:** assert on whitespace-flattened text, as the existing suite does
 
 ## Could Not Verify
-- The reported 11% of open findings across 101 stalled verifications (Forge's PM) was not re-measured.
-- Whether the deriver obeys the new rule is shown only by the live derive; the prose tests show what it is told.
+- Whether a real deriver obeys the new rule (criterion FS-11 in `success-definition.md`: a live derive in the `fixtures` environment). The audit of 2026-12-19 found no functional-verification run recorded (`implement.json` `functional_verification.runs` is empty, no `evidence/` folder), so the behaviour side of O1, O2 and O3 rests on the prose tests, which show only what the deriver is told. Closes when a verification run exercises FS-11.
+- Validation against product requirements: no PRD exists for this defect (source is the brief), so the audit checked the delivered code against this TRD only; fidelity to the brief and omissions from it were not checked.
+- The reported 11% of open findings across 101 stalled verifications (Forge's PM) was not re-measured; out of scope for an audit of the delivered code.
