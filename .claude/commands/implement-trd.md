@@ -1022,7 +1022,10 @@ output path, and **nothing else** — no TRD path, no TRD excerpt, no task list
 section source an objective is a citable source, and each one gets a criterion or an untestable
 note; on a PRD source the must-pass objectives only fill each criterion's `Must pass` cell, never
 as a citable source, and one the PRD does not support is left uncovered rather than invented
-(must-pass TRD D3). `product-manager` is
+(must-pass TRD D3). Nor does the prompt name a value for the definition's `**Source**` header:
+on a section source the deriver writes the section label alone (`§Reproduction`, `§Intended
+Change`, `§Behaviour Preserved`), as the contract says, and the TRD path stays in `prd_path`,
+which the report header reads. `product-manager` is
 already on `constitution.md`'s 13-agent roster and its frontmatter already declares
 `background: true`; this step adds no agent, no roster edit, and no change to
 `product-manager.md` — the contract text passed in the prompt is the entire instruction set.

@@ -65,6 +65,12 @@ describe.each(['packages/core', '.claude'])('%s: implement-trd.md', (root) => {
     expect(step2a()).toContain('no TRD path, no TRD excerpt, no task list');
   });
 
+  test('the dispatch names no Source header value, so no TRD path reaches the deriver', () => {
+    expect(text()).toContain(
+      "Nor does the prompt name a value for the definition's `**Source**` header: on a section source the deriver writes the section label alone"
+    );
+  });
+
   test('the foreground re-derive carries the same objectives', () => {
     expect(text()).toContain('the same step 2a objectives block');
   });
@@ -126,6 +132,12 @@ describe.each(['packages/core', '.claude'])('%s: verify-build.md', (root) => {
     expect(dispatch()).toContain('no plan, no task list, no TRD path');
   });
 
+  test('the dispatch names no Source header value, so no TRD path reaches the deriver', () => {
+    expect(dispatch()).toContain(
+      "It names no value for the definition's `**Source**` header either: on a section source the deriver writes the section label alone"
+    );
+  });
+
   test('the untestable notes are read from the definition file', () => {
     const read = between(text(), '**Read the untestable notes**', '**Record what each proven criterion covers');
     expect(read).toContain('each bullet under its `## Untestable objectives` heading');
@@ -181,6 +193,15 @@ describe.each(['packages/core', '.claude'])('%s: functional-verification.md', (r
       'FS-2',
       'FS-3',
     ]);
+  });
+
+  test('the Source header on a section source is the section label alone, never a TRD path', () => {
+    const template = between(read(`${root}/contracts/functional-verification.md`), '**Output:**', '**The citation rule');
+    expect(template).not.toContain('<trd path>');
+    expect(template).toContain('§Reproduction | §Intended Change | §Behaviour Preserved (the section label alone)');
+    expect(text()).toContain(
+      '**The `Source` header on a section source is the section label alone**: `§Reproduction`, `§Intended Change` or `§Behaviour Preserved`, never a TRD path.'
+    );
   });
 
   test('every objective ends with a criterion or an untestable note', () => {

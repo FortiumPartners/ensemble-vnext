@@ -1958,3 +1958,12 @@ Reuse them; do not delete and recreate them. To pick up framework changes, re-ru
 
 - [ran] (fix-cleanup-project-design-notes, regression-1) One slot can serve a dry run then a rules auto run: reset CLAUDE.md with `mk-claude-md.js <path> rules`, commit, run. Dry run and rules auto run each finished in about 1-3 min; evidence in `.trd-state/fix-cleanup-project-design-notes/evidence/regression-1/slot1-*`.
 - [ran] (fix-cleanup-project-design-notes, regression-1, 2026-12-10) Two sequential `/cleanup-project --auto` runs in one rescaffolded slot (`evidence/regression-1/work/slot-9`, notes file, then notes file plus a 79-byte pre-existing `docs/claude-md-notes.md` with no final newline) each finished in about 1 min; `claude-md-size.js` prints nothing at rc 0 when under the limit. Evidence: `evidence/regression-1/slot9-*`, `run1-output.txt`, `run2-output.txt`.
+
+## Exercising fix-no-prd-objectives-criteria (2026-12-19, iteration 1)
+
+- [ran] `functional-verification.js decide-next` now also requires an `evidenceOnly` array; without it the CLI throws a TypeError (older input shapes in this file lack it).
+- [ran] A live section-source derive prompt (`/verify-build` fixture, verify-build.md plus contract) passed the TRD path once, as the "Source header value" line, although the command says no TRD path; read the Agent tool_use input in the session jsonl to check what a deriver really received.
+
+## Exercising a live no-PRD derive (fix-no-prd-objectives-criteria FS-11, 2026-12-19)
+
+- [ran] One headless `/verify-build docs/TRD/<f>.md --no-fix` on a `smoke_scaffold_project` slot holding a no-PRD TRD (Objectives + Reproduction, three lines of code) derives and finishes in under 10 min. Driver: `.trd-state/fix-no-prd-objectives-criteria/evidence/live/fs11-driver.sh <repo root> <slot> <out dir>`. The derive prompt is the lead's `Agent` tool_use input in the stream-json; in this run its "**Source** header value" line carried the TRD path (`docs/TRD/greet-cli.md §Reproduction`), so grep the prompt before claiming the deriver gets no TRD path.

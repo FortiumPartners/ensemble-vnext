@@ -294,6 +294,10 @@ nothing else. For a TRD section source (`reproduction`, `intended-change`,
 (entries with `mustPass: true`) and "Other objectives" (the rest). For a PRD source pass only the
 entries with `mustPass: true`, an empty block when none is marked. The prompt still carries no
 Source column, no plan, no task list, no TRD path and no TRD excerpt beyond the section file.
+It names no value for the definition's `**Source**` header either: on a section source the
+deriver writes the section label alone (`§Reproduction`, `§Intended Change`, `§Behaviour
+Preserved`), as the contract says. The TRD path goes only into `prd_path`, below, which the
+report header reads.
 
 **Foreground, not background — the same fallback `/implement-trd` §8.1 now takes.** §3.6
 backgrounds the derive because it has a phase loop to get on with; Step 8 cannot wait for that

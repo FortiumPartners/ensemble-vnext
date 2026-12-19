@@ -99,7 +99,7 @@ excerpt beyond the section, or TRD path.
 ```markdown
 # Functional Success Definition: <feature>
 
-**Source**: docs/PRD/<feature>.md   <!-- or: <trd path> §Reproduction | §Intended Change | §Behaviour Preserved | <spec path> § <section> -->
+**Source**: docs/PRD/<feature>.md   <!-- or: §Reproduction | §Intended Change | §Behaviour Preserved (the section label alone) | <spec path> § <section> -->
 **Source kind**: prd | reproduction | intended-change | behaviour-preserved | spec
 **Derived**: <ISO8601>
 **Criteria**: <n>
@@ -120,6 +120,11 @@ excerpt beyond the section, or TRD path.
 
 - O3: <why>
 ```
+
+**The `Source` header on a section source is the section label alone**: `§Reproduction`,
+`§Intended Change` or `§Behaviour Preserved`, never a TRD path. The deriver is not given the TRD
+path, and no dispatch supplies one for this header. The report shows the TRD path from the run's
+recorded `prd_path`, not from this file.
 
 **The citation rule (mandatory).** Every row's `Cites` column names **a line or section of the
 source** — a PRD line, the reproduction's expected-behaviour line, the recorded decision — or, on
