@@ -1967,3 +1967,13 @@ Reuse them; do not delete and recreate them. To pick up framework changes, re-ru
 ## Exercising a live no-PRD derive (fix-no-prd-objectives-criteria FS-11, 2026-12-19)
 
 - [ran] One headless `/verify-build docs/TRD/<f>.md --no-fix` on a `smoke_scaffold_project` slot holding a no-PRD TRD (Objectives + Reproduction, three lines of code) derives and finishes in under 10 min. Driver: `.trd-state/fix-no-prd-objectives-criteria/evidence/live/fs11-driver.sh <repo root> <slot> <out dir>`. The derive prompt is the lead's `Agent` tool_use input in the stream-json; in this run its "**Source** header value" line carried the TRD path (`docs/TRD/greet-cli.md §Reproduction`), so grep the prompt before claiming the deriver gets no TRD path.
+
+## Re-running the live no-PRD derive (fix-no-prd-objectives-criteria, 2026-12-19, at b6968481)
+
+- [ran] `evidence/live/fs11-driver.sh <repo root> <slot> <new out dir>` re-runs unchanged in about 2 min. At b6968481 the derive prompt carries no TRD path and the definition's Source header reads `§Reproduction` alone, which supersedes the earlier note that the path leaked. Evidence: `evidence/it1/FS-11-evidence.md`.
+
+## fix-no-prd-objectives-criteria, static slice (2026-12-19)
+
+- [ran] A sibling slice's live derive under `evidence/it1/` (its `fs11-session.jsonl` holds the derive prompt as the lead's `Agent` tool_use input) can prove the derived-definition and no-TRD-path criteria, so no second fixture session is needed. Files under `evidence/live/` and the top level of `evidence/` predate HEAD b6968481 and fail the freshness floor.
+
+- [ran] (fix-no-prd-objectives-criteria, regression-1, 2026-12-19, at b6968481) Re-ran `evidence/live/fs11-driver.sh` into `evidence/regression-1/` (rc=0, about 9 min): the derive prompt now carries no TRD path and the definition's `**Source**` line reads `§Reproduction`; this supersedes the earlier note that the prompt passed the TRD path as the "Source header value".
