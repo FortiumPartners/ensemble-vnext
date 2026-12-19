@@ -12,6 +12,10 @@ the work is actually released.
 
 ## [Unreleased]
 
+### Fixed
+
+- **With no PRD, every TRD objective now gets a success criterion or an untestable note.** Before, only must-pass objectives reached the deriver, so an unmarked one its source section did not restate was dropped with nothing reported. On a section source an objective can now be cited, and both `/implement-trd` and `/verify-build` name untestable notes in the readout. The PRD and spec paths are unchanged. **Behaviour change:** such derives yield more criteria, so a failing one can block `satisfied`. Definitions already on disk are not re-derived.
+
 ## [4.17.18] - 2026-12-13
 
 Two changes since 4.17.17: the end-of-build review judges the tests (Forge's request), and a docs correction.

@@ -42,13 +42,14 @@ convention exists to prevent — do not write one.
 ## Deriving the success definition
 
 **Who does this:** a `product-manager` agent, given **the source and nothing else** — no TRD
-path, no TRD excerpt, no task list — with one narrow, stated exception: the TRD's must-pass
-objectives, as `{id, text}` pairs (see "Must pass — the objectives a criterion proves,"
-below). It does not know what was built; it knows only what was asked for.
+path, no TRD excerpt, no task list — with one narrow, stated exception: the TRD's objectives, as
+`{id, text}` pairs — the must-pass ones on a PRD source, every one on a section source (see "A
+stated exception to the isolation rule," below). It does not know what was built; it knows only
+what was asked for.
 
 **Five source kinds are valid.** The loop needs a statement of what success looks like; a PRD
 is one way to supply that, not the only one. Whichever of the first four applies, the agent
-receives **that source alone**; the fifth, `spec`, is never derived by an agent at all:
+receives **that source alone** (plus the objectives described below); the fifth, `spec`, is never derived by an agent at all:
 
 | Source | Given to the agent as | Used when |
 |---|---|---|
@@ -66,16 +67,32 @@ the plan was followed rather than that the outcome was reached. A reproduction a
 decision are statements of *outcome*, and stay legitimate sources; the TRD file that happens
 to contain them also contains the plan, and must never be handed over.
 
-**A stated exception to the isolation rule: must-pass objectives.** When the TRD's
-`## Objectives` table marks objectives `Must pass`, the deriver receives those objectives as
-`{id, text}` only — no
-Source column, no tasks, no TRD path. An objective statement is an
-outcome statement, not plan, which is why it may cross. It is used for one thing: the deriver
-marks, in each criterion's `Must pass` cell, the objective id(s) that criterion proves. It
-never writes a criterion to cover an objective the source does not support — the citation rule
-is unchanged and an objective is never a `Cites` source, so such an objective is simply left
-uncovered, and the run reports it rather than passing. This is a deliberate, narrow departure,
-not drift.
+**A stated exception to the isolation rule: objectives.** An objective statement is an outcome
+statement, not plan, which is why the TRD's `## Objectives` rows may cross, as id and text only.
+This is a deliberate, narrow departure, not drift. What crosses, and what it is used for, depends
+on the source kind.
+
+**PRD source: must-pass objectives only.** When the TRD marks objectives `Must pass`, the deriver
+receives those objectives as `{id, text}` only — no Source column, no tasks, no TRD path. They are
+used for one thing: the deriver marks, in each criterion's `Must pass` cell, the objective id(s)
+that criterion proves. It never writes a criterion to cover an objective the source does not
+support — the citation rule is unchanged and an objective is never a `Cites` source, so such an
+objective is simply left uncovered, and the run reports it rather than passing.
+
+**Section source (`reproduction`, `intended-change`, `behaviour-preserved`): every objective.**
+The deriver receives every row of the Objectives table as `{id, text}` only, in two labelled lists,
+"Must-pass objectives" and "Other objectives". It receives no Source column, plan, task list, TRD
+excerpt beyond the section, or TRD path.
+
+- Every objective ends with at least one criterion, or with a note under `## Untestable objectives`
+  naming its id and why it is untestable. None is dropped silently. One criterion may prove several
+  objectives if it names each.
+- An objective is a legitimate `Cites` source here: a criterion for an objective the section does
+  not restate cites the objective's id.
+- A `Must pass` cell names only ids from "Must-pass objectives". A criterion for an unmarked
+  objective leaves it blank and names the objective in `Cites`.
+- A must-pass objective with only an untestable note is still uncovered and still blocks
+  `satisfied`.
 
 **Output:** `.trd-state/<feature>/success-definition.md` —
 
@@ -95,10 +112,18 @@ not drift.
 | FS-1 | A user can sign in with a valid password and reach the dashboard | FR-2, §4 line 51 | HTTP transcript: POST /auth/login → 200 with a session cookie; screenshot of the dashboard | [read] | locator | | O1 |
 | FS-2 | A repeated submit does not create two orders | domain-derived: payment flows must not double-charge | Two POSTs with one idempotency key → one row in `orders` | domain-derived | locator | | |
 | FS-3 | Each of the 32 design frames renders pixel-for-pixel against its reference PNG | FR-9, §2 line 14 | screenshot of each frame, paired against that frame's design PNG (see "Alignment artifacts," below) | [read] | judge-only — pixel/colour comparison, no text assertion is possible | 32 | |
+
+<!-- Section sources only, and only when an objective has no criterion. A bullet list, never a
+     table. -->
+
+## Untestable objectives
+
+- O3: <why>
 ```
 
 **The citation rule (mandatory).** Every row's `Cites` column names **a line or section of the
-source** — a PRD line, the reproduction's expected-behaviour line, the recorded decision — or
+source** — a PRD line, the reproduction's expected-behaviour line, the recorded decision — or, on
+a section source only, an objective id from the two lists — or
 the row is labelled `domain-derived` with its reasoning written out inline in that same
 column — never bare. A row that can do neither — nothing in the source supports it and no
 domain reasoning is stated — is **dropped, not invented**. This mirrors the PRD-authoring contract's
@@ -108,7 +133,8 @@ one is executed as if it were real and consumes a debug round before anyone ques
 **The empty-definition rule.** Zero rows is a legitimate outcome, not a failure. When the
 source yields no criteria that satisfy the citation rule, the file is still written, with
 `**Criteria**: 0` and one paragraph explaining why — which line(s) were considered and why
-none qualified. A missing file and an empty-but-present file are different failures and must
+none qualified. Any `## Untestable objectives` notes are
+still written. A missing file and an empty-but-present file are different failures and must
 never be reported as the same thing: a missing file means the derive step did not run or
 died; an empty file means it ran and correctly found nothing to check.
 
@@ -261,7 +287,8 @@ contract already states — so a definition written before this change still par
 The success-definition table's `Must pass` column follows `Parts`; a `Board class` column
 (below) may follow it. Columns are read by header name, so position is free. A
 cell holds the objective id or ids the criterion proves (`O3` or `O3, O4`), naming objectives
-the TRD's `## Objectives` table marked `Must pass`. **Blank means ordinary.** An absent
+the TRD's `## Objectives` table marked `Must pass`; an unmarked objective's id never goes here.
+**Blank means ordinary.** An absent
 column, or an absent cell, reads as blank — the same convention `Tier 1` uses — so a
 definition written before this column existed, and a check row appended afterwards, parse
 unchanged. A check row's `Must pass` cell is blank; a `core` row carries its must-pass standing in

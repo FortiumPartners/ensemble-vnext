@@ -284,13 +284,16 @@ dispatches, with the same contract text, and **wait for it**:
 
 ```
 Agent(subagent_type="product-manager",
-      prompt="<packages/core/contracts/functional-verification.md text> + <source file path: .trd-state/<feature>/derive-source.md, or the PRD's path> + <must-pass objectives: id and text only> + <output path .trd-state/<feature>/success-definition.md>")
+      prompt="<packages/core/contracts/functional-verification.md text> + <source file path: .trd-state/<feature>/derive-source.md, or the PRD's path> + <objectives: id and text only, listed by source kind as below> + <output path .trd-state/<feature>/success-definition.md>")
 ```
 
-The must-pass objectives are read exactly as `/implement-trd` §3.6 step 2a reads them
-(`node .claude/lib/spec-scope.js objectives --trd <TRD>`, entries with `mustPass: true`, each
-passed as its `id` and `text` and nothing else, an empty block when none is marked). The prompt
-still carries no TRD path, no TRD excerpt and no task list.
+The objectives are read and passed exactly as `/implement-trd` §3.6 step 2a does it
+(`node .claude/lib/spec-scope.js objectives --trd <TRD>`), each as its `id` and `text` and
+nothing else. For a TRD section source (`reproduction`, `intended-change`,
+`behaviour-preserved`) pass every objective, in two lists labelled "Must-pass objectives"
+(entries with `mustPass: true`) and "Other objectives" (the rest). For a PRD source pass only the
+entries with `mustPass: true`, an empty block when none is marked. The prompt still carries no
+Source column, no plan, no task list, no TRD path and no TRD excerpt beyond the section file.
 
 **Foreground, not background — the same fallback `/implement-trd` §8.1 now takes.** §3.6
 backgrounds the derive because it has a phase loop to get on with; Step 8 cannot wait for that
@@ -508,6 +511,9 @@ case for a sweep file); otherwise "Must pass: {k} of {n} proven" ({n} = `mustPas
 the same count the report's `**Must pass**:` line prints), naming each unproven one by its
 statement in plain words and each objective in `mustPass.uncovered` as having no criterion.
 
+**Read the untestable notes** from the definition file: each bullet under its
+`## Untestable objectives` heading (`- O3: <why>`). None when the heading is absent.
+
 **Record what each proven criterion covers, once, after the workflow returns** (skip under
 `--criteria`, whose subset state sits under `reverify/`): custody re-proves, after a later change,
 only the criteria whose files the change touched, and reads those files from this record:
@@ -655,7 +661,9 @@ in plain words), and the Diagnosis line above counts for `must-pass-unproven` to
 ({id}) as must-pass but the definition has no criterion for it — add the source it needs or remove
 the mark; you decide"), each `Must pass` cell in the Objectives table that is neither `yes` nor
 `no` (read as must-pass; write `yes` or `no`), and each `unknown` mark `must-pass-coverage`
-returned.
+returned. ISSUES also has one line per untestable note: "{id} has no criterion, untestable:
+{why}". For a must-pass objective, add "it is must-pass, so it blocks `satisfied`"; that line
+replaces its "no criterion" line above.
 
 **A sweep file's NEXT replaces the rule above.** Its explaining line is `renderReport`'s own
 exact wording, and its steps are the same, as literal commands with the sweep file's path.
@@ -700,6 +708,8 @@ flag is ignored and none of this section applies. Under it:
 - **Prints each owner-rules notice step 2's `resolve` returned**, one `owner-rules notice:
   <notice>` line each, above the RETURN line: there is no readout to carry them, so this is
   where the caller and the owner see them.
+- **Prints each untestable note** in the definition, one `untestable objective: <id>: <why>` line
+  each, above the RETURN line (a must-pass one adds "(must-pass, blocks satisfied)").
 - **Ends with one line, not the readout:**
 
 ```

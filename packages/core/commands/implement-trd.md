@@ -893,7 +893,7 @@ to a TRD with the `**Source spec**:` header; every other TRD resolves as follows
       nothing about the system's behaviour was meant to change.
 
    **Extract the SECTION TEXT. Never pass the TRD path.** The dispatch below is required to
-   carry the source and the must-pass objectives (step 2a, id and text only) and nothing else —
+   carry the source and the objectives block (step 2a, id and text only) and nothing else —
    no TRD path, no TRD excerpt, no task list (FR-1, AC-1, D5, D3 of the must-pass TRD), and that
    isolation is what stops the deriver writing criteria the plan satisfies by construction. A reproduction and a recorded decision are statements of *outcome* and are
    legitimate sources; the TRD file containing them also contains the *plan*, and handing that
@@ -985,7 +985,7 @@ path is passed; a PRD source is passed by the PRD's own path:
 
 ```
 Agent(subagent_type="product-manager", run_in_background: true,
-      prompt="<packages/core/contracts/functional-verification.md text> + <source file path: .trd-state/<feature>/derive-source.md, or the PRD's path> + <must-pass objectives: id and text only> + <output path .trd-state/<feature>/success-definition.md>")
+      prompt="<packages/core/contracts/functional-verification.md text> + <source file path: .trd-state/<feature>/derive-source.md, or the PRD's path> + <objectives block from step 2a: id and text only> + <output path .trd-state/<feature>/success-definition.md>")
 ```
 
 **Record that the dispatch happened**, straight after the `Agent` call, the same way the source
@@ -996,27 +996,33 @@ written. A run that skipped the dispatch (the run-limit refusal in step 1b, an u
 source) leaves it `false`, as step 1 reset it: the spread would otherwise carry an earlier run's
 `true` forward.
 
-**2a. The must-pass objectives.** Read them with the library, never by parsing the table in
+**2a. The objectives.** Read them with the library, never by parsing the table in
 prose:
 
 ```
 node .claude/lib/spec-scope.js objectives --trd <TRD>      # → [{id, text, mustPass[, invalidValue]}]
 ```
 
-Keep the entries with `mustPass: true` and pass each as its `id` and `text` and nothing else.
-A TRD with no `## Objectives` table, or no mark, passes an empty block. A sweep file has no
-Objectives and declares none (D19): skip this call for it.
+The block depends on `source_kind`. Pass each entry as its `id` and `text` and nothing else.
+
+- `reproduction`, `intended-change`, `behaviour-preserved`: every row, in two lists labelled
+  `Must-pass objectives` (`mustPass: true`) and `Other objectives` (the rest).
+- `prd`: only the `Must-pass objectives` list (`mustPass: true`).
+
+An empty list is passed as an empty block, so a TRD with no `## Objectives` table passes empty
+blocks. A sweep file has no Objectives and declares none (D19): skip this call for it.
 
 `<source file path>` is whatever step 1 resolved: the **PRD path** for `source_kind: prd`, or the
 **path of `derive-source.md`** (holding the extracted section text) for `reproduction` /
 `intended-change` / `behaviour-preserved`.
 
-The prompt carries the source path, the must-pass objectives (id and text only, read as in step 2a
-below, an empty block when none is marked) and the output path, and **nothing else** — no TRD
-path, no TRD excerpt, no task list (functional-verification TRD FR-1, AC-1, D5). The objectives
-are outcome statements, not plan: the deriver uses them only to fill each criterion's `Must pass`
-cell, never as a citable source, and an objective its source does not support is left uncovered
-rather than invented (must-pass TRD D3). `product-manager` is
+The prompt carries the source path, the objectives block from step 2a (id and text only) and the
+output path, and **nothing else** — no TRD path, no TRD excerpt, no task list
+(functional-verification TRD FR-1, AC-1, D5). The objectives are outcome statements, not plan. On a
+section source an objective is a citable source, and each one gets a criterion or an untestable
+note; on a PRD source the must-pass objectives only fill each criterion's `Must pass` cell, never
+as a citable source, and one the PRD does not support is left uncovered rather than invented
+(must-pass TRD D3). `product-manager` is
 already on `constitution.md`'s 13-agent roster and its frontmatter already declares
 `background: true`; this step adds no agent, no roster edit, and no change to
 `product-manager.md` — the contract text passed in the prompt is the entire instruction set.
@@ -2042,8 +2048,9 @@ numbering is not the running order and stays as it is because other documents ci
    waiting for it is: re-resolve the source in §3.6 step 1's order (the dispatch may never have
    happened, so `derive-source.md` and `prd_path` may not exist), write a section source to
    `.trd-state/<feature>/derive-source.md` and bind `prd_path` as §3.6 does, then run the same
-   `Agent(subagent_type="product-manager", …)` call with the same contract, the source by path
-   and the same output path, without `run_in_background`. Read the file again. If the
+   `Agent(subagent_type="product-manager", …)` call with the same contract, the source by path,
+   the same step 2a objectives block and the same output path, without `run_in_background`. Read
+   the file again. If the
    re-resolution finds no source at all, take the `no success definition derivable` exit above
    instead.
 
@@ -2842,10 +2849,15 @@ ISSUES
   {if finalRun.status === 'fail': "The declared full-environment run ({finalRun.command})
     failed — {who acts}. The criteria proven before it are still real evidence; this does not
     retract them."}
-  {for each entry in `mustPass.uncovered`: "The TRD marks '{objective text}' ({id}) as must-pass,
-    but the success definition has no criterion for it — the PRD or spec gave nothing to cite, so
-    none was written. Add the source it needs, or remove the mark from the TRD's Objectives
-    (you decide)."}
+  {for each entry in `mustPass.uncovered` with no untestable note: "The TRD marks '{objective text}'
+    ({id}) as must-pass, but the success definition has no criterion for it{on a `prd` or `spec`
+    source: " — the PRD or spec gave nothing to cite, so none was written"}. Add the source it
+    needs, or remove the mark from the TRD's Objectives (you decide)."}
+  {unless `--no-verify`, for each bullet under `## Untestable objectives` in
+    `success-definition.md`: "{id} is untestable, so it has no criterion: {why}." For an id in
+    `mustPass.uncovered`, this one line replaces the entry above: "The TRD marks '{objective text}'
+    ({id}) as must-pass, but it is untestable: {why}. This blocks `satisfied`. Reword the objective
+    or remove the mark from the TRD's Objectives (you decide)."}
   {for each Must pass cell §8.1 found invalid: "The Objectives table row {id} has `{invalidValue}`
     in its Must pass column — it is read as must-pass; write `yes` or `no`." For each `unknown`
     entry: "Criterion {criterion} names {objective} in its Must pass cell, which is not a
