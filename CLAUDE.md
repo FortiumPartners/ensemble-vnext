@@ -313,18 +313,18 @@ if (!normalizedPath.startsWith(absoluteBase + path.sep)) {
 
 ## Current Status
 
-Released **4.17.18** (2026-12-13). 28 commands, 13 subagents. Test battery: 6855 Jest,
+Released **4.17.19** (2026-12-19). 28 commands, 13 subagents. Test battery: 6855 Jest,
 175 pytest, 668 BATS. **History: `CHANGELOG.md`.**
 
 4.15.0–4.16.1: design stage (`/create-design` etc.). 4.17.0–4.17.2: `/ship-build`,
 `/ship-setup`, fixes (#74–#84).
-4.17.3–4.17.5: custody gates the merge (#93–#95), parallel ship (#99–#104), ship cost (#106–#111).
-4.17.6–4.17.8: run records on a git ref (#116–#124); targeted verify (#114–#130); moved-head resume (#141).
-4.17.9–4.17.10: audit first, run cap, per-kind publish (#164–#171); `/plan` sizes the delta (#176).
-4.17.11–4.17.13: scripted rebase (#181–#186), Stop judge, graded merge (#191–#199).
+4.17.3–5: custody gates the merge (#93–#95), parallel ship (#99–#104), ship cost (#106–#111).
+4.17.6–8: run records on a git ref (#116–#124); targeted verify (#114–#130); moved-head resume (#141).
+4.17.9–10: audit first, run cap, per-kind publish (#164–#171); `/plan` sizes the delta (#176).
+4.17.11–13: scripted rebase (#181–#186), Stop judge, graded merge (#191–#199).
 4.17.14: setup check, security bumps (#234–#237).
 4.17.15: Sunstone metrics, beads (#240–#266). 4.17.16: rm shape, notes (#268–#270).
-4.17.17–18: scaffold dir, CLAUDE.md size, tests reviewed (#275–#282).
+4.17.17–19: scaffold dir, CLAUDE.md size, tests reviewed, all objectives (#275–#284).
 
 Every framework-shipped skill is named once, in `packages/skills/framework-skills.txt`,
 marked `check` or `support`, and `/rebase-project` reads that list rather than a hardcoded

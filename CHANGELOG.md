@@ -12,9 +12,13 @@ the work is actually released.
 
 ## [Unreleased]
 
+## [4.17.19] - 2026-12-19
+
+One change since 4.17.18, from a measurement by Forge's PM of why verification stalls.
+
 ### Fixed
 
-- **With no PRD, every TRD objective now gets a success criterion or an untestable note.** Before, only must-pass objectives reached the deriver, so an unmarked one its source section did not restate was dropped with nothing reported. On a section source an objective can now be cited, and both `/implement-trd` and `/verify-build` name untestable notes in the readout. The PRD and spec paths are unchanged. **Behaviour change:** such derives yield more criteria, so a failing one can block `satisfied`. Definitions already on disk are not re-derived.
+- **With no PRD, every TRD objective now gets a success criterion or an untestable note.** Before, only must-pass objectives reached the deriver, so an unmarked one its source section did not restate was dropped with nothing reported. On a section source an objective can now be cited, and both `/implement-trd` and `/verify-build` name untestable notes in the readout. The PRD and spec paths are unchanged. **Behaviour change:** such derives yield more criteria, so a failing one can block `satisfied`. Definitions already on disk are not re-derived. A live derive by a real model has not run yet (PR #284).
 
 ## [4.17.18] - 2026-12-13
 
