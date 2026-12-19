@@ -1,0 +1,187 @@
+{
+  "requirements": [
+    {
+      "id": "O1",
+      "source": "TRD, Objectives table",
+      "statement": "When the success definition is derived from a TRD section (no PRD), the deriver receives every objective as id and text only, with the must-pass ones told apart from the others. Must pass: yes.",
+      "served_by": [
+        "FIX-001",
+        "FIX-002",
+        "FIX-003",
+        "FIX-004"
+      ]
+    },
+    {
+      "id": "O2",
+      "source": "TRD, Objectives table",
+      "statement": "Every objective ends with at least one criterion or an explicit untestable note naming its id and the reason; none is dropped silently; one criterion may prove several if it names each, and an objective is then a legitimate Cites source. Must pass: yes.",
+      "served_by": [
+        "FIX-001",
+        "FIX-004"
+      ]
+    },
+    {
+      "id": "O3",
+      "source": "TRD, Objectives table",
+      "statement": "Must-pass marks keep their meaning: a Must pass cell names only objectives the TRD marks, and a must-pass objective with only an untestable note still blocks satisfied. Must pass: yes.",
+      "served_by": [
+        "FIX-001",
+        "FIX-002",
+        "FIX-003",
+        "FIX-004"
+      ]
+    },
+    {
+      "id": "O4",
+      "source": "TRD, Objectives table",
+      "statement": "Untestable notes are named to the owner in the readout of both /implement-trd and /verify-build. Must pass: no.",
+      "served_by": [
+        "FIX-002",
+        "FIX-003",
+        "FIX-004"
+      ]
+    },
+    {
+      "id": "O5",
+      "source": "TRD, Objectives table",
+      "statement": "The deriver still receives no Source column, plan, task list, TRD excerpt beyond the section, or TRD path. Must pass: yes.",
+      "served_by": [
+        "FIX-001",
+        "FIX-002",
+        "FIX-003",
+        "FIX-004"
+      ]
+    },
+    {
+      "id": "O6",
+      "source": "TRD, Objectives table",
+      "statement": "The PRD path (must-pass objectives only, used only to fill Must pass) and the spec path (criteria copied verbatim, no agent) are unchanged. Must pass: no.",
+      "served_by": [
+        "FIX-001",
+        "FIX-002",
+        "FIX-003",
+        "FIX-004"
+      ]
+    },
+    {
+      "id": "R-E1",
+      "source": "TRD, Reproduction > Expected",
+      "statement": "On a section source (reproduction, intended-change or behaviour-preserved), the deriver receives every row of the Objectives table as id and text only, in two labelled lists (must-pass and other), with no Source column, plan, task list, TRD excerpt beyond the section, or TRD path.",
+      "served_by": [
+        "FIX-001",
+        "FIX-002",
+        "FIX-003"
+      ]
+    },
+    {
+      "id": "R-E2",
+      "source": "TRD, Reproduction > Expected",
+      "statement": "Every objective ends with at least one criterion, or with a note in success-definition.md naming the id and why it is untestable. One criterion may prove several objectives if it names each.",
+      "served_by": [
+        "FIX-001",
+        "FIX-004"
+      ]
+    },
+    {
+      "id": "R-E3",
+      "source": "TRD, Reproduction > Expected",
+      "statement": "An objective is a legitimate Cites source on the section path: a criterion for an objective the section does not restate cites the objective's id.",
+      "served_by": [
+        "FIX-001"
+      ]
+    },
+    {
+      "id": "R-E4",
+      "source": "TRD, Reproduction > Expected",
+      "statement": "A criterion's Must pass cell names only objectives the TRD marks; a criterion for an unmarked objective leaves it blank and names the objective in Cites. A must-pass objective with only an untestable note is still uncovered and still blocks satisfied.",
+      "served_by": [
+        "FIX-001",
+        "FIX-002",
+        "FIX-003"
+      ]
+    },
+    {
+      "id": "R-E5",
+      "source": "TRD, Reproduction > Expected",
+      "statement": "Untestable notes are named in the readout of both commands.",
+      "served_by": [
+        "FIX-002",
+        "FIX-003"
+      ]
+    },
+    {
+      "id": "R-E6",
+      "source": "TRD, Reproduction > Expected",
+      "statement": "The PRD path and the spec path are unchanged.",
+      "served_by": [
+        "FIX-001",
+        "FIX-002",
+        "FIX-003"
+      ]
+    },
+    {
+      "id": "R-E7",
+      "source": "TRD, Reproduction > Expected",
+      "statement": "npx jest packages/core/commands/no-prd-objectives-prose.test.js passes, and verify-command-surface.test.js, functional-verification.test.js and verification-not-run-prose.test.js still pass.",
+      "served_by": [
+        "FIX-004"
+      ]
+    },
+    {
+      "id": "R-E8",
+      "source": "TRD, Reproduction > Expected",
+      "statement": "A live derive in a fixture session (fixtures environment), from a no-PRD TRD with one unmarked objective its section does not mention and one that cannot be tested, produces a criterion citing the first with a blank Must pass cell and an untestable note for the second.",
+      "served_by": [
+        "FIX-004"
+      ]
+    }
+  ],
+  "tasks": [
+    {
+      "id": "FIX-001",
+      "description": "Contract: objectives rule per source kind (PRD keeps must-pass only; section source gets two labelled lists), untestable-note format (## Untestable objectives bullet list), citation and Must pass rules; mirror copy. Dependencies: none.",
+      "touches": [
+        "packages/core/contracts/functional-verification.md",
+        ".claude/contracts/functional-verification.md"
+      ]
+    },
+    {
+      "id": "FIX-002",
+      "description": "implement-trd: step 2a, dispatch prompt and surrounding text, section 8.1 re-derive, readout ISSUES entries for untestable notes; mirror copy. Dependencies: none.",
+      "touches": [
+        "packages/core/commands/implement-trd.md",
+        ".claude/commands/implement-trd.md"
+      ]
+    },
+    {
+      "id": "FIX-003",
+      "description": "verify-build: step 3a dispatch, readout ISSUES and --chained output lines naming untestable notes; mirror copy. Dependencies: none.",
+      "touches": [
+        "packages/core/commands/verify-build.md",
+        ".claude/commands/verify-build.md"
+      ]
+    },
+    {
+      "id": "FIX-004",
+      "description": "New no-prd-objectives-prose.test.js; reference doc (docs/reference/verification.md Cites rule); CHANGELOG Unreleased entry; D3 annotation in docs/TRD/verification-must-pass.md; correct the 'verification then behaves as it does today' sentence in plan.md (all templates) and trd-authoring.md plus mirrors. Dependencies: FIX-001, FIX-002, FIX-003.",
+      "touches": [
+        "packages/core/commands/no-prd-objectives-prose.test.js",
+        "docs/reference/verification.md",
+        "CHANGELOG.md",
+        "docs/TRD/verification-must-pass.md",
+        "packages/core/commands/plan.md",
+        ".claude/commands/plan.md",
+        "packages/core/contracts/trd-authoring.md",
+        ".claude/contracts/trd-authoring.md"
+      ]
+    }
+  ],
+  "open_questions": [
+    "OQ-1: Should code also check every objective has a criterion or note? Assumed no: prose and prose tests only; a library check is the follow-up if live runs drop objectives. (owner-only)",
+    "OQ-2: Should success definitions already on disk be re-derived? Assumed no: the new rule applies to the next derive. (owner-only)"
+  ],
+  "could_not_verify": [
+    "The reported 11% of open findings across 101 stalled verifications (Forge's PM) was not re-measured.",
+    "Whether the deriver obeys the new rule is shown only by the live derive; the prose tests show what it is told."
+  ]
+}
