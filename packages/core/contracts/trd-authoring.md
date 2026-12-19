@@ -145,8 +145,8 @@ otherwise have to reconstruct. There is no diagram quota.
 
 **Must pass** marks the objectives without which the feature does not exist. Write `yes` in
 that column for those and leave it blank for the rest. Mark sparingly: a plan that marks
-everything marks nothing. A TRD with none marked is valid, and verification then behaves as it
-does today.
+everything marks nothing. A TRD with none marked is valid; a no-PRD derive still covers every
+objective, marked or not, with a criterion or an untestable note.
 
 Mark an objective `yes` when its failure would break a main user flow, leave data lost or
 corrupted, expose private data, or charge money or AI spend wrongly. The mark is what decides

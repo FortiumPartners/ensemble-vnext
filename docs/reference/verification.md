@@ -125,7 +125,12 @@ against `verification.md` (`kind: 'gap'`, `blocksFeature: false`), which you ans
 The success definition is a table of criteria, each one observable outcome the delivered
 software must show. A **`product-manager`** agent writes it, given the contract text, **the source, and nothing
 else** — no TRD path, no task list. If it could see the plan it would write criteria the plan
-satisfies by construction, and verification would only confirm the plan was followed.
+satisfies by construction, and verification would only confirm the plan was followed. The one
+exception is the TRD's `## Objectives` rows, as id and text only: on a `prd` source the must-pass
+ones, used only to fill `Must pass`; on a section source (`reproduction`, `intended-change`,
+`behaviour-preserved`) every one, in two lists, must-pass and other. There each objective ends
+with a criterion or a `- O3: <why>` bullet under `## Untestable objectives` in the definition,
+and both commands' readouts name those bullets.
 
 | Source kind | Resolved from, in this order | Passed to the agent as |
 |---|---|---|
@@ -148,7 +153,7 @@ Contract, "Deriving the success definition":
 |---|---|---|
 | ID | `FS-<n>` for derived rows | `id` |
 | Functional statement | One observable outcome | `statement` |
-| Cites | A line or section of the source, or `domain-derived: <reasoning>`. A row that can do neither is dropped, not invented | `cites` |
+| Cites | A line or section of the source; on a section source also an objective id, for an objective the section does not restate; or `domain-derived: <reasoning>`. A row that can do none of these is dropped, not invented | `cites` |
 | Evidence that would prove it | The artifact to aim for. Where the statement claims a match (to a design, a spec), the artifact must be paired against that thing | `evidence` |
 | Derivation | `[read]`, `domain-derived`, or `check:<skill>` for check rows | `derivation` |
 | Tier 1 | `locator` (default; blank reads as this) or `judge-only — <why no text assertion is possible>` | `tier1` |
