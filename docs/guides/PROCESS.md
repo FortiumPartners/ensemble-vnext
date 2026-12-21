@@ -632,7 +632,7 @@ one line in the output and never stops the command, except for the design comman
 `/plan --implement`) send a desktop notification when they finish or get stuck. For a webhook,
 queue or script, set `NOTIFY_ON_COMPLETE`. It runs exactly once, when the command completes,
 with the project, branch, feature and summary in `NOTIFY_*` variables
-([command-status.md](../../.claude/rules/command-status.md) has examples). To run something
+([command-completion.md](../../.claude/contracts/command-completion.md) has examples). To run something
 on every turn end instead, see [stop-hook-notification.md](stop-hook-notification.md).
 
 **One banner per run.** When one command runs another as a step (`/implement-trd` running `/audit-build`, `/audit-build` running a fix,

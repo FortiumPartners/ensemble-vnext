@@ -15,7 +15,7 @@ covers the third.
 | You want | Use | Fires |
 |---|---|---|
 | A desktop alert when a long command (`/implement-trd`, `/audit-build`, `/plan --implement`) finishes or gets stuck | Nothing to set up: the command sends a push notification itself | Once, on the command's final turn |
-| A webhook, queue or script triggered when a command **completes** | `NOTIFY_ON_COMPLETE` (see `.claude/rules/command-status.md`, "Path B") | Exactly once, on the turn that prints `COMMAND COMPLETE` or `COMMAND STUCK` |
+| A webhook, queue or script triggered when a command **completes** | `NOTIFY_ON_COMPLETE` (see `.claude/contracts/command-completion.md`, "Path B") | Exactly once, on the turn that prints `COMMAND COMPLETE` or `COMMAND STUCK` |
 | A signal **every time the session goes idle**, including turns that end while work is still running in the background | `NOTIFY_ON_STOP`, this guide | Every Stop |
 
 If you only care about finished commands but want to use `NOTIFY_ON_STOP`, gate it on the

@@ -1978,6 +1978,20 @@ Reuse them; do not delete and recreate them. To pick up framework changes, re-ru
 
 - [ran] (fix-no-prd-objectives-criteria, regression-1, 2026-12-19, at b6968481) Re-ran `evidence/live/fs11-driver.sh` into `evidence/regression-1/` (rc=0, about 9 min): the derive prompt now carries no TRD path and the definition's `**Source**` line reads `§Reproduction`; this supersedes the earlier note that the prompt passed the TRD path as the "Source header value".
 
+## Exercising fix-always-loaded-context text criteria (2026-12-21)
+
+- [ran] router.py hints print by importing the file with `importlib` (set `PYTHONDONTWRITEBYTECODE=1` so no __pycache__ lands); the plain-language bullet is upper case ("SAY IT PLAINLY"), so a case-sensitive search for "plainly" reads as absent.
+- [ran] The rule-mapping tables are the "Where each rule went (2026-12)" sections of docs/rules-history/{command-status,autonomy,async-discipline}.md; the reviewer's agent id is only in `.trd-state/<feature>/dispatch.jsonl` (label `task:ALC-T003`), not in the verdict text.
+
+- [ran] (fix-always-loaded-context, 2026-12-21) Run router tests with `pytest packages/router/tests/test_router.py` (/opt/homebrew/bin/pytest, 187 passed); `python3 -m pytest` resolves to the Xcode python and fails "No module named pytest".
+
+## Exercising fix-always-loaded-context battery (2026-12-21, FS-15..FS-18)
+
+- [ran] On this machine under load the full battery (npx jest ~6 min, pytest 15s, bats over the core and integration files ~40 min, then check-test-suites.sh ~45 min more) takes about 1.5 hours; run it in one nohup script and poll a done file.
+- [ran] rebase-engine.test.sh "generate --check" (2 tests) fails on ANY commit after the newest v* tag until shipped-hashes.json lists that tag (merged_tags() skips a tag at HEAD, generate-shipped-hashes.sh:294); v4.17.19 was tagged at 2b58ee6e and is not listed. "rebase apply: a replaced file keeps its mode" also fails on a clean clone of 2b58ee6e here. lint-command-structure.js needs file arguments (bare call exits 2 with usage); use the list in ci.yml.
+- [ran] (fix-always-loaded-context, FS-17 iteration 2) Run all 16 BATS files in one nohup script and poll a done file: 601 tests took about 40 min and ended `bats exit=0` with the uncommitted fixes to rebase-engine.test.sh and shipped-hashes.json in the tree (evidence `FS-17-bats-iter2.txt`). A tagged `$` call in the REPL backgrounds after 120s; use `$(cmd, ms)` for long waits.
+
+- [ran] `lint-command-structure.js` needs file arguments (bare it exits 2 with a usage line); use the list in the CI `structure` job (ci.yml): `packages/core/commands/*.md packages/core/contracts/*.md .claude/rules/*.md packages/core/templates/claude-directory/rules/*.md`. `check-test-suites.sh` can take over 25 minutes when other sessions run it concurrently (693 assertions, 19 suites, 2026-12-21); run it in the background, and do not wait on it with `pgrep -f check-test-suites`, which matches the waiting shell and other worktrees' runs.
 ## Exercising split implement-trd step-file reads (FS-18, 2026-12-21)
 
 - [ran] `SMOKE_KEEP=1 TMPDIR=<scratch> bash test/smoke/scenarios/implement-one-task.sh < /dev/null` took about 7 min (44 assertions passed) and keeps the project with `.session.jsonl`; it scaffolds its own project, so no fixture slot or trust prompt is needed. Delete the kept folder after copying the transcript. Evidence: `.trd-state/split-implement-trd-core-and-steps/evidence/FS-18-it1/`.

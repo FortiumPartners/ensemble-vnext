@@ -323,7 +323,7 @@ the old template listed it under NEXT STEPS.
   re-audit: `/audit-build <trd> --prd <prd>`". That step is never written: the audit already ran
   inside this command, and the owner's next `/implement-trd` run audits again on its own.
 
-### 9.0a Artifact link (see `.claude/rules/command-status.md`)
+### 9.0a Artifact link (see `.claude/contracts/command-completion.md`)
 
 **Skipped entirely when this run used `--no-verify`** (Step 8 did not run). Otherwise ask first:
 `node .claude/lib/artifacts.js publish --kind verification-report` (add `--requested` when this

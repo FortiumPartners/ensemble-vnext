@@ -198,8 +198,8 @@ function plan(input) {
     handoffLine: `[STATUS: /plan] HANDOFF → TRD authored, chaining to /implement-trd`,
     // NO banner and NO notify on a chained run. command-status.md: nothing may
     // follow COMMAND COMPLETE, and /implement-trd emits the run's terminator.
-    // notify-complete.sh must fire exactly once at real completion, never at
-    // dispatch — here the work is only beginning.
+    // command-completion.md: notify-complete.sh must fire exactly once at real
+    // completion, never at dispatch — here the work is only beginning.
     banner: null,
     bannerBody: null,
     notify: false,
