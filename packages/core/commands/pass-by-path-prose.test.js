@@ -154,3 +154,35 @@ describe.each(TREES)('pass by path, command side (%s tree)', (_tree, cmdText, re
     });
   });
 });
+
+describe.each([
+  ['packages', 'packages/full/agents-lib/verify-app.md', 'packages/skills/verify-flow-as-built/SKILL.md', 'packages/core/contracts'],
+  ['claude', '.claude/agents/verify-app.md', '.claude/skills/verify-flow-as-built/SKILL.md', '.claude/contracts'],
+])('the agent, skill and contract pointers follow the split (%s tree)', (_tree, verifyApp, skill, contracts) => {
+  const read = (p) => fs.readFileSync(path.join(REPO, p), 'utf8');
+
+  test('verify-app Mode 2 reads the files its prompt names, not the one-file contract, and reads the notes only as its prompt says', () => {
+    const t = flat(read(verifyApp));
+    expect(t).not.toContain('packages/core/contracts/functional-verification.md');
+    expect(t).toMatch(/read in full each contract file the dispatch prompt names/);
+    expect(t).not.toMatch(/you read it at the start of every Exercise stage/);
+    expect(t).toMatch(/You do not read it whole: the dispatch prompt names its path/);
+  });
+
+  test('verify-flow-as-built cites the stack-hint table in the file that now holds it', () => {
+    const t = flat(read(skill));
+    expect(t).toContain('(`functional-verification-exercise.md`, "The four stack hint rows")');
+    expect(read(contracts + '/functional-verification-exercise.md')).toMatch(/^## The four stack hint rows/m);
+  });
+
+  test('implement-trd §8 points the evidence-reuse rule at the evidence file, which holds it', () => {
+    const t = flat(read(contracts + '/implement-trd-8-verify.md'));
+    expect(t).toContain('which the checker verifies by hash; see `contracts/functional-verification-evidence.md`');
+    expect(read(contracts + '/functional-verification-evidence.md')).toMatch(/unless it qualifies for reuse/);
+  });
+
+  test('the preflight check drops verify-functional when verification is skipped', () => {
+    const t = flat(read(contracts + '/implement-trd-1-preflight.md'));
+    expect(t).toMatch(/With `--no-verify` or `--chained`, leave `verify-functional` off that line/);
+  });
+});

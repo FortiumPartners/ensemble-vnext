@@ -30,6 +30,9 @@ briefs by path: `implement-phase` always, plus `verify-functional` unless `--no-
 node .claude/lib/workflow-inputs.js check implement-phase verify-functional
 ```
 
+With `--no-verify` or `--chained`, leave `verify-functional` off that line: verification is skipped, so
+an old `verify-functional.js` is not a reason to refuse the run.
+
 Exit 0 prints nothing: carry on. Any other exit (it prints one line per stale workflow; a missing
 `.claude/lib/workflow-inputs.js` also exits non-zero) ends the run STUCK, quoting the printed line
 (or "workflow-inputs.js missing") and naming /rebase-project, in the form the run is in:

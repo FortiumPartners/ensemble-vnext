@@ -25,7 +25,8 @@ describe('reference pages: contracts, notes and briefs by path', () => {
   });
 
   test.each(CITED)('the contract section "%s" the verification page cites is in %s', (heading, file) => {
-    expect(verification).toContain(`${file}`);
+    // The page must cite the heading through the file that holds it, not merely name the file somewhere.
+    expect(verification).toMatch(new RegExp('`' + file.replace(/\./g, '\\.') + '`, "' + heading + '"'));
     expect(read(`packages/core/contracts/${file}`)).toMatch(new RegExp(`^#+ ${heading}`, 'm'));
   });
 

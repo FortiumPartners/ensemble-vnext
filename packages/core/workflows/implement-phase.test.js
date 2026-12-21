@@ -591,6 +591,13 @@ describe('implement-phase: briefs and contracts by path', () => {
     expect(result.status).toBe('failed');
   });
 
+  it('whenToUse describes briefs by path, not prompts the command pre-assembled (3.4)', () => {
+    const when = SOURCE.match(/whenToUse: '((?:[^'\\]|\\.)*)'/)[1];
+    expect(when).toMatch(/written a brief file for each task/);
+    expect(when).toMatch(/the contract and each brief arrive as paths, never as text/);
+    expect(when).not.toMatch(/pre-assembled every prompt/);
+  });
+
   it('the source no longer reads rec.prompt or carries the old record-with-a-prompt message', () => {
     expect(SOURCE).not.toMatch(/rec\.prompt/);
     expect(SOURCE).not.toMatch(/no record with a prompt/);

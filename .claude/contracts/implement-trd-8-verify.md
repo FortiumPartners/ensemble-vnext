@@ -429,7 +429,7 @@ Exercise produces nothing could be scored against a stale artifact at the same p
 the floor to the loop start enforces the invariant actually wanted (*this artifact was
 produced by THIS run's verification loop*, unless it qualifies for reuse: a `[LIVE]` task's
 recorded artifact whose declared source files are byte-identical to when it was captured,
-which the checker verifies by hash; see `contracts/functional-verification.md`) and rejects
+which the checker verifies by hash; see `contracts/functional-verification-evidence.md`) and rejects
 nothing legitimate: only OPEN criteria are walked, so every artifact checked against the
 floor was either produced by this invocation or reused on that proof. A
 `met` criterion carried forward from the prior run keeps its artifact and `provenAt` and is

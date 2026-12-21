@@ -93,6 +93,7 @@ async function promptsFor(args) {
   return {
     exercise: calls.filter((c) => c.opts.label === 'exercise').map((c) => c.prompt),
     debug: calls.filter((c) => c.opts.label === 'debug').map((c) => c.prompt),
+    judge: calls.filter((c) => c.opts.label === 'judge').map((c) => c.prompt),
   };
 }
 
@@ -195,6 +196,48 @@ describe('verify-functional: inputs by path', () => {
       expect(p).not.toMatch(/binding/);
       expect(p).not.toContain('owner-rulings');
     }
+  });
+
+  // O9, TRD 3.6 item 2: the notes file is too long to read whole, so each prompt carries the method.
+  it('every Exercise and Debug prompt tells the agent to find notes by heading index, feature section and grep, not to read the file whole (O9)', () => {
+    for (const p of [...prompts.exercise, ...prompts.debug]) {
+      expect(p).toContain("grep -n '^## ' " + NOTES_PATH);
+      expect(p).toContain('Read every section whose heading names "example"');
+      expect(p).toMatch(/do not read it whole/);
+      expect(p).toMatch(/grep it for each file path, command, library, check skill and environment name/);
+    }
+  });
+
+  it('with feature empty the feature-section step is left out and the rest of the notes method stays', async () => {
+    const none = await promptsFor(baseArgs({ feature: '' }));
+    expect(none.exercise.length).toBeGreaterThan(0);
+    for (const p of [...none.exercise, ...none.debug]) {
+      expect(p).not.toContain('Read every section whose heading');
+      expect(p).toContain("grep -n '^## ' " + NOTES_PATH);
+    }
+  });
+
+  it('an Exercise prompt says how to write the notes (append a headed section, re-read first); a Debug prompt does not', () => {
+    for (const p of prompts.exercise) {
+      expect(p).toMatch(/NOTES, WRITING/);
+      expect(p).toMatch(/with a shell append, headed `## Exercising <subject> \(<date> run, example, iteration \d+\)`/);
+      expect(p).toMatch(/Re-read right before you write/);
+    }
+    for (const p of prompts.debug) expect(p).not.toMatch(/NOTES, WRITING/);
+  });
+
+  it('the Judge is never handed the rulings file (D4, NG3: reach stays Exercise and Debug)', () => {
+    expect(prompts.judge.length).toBeGreaterThanOrEqual(1);
+    for (const p of prompts.judge) {
+      expect(p).not.toContain(RULINGS_PATH);
+      expect(p).not.toContain('owner-rulings');
+    }
+  });
+
+  it('whenToUse names paths and no longer says the contract text or the notes are passed (3.3)', () => {
+    const when = SOURCE.match(/whenToUse:\s*'((?:[^'\\]|\\.)*)'/)[1];
+    expect(when).toMatch(/paths of the contract folder, the notes file, the stack-hint files and the owner rulings file/);
+    expect(when).not.toMatch(/contract text|project notes\/stack hints/);
   });
 
   it('with project set, PATH SCOPING keeps the contract, rulings and stack-hint paths where they are', async () => {

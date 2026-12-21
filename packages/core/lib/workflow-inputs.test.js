@@ -109,6 +109,34 @@ describe('workflow-inputs check', () => {
     });
   });
 
+  test('braces and quotes inside line and block comments are not counted', () => {
+    const entries = markerEntries(
+      "const ROLE_FILES = {\n  // don't count this } or 'bad.md'\n  /* nor this } \"worse.md\" */\n  a: ['core.md'],\n}\nconst after = 'later.md'\n"
+    );
+    expect(entries).toEqual(['core.md']);
+  });
+
+  test('a nested object or array inside ROLE_FILES does not end it early', () => {
+    expect(markerEntries("const ROLE_FILES = { a: { b: ['one.md'] }, c: ['two.md'] }\nconst x = 'three.md'")).toEqual([
+      'one.md',
+      'two.md',
+    ]);
+  });
+
+  test('an empty entry is reported as not a plain file name', () => {
+    workflow("const ROLE_FILES = { implementer: [''] }\n");
+    expect(run('verify-functional')).toMatchObject({
+      code: 1,
+      stdout: stale('verify-functional', "ROLE_FILES lists '', not a plain file name"),
+    });
+  });
+
+  test('a listed name that is a folder, not a file, is missing', () => {
+    workflow("const ROLE_FILES = { implementer: ['core.md'] }\n");
+    fs.mkdirSync(path.join(root, '.claude/contracts/core.md'), { recursive: true });
+    expect(run('verify-functional').stdout).toBe(stale('verify-functional', 'core.md missing from .claude/contracts/'));
+  });
+
   test('an unclosed ROLE_FILES is no marker', () => {
     expect(markerEntries("const ROLE_FILES = { a: ['core.md']")).toBeNull();
   });
