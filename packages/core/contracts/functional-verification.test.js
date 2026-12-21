@@ -411,6 +411,59 @@ describe('functional-verification contract', () => {
       expect(at).toBeLessThan(fenceClose);
     });
 
+    // TRD 3.1 rows: which file holds which level-2 heading. The tests above run on the joined
+    // text, so a rule moved to another role's file would still pass them; these pin each file.
+    const HEADINGS_BY_FILE = {
+      'functional-verification.md': [
+        '## Evidence markers — the key travels with the grounding',
+        '## The four judge statuses, and the unbuilt/misbehaving boundary (D14)',
+        '## The notes file — `[read]` / `[ran]` / `[inferred]`, and correct-don\'t-work-around',
+        '## S-1 — the credential rule',
+        '## S-2 — the authorization rule',
+        '## Role files',
+      ],
+      'functional-verification-derive.md': [
+        '## Deriving the success definition',
+        '## Untestable objectives',
+        '## Must pass — the objectives a criterion proves',
+      ],
+      'functional-verification-evidence.md': [
+        '## What counts as an evidence artifact',
+        '## The locator rule, and its limit',
+        '## Tier 1 — locator or judge-only (§3.8)',
+        '## Check criteria',
+      ],
+      'functional-verification-exercise.md': [
+        '## The four stack hint rows (D12)',
+        '## The exercise discipline',
+        '## S-3 — the image rule',
+      ],
+      'functional-verification-debug.md': [
+        '## The cause vocabulary (D3, §3.1)',
+        '## Cause keys (D1-D4, D20)',
+        "## The debugger's brief",
+        '## The report shape',
+      ],
+    };
+    const headingsOf = (name) => read('packages', name).split('\n').filter((l) => l.startsWith('## '));
+
+    test.each(Object.entries(HEADINGS_BY_FILE))('%s holds exactly its own level-2 headings, in order', (name, expected) => {
+      expect(headingsOf(name)).toEqual(expected);
+    });
+
+    test('each pinned heading is in one file only, and the pins cover all 19 old lines plus ## Role files', () => {
+      const pinned = Object.values(HEADINGS_BY_FILE).flat();
+      expect(new Set(pinned).size).toBe(pinned.length);
+      expect(pinned.slice().sort()).toEqual([...OLD_HEADINGS, '## Role files'].sort());
+    });
+
+    test('S-1, the credential rule, stays in the core and is in no role file', () => {
+      expect(headingsOf('functional-verification.md')).toContain('## S-1 — the credential rule');
+      for (const name of ROLE_NAMES.slice(1)) {
+        expect(headingsOf(name)).not.toContain('## S-1 — the credential rule');
+      }
+    });
+
     test('## Role files is the last section of the core', () => {
       const core = read('packages', 'functional-verification.md');
       const headings = core.split('\n').filter((l) => l.startsWith('## '));
