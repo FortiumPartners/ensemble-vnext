@@ -10,14 +10,16 @@
 
 const fs = require('fs');
 const path = require('path');
+const { commandText } = require('../../../test/helpers/command-text');
 
 const REPO = path.join(__dirname, '..', '..', '..');
 const read = (p) => fs.readFileSync(p, 'utf8');
 const flat = (s) => s.replace(/\s+/g, ' ');
 
+// create-trd.md is split into a core and step files, so it is read through commandText().
 const FILES = {
-  'create-trd.md': path.join(REPO, 'packages/core/commands/create-trd.md'),
-  'plan.md': path.join(REPO, 'packages/core/commands/plan.md'),
+  'create-trd.md': () => commandText('create-trd'),
+  'plan.md': () => read(path.join(REPO, 'packages/core/commands/plan.md')),
 };
 
 const WORKFLOW = 'Workflow({ name: "create-trd"';
@@ -38,7 +40,7 @@ const paragraphAt = (text, from) => {
 };
 
 describe.each(Object.keys(FILES))('%s grounding prose (FIX-003)', (name) => {
-  const text = read(FILES[name]);
+  const text = FILES[name]();
 
   test('assemble appears after the Workflow(create-trd) block', () => {
     const wf = text.indexOf(WORKFLOW);
@@ -70,7 +72,7 @@ describe.each(Object.keys(FILES))('%s grounding prose (FIX-003)', (name) => {
 });
 
 describe('create-trd.md only: ordering, fallback path and readout wording', () => {
-  const text = read(FILES['create-trd.md']);
+  const text = FILES['create-trd.md']();
 
   test('assemble runs before the wave profile, which parses the TRD', () => {
     const asm = text.indexOf(ASSEMBLE, text.indexOf(WORKFLOW));
@@ -98,7 +100,7 @@ describe('create-trd.md only: ordering, fallback path and readout wording', () =
 });
 
 describe('plan.md only: report ordering and readout wording', () => {
-  const text = read(FILES['plan.md']);
+  const text = FILES['plan.md']();
 
   // Step 6 and audit-trd both rewrite whole sections, so a report read before the audit can
   // describe grounding the audit then changed.

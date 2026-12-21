@@ -994,7 +994,6 @@ describe('implement-trd section 2.1a: audit-promoted tasks fix the class', () =>
 
 describe('[LIVE] tasks feed the verification loop (verification-reuses-evidence)', () => {
   const CORE_TRD_AUTHORING = path.join(REPO, 'packages/core/contracts/trd-authoring.md');
-  const CORE_CREATE_TRD = path.join(REPO, 'packages/core/commands/create-trd.md');
   const CORE_CONTRACT = path.join(REPO, 'packages/core/contracts/functional-verification.md');
   const impl = flat(implementText());
   const sec35 = flat(implementText().split('### 3.5 ')[1].split('\n### 3.6')[0]);
@@ -1022,13 +1021,14 @@ describe('[LIVE] tasks feed the verification loop (verification-reuses-evidence)
     expect(c).toMatch(/\| `evidence-stale` \| `evidence-gap` \|[^|]*reuse[^|]*\|/);
   });
 
+  // /create-trd's template text is held only by trd-authoring.md; the stale claim must stay out of
+  // the command's core and step files as well.
   test.each([
-    ['trd-authoring.md', CORE_TRD_AUTHORING],
-    ['create-trd.md', CORE_CREATE_TRD],
-  ])('%s says [LIVE] tasks record evidence in the live-evidence manifest', (_n, file) => {
-    const t = flat(read(file));
-    expect(t).toMatch(/live-manifest\.jsonl/);
-    expect(t).not.toMatch(/already sets `\[LIVE\]` tasks aside by default/);
+    ['trd-authoring.md', () => read(CORE_TRD_AUTHORING)],
+    ['create-trd.md', () => commandText('create-trd')],
+  ])('%s says [LIVE] tasks record evidence in the live-evidence manifest', (_n, text) => {
+    expect(flat(read(CORE_TRD_AUTHORING))).toMatch(/live-manifest\.jsonl/);
+    expect(flat(text())).not.toMatch(/already sets `\[LIVE\]` tasks aside by default/);
   });
 
   test('trd-authoring.md drops the false set-aside claim in §4.1.1', () => {
@@ -1118,7 +1118,8 @@ describe('Must pass column on the TRD authoring surfaces (verification-must-pass
   test('every authoring surface carries the test for marking must-pass (block-only-on-material-failures FIX-007)', () => {
     const surfaces = {
       contract: contract.split('### Section 1a: Objectives')[1].split('### Section 2:')[0],
-      createTrd: read(path.join(REPO, 'packages/core/commands/create-trd.md')),
+      // /create-trd's Objectives template is held only by the contract.
+      createTrd: read(path.join(REPO, 'packages/core/contracts/trd-authoring.md')),
     };
     const planMarks = plan.split('**Must pass** marks the objectives');
     expect(planMarks.length - 1).toBe(3);
@@ -1149,8 +1150,8 @@ describe('Must pass column on the TRD authoring surfaces (verification-must-pass
     expect(flat(plan)).toMatch(/keeps any `Must pass` mark/);
   });
 
-  test('create-trd.md carries the same section', () => {
-    expect(read(path.join(REPO, 'packages/core/commands/create-trd.md'))).toContain(HEADER);
+  test('the contract /create-trd authors from carries the same section', () => {
+    expect(contract).toContain(HEADER);
   });
 
   test.each([
@@ -1171,7 +1172,8 @@ describe('Verification Environment on the TRD authoring surfaces (verification-p
   const surfaces = {
     contract: read(path.join(REPO, 'packages/core/contracts/trd-authoring.md')),
     plan: read(CORE_PLAN),
-    createTrd: read(path.join(REPO, 'packages/core/commands/create-trd.md')),
+    // /create-trd's Verification Environment template is held only by the contract.
+    createTrd: read(path.join(REPO, 'packages/core/contracts/trd-authoring.md')),
   };
 
   test.each(Object.entries(surfaces))('%s has the heading and the same three lines', (_name, text) => {
@@ -1963,7 +1965,7 @@ describe('prd/trd/audit-build commands record through artifacts.js', () => {
     ['audit-build', 'audit-build', '/audit-build'],
   ];
   test.each(cases)('%s names record, --kind %s and --command %s', (cmd, kind, command) => {
-    const text = flat(read(path.join(REPO, 'packages/core/commands', `${cmd}.md`)));
+    const text = flat(commandText(cmd));
     expect(text).toContain('artifacts.js record');
     expect(text).toContain('artifacts.js get');
     expect(text).toContain(`--kind ${kind}`);

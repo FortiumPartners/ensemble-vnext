@@ -19,7 +19,13 @@
 #   - output ends with a COMMAND COMPLETE / COMMAND STUCK banner
 #   - docs/TRD/*.md created and non-empty
 #   - technical-architect appears in the session log
-#   - the TRD has a Master Task List with machine-findable task IDs
+#   - the TRD has a Master Task List, and packages/core/lib/trd-parser.js reads at least
+#     one task from it (parser warnings are printed, not failed on)
+#   - on the default path (no --design, workflow available) the lead session read none of
+#     create-trd-design.md, create-trd-fallback.md or trd-authoring.md, and did not `cat`
+#     a step file
+#
+# SMOKE_KEEP=1 keeps the project folder; a failed assertion keeps it too.
 #
 # Skips (not fails) when the `claude` CLI is unavailable (e.g. CI).
 # =============================================================================
@@ -44,7 +50,15 @@ if ! command -v jq &>/dev/null; then
 fi
 
 PROJECT_DIR="$(mktemp -d "${TMPDIR:-/tmp}/ensemble-smoke-trdrun.XXXXXX")"
-cleanup() { rm -rf "$PROJECT_DIR"; }
+# Keep the project when an assertion fails, or always with SMOKE_KEEP=1, so the transcript and
+# the produced document can be read (or audited) without paying for another model run.
+cleanup() {
+    if [[ "${SMOKE_KEEP:-0}" == "1" ]] || [[ "${ASSERT_FAIL_COUNT:-0}" -gt 0 ]]; then
+        echo "  [kept for diagnosis] $PROJECT_DIR" >&2
+        return 0
+    fi
+    rm -rf "$PROJECT_DIR"
+}
 trap cleanup EXIT INT TERM
 
 if ! smoke_scaffold_project "$PROJECT_DIR"; then
@@ -113,46 +127,59 @@ else
     assert_fail_raw "technical-architect agent invoked (session log)"
 fi
 
-# ---------------------------------------------------------------------------
-# The contract with /implement-trd — and a live divergence found while writing
-# this scenario.
-#
-# implement-trd.md Step 3.1 documents the Master Task List as a checkbox list:
-#     - [ ] **PREFIX-CATSEQ**: Description
-#
-# Real TRDs do not look like that. runtime-refresh.md carries 34 task rows in
-# MARKDOWN TABLES and zero checkbox tasks; ensemble-vnext.md has 110 and zero.
-# Only testing-phase.md, the oldest, uses checkboxes. The documented parser and
-# the produced artifact have diverged completely, and it went unnoticed because
-# the model reads whichever shape it finds — the prose is advisory, not a parser.
-#
-# This therefore asserts the WEAKER, TRUE contract: a Master Task List
-# containing machine-findable task IDs in EITHER shape. Asserting the documented
-# format would fail against every current TRD, which would be testing the
-# documentation rather than the product.
-#
-# Item 7 is where this gets resolved — a real parser demanding one declared
-# format. Tighten this assertion then; it becomes the test proving the new
-# format actually took.
-# ---------------------------------------------------------------------------
+# The contract with /implement-trd: the parser it builds its task graph from must find tasks.
 if [[ -n "$TRD_FILE" ]] && grep -qi 'master task list' "$TRD_FILE"; then
     assert_pass_raw "TRD contains a Master Task List section"
 else
     assert_fail_raw "TRD contains a Master Task List section"
 fi
 
-CHECKBOX_TASKS=0
-TABLE_TASKS=0
+TASK_COUNT=0
 if [[ -n "$TRD_FILE" ]]; then
-    CHECKBOX_TASKS=$(grep -cE '^[[:space:]]*[-*][[:space:]]*\[[ xX]\][[:space:]]*\*\*[A-Z][A-Z0-9]*(-[A-Z0-9]+)+' "$TRD_FILE" 2>/dev/null) || CHECKBOX_TASKS=0
-    TABLE_TASKS=$(grep -cE '^\|[[:space:]]*[A-Z][A-Z0-9]*(-[A-Z0-9]+)+[[:space:]]*\|' "$TRD_FILE" 2>/dev/null) || TABLE_TASKS=0
+    # Warnings go to stderr so they are shown as information and never counted.
+    TASK_COUNT="$(node -e '
+        const { parseTrd } = require(process.argv[1]);
+        const md = require("fs").readFileSync(process.argv[2], "utf8");
+        const r = parseTrd(md, { path: process.argv[2] });
+        for (const w of r.warnings) console.error("  [parser warning] " + JSON.stringify(w));
+        console.log(r.tasks.length);
+    ' "${REPO_ROOT}/packages/core/lib/trd-parser.js" "$TRD_FILE")" || TASK_COUNT=0
 fi
-TOTAL_TASKS=$(( CHECKBOX_TASKS + TABLE_TASKS ))
-
-if [[ "$TOTAL_TASKS" -gt 0 ]]; then
-    assert_pass_raw "TRD declares machine-findable task IDs (${CHECKBOX_TASKS} checkbox, ${TABLE_TASKS} table)"
+if [[ "${TASK_COUNT:-0}" -ge 1 ]]; then
+    assert_pass_raw "trd-parser reads the TRD (${TASK_COUNT} task(s))"
 else
-    assert_fail_raw "TRD declares machine-findable task IDs (neither checkbox nor table rows found)"
+    assert_fail_raw "trd-parser reads at least one task from the TRD"
+fi
+
+# Which files the LEAD session read. Prints one "ok|fail<TAB>description" line per assertion.
+# Reads are matched by basename (the path is absolute inside the scratch project); subagent
+# records are ignored, so the author agent's Read of trd-authoring.md does not count. A
+# transcript with no lead tool call prints nothing, which is a failure and not a clean pass.
+STEP_FILE_VERDICTS="$(grep '^{' "$SESSION_FILE" 2>/dev/null | jq -rs '
+    [ .[] | select(.type == "assistant" and (.parent_tool_use_id == null))
+      | .message.content[]? | select(.type == "tool_use") ] as $uses
+    | def read($f): any($uses[]; .name == "Read"
+          and ((.input.file_path // "") | split("/") | last) == $f);
+      def cat($f): any($uses[]; .name == "Bash"
+          and ((.input.command // "") | test("(^|[\\s;&|(])cat\\s[^;&|\\n]*" + $f)));
+      def verdict($ok; $d): (if $ok then "ok" else "fail" end) + "\t" + $d;
+      if ($uses | length) == 0 then empty else
+        (("create-trd-design.md", "create-trd-fallback.md", "trd-authoring.md") as $f
+          | verdict(read($f) | not; "lead did not Read \($f)")),
+        (("create-trd-design.md", "create-trd-fallback.md") as $f
+          | verdict(cat($f) | not; "lead did not cat \($f)"))
+      end
+')"
+if [[ -z "$STEP_FILE_VERDICTS" ]]; then
+    assert_fail_raw "step-file assertions produced no verdicts (unreadable transcript)"
+else
+    while IFS=$'\t' read -r verdict desc; do
+        if [[ "$verdict" == "ok" ]]; then
+            assert_pass_raw "$desc"
+        else
+            assert_fail_raw "$desc"
+        fi
+    done <<<"$STEP_FILE_VERDICTS"
 fi
 
 smoke_finish
