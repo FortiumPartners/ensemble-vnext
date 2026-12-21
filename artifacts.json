@@ -1,0 +1,15 @@
+{
+  "version": 2,
+  "roadmap": {
+    "path": "docs/plans/prompt-size-reduction/roadmap.md",
+    "url": "",
+    "updated_at": "2026-12-21T08:41:04.769Z",
+    "command": "/plan-feature"
+  },
+  "workplan-input": {
+    "path": "docs/plans/prompt-size-reduction/workplan-input.json",
+    "url": "",
+    "updated_at": "2026-12-21T08:42:15.659Z",
+    "command": "create-workplan"
+  }
+}
