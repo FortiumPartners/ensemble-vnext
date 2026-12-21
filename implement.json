@@ -4,7 +4,7 @@
   "trd_hash": "83a7c9bbec9d5fb8211eca6cde4f8d5f5e4758a145347dd54d0f47d45eaf7295",
   "branch": "feature/10-split-implement-trd-into-a-core-and-step-files",
   "strategy": "refactor",
-  "phase_cursor": 3,
+  "phase_cursor": 4,
   "tasks": {
     "SPLIT-B001": {
       "status": "success",
@@ -64,16 +64,61 @@
       "last_advanced": "2026-12-21T10:57:08.722Z"
     },
     "SPLIT-B004": {
-      "status": "pending",
-      "cycle_position": "implement",
+      "status": "success",
+      "cycle_position": "complete",
       "current_problem": null,
       "retry_count": 0,
-      "files_changed": [],
+      "files_changed": [
+        ".claude/commands/implement-trd.md",
+        ".claude/lib/implement-state.js",
+        "packages/core/commands/implement-trd-battery.test.js",
+        "packages/core/commands/implement-trd.md",
+        "packages/core/commands/verify-command-surface.test.js",
+        "packages/core/lib/implement-state.js",
+        ".claude/contracts/implement-trd-1-preflight.md",
+        ".claude/contracts/implement-trd-10-stuck-errors.md",
+        ".claude/contracts/implement-trd-2-resume-flags.md",
+        ".claude/contracts/implement-trd-2-state-check.md",
+        ".claude/contracts/implement-trd-3-beads.md",
+        ".claude/contracts/implement-trd-3-chained.md",
+        ".claude/contracts/implement-trd-3-delegation.md",
+        ".claude/contracts/implement-trd-3-derive.md",
+        ".claude/contracts/implement-trd-3-environment.md",
+        ".claude/contracts/implement-trd-3-parse.md",
+        ".claude/contracts/implement-trd-4-phase-loop.md",
+        ".claude/contracts/implement-trd-5-checkpoint.md",
+        ".claude/contracts/implement-trd-6-state.md",
+        ".claude/contracts/implement-trd-7-review-audit.md",
+        ".claude/contracts/implement-trd-8-verify-intro.md",
+        ".claude/contracts/implement-trd-8-verify.md",
+        ".claude/contracts/implement-trd-9-completion.md",
+        "docs/plans/prompt-size-reduction/implement-trd-inventory.md",
+        "docs/rules-history/implement-trd.md",
+        "packages/core/contracts/implement-trd-1-preflight.md",
+        "packages/core/contracts/implement-trd-10-stuck-errors.md",
+        "packages/core/contracts/implement-trd-2-resume-flags.md",
+        "packages/core/contracts/implement-trd-2-state-check.md",
+        "packages/core/contracts/implement-trd-3-beads.md",
+        "packages/core/contracts/implement-trd-3-chained.md",
+        "packages/core/contracts/implement-trd-3-delegation.md",
+        "packages/core/contracts/implement-trd-3-derive.md",
+        "packages/core/contracts/implement-trd-3-environment.md",
+        "packages/core/contracts/implement-trd-3-parse.md",
+        "packages/core/contracts/implement-trd-4-phase-loop.md",
+        "packages/core/contracts/implement-trd-5-checkpoint.md",
+        "packages/core/contracts/implement-trd-6-state.md",
+        "packages/core/contracts/implement-trd-7-review-audit.md",
+        "packages/core/contracts/implement-trd-8-verify-intro.md",
+        "packages/core/contracts/implement-trd-8-verify.md",
+        "packages/core/contracts/implement-trd-9-completion.md"
+      ],
       "commit": null,
-      "started_at": null,
-      "completed_at": null,
+      "started_at": "2026-12-21T10:57:47.861Z",
+      "completed_at": "2026-12-21T11:27:09.215Z",
       "description": "Perform the split. (1) Create the 17 step files of 3.1 from the old file's line ranges, verbatim, removing the 3.5 passages. (2) Rewrite packages/core/commands/implement-trd.md as the core of D4: frontmatter, Usage and User Input unchanged, Execution Model, ## Step files (3.2) with its four rules, the D6 re-read rule and the 3.3 current-step rule with its list of files per step, then Output discipline and Autonomy unchanged. (3) Write docs/rules-history/implement-trd.md (3.5). (4) Write docs/plans/prompt-size-reduction/implement-trd-inventory.md (D8): its rows, its flag-path section (3.7) and, in its header, the one-time diff of the old file against commandText('implement-trd') with each hunk matched to a row. (5) Re-anchor tests whose anchors were retired text (TR4). (6) Mirror every file to .claude/ (D16). (7) Before the final commit, apply D17. One task because the core shrinking and the step files appearing must land together for any test to be green",
-      "phase": 3
+      "phase": 3,
+      "dispatched_at": "2026-12-21T10:57:47.569Z",
+      "last_advanced": "2026-12-21T11:42:48.069Z"
     },
     "SPLIT-B005": {
       "status": "pending",
@@ -150,6 +195,19 @@
         "reason": "test-only changes; coverage not collected"
       },
       "timestamp": "2026-12-21T10:57:20.356Z"
+    },
+    {
+      "phase": 3,
+      "commit": "5ba42a873b98e3036d442deec02c75c0ea8ceafe",
+      "review": {
+        "findings": 0
+      },
+      "coverage": {
+        "unit": null,
+        "integration": null,
+        "reason": "Markdown move; coverage not collected"
+      },
+      "timestamp": "2026-12-21T11:43:04.601Z"
     }
   ],
   "run_started_at": "2026-12-21T10:28:48.754Z",
@@ -186,8 +244,8 @@
     }
   },
   "recovery": {
-    "last_healthy_checkpoint": "68131ab148f4a28224d5c0953396d75ef854d33c",
-    "last_checkpoint_timestamp": "2026-12-21T10:57:20.356Z",
+    "last_healthy_checkpoint": "5ba42a873b98e3036d442deec02c75c0ea8ceafe",
+    "last_checkpoint_timestamp": "2026-12-21T11:43:04.601Z",
     "interrupted": false,
     "interrupt_reason": null
   }
