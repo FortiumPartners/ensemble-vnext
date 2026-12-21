@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "baseline": {
+    "base": "b2626528",
+    "capturedAt": "2026-12-21T10:23:46.457Z",
+    "suites": {
+      "integration": {
+        "command": "./packages/core/scripts/check-test-suites.sh",
+        "durationSeconds": 1800,
+        "failures": [
+          "rebase-engine: generate --check: a retired entry covers a listed path no render ships",
+          "rebase-engine: generate --check: exits 0 on the committed files",
+          "rebase-engine: rebase apply: a replaced file keeps its mode, added files take their rendered modes, none is 0600"
+        ]
+      }
+    }
+  },
+  "runs": {
+    "unit": {
+      "tree": "b2626528e67a2d0f301cb9108400d3c9420d1133+be0ee600f2ae",
+      "status": "pass",
+      "command": "npx jest && pytest packages/router/tests (via uv)",
+      "durationSeconds": 377,
+      "failures": [],
+      "at": "2026-12-21T10:23:09.520Z"
+    },
+    "integration": {
+      "tree": "b2626528e67a2d0f301cb9108400d3c9420d1133+be0ee600f2ae",
+      "status": "fail",
+      "command": "./packages/core/scripts/check-test-suites.sh",
+      "durationSeconds": 1800,
+      "failures": [
+        "rebase-engine: generate --check: a retired entry covers a listed path no render ships",
+        "rebase-engine: generate --check: exits 0 on the committed files",
+        "rebase-engine: rebase apply: a replaced file keeps its mode, added files take their rendered modes, none is 0600"
+      ],
+      "at": "2026-12-21T10:23:09.731Z"
+    }
+  }
+}

@@ -1,15 +1,9 @@
 {
   "version": 2,
-  "fix-brief": {
-    "path": "docs/plans/fix-always-loaded-context/brief.md",
+  "trd": {
+    "path": "docs/TRD/fix-always-loaded-context.md",
     "url": "",
-    "updated_at": "2026-12-21T08:41:01.893Z",
-    "command": "/plan-fix"
-  },
-  "workplan-input": {
-    "path": "docs/plans/fix-always-loaded-context/workplan-input.json",
-    "url": "",
-    "updated_at": "2026-12-21T08:42:01.149Z",
-    "command": "create-workplan"
+    "updated_at": "2026-12-21T09:13:14.951Z",
+    "command": "/plan"
   }
 }
