@@ -102,17 +102,17 @@ describe('plan.md §7a.5', () => {
   });
 });
 
-describe('command-status.md carries the rule', () => {
+describe('command-completion.md carries the rule', () => {
   const copies = [
-    path.join(ROOT, 'packages/core/templates/claude-directory/rules/command-status.md'),
-    path.join(ROOT, '.claude/rules/command-status.md'),
+    path.join(ROOT, 'packages/core/contracts/command-completion.md'),
+    path.join(ROOT, '.claude/contracts/command-completion.md'),
   ];
   test.each(copies)('%s', (p) => {
     const s = read(p);
     expect(s).toContain(WRITE);
     expect(s).toContain('record-ref.js ensure');
   });
-  test('template and .claude copy are identical', () => {
+  test('plugin source and .claude copy are identical', () => {
     expect(read(copies[0])).toBe(read(copies[1]));
   });
 });

@@ -287,3 +287,66 @@ only remaining consumer. To change this guard, edit `discipline-stop.source.md`,
 
 If you find a command in this framework asking a question outside the four valid cases,
 file an issue or patch the command's prompt.
+
+## Wording trimmed in 2026-12 (fix-always-loaded-context)
+
+Rationale and mechanism cut from the always-loaded rule that the record above does not hold,
+quoted from commit 2b58ee6e.
+
+On the standing authorization in `ship.md` and the opening of a PR:
+
+> The one exception: with
+> `ensemble.openPullRequest: auto`, opening a PR (never merging one) is authorized by that
+> setting. The whole pipeline unattended stays available; it just has to be **asked for**.
+>
+> A step listed in `.claude/rules/ship.md` is the owner's standing authorization for that act.
+> It is the act's own authorization, given in advance by running `/ship-setup`: a listed
+> `merge`, `run` or `release` (to any environment, production included) needs no further go.
+
+On the two interactive skills:
+
+> `packages/skills/verification-setup/SKILL.md` and `design-setup` sit beside the refine
+> commands. Each is invoked directly by the owner, never chained or run unattended, and sets
+> `disable-model-invocation: true`. It interviews the owner (one `AskUserQuestion` per topic,
+> offering a default) because its answers are policy only the owner holds, not something to
+> derive a default for.
+
+On when Judgment B applies (the run-state record and when it lapses):
+
+> **Judgment B applies conditionally on command state.** `router.py` injects `ENSEMBLE_COMMAND
+> state=<active|none|unknown> session=<id>` on every prompt; `discipline-stop` binds to the
+> LAST such marker and **applies Judgment B only on an explicit `state=active` match** — other
+> states skip it. State lives in `.trd-state/_command-runs/<session>.json`: `router.py` writes
+> `active` for a slash-command prompt, `notify-complete.sh` writes `none` on every
+> COMMAND COMPLETE/STUCK turn, and an `active` record older than 30 minutes degrades to
+> `unknown` unless the command is one of this framework's own (it closes its own run via
+> `notify-complete.sh`) and its session is still showing agent activity — then it stays
+> `active` until 30 minutes after that last sign of life. Any other slash command still lapses
+> 30 minutes after it opened, exactly as before. Judgment A is unconditional and reads none of
+> this.
+
+## Where each rule went (2026-12)
+
+Every rule of `autonomy.md` as it stood at commit 2b58ee6e. `autonomy.md` is the always-loaded
+rule (`.claude/rules/`); "this file" means this history record.
+
+| Rule | File | Section |
+|---|---|---|
+| Applies to every workflow command; refine commands exempt in interactive mode only | `autonomy.md` | header |
+| Run autonomously from one invocation to one result; no re-asking mid-loop | `autonomy.md` | The rule |
+| Authorization covers one command, up to its banner; not the next command | `autonomy.md` | The authorization is scoped to ONE command |
+| Naming the next command, or asking which successor once work is done, is fine | `autonomy.md` | The authorization is scoped to ONE command |
+| While work is unfinished, or with a default available, do it rather than ask | `autonomy.md` | The authorization is scoped to ONE command; What's legitimate to ask |
+| A false promise is dropped, never fixed by running the command; a chain only when asked for | `autonomy.md` | The authorization is scoped to ONE command |
+| Outward-facing or irreversible acts need their own authorization; openPullRequest auto opens, never merges | `autonomy.md` | The authorization is scoped to ONE command |
+| A listed ship.md step is the standing authorization (sentence unchanged) | `autonomy.md` | The authorization is scoped to ONE command |
+| The four cases, numbered; try a default first | `autonomy.md` | What's legitimate to ask (the FOUR cases) |
+| Uncertainty is decided and noted; outside the four cases do not ask | `autonomy.md` | What's legitimate to ask (the FOUR cases) |
+| Each anti-pattern and what to do instead (table became a list) | `autonomy.md` | Anti-patterns to eliminate |
+| COMMAND COMPLETE is the first return of control; only STUCK stops early; no flag | `autonomy.md` | Anti-patterns to eliminate |
+| Ask one decision, state the default, give context, resume | `autonomy.md` | When one of the four cases does apply |
+| Refine exemption is by mode; the non-interactive flags; unsourced requirement is removed; --auto resolves and records; both end with COMMAND COMPLETE | `autonomy.md` | Refine commands |
+| verification-setup and design-setup are exempt, owner-invoked only | `autonomy.md` | Two skills exempt |
+| The judge enforces; it does not ban AskUserQuestion | `autonomy.md` | Enforcement |
+| Judgment B only on state=active; Judgment A unconditional | `autonomy.md` | Enforcement (lapse mechanism: this file, above) |
+| Loop guard, override, if caveat as async-discipline | `autonomy.md` | Enforcement |

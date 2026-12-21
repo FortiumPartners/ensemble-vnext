@@ -576,3 +576,51 @@ and nudges, with `ScheduleWakeup` as its explicit re-entry point rather than a t
 **What this still does not cover.** An agent that keeps running without progressing never
 stops, so no stop-time check reaches it — the ledger plus a scheduled nudge is the only thing
 that does. That is the whole reason the ledger exists rather than being another hook guard.
+
+## Wording trimmed in 2026-12 (fix-always-loaded-context)
+
+Rationale and measurements cut from the always-loaded rule, quoted from commit 2b58ee6e.
+
+> **Why this exists:** an agent says *"I dispatched X, I'll let you know when done"* and ends
+> its turn, but the dispatch produces no notification path back — the work completes, the agent
+> sits idle until nudged. **The root cause is a hallucinated notification.**
+
+On what the judge cannot see in `background_tasks`, and what does not count:
+
+> **Exception: `Bash({run_in_background: true})` does NOT appear here.** The primitive is
+>   real, but invisible to the judge — an unhelpful `background_tasks` is not evidence against
+>   a claim naming one. It is a fifth primitive, the only one with a genuine notification path
+>   and no payload trace; the judge allows when a turn points at a specific, checkable process
+>   (task id, PID, log file).
+>   Not counted: a task the platform armed itself (an artifact's live-updates watch).
+
+On why no fallback wake-up is scheduled after a dispatch:
+
+> Dispatch background work (`Agent({subagent_type, run_in_background: true, name: "be-001", ...})`)
+> and **end the turn**: completion re-invokes the lead, so no fallback `ScheduleWakeup` is needed.
+> Measured across 179 transcripts, 37 fallback wake-ups fired and all 37 found the work finished;
+> none caught a hang. `ScheduleWakeup` (unavailable to subagents) is for external waits only: a CI
+> run, a deploy, a remote queue.
+
+## Where each rule went (2026-12)
+
+Every rule of `async-discipline.md` as it stood at commit 2b58ee6e. `async-discipline.md` is the
+always-loaded rule (`.claude/rules/`); "this file" means this history record.
+
+| Rule | File | Section |
+|---|---|---|
+| Enforced as case A of discipline-stop | `async-discipline.md` | header |
+| Never claim async without a primitive in the same turn; the four primitives | `async-discipline.md` | The rule |
+| /goal has no bound; not first; only for checkable, reachable conditions; prefer ScheduleWakeup | `async-discipline.md` | The rule |
+| Otherwise work synchronously and report inline | `async-discipline.md` | The rule |
+| Why: the hallucinated notification | `docs/rules-history/async-discipline.md` | this file (quoted above) |
+| background_tasks, session_crons, Monitor and /goal count; Bash background exception; platform-armed task does not count | `async-discipline.md` | What counts as "async machinery in flight" |
+| Teammate delivery satisfies the rule; pairing optional | `async-discipline.md` | Teammate spawns |
+| Judged as an assertion; talk about claims is not one; ambiguous allows | `async-discipline.md` | What counts as a violation |
+| No "about to" escape; mid-turn narration is fine | `async-discipline.md` | What counts as a violation |
+| "Unclear" means block at the platform; the source is written for it | `async-discipline.md` | How the platform actually asks the question |
+| Block cap of 1; errors allow; block display is upstream; allow reason | `async-discipline.md` | Override |
+| No kill switch; how to change the guard; never set if | `async-discipline.md` | Override |
+| No SubagentStop judge; the lead's guard unaffected (what covers it instead: this file) | `async-discipline.md` | SubagentStop has no model judge |
+| Dispatch and end the turn; ScheduleWakeup for external waits only | `async-discipline.md` | Orchestration pattern |
+| Read the dispatch ledger, nudge stalled agents; state keyed by agent_id | `async-discipline.md` | Orchestration pattern |

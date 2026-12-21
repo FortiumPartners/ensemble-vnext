@@ -461,23 +461,23 @@ describe('verify-build.md 3b points at §8.1b, 3c at §8.1a', () => {
   });
 });
 
-describe("command-status.md's artifacts.json keys sentence names the check-skill keys", () => {
-  test('packages/core template names one key per verification-check skill', () => {
-    expect(read(path.join(REPO, 'packages/core/templates/claude-directory/rules/command-status.md')))
+describe("command-completion.md's artifacts.json keys sentence names the check-skill keys", () => {
+  test('packages/core contract names one key per verification-check skill', () => {
+    expect(read(path.join(REPO, 'packages/core/contracts/command-completion.md')))
       .toMatch(/one key per verification-check skill/);
   });
 
-  test('.claude/rules/command-status.md matches it identically', () => {
-    expect(read(path.join(REPO, '.claude/rules/command-status.md'))).toMatch(
-      /one key per verification-check skill/
+  test('.claude/contracts/command-completion.md matches it identically', () => {
+    expect(read(path.join(REPO, '.claude/contracts/command-completion.md'))).toBe(
+      read(path.join(REPO, 'packages/core/contracts/command-completion.md'))
     );
   });
 });
 
-describe('command-status.md Artifact links rule names the manifest helper (FIX-005)', () => {
+describe('command-completion.md Artifact links rule names the manifest helper (FIX-005)', () => {
   const copies = {
-    'packages/core template': 'packages/core/templates/claude-directory/rules/command-status.md',
-    '.claude/rules': '.claude/rules/command-status.md',
+    'packages/core contract': 'packages/core/contracts/command-completion.md',
+    '.claude/contracts': '.claude/contracts/command-completion.md',
   };
   describe.each(Object.entries(copies))('%s', (_label, rel) => {
     const text = () => flat(read(path.join(REPO, rel)));

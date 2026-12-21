@@ -10,6 +10,7 @@ decoupled from internal implementation details.
 Run with: python -m pytest tests/test_router.py -v
 """
 
+import ast
 import json
 import os
 from datetime import datetime, timedelta, timezone
@@ -1026,7 +1027,7 @@ class TestEndToEndCommandMarker:
             "ENSEMBLE_COMMAND state=active session=sess-slash01 "
             "command=/implement-trd"
         )
-        assert "ENSEMBLE — orient" not in ctx
+        assert "ENSEMBLE - orient" not in ctx
 
     def test_marker_plus_hint_on_plain_prompt(self, scaffolded_project):
         payload = json.dumps(
@@ -1638,3 +1639,45 @@ class TestRecordCommandUsage:
 
         monkeypatch.setattr(subprocess, "run", boom)
         record_command_usage(str(proj), "sess-1", "/implement-trd x")  # must not raise
+
+
+# === hint size budget ===
+BASE_HINT_MAX_BYTES = 900
+IN_FLIGHT_HINT_MAX_BYTES = 1400
+
+
+def read_hint_constants(path):
+    """Read the two hint constants from the router.py at `path`.
+
+    Parsed rather than imported: `router` is already imported from
+    packages/router/hooks, so the vendored copy cannot also take that name.
+    """
+    with open(path, "r", encoding="utf-8") as f:
+        tree = ast.parse(f.read(), filename=path)
+    found = {
+        node.targets[0].id: ast.literal_eval(node.value)
+        for node in tree.body
+        if isinstance(node, ast.Assign)
+        and isinstance(node.targets[0], ast.Name)
+        and node.targets[0].id in ("FRAMEWORK_HINT", "IN_FLIGHT_HINT")
+    }
+    return found["FRAMEWORK_HINT"], found["IN_FLIGHT_HINT"]
+
+
+@pytest.mark.parametrize(
+    "relative_path",
+    ["packages/router/hooks/router.py", ".claude/hooks/router.py"],
+)
+def test_hint_stays_within_its_byte_budget(relative_path):
+    path = os.path.join(REPO_ROOT, relative_path)
+    base, in_flight = read_hint_constants(path)
+    base_bytes = len(base.encode("utf-8"))
+    total_bytes = len((base + in_flight).encode("utf-8"))
+    assert base_bytes <= BASE_HINT_MAX_BYTES, (
+        f"{path}: FRAMEWORK_HINT is {base_bytes} bytes, "
+        f"budget {BASE_HINT_MAX_BYTES}"
+    )
+    assert total_bytes <= IN_FLIGHT_HINT_MAX_BYTES, (
+        f"{path}: FRAMEWORK_HINT + IN_FLIGHT_HINT is {total_bytes} bytes, "
+        f"budget {IN_FLIGHT_HINT_MAX_BYTES}"
+    )

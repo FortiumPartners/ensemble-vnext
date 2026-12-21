@@ -467,3 +467,55 @@ thing this rule forbids.
 So the invariant is **one banner per RUN, not one per command name**. A chaining command that
 emits none is correct, and mechanically auditing every command for its own banner produces a
 false report against exactly the commands that hand off properly.
+
+---
+
+## Why no fallback wake-up is scheduled (issue #63)
+
+A leftover fallback timer keeps the session reading busy after the banner. Of 37 fallback
+wake-ups that fired, all 37 found the work already finished.
+
+## Where each rule went (2026-12)
+
+Every rule of `command-status.md` as it stood at commit 2b58ee6e. `command-status.md` is the
+always-loaded rule (`.claude/rules/`); `command-completion.md` is the contract read at the step
+that needs it (`.claude/contracts/`, source `packages/core/contracts/`).
+
+| Rule | File | Section |
+|---|---|---|
+| Required of every workflow command | `command-status.md` | header |
+| Three banners in their literal forms, box characters intact | `command-status.md` | The three banners |
+| DISPATCHED emitted right before ending a turn with work in flight, with waiting-on and next-wake lines | `command-status.md` | 1. DISPATCHED |
+| No fallback wake-up for work Claude Code already tracks; `ScheduleWakeup` only for state the harness cannot see | `command-status.md` | 1. DISPATCHED |
+| RESUMED as the first line of a turn after a wake | `command-status.md` | 2. RESUMED |
+| COMPLETE or STUCK (with Reason and Next) is the last output line | `command-status.md` | 3. COMMAND COMPLETE / COMMAND STUCK |
+| That banner only for the whole command; not at phase boundaries or teammate handoffs; only on the completing turn | `command-status.md` | 3. COMMAND COMPLETE / COMMAND STUCK |
+| Readout STATE, DECISIONS, ISSUES, NEXT, immediately before COMMAND COMPLETE | `command-status.md` | The readout |
+| An empty section says "none"; no padding | `command-status.md` | The readout |
+| Name the thing then its id; gloss internal vocabulary; outcomes not activities; numbers with unit and baseline | `command-status.md` | Write for someone who was not in the session |
+| The writing rules govern ordinary replies as well as readouts | `command-status.md` | Write for someone who was not in the session |
+| STATE: what is true on disk, what proves "done", undone parts named there and not under ISSUES | `command-status.md` | The readout |
+| DECISIONS: unasked choices, one line each with the reason, or "none" | `command-status.md` | The readout |
+| ISSUES: what is wrong and who acts; findings nobody acts on stay in the artifact | `command-status.md` | The readout |
+| NEXT: ordered steps, never a menu, one fenced block per slash command, never a shell command | `command-status.md` | The readout |
+| Readout fits one screen; point at a document instead | `command-status.md` | The readout |
+| Closing prose does not narrate the run | `command-status.md` | The readout |
+| PHASE banner at each phase boundary of long multi-phase commands (optional) | `command-status.md` | Optional: PHASE banner |
+| Path A: push notification for long-running commands on COMPLETE and STUCK, not for short ones; budget under 200 characters | `command-completion.md` | Notification on completion, Path A (pointer in `command-status.md`, Every command also) |
+| Path B: every command runs `notify-complete.sh` once on its final turn; `NOTIFY_*` variables; silent if unset | `command-completion.md` | Path B (pointer in `command-status.md`, Every command also) |
+| Three paths by audience; C fires on every Stop | `command-completion.md` | Path B and Path C |
+| Path C: `notify.sh` is per-Stop only; gate on the COMPLETE banner to cut noise | `command-completion.md` | Path C |
+| Run records are never committed on the branch; they go to the records ref | `command-completion.md` | Run records go to the records ref (pointer in `command-status.md`) |
+| Ensure before the first write; one write per run before the banner; `--shared`; `--no-fallback` | `command-completion.md` | Run records go to the records ref |
+| Never `git add`/`git commit` a `.trd-state/` path; the library fallback is the only branch commit | `command-completion.md` | Run records go to the records ref |
+| Records problems are ISSUES lines, never STUCK; `ensemble.records` is informational | `command-completion.md` | Run records go to the records ref |
+| A command that produces a document publishes it as a private artifact | `command-completion.md` | Artifact links (pointer in `command-status.md`) |
+| Ask the resolver, never read the setting; off means no publish call and `--url ""`; resolver error reads as off | `command-completion.md` | Artifact links |
+| `ensemble.publishArtifacts` values; `--publish` never passes a top-level `false`; backfill keeps the owner's value | `command-completion.md` | Artifact links |
+| Publish the file, do not render it | `command-completion.md` | Artifact links |
+| Record with `artifacts.js`, never by hand; manifest shape and keys; redeploy to the stored URL; path recorded with empty url when off | `command-completion.md` | Artifact links |
+| Link goes above the COMMAND COMPLETE banner | `command-completion.md` | Artifact links |
+| A publish failure is never fatal | `command-completion.md` | Artifact links |
+| Never publish a document holding a credential | `command-status.md` and `command-completion.md` | Every command also; Artifact links |
+| Banners are a documented contract, not hook-enforced; a missing banner is a bug to fix | `command-status.md` | Enforcement |
+| A chaining command emits no banner (`/plan --implement`, `--chained` runs, the sweep chain, no `notify-complete.sh` there); one banner per run | `command-status.md` | Enforcement |
