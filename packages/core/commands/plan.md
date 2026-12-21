@@ -1378,7 +1378,7 @@ predecessor rebuild it flagged, or says none.
 
 ## Output discipline (see `.claude/rules/command-status.md`)
 
-### Artifact link (see `.claude/rules/command-status.md`)
+### Artifact link (see `.claude/contracts/command-completion.md`)
 
 First read any stored URL: `node .claude/lib/artifacts.js get --state-dir .trd-state/<feature> --kind trd`
 (empty output means none). Ask first: `node .claude/lib/artifacts.js publish --kind trd` (add `--requested` when this run's arguments carry `--publish`). On `publish: on`, publish the TRD with
@@ -1391,7 +1391,7 @@ publish switch): `node .claude/lib/artifacts.js record --state-dir .trd-state/<f
 adding `--url <returned URL>` only when a publish returned one (on `publish: off`, pass `--url ""`). No command writes `artifacts.json` by hand.
 
 **Write the records to the ref before any banner this command emits itself**
-(`command-status.md`, "Run records go to the records ref"), once, after the last
+(`command-completion.md`, "Run records go to the records ref"), once, after the last
 `artifacts.js record`: `node .claude/lib/record-ref.js write --state-dir .trd-state/<feature> --command /plan --step "plan written"`.
 A `banner: null` hand-off writes nothing: the chained command writes. A run that wrote nothing
 under `.trd-state/` (the pre-triage exit) skips it.
@@ -1407,7 +1407,7 @@ whether you emit one at all** — `banner: null` means emit nothing. On unrecove
 On a `COMMAND STUCK` ending pass `"stuck"` in place of `"complete"`.
 
 **Never on a handoff to a chained command.** This helper signals completion to webhooks, queues
-and tmux panes, and `command-status.md` Path B requires it fire **exactly once, at the actual
+and tmux panes, and `command-completion.md` Path B requires it fire **exactly once, at the actual
 completion moment, never during dispatch**. When the run hands off to a chained command that
 prints its own banner (`/implement-trd`), the work is just *beginning* at handoff and that
 command fires its own. Call it on every turn that prints

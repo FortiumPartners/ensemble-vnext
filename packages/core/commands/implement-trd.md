@@ -1649,7 +1649,7 @@ node .claude/lib/record-ref.js write --state-dir .trd-state/<feature> --command 
 ```
 
 Under `--shipping` the same write happens (records are not product code). Outcome handling is
-in `.claude/rules/command-status.md`, "Run records go to the records ref": report a bad outcome
+in `.claude/contracts/command-completion.md`, "Run records go to the records ref": report a bad outcome
 as one ISSUES line, never STUCK.
 
 ### 5.4 Context Management at Phase Boundary — DO NOT PAUSE
@@ -2990,7 +2990,7 @@ the old template listed it under NEXT STEPS.
   re-audit: `/audit-build <trd> --prd <prd>`". That step is never written: the audit already ran
   inside this command, and the owner's next `/implement-trd` run audits again on its own.
 
-### 9.0a Artifact link (see `.claude/rules/command-status.md`)
+### 9.0a Artifact link (see `.claude/contracts/command-completion.md`)
 
 **Skipped entirely when this run used `--no-verify`** (Step 8 did not run). Otherwise ask first:
 `node .claude/lib/artifacts.js publish --kind verification-report` (add `--requested` when this
@@ -3251,7 +3251,7 @@ This command spans multiple turns. Emit these standard status lines so the user 
      kills work that may be nearly done, and this framework does not use one here.
 
    `--json` gives machine-readable output; `--session <id>` scopes to this session.
-   See `.claude/rules/async-discipline.md` § "Orchestration pattern: the scheduled nudge".
+   See `.claude/rules/async-discipline.md` § "Orchestration pattern: dispatch, end the turn, nudge only if late".
 
 3. **PHASE N/M COMPLETE** — at each phase boundary (progress marker, NOT completion):
    ```

@@ -602,6 +602,11 @@ On why no fallback wake-up is scheduled after a dispatch:
 > none caught a hang. `ScheduleWakeup` (unavailable to subagents) is for external waits only: a CI
 > run, a deploy, a remote queue.
 
+Also trimmed to fit the 12,000-byte total: the `Stop hook error` display is upstream
+(anthropics/claude-code#62139); a stalled-but-running subagent shows only in the dispatch
+ledger; `SendMessage` reaches it with its context intact; `prompt_id` is unstable across an
+agent's lifetime, which is why the ledger is keyed by `agent_id`.
+
 ## Where each rule went (2026-12)
 
 Every rule of `async-discipline.md` as it stood at commit 2b58ee6e. `async-discipline.md` is the

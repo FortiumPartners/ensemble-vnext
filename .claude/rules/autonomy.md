@@ -1,13 +1,12 @@
 # Autonomous-execution discipline
 
-**Status:** active for every workflow command; `/refine-*` exempt **in interactive mode only**.
-Enforced by case B of `discipline-stop`.
+Every workflow command; `/refine-*` exempt **only in interactive mode**.
 
 ## The rule
 
-Run from one invocation to one final result, the `═══ COMMAND COMPLETE ═══` banner.
-**Invoking authorized THAT COMMAND: do not ask again mid-loop ("should I proceed?", "please
-confirm", "check with stakeholders?"), nor read it as authorizing the next command.**
+Run from one invocation to one final result, the `COMMAND COMPLETE` banner.
+**Invoking authorized THAT COMMAND: don't ask again mid-loop, nor read
+it as authorizing the next.**
 
 ## The authorization is scoped to ONE command
 
@@ -28,41 +27,40 @@ further go.
 
 ## What's legitimate to ask (the FOUR cases)
 
-`AskUserQuestion` MAY (and SHOULD) be used for: **(1)** a decision the command MUST make that
-the PRD/TRD is silent on with no reasonable default; **(2)** a needed value not in the codebase,
+`AskUserQuestion` MAY (and SHOULD) be used for: **(1)** a decision the command MUST make, on
+which the PRD/TRD is silent, with no reasonable default; **(2)** a needed value not in the codebase,
 env, config or any document; **(3)** a truly irreversible destructive operation
 (`--reset-state` over progress, `git push --force`, deleting user-authored files, mass
-rewrites; not `implement.json` updates or feature-branch commits); **(4)** STUCK: retry
+rewrites; not `implement.json` updates or branch commits); **(4)** STUCK: retry
 exhaustion (`implement-trd §10.1`), 3+ tries, mitigations exhausted.
 
-**Outside these: do not ask. Decide. Proceed. Document.** If merely uncertain, decide on best
-evidence and note why (correctable via `/refine-*` or `--resume`).
+**Outside these: do not ask. Decide. Proceed. Document.** If uncertain, decide on best
+evidence and note why.
 
 ## Anti-patterns to eliminate
 
-All forbidden unconditionally, no flag changes it:
+All forbidden, whatever the flags:
 
 - "Should I proceed to phase 2?" / "Checkpoint reached. Continue?": emit PHASE banner, continue.
 - "I'll continue unless you want me to pause" (hedged offers are STILL pauses); "X went
   cleanly, pause and review?": proceed.
 - "I've drafted the PRD. Please review and confirm." / "Have you verified this?": finish.
-- "Which approach?" (unless it is which command to run next, the owner's): decide, document.
+- "Which approach?": decide, document (which command to run next is the owner's).
 - **"Say the word and I'll do X." / "I can do X if you want."**: do it, report.
 - "Significant change, confirm?": proceed unless irreversible-destructive.
-- "Check with product / stakeholders?" / "clarify this inconsistency?": none are in the loop;
-  decide from documented goals, note it.
+- "Check with stakeholders?" / "clarify this inconsistency?": decide from documented goals, note it.
 - "Also do X?": do it only if the command needs it.
 
 `COMMAND COMPLETE` is the first return of control; only STUCK stops a run early.
 
 ## When one of the four cases does apply
 
-Ask **one specific decision**, **state the default** you will apply if unanswered, give context,
-and **resume the loop** after the answer.
+Ask **one specific decision** with context, **state the default** applied if unanswered, and
+**resume the loop** after the answer.
 
 ## Refine commands (`/refine-prd`, `/refine-trd`, `/refine-verification`, `/refine-design`) — exempt by MODE, not by name
 
-**Interactive mode** (a human invoked it) is exempt. **Non-interactive mode**
+**Interactive mode** (human-invoked) is exempt. **Non-interactive mode**
 (`--non-interactive` for `/refine-prd`/`/refine-trd`, `--auto` for `/refine-verification` and
 `/refine-design`, or invocation by a command) obeys this rule. **"This requirement has no
 source" is NOT a fifth case**: remove it and report it. `/refine-verification --auto` still
@@ -71,13 +69,12 @@ with COMMAND COMPLETE.
 
 ## Two skills exempt for the same reason: interactive by purpose
 
-`verification-setup` and `design-setup`, invoked only by the owner, never chained or
-unattended: they interview (one `AskUserQuestion` per topic, offering a default) for policy only
-the owner holds.
+`verification-setup` and `design-setup` (owner-invoked only, never chained or unattended)
+interview for policy only the owner holds: one `AskUserQuestion` per topic, with a default.
 
 ## Enforcement
 
-The runtime judge only. **Case B of `discipline-stop`** blocks these anti-patterns; it does not
+Only the runtime judge: **case B of `discipline-stop`** blocks these anti-patterns; it does not
 ban `AskUserQuestion`. **Judgment B applies only while the last `ENSEMBLE_COMMAND` marker from
 `router.py` says `state=active`**; Judgment A is unconditional. Loop guard, override, `if`
 caveat: `.claude/rules/async-discipline.md`.

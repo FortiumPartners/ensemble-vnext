@@ -153,7 +153,7 @@
       "timeout": null,
       "registration": "model-invoked",
       "shippable": true,
-      "description": "Invoked directly by commands (not by an event) on their COMMAND COMPLETE turn to fire `NOTIFY_ON_COMPLETE` exactly once; see `.claude/rules/command-status.md` Path B."
+      "description": "Invoked directly by commands (not by an event) on their COMMAND COMPLETE turn to fire `NOTIFY_ON_COMPLETE` exactly once; see `.claude/contracts/command-completion.md` Path B."
     }
   ]
 }

@@ -1269,7 +1269,7 @@ The implementation phase:
 
 ## Output discipline (see `.claude/rules/command-status.md`)
 
-### Artifact link (see `.claude/rules/command-status.md`)
+### Artifact link (see `.claude/contracts/command-completion.md`)
 
 First read any stored URL: `node .claude/lib/artifacts.js get --state-dir .trd-state/<feature> --kind trd`
 (empty output means none). Ask first: `node .claude/lib/artifacts.js publish --kind trd` (add `--requested` when this run's arguments carry `--publish`). On `publish: on`, publish the TRD with

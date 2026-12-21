@@ -617,15 +617,12 @@ print('  all three settings.json match', prompt_path)
 }
 
 # =============================================================================
-# Layer 2c — Artifact-link contract (command-status.md + per-command pointers)
+# Layer 2c — Shipped settings the command-completion rules depend on
 # =============================================================================
 #
-# The convention is defined ONCE in command-status.md and referenced from each
-# command that produces a document. These tests exist because the alternative —
-# restating it per command — is the failure the fix-plan rework was built to
-# stop: one rule written in seven places disagrees with itself in six.
-
-ARTIFACT_CMDS=(create-prd refine-prd create-trd refine-trd plan verify-build implement-trd)
+# Covers the shipped settings.json files only: `publishArtifacts`,
+# `openPullRequest` and the Stop-hook block cap. Per-command citations are not
+# asserted here.
 
 @test "L2c: settings.json ships publishArtifacts in all three copies" {
     for f in "${REPO_ROOT}/packages/core/templates/claude-directory/settings.json" \

@@ -475,6 +475,13 @@ false report against exactly the commands that hand off properly.
 A leftover fallback timer keeps the session reading busy after the banner. Of 37 fallback
 wake-ups that fired, all 37 found the work already finished.
 
+## Wording trimmed in 2026-12 (fix-always-loaded-context)
+
+Rationale cut from the rule to fit the 12,000-byte total: a finished `Workflow`, background
+`Agent` or `Bash` re-invokes the session by itself, so a leftover fallback timer only keeps the
+session reading busy. The readout's four one-line descriptions, once a fenced block, are now
+carried by the four section bullets.
+
 ## Where each rule went (2026-12)
 
 Every rule of `command-status.md` as it stood at commit 2b58ee6e. `command-status.md` is the

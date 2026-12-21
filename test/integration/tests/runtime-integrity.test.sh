@@ -601,18 +601,13 @@ sys.exit(1 if 'agents' in plugin or any('agents' in p for p in entries) else 0)
 }
 
 @test "the rule files' and CLAUDE.md's byte ceilings hold, in both copies" {
-    # O4/O5 (amended, context-model-hygiene): async-discipline.md + autonomy.md
-    # combined <= 17000 bytes, command-status.md <= 15000, CLAUDE.md <= 15500.
+    # The always-loaded rules (command-status.md + autonomy.md +
+    # async-discipline.md) total <= 12000 bytes per copy; CLAUDE.md <= 16500.
     # "No rule is deleted" outranks a size target, so these are ceilings the
-    # trim must fit under, not targets to shrink toward. command-status.md's
-    # ceiling went 12500 -> 13000 for the sweep-chain exception (plan-sweep-chain
-    # FIX-006): the chaining paragraph must name three more banner-less commands.
-    # It went 13000 -> 13500 for issue #63 (cancel-backup-wakeup): the rule
-    # against fallback wake-ups for harness-tracked work, trimmed once, still
-    # left it 377 bytes over.
-    # It went 13500 -> 15000 for writers-move-to-the-ref: the one statement of the
-    # run-records rule (records go to refs/ensemble/records/<slug>, never a commit),
-    # trimmed once from 2,880 to ~1,600 bytes, still left it 1,470 bytes over.
+    # trim must fit under, not targets to shrink toward. The rule ceilings went
+    # 17000 (two files) + 15000 (command-status.md) -> 12000 (all three) for
+    # fix-always-loaded-context: step-only rules moved to
+    # contracts/command-completion.md and rationale to docs/rules-history/.
     # CLAUDE.md's went 15000 -> 15500 at release 4.13.1: one trim (dropping the
     # 4.13.0 status line) left it 11 bytes over, and the known-open list grows by
     # a line per release; per the owner's rule, trim once, then raise with a reason.
@@ -626,15 +621,10 @@ sys.exit(1 if 'agents' in plugin or any('agents' in p for p in entries) else 0)
     for dir in "${REPO_ROOT}/.claude/rules" "${REPO_ROOT}/packages/core/templates/claude-directory/rules"; do
         async_bytes=$(wc -c < "${dir}/async-discipline.md")
         autonomy_bytes=$(wc -c < "${dir}/autonomy.md")
-        combined=$((async_bytes + autonomy_bytes))
-        if [ "$combined" -gt 17000 ]; then
-            echo "async-discipline.md + autonomy.md in ${dir} = ${combined} bytes, exceeds 17000" >&2
-            false
-        fi
-
         status_bytes=$(wc -c < "${dir}/command-status.md")
-        if [ "$status_bytes" -gt 15000 ]; then
-            echo "command-status.md in ${dir} = ${status_bytes} bytes, exceeds 15000" >&2
+        combined=$((async_bytes + autonomy_bytes + status_bytes))
+        if [ "$combined" -gt 12000 ]; then
+            echo "command-status.md + autonomy.md + async-discipline.md in ${dir} = ${combined} bytes, exceeds 12000" >&2
             false
         fi
     done

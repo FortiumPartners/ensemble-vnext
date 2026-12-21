@@ -325,6 +325,10 @@ On when Judgment B applies (the run-state record and when it lapses):
 > 30 minutes after it opened, exactly as before. Judgment A is unconditional and reads none of
 > this.
 
+Also trimmed to fit the 12,000-byte total: a wrong decision made under uncertainty is
+correctable via `/refine-*` or `--resume`; there is no product owner or stakeholder inside
+a running command to check with.
+
 ## Where each rule went (2026-12)
 
 Every rule of `autonomy.md` as it stood at commit 2b58ee6e. `autonomy.md` is the always-loaded
