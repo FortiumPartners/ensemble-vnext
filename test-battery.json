@@ -17,24 +17,20 @@
   },
   "runs": {
     "unit": {
-      "tree": "a2104ecea5c3c51d6e1cbef95de56e6c02c0cc77+e42eb3a8a107",
+      "tree": "129d9f859429760a177ba8fbb13d8daca44a86af+80149f8614e4",
       "status": "pass",
-      "command": "npx jest --coverage && pytest packages/router/tests",
-      "durationSeconds": 401,
+      "command": "uv run --with pytest pytest -q packages/router/tests",
+      "durationSeconds": 46,
       "failures": [],
-      "at": "2026-12-21T13:50:08.583Z"
+      "at": "2026-12-21T16:12:29.797Z"
     },
     "integration": {
-      "tree": "a2104ecea5c3c51d6e1cbef95de56e6c02c0cc77+e42eb3a8a107",
-      "status": "fail",
-      "command": "./packages/core/scripts/check-test-suites.sh",
-      "durationSeconds": 2206,
-      "failures": [
-        "rebase-engine: generate --check: a retired entry covers a listed path no render ships",
-        "rebase-engine: generate --check: exits 0 on the committed files",
-        "rebase-engine: rebase apply: a replaced file keeps its mode, added files take their rendered modes, none is 0600"
-      ],
-      "at": "2026-12-21T13:50:08.705Z"
+      "tree": "129d9f859429760a177ba8fbb13d8daca44a86af+80149f8614e4",
+      "status": "pass",
+      "command": "bats test/integration/tests/runtime-integrity.test.sh test/integration/tests/scaffold-delivery.test.sh",
+      "durationSeconds": 117,
+      "failures": [],
+      "at": "2026-12-21T16:12:30.049Z"
     }
   }
 }

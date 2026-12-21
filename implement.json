@@ -189,6 +189,57 @@
       "phase": 3,
       "dispatched_at": "2026-12-21T11:32:25.853Z",
       "last_advanced": "2026-12-21T12:18:37.920Z"
+    },
+    "AMEND-001": {
+      "description": "AMEND-001",
+      "phase": 3,
+      "status": "success",
+      "retry_count": 0,
+      "files_changed": [
+        ".claude/rules/command-status.md",
+        "packages/core/templates/claude-directory/rules/command-status.md",
+        "docs/reference/hooks.md"
+      ],
+      "cycle_position": "complete",
+      "dispatched_at": "2026-12-21T16:03:06.348Z",
+      "started_at": "2026-12-21T16:03:06.549Z",
+      "completed_at": "2026-12-21T16:04:06.104Z",
+      "last_advanced": "2026-12-21T16:06:20.773Z",
+      "current_problem": null
+    },
+    "AMEND-002": {
+      "description": "AMEND-002",
+      "phase": 3,
+      "status": "success",
+      "retry_count": 0,
+      "files_changed": [
+        "packages/router/hooks/router.py",
+        ".claude/hooks/router.py",
+        "packages/router/tests/test_router.py"
+      ],
+      "cycle_position": "complete",
+      "dispatched_at": "2026-12-21T16:03:06.348Z",
+      "started_at": "2026-12-21T16:03:06.547Z",
+      "completed_at": "2026-12-21T16:04:21.759Z",
+      "last_advanced": "2026-12-21T16:06:20.775Z",
+      "current_problem": null
+    },
+    "AMEND-003": {
+      "description": "AMEND-003",
+      "phase": 3,
+      "status": "success",
+      "retry_count": 0,
+      "files_changed": [
+        "docs/rules-history/async-discipline.md",
+        "docs/rules-history/autonomy.md",
+        "docs/rules-history/command-status.md"
+      ],
+      "cycle_position": "complete",
+      "dispatched_at": "2026-12-21T16:03:06.348Z",
+      "started_at": "2026-12-21T16:03:07.741Z",
+      "completed_at": "2026-12-21T16:06:20.772Z",
+      "last_advanced": "2026-12-21T16:06:20.775Z",
+      "current_problem": null
     }
   },
   "checkpoints": [
@@ -234,6 +285,19 @@
         "reason": "BATS reports no coverage"
       },
       "timestamp": "2026-12-21T14:02:06.206Z"
+    },
+    {
+      "phase": 3,
+      "commit": "f900aa3b8fe17c07a6152431abb97eb587059e8a",
+      "review": {
+        "findings": 0
+      },
+      "coverage": {
+        "unit": null,
+        "integration": null,
+        "reason": "runners printed no coverage in this run"
+      },
+      "timestamp": "2026-12-21T16:12:49.113Z"
     }
   ],
   "run_started_at": "2026-12-21T09:14:04.115Z",
@@ -270,8 +334,8 @@
     }
   },
   "recovery": {
-    "last_healthy_checkpoint": "3add61542872b3729224fba4bf0ed605117710a2",
-    "last_checkpoint_timestamp": "2026-12-21T14:02:06.206Z",
+    "last_healthy_checkpoint": "f900aa3b8fe17c07a6152431abb97eb587059e8a",
+    "last_checkpoint_timestamp": "2026-12-21T16:12:49.113Z",
     "interrupted": false,
     "interrupt_reason": null
   }

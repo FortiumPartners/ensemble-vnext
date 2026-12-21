@@ -1,0 +1,218 @@
+{
+  "requirements": [
+    {
+      "id": "O1",
+      "statement": "The three always-loaded rule files (command-status.md, autonomy.md, async-discipline.md) total at most 12,000 bytes in both the template and vendored copies. If a rule would otherwise be lost, the rule is kept and the budget raised with the reason stated. Today 31,731 bytes.",
+      "source": "TRD Objectives (copied from investigation O1; brief Expected 1 and Constraints)",
+      "served_by": [
+        "ALC-P001",
+        "ALC-P002",
+        "ALC-T001"
+      ]
+    },
+    {
+      "id": "O2",
+      "statement": "FRAMEWORK_HINT is at most 900 bytes, and FRAMEWORK_HINT plus IN_FLIGHT_HINT at most 1,400 bytes (UTF-8). The hint still names /plan, /sweep, /amend, /task, /ship-build and the new-feature pipeline, points at .claude/rules/, keeps a short form of 'say it plainly', and the in-flight text still says an issue in the current feature's path is an amendment, not a new plan. Today 3,744 and 743 bytes.",
+      "source": "TRD Objectives (investigation O2; brief Expected 2 and Constraints)",
+      "served_by": [
+        "ALC-P003"
+      ]
+    },
+    {
+      "id": "O3",
+      "statement": "No rule changes meaning and none is dropped. A table lists every rule in the three old files and where it now lives, and a reviewer who did not do the trimming checks it against commit 2b58ee6e.",
+      "source": "TRD Objectives (investigation O3; brief Constraints and How to check). Must pass: yes",
+      "served_by": [
+        "ALC-P001",
+        "ALC-P002",
+        "ALC-T003"
+      ]
+    },
+    {
+      "id": "O4",
+      "statement": "Rules needed only at one step of a command (sending run records, publishing artifacts, notification setup) live in a shipped contract file. The always-loaded rule keeps a one-line obligation and a pointer. Every command that sends run records or publishes still names the new file at that step, or carries the instruction itself. A freshly scaffolded project and a refreshed older one both have the new file and every path the rules point at.",
+      "source": "TRD Objectives (investigation O4; brief Expected 3 and How to check). Must pass: yes",
+      "served_by": [
+        "ALC-P001",
+        "ALC-P004",
+        "ALC-T002",
+        "ALC-T003"
+      ]
+    },
+    {
+      "id": "O5",
+      "statement": "History, measurements and recipes live in docs/rules-history/<rule>.md, linked from each rule, without duplicating what is already there.",
+      "source": "TRD Objectives (investigation O5; brief Expected 4)",
+      "served_by": [
+        "ALC-P001",
+        "ALC-P002"
+      ]
+    },
+    {
+      "id": "O6",
+      "statement": "A size test fails when the three rules or the hint pass their budgets, checking template and vendored copies both.",
+      "source": "TRD Objectives (investigation O6; brief Expected 5 and How to check)",
+      "served_by": [
+        "ALC-P003",
+        "ALC-T001"
+      ]
+    },
+    {
+      "id": "O7",
+      "statement": "Nothing else breaks: discipline-stop.source.md and discipline-stop.prompt.md are unchanged; the sentence 'A step listed in .claude/rules/ship.md is the owner's standing authorization for that act.' is kept word for word in autonomy.md; template and vendored copies stay byte-identical; npx jest, pytest packages/router/tests, the BATS suites, check-test-suites.sh, lint-command-structure.js and generate-hooks-artifacts.sh --check pass. Must pass: yes",
+      "source": "TRD Objectives (investigation O7; brief Constraints and How to check)",
+      "served_by": [
+        "ALC-P002",
+        "ALC-P004",
+        "ALC-T003"
+      ]
+    },
+    {
+      "id": "O8",
+      "statement": "Tests pass, at unit coverage of at least 60% and integration at least 50% where applicable.",
+      "source": "TRD Objectives (constitution.md Quality Gates)",
+      "served_by": []
+    },
+    {
+      "id": "D3",
+      "statement": "The artifact pointer line in command-status.md keeps the sentence 'Never publish a document holding a credential' word for word, on one line, in both copies.",
+      "source": "TRD 4.2 ALC-P001 acceptance criteria (decision D3)",
+      "served_by": [
+        "ALC-P001"
+      ]
+    },
+    {
+      "id": "D5",
+      "statement": "Size targets: command-status.md about 5,000 bytes; autonomy.md plus async-discipline.md about 7,000 bytes together. These are working targets, not gates; the total ceiling is O1.",
+      "source": "TRD 4.2 ALC-P001 and ALC-P002 (decision D5)",
+      "served_by": [
+        "ALC-P001",
+        "ALC-P002"
+      ]
+    },
+    {
+      "id": "D7",
+      "statement": "The runtime-integrity ceiling test enforces one three-file total of 12,000 bytes per copy, replacing the 17,000 and 15,000 checks; CLAUDE.md's 16,500 check is kept.",
+      "source": "TRD 4.3 ALC-T001 acceptance criteria (decision D7)",
+      "served_by": [
+        "ALC-T001"
+      ]
+    },
+    {
+      "id": "D8",
+      "statement": "The hint budget test reads FRAMEWORK_HINT and IN_FLIGHT_HINT with ast.literal_eval from both router.py copies, measuring raw constants.",
+      "source": "TRD 4.2 ALC-P003 (decision D8)",
+      "served_by": [
+        "ALC-P003"
+      ]
+    },
+    {
+      "id": "D11",
+      "statement": "A delivery test proves a fresh scaffold, a --refresh of an older project lacking the contract file, and a --rebase of a project lacking .claude/contracts/ all carry command-completion.md and every .claude/ path the rules name.",
+      "source": "TRD 4.4 ALC-T002 (decision D11)",
+      "served_by": [
+        "ALC-T002"
+      ]
+    },
+    {
+      "id": "D10",
+      "statement": "Each command that sends run records or publishes names command-completion.md at that step or carries the instruction itself; checked only by the independent review, since no test covers it.",
+      "source": "TRD 4.4 ALC-T003 and 4.3 ALC-P004 (decision D10)",
+      "served_by": [
+        "ALC-P004",
+        "ALC-T003"
+      ]
+    },
+    {
+      "id": "NG1-NG9",
+      "statement": "Non-goals (not requirements to build): NG1 no edits to constitution.md, stack.md, verification.md; NG2 no edits to other rule or command files beyond citation repointing; NG3 no change to discipline-stop source or prompt; NG4 no change to should_skip; NG5 no change to shipped-hashes.json; NG6 CLAUDE.md and its 16,500 ceiling unchanged; NG7 no splitting of command files; NG8 --refresh does not create a missing .claude/contracts/; NG9 no check of packages/ or docs/rules-history/ paths in adopting projects.",
+      "source": "TRD 8 Non-Goals",
+      "served_by": []
+    }
+  ],
+  "tasks": [
+    {
+      "id": "ALC-P001",
+      "description": "Create command-completion.md contract from the three step-only sections of command-status.md; cut command-status.md to about 5,000 bytes with three pointer lines; append history and a rule map to docs/rules-history/command-status.md; mirror to .claude/; repoint test pins. Phase 1.",
+      "touches": [
+        "packages/core/contracts/command-completion.md (new)",
+        ".claude/contracts/command-completion.md (new)",
+        "command-status.md in packages/core/templates/claude-directory/rules/ and .claude/rules/",
+        "docs/rules-history/command-status.md",
+        "packages/core/commands/verify-command-surface.test.js",
+        "packages/core/commands/records-ref-writers-prose.test.js"
+      ]
+    },
+    {
+      "id": "ALC-P002",
+      "description": "Tighten autonomy.md and async-discipline.md in place to about 7,000 bytes together; keep the ship.md authorization sentence and all headings; append rule maps to the two history files. Phase 1.",
+      "touches": [
+        "autonomy.md and async-discipline.md in packages/core/templates/claude-directory/rules/ and .claude/rules/",
+        "docs/rules-history/autonomy.md",
+        "docs/rules-history/async-discipline.md"
+      ]
+    },
+    {
+      "id": "ALC-P003",
+      "description": "Rewrite FRAMEWORK_HINT and IN_FLIGHT_HINT in router.py to the D9 content within 900 and 1,400 bytes; mirror router.py; add the hint budget test to test_router.py; update the hint description in docs/reference/hooks.md section 5. Phase 1.",
+      "touches": [
+        "packages/router/hooks/router.py",
+        ".claude/hooks/router.py",
+        "packages/router/tests/test_router.py",
+        "docs/reference/hooks.md (section 5)"
+      ]
+    },
+    {
+      "id": "ALC-P004",
+      "description": "Repoint every citation of a moved section to .claude/contracts/command-completion.md across commands (with .claude/commands/ copies), hooks manifest and regenerated plugin-only commands, lib comments, and docs; fix stale heading titles; tidy notify-on-complete.test.sh comments. Phase 2. Depends on ALC-P001, ALC-P003.",
+      "touches": [
+        "each command also in .claude/commands/ (run-record, artifact-link and notification citations in amend, implement-trd, plan, sweep, task, refine-verification, verify-build, audit-build, audit-docs, create-prd, refine-prd, create-trd, refine-trd, ship-build, close-feature)",
+        "packages/core/contracts/design-commands.md and .claude/contracts/ copy",
+        "packages/core/hooks/hooks.manifest.json and packages/full/commands/plugin-only/ copies (via generate-hooks-artifacts.sh)",
+        "packages/core/lib/fix-plan.js and .claude/lib/fix-plan.js; packages/core/lib/fix-plan.test.js",
+        "docs/reference/hooks.md; docs/reference/README.md; docs/reference/design.md; docs/guides/stop-hook-notification.md; docs/guides/PROCESS.md; docs/guides/ARCHITECTURE.md",
+        "test/integration/tests/notify-on-complete.test.sh"
+      ]
+    },
+    {
+      "id": "ALC-T001",
+      "description": "Tighten the runtime-integrity byte ceiling test to one three-file total of 12,000 bytes per copy; change refine-design-prose.test.js ceiling to sum the three files; fallback to a measured total with reason only if needed. Phase 2. Depends on ALC-P001, ALC-P002.",
+      "touches": [
+        "test/integration/tests/runtime-integrity.test.sh",
+        "packages/core/commands/refine-design-prose.test.js"
+      ]
+    },
+    {
+      "id": "ALC-T002",
+      "description": "Add the delivery test to test/integration/tests/scaffold-delivery.test.sh: fresh scaffold, --refresh of an older project without command-completion.md, and --rebase of a project without .claude/contracts/ each contain the contract and every .claude/ path the rules name. Phase 3. Depends on ALC-P001, ALC-P002.",
+      "touches": [
+        "test/integration/tests/scaffold-delivery.test.sh"
+      ]
+    },
+    {
+      "id": "ALC-T003",
+      "description": "Independent code-reviewer pass that did not trim: check each rule map against commit 2b58ee6e text, compare judge allow/block cases with the trimmed rules, check the remaining command-status citations and the run-record/publish commands; record verdicts under each history map; run the full battery. Phase 3, runs last. Depends on ALC-P001, ALC-P002, ALC-P004, ALC-T002.",
+      "touches": [
+        "docs/rules-history/command-status.md",
+        "docs/rules-history/autonomy.md",
+        "docs/rules-history/async-discipline.md (verdict sections)",
+        "Only on a finding: the rule file or command-completion.md plus its mirror, or a command citation plus its .claude/commands/ copy"
+      ]
+    }
+  ],
+  "open_questions": [
+    "OQ-1 | Exact budgets (owner-only) | 12,000 / 900 / 1,400 bytes, as the investigation's default | They set every trim target | Re-set the ceilings in ALC-T001 and ALC-P003's test",
+    "OQ-2 | Where step-only rules live (owner-only) | A shipped contract (D1), as the investigation's default | Adopting projects must have the file | Move the contract and repoint",
+    "OQ-3 | Is 12,000 bytes reachable with every rule kept? | Unproven; the fallback raises the ceiling with a stated reason | Decides whether O1 ends at 12,000 or above | Nothing breaks; the raised figure and reason are recorded",
+    "OQ-4 | Contract name | command-completion.md (investigation suggested command-records.md, author's choice) | Cited by ~20 files | A rename is a mechanical repoint",
+    "OQ-5 | Does 'fails when any one of the three rules passes its budget' mean per-file budgets? | No: O1 states one total, so the test enforces the total only; padding any one file past the total fails it. D5's per-file figures are targets | Per-file gates would be invented thresholds | Add per-file ceilings in ALC-T001",
+    "OQ-6 | Should refreshing a project with no .claude/contracts/ create it? | No (NG8): --refresh never creates a folder. O4's older project is not narrowed: one with the folder gets the file from --refresh, one without it gets it from /rebase-project (--rebase), and ALC-T002 tests both | Until it runs /rebase-project, a project from before 2026-08-14 has a dangling pointer, as it already does for every other contract | A separate change to copy_contracts",
+    "OQ-7 | Which hint bullets to drop | Closed: none is dropped. PROPORTION folds into the header; CLOSE THE TURN and DECIDE, DON'T DEFER merge into DECIDE AND CLOSE (D9) | The brief lists what must stay, not what may go | Nothing to restore",
+    "OQ-8 | Hint measured on raw constants or on emitted context? | Raw constants (D8), matching the brief's measurement | Changes the measured size by the marker line and feature name | Re-base the test on additionalContext"
+  ],
+  "could_not_verify": [
+    "Claim: The three step-only sections total about 7,000 characters (brief) and the D5 split (about 5,000 / 7,000) is achievable. How to check: draft the trims and wc -c. Why not checked: needs the trims, which ALC-P001 and ALC-P002 write; OQ-3 and O1's fallback cover a miss.",
+    "Claim: The citation list in ALC-P004 is complete. How to check: rg for each moved heading and 'command-status.md' across packages/, .claude/, docs/, test/. Why not checked: only meaningful after the move; ALC-P004 searches again and ALC-T003 reviews its list (D10).",
+    "Claim: A fresh scaffold with .claude/contracts/ removed rebases with --rebase without a conflict or refusal. How to check: run it, as ALC-T002 does. Why not checked: read in the engine's code, not run; ALC-T002 proves or disproves it."
+  ]
+}
