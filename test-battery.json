@@ -22,20 +22,20 @@
   },
   "runs": {
     "unit": {
-      "tree": "35444848bac533927952fc4f27a90c22271cc931+62c7662e5ecc",
+      "tree": "ea528eedfa7923fa5015752ba816c25b72a014b0+b8be26909a60",
       "status": "pass",
       "command": "npx jest --runInBand",
-      "durationSeconds": 904,
+      "durationSeconds": 1652,
       "failures": [],
-      "at": "2026-12-21T21:24:32.695Z"
+      "at": "2026-12-21T22:20:27.600Z"
     },
     "integration": {
-      "tree": "35444848bac533927952fc4f27a90c22271cc931+62c7662e5ecc",
+      "tree": "ea528eedfa7923fa5015752ba816c25b72a014b0+b8be26909a60",
       "status": "pass",
-      "command": "umask 022; bats rebase-engine runtime-integrity commands scaffold-project smoke-registration (related suites only)",
-      "durationSeconds": 1460,
+      "command": "bats rebase-engine runtime-integrity commands scaffold-project smoke-registration",
+      "durationSeconds": 1773,
       "failures": [],
-      "at": "2026-12-21T21:24:32.898Z"
+      "at": "2026-12-21T22:20:27.868Z"
     }
   }
 }
