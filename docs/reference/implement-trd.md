@@ -69,7 +69,7 @@ file and section where each one is defined.
 | 1 | Pick the TRD, refuse if the feature is closed, switch to the branch, write the feature pointer, take the lock | code (a fixed priority order the lead follows); a fresh lock left by another session asks **you** wait, force or abort | `implement-trd.md` §1.2, §1.3, §1.3a, §1.5 |
 | 2 | Handle `--reset-state`, `--reconcile` or `--resume` | code; `--reset-state` also needs **you** | §2.1, §2.1a, §2.2 |
 | 3 | Parse the TRD and build the task graph | code | §3.1, `trd-parser.js` `parseTrd()`, `task-graph.js` `buildGraph()` |
-| 4 | Assemble one prompt per task | model (the lead fills in a fixed template) | §3.5, `packages/core/contracts/task-delegation.md` |
+| 4 | Fill one brief per task and write it to `.trd-state/<feature>/briefs/<task-id>.md` | model (the lead fills in a fixed template) | §3.5, `packages/core/contracts/task-delegation.md` |
 | 5 | Start the success-definition derive pass in the background: an agent that writes, from the PRD alone, the checklist verification will later judge the software against | model (`product-manager`) | §3.6 |
 | 6 | Classify each environment in `verification.md` from what the file says (no probing, no question), and read the TRD's optional `## Verification Environment` section | model (lead); a need only you can meet is recorded and shown in the ISSUES section | §3.6a |
 | 7 | Phase loop: dispatch, gate, record, test battery, checkpoint, commit (no push yet) | code (workflow, libs) + model (implementers, `verify-app`) | §4–§5, `implement-phase.js` |
@@ -128,6 +128,7 @@ reopen a feature by accident. To reopen one, you delete `closed.json` (§1.2).
 
 | Step | What happens | Kind | Reads / writes |
 |---|---|---|---|
+| Installed workflows (§1.0a) | Runs `node .claude/lib/workflow-inputs.js check implement-phase verify-functional` (`verify-functional` only when verification is not skipped). A workflow that still takes pasted contract text, or a missing checker, ends the run STUCK naming `/rebase-project`; under `--chained` it returns `RETURN → STUCK` instead. This is the one change in how the command behaves: a mixed-version install is refused rather than run | code | `.claude/lib/workflow-inputs.js` |
 | Coverage floors (§1.1) | Reads the unit and integration floors from the constitution's `## Quality Gates`. If it cannot read them, it reports `coverage floor unreadable — not enforced` and never substitutes a default | model (reads a fixed section) | reads `.claude/rules/constitution.md` |
 | Choose the TRD (§1.2) | Takes the first of these that matches: (1) a path given as an argument. (2) A slug derived from the branch name (`<issue-id>-<session>` or `feature/<trd-name>/<session>`), matched against `docs/TRD/*.md` and `.trd-state/*/`. (3) The only `implement.json` that has unfinished tasks and no `closed.json`. (4) Otherwise STUCK, listing the candidates. Steps 2 and 3 skip any state directory whose `implement.json` has `trd_file` null or `"kind": "task"`: that is an interrupted `/task` run, never a TRD (4.14.0) | code (fixed order) | reads the git branch, `docs/TRD/`, `.trd-state/` |
 | Closed-feature guard (§1.2) | If `.trd-state/<feature>/closed.json` exists, the run stops with `COMMAND STUCK` and names the date. Under `--chained` it returns `RETURN → STUCK` instead | code | reads `closed.json` (written by `/close-feature`, see [other-commands.md](other-commands.md)) |
@@ -139,7 +140,7 @@ reopen a feature by accident. To reopen one, you delete `closed.json` (§1.2).
 
 ---
 
-## 4. Parse, graph, and prompts (Step 3)
+## 4. Parse, graph, and briefs (Step 3)
 
 The lead runs one `node -e` call (§3.1) that returns a single object:
 
@@ -175,7 +176,7 @@ The lead runs one `node -e` call (§3.1) that returns a single object:
 | Non-fatal warnings | Malformed rows, unknown dependency IDs and missing grounding are printed in the DISPATCHED banner | code | §3.1 |
 | Owner-only open questions | Every question marked owner-only that touches a phase's tasks is printed in that phase's banner **and** written into the task's prompt, with the assumption the run proceeds on. It is never asked | model (matches the question to its tasks) | §3.2 |
 | Skills | Uses the TRD's `Skills` column, or else the agent's frontmatter `skills:`. Only skills the agent itself declares are kept | code | §3.4 |
-| Prompt assembly | Fills the placeholders in `task-delegation.md`: grounding, unverified claims, open question, the TRD's `## Decision` (added to **every** task), non-goals, acceptance criteria, UI context. It then appends `<check_battery>` (tests to run on changed files, plus "debug it yourself before reporting failure") and `<discovered>` (how to record something that is not this task's work) | model (fills a fixed template) | §3.5 |
+| Brief assembly | Fills the placeholders in `task-delegation.md` and writes the result to `.trd-state/<feature>/briefs/<task-id>.md`, setting `brief` in the task's record to that path; a retry writes it again. The workflow's prompt to the implementer names that path and `.claude/contracts/task-implementer.md` (the fixed instructions); neither text is pasted. The brief holds: grounding, unverified claims, open question, the TRD's `## Decision` (added to **every** task), non-goals, acceptance criteria, UI context. It then appends `<check_battery>` (tests to run on changed files, plus "debug it yourself before reporting failure") and `<discovered>` (how to record something that is not this task's work) | model (fills a fixed template) | §3.5 |
 | Deferred tasks | Tasks the TRD lists under `Deferred by design` get `task.deferred = true`. They are left out of the waves, recorded as `deferred`, and named in the PHASE banner and in the readout's STATE, unless `--include-deferred` is set | code | §4.1a, `trd-parser.js` `parseDeferred()` |
 
 ---
@@ -194,7 +195,7 @@ construction. The lead does three things:
    state object in memory and saves it with `implement-state.save()`. Step 8 needs this after
    hundreds of tool calls, possibly after the conversation has been compacted.
 3. It dispatches `Agent({subagent_type: "product-manager", run_in_background: true})`. The
-   agent receives the verification contract, the source, and the output path
+   agent is pointed at the derive contract files (`functional-verification-derive.md` and `-evidence.md`), and receives the source and the output path
    `.trd-state/<feature>/success-definition.md`. **It gets no TRD path, no excerpt from the
    TRD, and no task list.** The lead does not wait for it.
 
@@ -255,7 +256,7 @@ sequenceDiagram
 | 2 | *Lead:* keeps only this group's unfinished tasks in `graph.waves`, drops waves that end up empty, and makes the one `Workflow` call | code | §4.2 |
 | 3 | *Workflow:* validates the arguments. A task with a record but in no wave causes a **throw**, because it would silently never run. An empty wave list returns `complete` with `skipped: true`, which is what a resume sees when every task is already done | code | `implement-phase.js` top-level checks (lines 72–129) |
 | 4 | Runs the waves one after another. Tasks inside a wave run in parallel with `parallel()`. A wave starts only after the previous one has finished | code | `implement-phase.js` "1. DISPATCH" loop |
-| 5 | Each task goes to `agent(rec.prompt, {agentType})`. If `agentType` is missing it falls back to `backend-implementer`. The agent must return `{status, filesChanged, error?}` | model (the implementer) | `implement-phase.js` `TASK_RESULT_SCHEMA` |
+| 5 | Each task goes to `agent(<short prompt naming the brief path and task-implementer.md>, {agentType})`, built from the record's `brief` path. If `agentType` is missing it falls back to `backend-implementer`. The agent must return `{status, filesChanged, error?}` | model (the implementer) | `implement-phase.js` `TASK_RESULT_SCHEMA` |
 | 6 | Checks and self-debug happen **inside** the implementer's own task. It runs the `<check_battery>` and fixes red results itself. No separate debugging agent is started | model | §3.5 `<check_battery>` |
 | 7 | Four outcomes count as a task failure: no record, the agent returned nothing, a non-success status, or the task was never dispatched. Each is recorded and never thrown | code | `implement-phase.js` wave-outcome loop, `taskList` |
 | 8 | Gate: one `verify-app` agent runs the suite against files changed since the last checkpoint (or since `git merge-base main HEAD`), checks every acceptance criterion in the phase, and returns `pass` or `fail`. It runs even when tasks failed. If it returns nothing, the gate counts as `fail` | model | §4.3 `verifyPrompt`, `implement-phase.js` "2. GATE" |
@@ -388,6 +389,7 @@ mode. The command text does not say how the other stops above behave under `--ch
 | `.trd-state/current.json` | §1.3a | ledger, `notify-complete.sh`, SessionStart context |
 | `.trd-state/<feature>/implement.json` | `implement-state.save()` (§3.6, §4.1, §4.4, §5.2); `status.js` hook | every resume, `/audit-build`, `/close-feature` |
 | `.trd-state/<feature>/implement.lock` | §1.5 | §1.5 |
+| `.trd-state/<feature>/briefs/<task-id>.md` | §3.5, again on a retry (§4.4) | the implementer, through the path in the task's `brief` field |
 | `.trd-state/<feature>/discovered.jsonl` (via `ledgerPath()`) | implementers through `discovered.record()` | §5.4 `render()`, §2.1a `promoteToTrd()` |
 | `.trd-state/<feature>/dispatch.jsonl` | `dispatch-ledger.js` hook | RESUMED turns (`--open`) |
 | `.trd-state/<feature>/session-log.md` | `precompact.js` hook | the lead after compaction |

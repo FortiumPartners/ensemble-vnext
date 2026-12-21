@@ -273,11 +273,15 @@ function extractDispatchFields(source) {
     .map((m) => m[1]);
 }
 
-describe('both dispatch blocks carry the same 34 fields in the same order (VSET-B002/B003, D8; VPRE-B005 setupTargets)', () => {
-  test('implement-trd.md §8.3 lists 34 fields ending in checks/checkComments/pagesDir/mustPassIds/mustPassUncovered/verificationDigest/preclassified/offHostProofs/blocking/blockingNote, with setupTargets after coverageFloor', () => {
+describe('both dispatch blocks carry the same 35 fields in the same order (VSET-B002/B003, D8; VPRE-B005 setupTargets)', () => {
+  test('implement-trd.md §8.3 lists 35 fields ending in checks/checkComments/pagesDir/mustPassIds/mustPassUncovered/verificationDigest/preclassified/offHostProofs/blocking/blockingNote, with setupTargets after coverageFloor', () => {
     const fields = extractDispatchFields(implementText());
     expect(fields).not.toBeNull();
-    expect(fields).toHaveLength(34);
+    expect(fields).toHaveLength(35);
+    expect(fields.slice(fields.indexOf('criteria'), fields.indexOf('criteria') + 5)).toEqual(['criteria', 'contractDir', 'notesPath', 'stackHintPaths', 'rulingsPath']);
+    expect(fields).not.toContain('contract');
+    expect(fields).not.toContain('notes');
+    expect(fields).not.toContain('stackHints');
     expect(fields.indexOf('criterionCovers')).toBe(fields.indexOf('liveEvidence') + 1);
     expect(fields.indexOf('setupTargets')).toBe(fields.indexOf('coverageFloor') + 1);
     expect(fields.slice(-12)).toEqual(['checks', 'checkComments', 'pagesDir', 'mustPassIds', 'mustPassUncovered', 'evidenceOnlyIds', 'coreMustPassIds', 'verificationDigest', 'preclassified', 'offHostProofs', 'blocking', 'blockingNote']);
@@ -312,14 +316,15 @@ describe('both dispatch blocks carry the same 34 fields in the same order (VSET-
     expect(t).toMatch(/`offHostProofs` is recomputed with `--ids <retry set>`/);
   });
 
-  test('verify-build.md §4 lists the identical 34 fields in the identical order', () => {
+  test('verify-build.md §4 lists the identical 35 fields in the identical order', () => {
     const implFields = extractDispatchFields(implementText());
     const vbFields = extractDispatchFields(read(CORE_VERIFY_BUILD));
     expect(vbFields).toEqual(implFields);
   });
 
-  test('verify-build.md §4 intro says 34 fields, not 32, 31, 30, 29, 28, 26, 25, 23, 22, 21 or 18', () => {
-    expect(read(CORE_VERIFY_BUILD)).toMatch(/All 34 fields/);
+  test('verify-build.md §4 intro says 35 fields, not 34, 32, 31, 30, 29, 28, 26, 25, 23, 22, 21 or 18', () => {
+    expect(read(CORE_VERIFY_BUILD)).toMatch(/All 35 fields/);
+    expect(read(CORE_VERIFY_BUILD)).not.toMatch(/All 34 fields/);
     expect(read(CORE_VERIFY_BUILD)).not.toMatch(/All 30 fields/);
     expect(read(CORE_VERIFY_BUILD)).not.toMatch(/All 29 fields/);
     expect(read(CORE_VERIFY_BUILD)).not.toMatch(/All 28 fields/);
@@ -2679,10 +2684,11 @@ describe('blocking policy wiring in implement-trd.md and verify-build.md', () =>
     }
   });
 
-  test('the field-count prose says 34 in verify-build.md', () => {
+  test('the field-count prose says 35 in verify-build.md', () => {
     const t = vb();
-    expect(t).toMatch(/the list is the 34 fields, `blockingNote` last/);
-    expect(t).toMatch(/with the same 34 fields except/);
+    expect(t).toMatch(/the list is the 35 fields, `blockingNote` last/);
+    expect(t).toMatch(/with the same 35 fields except/);
+    expect(t).not.toMatch(/34 fields/);
     expect(t).not.toMatch(/the 31 fields|same 31 fields/);
   });
 

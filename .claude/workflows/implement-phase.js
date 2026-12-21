@@ -1,7 +1,7 @@
 export const meta = {
   name: 'implement-phase',
   description: 'Execute one phase of a TRD implementation: dispatch its tasks by wave, then gate the phase',
-  whenToUse: 'Invoked by /implement-trd once per phase, after the command has computed the wave partition (task-graph.js) and pre-assembled every prompt this script needs. This script opens no file and runs no shell -- every input arrives in args. It dispatches each eligibility wave of tasks in parallel, awaits sequentially between waves so a later wave never starts before an earlier one that shares a touched file finishes, then gates the phase with verify-app; the command runs the deterministic battery itself, afterward (D8).',
+  whenToUse: 'Invoked by /implement-trd once per phase, after the command has computed the wave partition (task-graph.js) and written a brief file for each task. This script opens no file and runs no shell -- every input arrives in args, and the contract and each brief arrive as paths, never as text. It dispatches each eligibility wave of tasks in parallel, awaits sequentially between waves so a later wave never starts before an earlier one that shares a touched file finishes, then gates the phase with verify-app; the command runs the deterministic battery itself, afterward (D8).',
   phases: [
     { title: 'Dispatch', detail: 'run each wave of tasks in parallel, sequential between waves (D7)' },
     { title: 'Gate', detail: 'verify-app (the command runs the deterministic battery itself, afterward)' },
@@ -19,13 +19,15 @@ export const meta = {
 // The runtime gives this script no filesystem, no shell, and no Date.now()/Math.random()/
 // argless `new Date()` -- verbatim "No filesystem or Node.js API access." Every input this
 // script needs -- the TRD path (cited in prompts, never opened), the wave partition, each
-// task's fully-assembled delegation prompt, and the three gate prompts -- arrives in `args`,
+// task's brief path, the contract folder, and the gate prompt -- arrives in `args`,
 // assembled by the command, which has the filesystem this script does not.
 //
 // args: {
 //   trd:     string,   path to the TRD, for citation only -- never opened here
 //   phase:   number,   1-based phase number
-//   tasks:   { waves: string[][], records: (Task & { prompt: string, agentType?: string })[] }
+//   contractDir: string, the folder holding task-implementer.md (".claude/contracts"); required
+//   tasks:   { waves: string[][], records: (Task & { brief: string, agentType?: string })[] }
+//                    brief is the path of the task's brief file, written by the command (D5)
 //   gate:    { verifyPrompt: string }  (simplifyPrompt/reviewPrompt are no longer read)
 //   project: string,   project root; '' means the repo the workflow runs in (unused here --
 //                      passed through only because the gate prompt already carries whatever
@@ -76,6 +78,25 @@ if (!TRD) throw new Error('implement-phase: args.trd (the TRD path, for citation
 if (PHASE === undefined || PHASE === null) throw new Error('implement-phase: args.phase (1-based phase number) is required')
 if (!Array.isArray(WAVES)) {
   throw new Error('implement-phase: args.tasks.waves is required and must be an array of waves')
+}
+// Contracts by path (D1, D5, D20). A missing contractDir means the command that dispatched this
+// workflow is older than it. Checked before the empty-waves early return below, so a resume with
+// nothing left to run is refused too.
+if (a.contractDir === undefined || a.contractDir === null) {
+  throw new Error(
+    'implement-phase: args.contractDir is required -- the command or step file that dispatched this workflow predates contracts by path; run /rebase-project'
+  )
+}
+if (typeof a.contractDir !== 'string' || a.contractDir === '') {
+  throw new Error(`implement-phase: args.contractDir must be a non-empty string, got ${JSON.stringify(a.contractDir)}`)
+}
+const CONTRACT_DIR = a.contractDir.replace(/\/+$/, '')
+// The role-to-file map the implementer prompt names. workflow-inputs.js reads this constant as
+// text to tell whether an installed copy of this workflow takes its contracts by path, so every
+// quoted string in it is a plain file name under the contract folder. It equals the `## Role files`
+// rows of task-delegation.md that name the implementer (D14).
+const ROLE_FILES = {
+  implementer: ['task-implementer.md'],
 }
 
 // EVERY RECORD MUST APPEAR IN A WAVE. `records` is the phase's non-success tasks and `waves`
@@ -154,6 +175,17 @@ const TASK_RESULT_SCHEMA = {
   },
 }
 
+// The whole prompt an implementer gets (3.7): the contract files and the brief by path, no file
+// text. The brief check is worded here on its own; task-implementer.md states it in other words.
+function implementerPrompt(id, brief) {
+  const files = ROLE_FILES.implementer.map((f) => `${CONTRACT_DIR}/${f}`).join(', ')
+  return (
+    `You are implementing task ${id} of ${TRD}. Read ${files}, then your brief ${brief}.\n` +
+    `If the brief is missing or empty, or its <task><id> is not ${id}, change nothing and return\n` +
+    `{ "status": "failed", "filesChanged": [], "error": "brief unreadable: ${brief}: <reason>" }.`
+  )
+}
+
 const taskResults = {} // id -> { id, status, filesChanged, error? }
 
 for (let w = 0; w < WAVES.length; w++) {
@@ -163,9 +195,9 @@ for (let w = 0; w < WAVES.length; w++) {
   const waveOutcomes = await parallel(
     wave.map((id) => () => {
       const rec = recordsById[id]
-      if (!rec || !rec.prompt) {
+      if (!rec || typeof rec.brief !== 'string' || rec.brief === '') {
         // Not the agent-died case below -- the command's records array simply did not carry
-        // this wave id. Fail loud in the return value rather than silently skipping it, since
+        // this wave id, or carried it with no brief path. Fail loud in the return value rather than silently skipping it, since
         // a missing record here means the command's wave/records pairing is broken.
         return Promise.resolve({ id, missingRecord: true })
       }
@@ -189,7 +221,7 @@ for (let w = 0; w < WAVES.length; w++) {
       // backend-implementer costs a competent implementer on the wrong specialism, while an
       // unset type silently escalates the model tier for every unrouted task in the run.
       opts.agentType = rec.agentType || 'backend-implementer'
-      return agent(rec.prompt, opts).then((r) => ({ id, result: r }))
+      return agent(implementerPrompt(id, rec.brief), opts).then((r) => ({ id, result: r }))
     })
   )
 
@@ -197,7 +229,7 @@ for (let w = 0; w < WAVES.length; w++) {
     if (!outcome) continue // parallel() itself dropped an entry; nothing to key it to
     const { id, missingRecord, result } = outcome
     if (missingRecord) {
-      taskResults[id] = { id, status: 'failed', filesChanged: [], error: 'no record with a prompt for this task id in args.tasks.records' }
+      taskResults[id] = { id, status: 'failed', filesChanged: [], error: 'no brief path for this task id in args.tasks.records' }
       continue
     }
     // agent() returns null when the agent died or was skipped (documented behaviour, same as

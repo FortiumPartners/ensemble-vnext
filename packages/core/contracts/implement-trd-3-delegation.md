@@ -5,10 +5,10 @@ covers (its `question`/`assumed` text names a file in that task's `grounding.tou
 names the task's ID directly). Before dispatching **any** phase whose tasks are covered,
 include the question's `id`, `question` and `assumed` text in that phase's DISPATCHED banner.
 This is informational surfacing (NFR-2) — never `AskUserQuestion` for it; the assumption is
-proceeded on, and the per-task delegation (Step 3.5) carries it into the prompt itself so the
-implementer sees it before starting, not after (AC-F5.2 — the ordering is structural: the
-question is written into the prompt string assembled before the `Workflow` call, so there is
-no path on which it reaches the implementer after work has begun).
+proceeded on, and the per-task brief (Step 3.5) carries it, so the implementer sees it before
+starting, not after (AC-F5.2 — the ordering is structural: the question is written into the
+brief file written before the `Workflow` call, so there is no path on which it reaches the
+implementer after work has begun).
 
 ### 3.3 Implementer selection
 
@@ -73,7 +73,7 @@ agent, never toward the more expensive one.**
 
 ### 3.4 Skill Matching (per task)
 
-Before assembling each task's prompt, resolve `matched_skills[]`:
+Before writing each task's brief, resolve `matched_skills[]`:
 
 1. **TRD task table `Skills` column** — highest priority, author-declared. Parse the task's
    `skills` field (comma-separated).
@@ -83,12 +83,15 @@ Before assembling each task's prompt, resolve `matched_skills[]`:
 **Intersection rule:** only include skills that appear in the target agent's `skills:`
 frontmatter, so a task never carries a skill its implementer doesn't declare.
 
-### 3.5 Assemble each task's delegation prompt
+### 3.5 Assemble each task's brief
 
-Read `packages/core/contracts/task-delegation.md` — it is the complete, binding per-task
-instruction set (evidence markers, `<replaces>` deletion instruction, `<unverified_claims>`,
-`<open_question>`, `<ui_context>`, scope discipline, strategy instructions, deliverables).
-**This command fills its placeholders; it does not restate its content.**
+Read `.claude/contracts/task-delegation.md` — your half of task delegation: the template of the
+brief and the rules for filling it. The implementer's own instructions are in
+`.claude/contracts/task-implementer.md`, which the workflow's prompt names; never paste either file
+into a prompt. **This command fills the template's placeholders; it does not restate its content.**
+Write each task's filled brief, beginning with `<task>`, to `.trd-state/<feature>/briefs/<task-id>.md`
+(create the folder) before the phase dispatch, and set `brief` in that task's record to the path. A
+retry (§4.4) writes the brief again.
 
 For task `id`:
 
@@ -109,7 +112,7 @@ For task `id`:
 - `<open_question>` — emit **only** for the owner-only, unresolved question(s) from Step 3.2
   that cover this task. Never emit an empty element.
 - `<decision>` — emit from `parsed.decision` (the TRD's top-level `## Decision` section)
-  into **every** task's prompt, and append `grounding[id].decision` when that task carries a
+  into **every** task's brief, and append `grounding[id].decision` when that task carries a
   per-task override. Omit the element entirely when both are empty.
 
   **This element exists because its absence was measured.** A blind trace (2026-08-23) walked
@@ -125,19 +128,19 @@ For task `id`:
   failed gate and a repair pass. **Two tasks of one change must not have to rediscover its
   decision independently.**
 
-- `<scratch_folders>` — emitted verbatim in every task prompt, just before `<deliverables>`; it carries the one shape sentence for removing a scratch folder: "To remove a scratch folder, run `rm -rf <literal path>` (or `rm -rf "${d:?}"`) as a command by itself: never inside `bash -c`, never in the same command as a heredoc or other commands, never on a glob. Where a folder is only scratch, make it with `mktemp -d` and leave it."
+- `<scratch_folders>` — no longer an element of the brief: `task-implementer.md` carries the one shape sentence for removing a scratch folder, which reads: "To remove a scratch folder, run `rm -rf <literal path>` (or `rm -rf "${d:?}"`) as a command by itself: never inside `bash -c`, never in the same command as a heredoc or other commands, never on a glob. Where a folder is only scratch, make it with `mktemp -d` and leave it."
 - `<scope_boundaries>` — non-goals from Step 1.6.
 - `<objective>` — the task's acceptance criteria (Master Task List row).
 - `<skills>` — `matched_skills[]` from Step 3.4.
 - `<tdd_context>` — omit. No RED phase runs separately (Step 1.4's note); the `tdd` branch of
   `<strategy_instructions>` still describes RED as prior output, which no longer applies —
-  the per-task prompt appends a corrective note when `strategy === "tdd"` telling the
+  the brief appends a corrective note when `strategy === "tdd"` telling the
   implementer to write the failing test itself, in this same task, before the fix.
 - `<ui_context>` — per the contract's own D11 match rule: search the whole TRD (appendices
   included) for a heading containing `Task Grounding`, then `Design References`, then
   `Reference Documents`, first match wins. Omit the whole element when none matches.
 
-**Then append a check-battery element the contract does not carry** (D9, resolved per-project
+**Then append a check-battery element to the brief that the contract does not carry** (D9, resolved per-project
 — this repo has no TypeScript and no installed linter, so those two slots stay empty rather
 than filled with a tool that isn't there):
 
@@ -161,7 +164,7 @@ than filled with a tool that isn't there):
 </check_battery>
 ```
 
-**For a `[LIVE]` task only (`task.live`), append a live-evidence element** — verification-
+**For a `[LIVE]` task only (`task.live`), append a live-evidence element to the brief** — verification-
 reuses-evidence TRD §3, item 1. The verification loop at Step 8 reuses what a live task captured
 instead of capturing it again, but only if the task records it; without this element the
 artifacts exist on disk and the loop never hears of them:
@@ -188,7 +191,7 @@ artifacts exist on disk and the loop never hears of them:
 </live_evidence>
 ```
 
-**Then append the discovery channel** — the answer to "I found something that is not my
+**Then append the discovery channel to the brief** — the answer to "I found something that is not my
 task":
 
 ```xml
@@ -219,7 +222,7 @@ task":
 ```
 
 **Then, only in beads mode** (`beads.js scaffold` at Step 3.1b did not print `enabled: false` or
-`noFeature`), append one more element after `<discovered>`, so each implementer claims its own
+`noFeature`), append one more element to the brief after `<discovered>`, so each implementer claims its own
 bead (the contract is not touched):
 
 ```xml
@@ -232,7 +235,7 @@ bead (the contract is not touched):
 </beads>
 ```
 
-With `ensemble.beads` off the prompt carries no such element and no `br` call is made.
+With `ensemble.beads` off the brief carries no such element and no `br` call is made.
 
-The assembled string is `rec.prompt` in `implement-phase.js`'s `args.tasks.records[]`.
+The brief's path is `rec.brief` in `implement-phase.js`'s `args.tasks.records[]`; nothing of the brief itself goes into the `Workflow` call.
 

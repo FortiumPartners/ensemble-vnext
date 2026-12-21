@@ -253,16 +253,16 @@ ${body}
     expect(src).toMatch(/no duplication into tasks is needed/);
   });
 
-  test('implement-trd emits it as <decision> into EVERY task prompt', () => {
+  test('implement-trd emits it as <decision> into EVERY task brief', () => {
     const impl = commandText('implement-trd');
     expect(impl).toMatch(/`<decision>`/);
-    expect(impl).toMatch(/into \*\*every\*\* task's prompt/);
+    expect(impl).toMatch(/into \*\*every\*\* task's brief/);
   });
 
   test('the contract warns <decision> is NOT prior art', () => {
     // Delivered under **Follow:** it read as "an existing pattern in this
     // repository", which is untrue of a decision being taken right now.
-    const contract = contractText('task-delegation');
+    const contract = contractText('task-implementer');
     expect(contract).toMatch(/NOT prior art/);
   });
 });

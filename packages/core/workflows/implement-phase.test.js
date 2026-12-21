@@ -9,15 +9,21 @@
 
 'use strict';
 
+const fs = require('fs');
+const path = require('path');
+const { spawnSync } = require('child_process');
+const { contractFiles } = require('../../../test/helpers/command-text');
 const { readScript, runWorkflow, makeAgentStub, makeParallelStub, unpinnedLabels } = require('./test-harness');
 
 const SOURCE = readScript('implement-phase.js');
+const REPO = path.join(__dirname, '..', '..', '..');
 
 function baseArgs(overrides = {}) {
   return {
     trd: 'docs/TRD/example.md',
     phase: 1,
-    tasks: { waves: [['A']], records: [{ id: 'A', prompt: 'do A' }] },
+    contractDir: '.claude/contracts',
+    tasks: { waves: [['A']], records: [{ id: 'A', brief: '.trd-state/example/briefs/A.md' }] },
     gate: { verifyPrompt: 'verify', simplifyPrompt: 'simplify', reviewPrompt: 'review' },
     ...overrides,
   };
@@ -73,9 +79,9 @@ describe('implement-phase: wave sequencing', () => {
         tasks: {
           waves: [['A', 'B'], ['C']],
           records: [
-            { id: 'A', prompt: 'do A' },
-            { id: 'B', prompt: 'do B' },
-            { id: 'C', prompt: 'do C' },
+            { id: 'A', brief: '.trd-state/example/briefs/A.md' },
+            { id: 'B', brief: '.trd-state/example/briefs/B.md' },
+            { id: 'C', brief: '.trd-state/example/briefs/C.md' },
           ],
         },
       }),
@@ -112,7 +118,7 @@ describe('implement-phase: agentType passthrough', () => {
       args: baseArgs({
         tasks: {
           waves: [['A']],
-          records: [{ id: 'A', prompt: 'do A', agentType: 'backend-implementer' }],
+          records: [{ id: 'A', brief: '.trd-state/example/briefs/A.md', agentType: 'backend-implementer' }],
         },
       }),
     });
@@ -356,7 +362,7 @@ describe('every record must appear in a wave', () => {
         args: baseArgs({
           tasks: {
             waves: [['A']],
-            records: [{ id: 'A', prompt: 'p' }, { id: 'B', prompt: 'p' }, { id: 'C', prompt: 'p' }],
+            records: [{ id: 'A', brief: '.trd-state/example/briefs/A.md' }, { id: 'B', brief: '.trd-state/example/briefs/B.md' }, { id: 'C', brief: '.trd-state/example/briefs/C.md' }],
           },
         }),
       })
@@ -371,7 +377,7 @@ describe('every record must appear in a wave', () => {
         args: baseArgs({
           tasks: {
             waves: [['A', 'B'], ['C']],
-            records: [{ id: 'A', prompt: 'p' }, { id: 'B', prompt: 'p' }, { id: 'C', prompt: 'p' }],
+            records: [{ id: 'A', brief: '.trd-state/example/briefs/A.md' }, { id: 'B', brief: '.trd-state/example/briefs/B.md' }, { id: 'C', brief: '.trd-state/example/briefs/C.md' }],
           },
         }),
       })
@@ -457,5 +463,142 @@ describe('implement-phase: gate coverage', () => {
     expect(cov.required).toEqual(['unit', 'integration', 'reason']);
     expect(cov.properties.unit.type).toEqual(['number', 'null']);
     expect(cov.properties.integration.type).toEqual(['number', 'null']);
+  });
+});
+
+// Contracts and briefs by path (BYPATH-B009: D1, D5, D12, D14, D20, D23).
+describe('implement-phase: briefs and contracts by path', () => {
+  const BRIEF = (id) => '.trd-state/example/briefs/' + id + '.md';
+
+  // ROLE_FILES is read as text, the way workflow-inputs.js reads it.
+  function roleFiles() {
+    const body = SOURCE.match(/const ROLE_FILES = \{([\s\S]*?)\n\}/)[1];
+    return [...body.match(/implementer:\s*\[([^\]]*)\]/)[1].matchAll(/'([^']+)'/g)].map((m) => m[1]);
+  }
+
+  async function implementerPrompts(args = baseArgs()) {
+    const agent = makeAgentStub(happyPlan());
+    await runWorkflow(SOURCE, { agent, parallel: makeParallelStub(), args });
+    return agent.calls.filter((c) => c.opts.label.startsWith('task:')).map((c) => c.prompt);
+  }
+
+  const threeTasks = () =>
+    baseArgs({
+      tasks: {
+        waves: [['A', 'B'], ['C']],
+        records: ['A', 'B', 'C'].map((id) => ({ id, brief: BRIEF(id) })),
+      },
+    });
+
+  it('each implementer prompt names the contract file, its own brief path and the brief-unreadable return', async () => {
+    const prompts = await implementerPrompts(threeTasks());
+    expect(prompts).toHaveLength(3);
+    for (const [i, id] of ['A', 'B', 'C'].entries()) {
+      const p = prompts[i];
+      expect(p).toContain('.claude/contracts/task-implementer.md');
+      expect(p).toContain(BRIEF(id));
+      expect(p).toContain('brief unreadable: ' + BRIEF(id));
+      expect(p).toContain('"status": "failed"');
+      expect(p).toContain('"filesChanged": []');
+    }
+  });
+
+  it('the prompt names every ROLE_FILES.implementer file under contractDir, and a trailing slash is tolerated', async () => {
+    const prompts = await implementerPrompts(baseArgs({ contractDir: 'custom/dir/' }));
+    expect(roleFiles().length).toBeGreaterThan(0);
+    for (const f of roleFiles()) expect(prompts[0]).toContain('custom/dir/' + f);
+    expect(prompts[0]).not.toContain('custom/dir//');
+  });
+
+  it("ROLE_FILES equals task-delegation.md's Role files rows that name the implementer (D14)", () => {
+    const core = fs.readFileSync(path.join(REPO, 'packages/core/contracts/task-delegation.md'), 'utf8');
+    const rows = core
+      .slice(core.lastIndexOf('\n## Role files'))
+      .split('\n')
+      .filter((l) => l.startsWith('| ' + String.fromCharCode(96)))
+      .map((l) => l.split('|').map((c) => c.trim()))
+      .map(([, file, readBy]) => ({ file: file.replace(/\x60/g, '').split('/').pop(), roles: readBy.split(',').map((r) => r.trim()) }));
+    expect(roleFiles()).toEqual(rows.filter((r) => r.roles.includes('implementer')).map((r) => r.file));
+    const joined = contractFiles('task-delegation').map((f) => path.basename(f));
+    for (const f of roleFiles()) expect(joined).toContain(f);
+  });
+
+  // D23: a sentence another test pins in both a sampled file and the prompt goes here, with that
+  // test. None today; the brief check is worded apart from task-implementer.md on purpose.
+  const EXEMPT = [];
+  const norm = (s) => s.replace(/\s+/g, ' ');
+  const WINDOW = 120;
+  function sharedRun(prompt, text) {
+    let p = norm(prompt);
+    for (const e of EXEMPT) p = p.split(norm(e)).join('\u0001');
+    for (const segment of p.split('\u0001')) {
+      for (let i = 0; i + WINDOW <= segment.length; i += 1) {
+        if (text.includes(segment.slice(i, i + WINDOW))) return segment.slice(i, i + WINDOW);
+      }
+    }
+    return null;
+  }
+
+  it('no implementer prompt holds a 120-character run of task-delegation.md or task-implementer.md', async () => {
+    const text = ['task-delegation.md', 'task-implementer.md']
+      .map((f) => norm(fs.readFileSync(path.join(REPO, 'packages/core/contracts', f), 'utf8')))
+      .join('\u0000');
+    const prompts = await implementerPrompts(threeTasks());
+    expect(prompts.length).toBeGreaterThan(0);
+    for (const p of prompts) expect(sharedRun(p, text)).toBeNull();
+  });
+
+  it("records carrying prompt and no contractDir throw naming args.contractDir, 'predates contracts by path' and /rebase-project", async () => {
+    const old = baseArgs({ tasks: { waves: [['A']], records: [{ id: 'A', prompt: 'do A' }] } });
+    delete old.contractDir;
+    const err = await runWorkflow(SOURCE, { agent: makeAgentStub(happyPlan()), parallel: makeParallelStub(), args: old }).catch((e) => e);
+    expect(err).toBeInstanceOf(Error);
+    expect(err.message).toMatch(/args\.contractDir/);
+    expect(err.message).toMatch(/predates contracts by path/);
+    expect(err.message).toMatch(/\/rebase-project/);
+  });
+
+  it('refuses a missing contractDir even when no waves remain (an old command resuming)', async () => {
+    const old = baseArgs({ tasks: { waves: [], records: [] } });
+    delete old.contractDir;
+    await expect(
+      runWorkflow(SOURCE, { agent: makeAgentStub(happyPlan()), parallel: makeParallelStub(), args: old })
+    ).rejects.toThrow(/args\.contractDir[\s\S]*predates contracts by path[\s\S]*\/rebase-project/);
+  });
+
+  it.each([7, ''])('a contractDir of %j throws', async (value) => {
+    await expect(
+      runWorkflow(SOURCE, { agent: makeAgentStub(happyPlan()), parallel: makeParallelStub(), args: baseArgs({ contractDir: value }) })
+    ).rejects.toThrow(/args\.contractDir/);
+  });
+
+  it.each([
+    ['no brief', { id: 'B' }],
+    ['an empty brief', { id: 'B', brief: '' }],
+    ['a prompt instead of a brief', { id: 'B', prompt: 'do B' }],
+  ])('a record with %s is a failed task, is not dispatched, and the gate still runs', async (_n, bad) => {
+    const agent = makeAgentStub(happyPlan());
+    const { result } = await runWorkflow(SOURCE, {
+      agent,
+      parallel: makeParallelStub(),
+      args: baseArgs({ tasks: { waves: [['A', 'B']], records: [{ id: 'A', brief: BRIEF('A') }, bad] } }),
+    });
+    const b = result.tasks.find((x) => x.id === 'B');
+    expect(b).toEqual({ id: 'B', status: 'failed', filesChanged: [], error: 'no brief path for this task id in args.tasks.records' });
+    expect(agent.calls.some((c) => c.opts.label === 'task:B')).toBe(false);
+    expect(agent.calls.some((c) => c.opts.label === 'task:A')).toBe(true);
+    expect(agent.calls.some((c) => c.opts.label === 'gate:verify-app')).toBe(true);
+    expect(result.status).toBe('failed');
+  });
+
+  it('the source no longer reads rec.prompt or carries the old record-with-a-prompt message', () => {
+    expect(SOURCE).not.toMatch(/rec\.prompt/);
+    expect(SOURCE).not.toMatch(/no record with a prompt/);
+  });
+
+  it("the installed copy passes workflow-inputs.js check against this repository's own .claude/ (IC-8)", () => {
+    const r = spawnSync('node', [path.join(REPO, 'packages/core/lib/workflow-inputs.js'), 'check', 'implement-phase', '--root', REPO], { encoding: 'utf8' });
+    expect(r.stdout).toBe('');
+    expect(r.status).toBe(0);
   });
 });

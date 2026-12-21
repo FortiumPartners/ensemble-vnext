@@ -156,6 +156,8 @@ Next:   rule on .trd-state/<feature>/ruling-request.md (<link, when published>)
 
 ### 2. Preflight the environment
 
+**First check the installed workflow:** `node .claude/lib/workflow-inputs.js check verify-functional`. A non-zero exit (it prints one line per stale workflow; a missing library also exits non-zero) ends the run STUCK, quoting that line and naming /rebase-project: `═══ COMMAND STUCK: /verify-build ═══`, `Reason:` the line, `Next:` run /rebase-project, then `notify-complete.sh "verify-build" "stuck" ...`. Under `--chained` (a sweep file or `--criteria`) emit only `[STATUS: /verify-build] RETURN → STUCK: <the line>` and no banner.
+
 **Identical to `/implement-trd` §3.6a — read that section and follow it.** No criteria exist
 yet at this point (that only changes at step 3/3a, below), so this step classifies
 ENVIRONMENTS only, by policy (D17): run `node .claude/lib/owner-rules.js resolve` first, as §3.6a does (this step runs it itself, including under `--chained` on a sweep file, which runs its own step 2), then read §1 of the copy `node .claude/lib/owner-rules.js path verification.md` prints and mark each
@@ -189,17 +191,13 @@ Any outcome but `present` or `restored` means no record: carry on as today. A `f
 Exactly the inputs §8.1–§8.3 assemble. Read those sections for how each is derived rather than
 restating the derivations here.
 
-**The argument LIST itself is now restated deliberately, at §4.** That reverses the earlier rule
-and the reversal is the point: pointing at "every field §3.3 names" across two documents without
-naming any of them required reconstructing a 15-field object from prose on every run, and a
-dropped `statePath` is how that failed in the field. Drift is the cost, and it is the cheaper
-one — a drifted list is visible in a diff, whereas a reconstruction that silently omits a field
-is visible only when the workflow crashes. §3.3 of `docs/TRD/functional-verification.md` remains
-the authority on what the fields ARE; §4 is the dispatch, not a competing spec.
+**The argument LIST is restated at §4, deliberately:** a drifted list shows in a diff, while a reconstruction
+that silently omits a field (a dropped `statePath`) shows only when the workflow crashes. §3.3 of
+`docs/TRD/functional-verification.md` stays the authority on what the fields ARE.
 
 - `.trd-state/<feature>/success-definition.md` — **present → use it. Absent → DERIVE it,
   then proceed.** See 3a.
-- `.claude/verification-notes.md`, the stack hints, the contract text, the copy `node .claude/lib/owner-rules.js path verification.md` prints
+- `contractDir`, `notesPath`, `stackHintPaths`: paths, as /implement-trd §8.3 gives them; `rulingsPath`: `""`, or the `owner-rulings.md` the fix loop (step 0) or `--criteria` writes
 - `.trd-state/<feature>/verification-state.json` — for `--resume`
 - `since` — resolved per §8.3
 - `checks`, `checkComments`, `pagesDir` — resolved at step 3b, below (identical to
@@ -280,11 +278,11 @@ nothing states what success means.
 With a source, write it to a file and pass the file's path, never the pasted text: a TRD
 section source goes to `.trd-state/<feature>/derive-source.md` (the section only, never the
 TRD), and a PRD source is passed by its own path. Then dispatch the same agent §3.6
-dispatches, with the same contract text, and **wait for it**:
+dispatches, with the same contract files, and **wait for it**:
 
 ```
 Agent(subagent_type="product-manager",
-      prompt="<packages/core/contracts/functional-verification.md text> + <source file path: .trd-state/<feature>/derive-source.md, or the PRD's path> + <objectives: id and text only, listed by source kind as below> + <output path .trd-state/<feature>/success-definition.md>")
+      prompt="Read .claude/contracts/functional-verification.md, then its role files for the deriver, .claude/contracts/functional-verification-derive.md and .claude/contracts/functional-verification-evidence.md + <source file path: .trd-state/<feature>/derive-source.md, or the PRD's path> + <objectives: id and text only, listed by source kind as below> + <output path .trd-state/<feature>/success-definition.md>")
 ```
 
 The objectives are read and passed exactly as `/implement-trd` §3.6 step 2a does it
@@ -308,9 +306,8 @@ This command has nothing else to do, so it simply waits, and both objections eva
 - *nothing to race* — no derive was dispatched earlier in this run, so an absent file here
   means "never asked for", not "the agent died".
 - *not a second production path* — it is the SAME agent with the SAME contract, invoked from a
-  different command. The objection §8.1 raises is to deriving **inline**, in the orchestrator's
-  own context without the contract's mandatory-citation discipline. Passing the contract to the
-  contract's own agent is that discipline, not a bypass of it.
+  different command. §8.1 objects to deriving **inline**, without the contract's
+  mandatory-citation discipline; the contract's own agent is that discipline.
 
 **Bind `prd_path` when you resolve the source — 3a is the branch that knows it.** Step 3's
 read yields `""` here by construction (no run's verification pass wrote the key — `--no-verify`
@@ -403,7 +400,7 @@ preclassified id that is not in `criteria`).
 
 ### 4. Dispatch
 
-All 34 fields §3.3 of `docs/TRD/functional-verification.md` declares — values from THIS
+All 35 fields §3.3 of `docs/TRD/functional-verification.md` declares — values from THIS
 command's own resolution (Steps 1–3c), not copied from `/implement-trd`:
 
 `criterionCovers` is derived first, from the definition as it now stands (after Step 3 or 3a
@@ -444,9 +441,10 @@ is the step 1b refusal (the library refuses in code too), handled exactly as the
 ```javascript
 Workflow({ name: "verify-functional", args: {
   criteria,                                                    // §3, from success-definition.md
-  contract,                                                    // packages/core/contracts/functional-verification.md text
-  notes,                                                        // .claude/verification-notes.md text, or ""
-  stackHints,                                                   // stack.md + CLAUDE.md + verification.md excerpts (see /implement-trd §8.3)
+  contractDir: ".claude/contracts",                            // /implement-trd §8.3
+  notesPath: ".claude/verification-notes.md",                  // /implement-trd §8.3
+  stackHintPaths,                                               // /implement-trd §8.3
+  rulingsPath,                                                  // owner-rulings.md beside the state file when the plan has rows, else ""
   evidenceDir: ".trd-state/<feature>/evidence",
   checker: ".claude/lib/functional-verification.js",
   since,                                                         // resolved per implement-trd.md §8.3 -- max(HEAD commit time, loop start)
@@ -458,22 +456,22 @@ Workflow({ name: "verify-functional", args: {
   feature: "<feature>",                                          // TRD basename (Step 1) -- renderReport()'s header
   prd: prd_path,                                                 // bound in Step 3 (implement.json's functional_verification.prd_path, or ""), overwritten by 3a when it runs
   definitionPath: ".trd-state/<feature>/success-definition.md",  // present (Step 3), or just-derived (Step 3a)
-  exerciseLanes,                                                 // resolved per implement-trd.md §8.1a (step 3c here) -- verification.md §1a; omitted defaults to one lane of concurrency 1
-  refreshCommand,                                                // resolved per implement-trd.md §8.1a (step 3c here) -- verification.md §2's fast refresh, or "" when none is declared
-  fullRunCommand,                                                // resolved per implement-trd.md §8.1a (step 3c here) -- verification.md §2's full deploy, or "" when none is declared
-  coverageFloor,                                                 // resolved per implement-trd.md §8.1a (step 3c here) -- verification.md §5a as a fraction, or null when none is declared
-  setupTargets,                                                  // resolved per implement-trd.md §8.1a step 7 (step 3c here) -- the environments the setup check looks at; [] when none (no setup check runs)
+  exerciseLanes,                                                 // implement-trd.md §8.1a (step 3c here); omitted: one lane
+  refreshCommand,                                                // implement-trd.md §8.1a (step 3c here); "" when none
+  fullRunCommand,                                                // implement-trd.md §8.1a (step 3c here); "" when none
+  coverageFloor,                                                 // implement-trd.md §8.1a (step 3c here); null when none
+  setupTargets,                                                  // implement-trd.md §8.1a step 7 (step 3c here); [] when none
   liveEvidence,                                                  // `node .claude/lib/live-evidence.js read --state-dir .trd-state/<feature>` -- what [LIVE] tasks recorded; [] when none
   criterionCovers,                                               // `node .claude/lib/live-evidence.js derive-criteria` (see above) -- { "<id>": ["<path>", ...] } the files each criterion covers; {} for a sweep file or when the derive fails
-  checks,                                                        // resolved per implement-trd.md §8.1b (step 3b here) -- { "<skill>": "<SKILL.md text>" }; {} when none
-  checkComments,                                                 // resolved per implement-trd.md §8.1b (step 3b here) -- open threads on each check's published page; [] when none
-  pagesDir,                                                       // resolved per implement-trd.md §8.1b (step 3b here) -- ".trd-state/<feature>/verification-artifacts"; always set
+  checks,                                                        // implement-trd.md §8.1b (step 3b here); {} when none
+  checkComments,                                                 // implement-trd.md §8.1b (step 3b here); [] when none
+  pagesDir,                                                       // implement-trd.md §8.1b (step 3b here); always set
   mustPassIds,                                                   // must-pass-coverage's `criteria`, unchanged (step 3c here); [] for a sweep file or when none is declared
   mustPassUncovered,                                             // must-pass-coverage's `uncovered` ([{id, text}]), unchanged (step 3c here); [] for a sweep file or when none
   evidenceOnlyIds,                                               // must-pass-coverage's `evidenceOnly` (step 3c here); [] for a sweep file or when none
   coreMustPassIds,                                               // must-pass-coverage's `coreCriteria` (step 3c here), a subset of mustPassIds; [] for a sweep file or when none
-  verificationDigest,                                            // resolved per implement-trd.md §8.1a step 8 (step 3c here) -- verification-digest's `digest`; "" when verification.md is absent
-  preclassified,                                                 // resolved per implement-trd.md §8.1a step 8 (step 3c here) -- preclassify's output; [] when none
+  verificationDigest,                                            // implement-trd.md §8.1a step 8 (step 3c here); "" when absent
+  preclassified,                                                 // implement-trd.md §8.1a step 8 (step 3c here); [] when none
   offHostProofs,                                                 // `node .claude/lib/functional-verification.js off-host-proofs` (see above) -- its `proofs`, fresh before every dispatch; [] for a sweep file, when none is declared or the call fails
   blocking,                                                      // resolved at step 3c (read-blocking-policy) -- 'all' (default, when none is declared) or 'must-pass'
   blockingNote,                                                  // resolved at step 3c (read-blocking-policy) -- its `waiverRefused`, else null; report-only
@@ -487,7 +485,7 @@ under `.trd-state/<feature>/reverify/`, `cap` is `1`, `criteria` is the filtered
 and `preclassified` is `[]` (a subset is not the whole definition).
 After this dispatch, the "`--criteria`" section's one retry may dispatch the workflow once more
 into `.trd-state/<feature>/reverify/retry/`.
-`criterionCovers` is the one field the regression pass added: the list is the 34 fields, `blockingNote` last.
+`criterionCovers` is the one field the regression pass added: the list is the 35 fields, `blockingNote` last.
 
 ### 5. Report
 
@@ -746,9 +744,9 @@ belong to its full run, so a subset must never overwrite them. Under it:
 - **`cap: 1`**: one iteration, so the loop never reaches its in-place Debug stage; a Debug pass
   would edit code outside the recorded path. `--no-fix` is implied: skip the fix loop. The one
   retry below is not a second iteration of the loop.
-- **Rulings stand**: if `.trd-state/<feature>/verification-plan.md` exists, fold its
-  `## Owner rulings` and `## Accepted as not verifiable` tables into `notes` (under a
-  `## Owner rulings (verification-plan.md)` heading), whatever the plan's `**Written**`
+- **Rulings stand**: if `.trd-state/<feature>/verification-plan.md` exists, write its
+  `## Owner rulings` and `## Accepted as not verifiable` tables, verbatim under a
+  `## Owner rulings (verification-plan.md)` heading, to `owner-rulings.md` in `.trd-state/<feature>/reverify/` and pass that path as `rulingsPath` (`""` when the plan has no rows), whatever the plan's `**Written**`
   timestamp: a ruling stands until superseded. Only the rulings are read; the plan's fixes and
   stop rule are ignored and the run still builds nothing.
 - **Only the named criteria**: read the feature's `success-definition.md` (present, as for any
@@ -760,7 +758,7 @@ belong to its full run, so a subset must never overwrite them. Under it:
   `node .claude/lib/functional-verification.js reproof-retry-set .trd-state/<feature>/reverify/verification-state.json`.
   An empty `retry` list means no retry: report as today. Otherwise remove
   `.trd-state/<feature>/reverify/retry/` left by any earlier re-proof, then dispatch the
-  `verify-functional` workflow once more, with the same 34 fields except: `criteria` is the
+  `verify-functional` workflow once more, with the same 35 fields except: `criteria` is the
   retry set, `mustPassIds`, `evidenceOnlyIds` and `coreMustPassIds` are restricted to it, `offHostProofs` is recomputed with `--ids <retry set>`, `resume: null`, `preclassified: []`, `statePath`, `reportPath`,
   `evidenceDir` and `pagesDir` all sit under `.trd-state/<feature>/reverify/retry/`, and
   `since` recomputed as the later of the HEAD commit time and the retry's own start. `cap` stays
@@ -829,9 +827,10 @@ by chaining `/implement-trd`, never by dispatching an implementer itself (see "W
 separately", above). The plan path defaults to `.trd-state/<feature>/verification-plan.md`
 when that file exists; `--fix <plan-path>` names a different one explicitly.
 
-0. **Steps 1–3c run exactly as above, with three additions when a plan is present.** Fold its
-   `## Owner rulings` table into `notes` under a `## Owner rulings (verification-plan.md)`
-   heading, so the Judge applies them (D11). Union its `## Extra checks` table into step 3b's
+0. **Steps 1–3c run exactly as above, with three additions when a plan is present.** Write its
+   `## Owner rulings` table, verbatim under a `## Owner rulings (verification-plan.md)` heading, to
+   `owner-rulings.md` beside the state file and pass it as `rulingsPath` (`""` when the plan has no
+   rows), so Exercise and Debug apply them; the Judge never receives them. Union its `## Extra checks` table into step 3b's
    selection (above). Read the stop rule with `readStopRule(planText)`
    (`.claude/lib/functional-verification.js`) rather than the model re-deriving it from prose
    (D6, D7) — a plan whose stop rule is missing or unreadable runs as if there were no plan
