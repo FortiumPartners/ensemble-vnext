@@ -1202,6 +1202,64 @@ describe('Verification Environment on the TRD authoring surfaces (verification-p
 // next-in-order: NEXT is the few steps to take now, in order, never shell.
 // ---------------------------------------------------------------------------
 
+describe('the trimmed rules keep their obligations and pointers (fix-always-loaded-context)', () => {
+  const COPIES = {
+    'packages/core template': 'packages/core/templates/claude-directory/rules',
+    '.claude/rules': '.claude/rules',
+  };
+
+  describe.each(Object.entries(COPIES))('%s', (_label, dir) => {
+    const rule = (name) => read(path.join(REPO, dir, name));
+
+    test('command-status.md states each moved obligation and names the contract', () => {
+      const t = rule('command-status.md');
+      const from = t.indexOf('## Every command also');
+      expect(from).toBeGreaterThan(-1);
+      const s = flat(t.slice(from, t.indexOf('## Enforcement')));
+      expect(s).toContain('.claude/contracts/command-completion.md');
+      expect(s).toMatch(/go to the records ref, never into a commit/);
+      expect(s).toMatch(/read the contract before the first write/);
+      expect(s).toContain('.claude/lib/artifacts.js');
+      expect(s).toContain('Never publish a document holding a credential');
+      expect(s).toMatch(/every command runs `\.claude\/hooks\/notify-complete\.sh/);
+      expect(s).toMatch(/push-notify/);
+    });
+
+    test('command-status.md keeps the writing heading CLAUDE.md cites', () => {
+      expect(rule('command-status.md')).toContain('### Write for someone who was not in the session');
+    });
+
+    test('async-discipline.md keeps the heading implement-trd and the hooks reference cite', () => {
+      expect(rule('async-discipline.md'))
+        .toContain('## Orchestration pattern: dispatch, end the turn, nudge only if late');
+    });
+
+    test.each(['command-status', 'autonomy', 'async-discipline'])('%s.md links its history file', (name) => {
+      expect(rule(`${name}.md`)).toContain(`docs/rules-history/${name}.md`);
+      expect(fs.existsSync(path.join(REPO, 'docs/rules-history', `${name}.md`))).toBe(true);
+    });
+  });
+
+  describe('command-completion.md', () => {
+    const contract = () => read(path.join(REPO, 'packages/core/contracts/command-completion.md'));
+
+    test.each([
+      '## Notification on completion',
+      '### Path A',
+      '### Path B',
+      '### Path C',
+      '## Run records go to the records ref',
+      '## Artifact links',
+    ])('keeps the heading commands cite: %s', (heading) => {
+      expect(contract().split('\n').some((line) => line.startsWith(heading))).toBe(true);
+    });
+
+    test('says to read it before the first record write, not only at the end of a run', () => {
+      expect(flat(contract())).toMatch(/\*\*Read by:\*\* every workflow command: before its first write into `\.trd-state\/`/);
+    });
+  });
+});
+
 describe("command-status.md defines NEXT as ordered steps, one block per slash command", () => {
   const copies = [
     'packages/core/templates/claude-directory/rules/command-status.md',

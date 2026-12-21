@@ -1,7 +1,7 @@
 # Command completion: notification, run records, artifact links
 
-**Read by:** every workflow command, at the step where it notifies, sends run records or publishes
-a document. The banners and the readout are in `.claude/rules/command-status.md`.
+**Read by:** every workflow command: before its first write into `.trd-state/`, before any publish
+call, and on the turn it notifies. The banners and the readout are in `.claude/rules/command-status.md`.
 
 ## Notification on completion
 

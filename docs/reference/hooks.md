@@ -418,8 +418,8 @@ still list what is running.
 
 `taskTimes(projectRoot, taskId, {since})` in `lib/dispatch-ledger.js` returns `{started_at, completed_at}` for the latest `task:<taskId>` stop row at or after `since` (and the start row of the same agent), reading the current ledger and the rotated `.1`; each is `null` when not found or on any read error. These are measured hook timestamps, never model-written.
 
-A hook cannot schedule the wake-up that makes this useful: hooks have no tool access, and
-SubagentStart accepts only command hooks. The lead must call `ScheduleWakeup` itself
+The ledger only records: hooks have no tool access, so nothing wakes the lead from it. A finished
+subagent re-invokes the lead by itself, and the ledger is read when work has run unusually long
 (`.claude/rules/async-discipline.md`, "Orchestration pattern: dispatch, end the turn, nudge only if late").
 
 ---

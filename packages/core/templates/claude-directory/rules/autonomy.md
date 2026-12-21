@@ -31,7 +31,7 @@ further go.
 which the PRD/TRD is silent, with no reasonable default; **(2)** a needed value not in the codebase,
 env, config or any document; **(3)** a truly irreversible destructive operation
 (`--reset-state` over progress, `git push --force`, deleting user-authored files, mass
-rewrites; not `implement.json` updates or branch commits); **(4)** STUCK: retry
+rewrites; not `implement.json` updates or feature-branch commits); **(4)** STUCK: retry
 exhaustion (`implement-trd §10.1`), 3+ tries, mitigations exhausted.
 
 **Outside these: do not ask. Decide. Proceed. Document.** If uncertain, decide on best

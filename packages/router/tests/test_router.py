@@ -13,6 +13,7 @@ Run with: python -m pytest tests/test_router.py -v
 import ast
 import json
 import os
+import re
 from datetime import datetime, timedelta, timezone
 import subprocess
 import sys
@@ -1461,6 +1462,31 @@ class TestFrameworkHintNamesCloseFeature:
     def test_flow_names_task_for_findings_jobs(self):
         assert "/task" in FRAMEWORK_HINT
         assert "/ship-build" in FRAMEWORK_HINT
+
+
+class TestHintKeepsWhatTheCutMustNotDrop:
+    """fix-always-loaded-context O2 / D9: the strings the shortened hint has to keep."""
+
+    @pytest.mark.parametrize(
+        "command",
+        ["/plan", "/sweep", "/amend", "/create-prd", "/create-trd", "/implement-trd"],
+    )
+    def test_flow_names_each_command(self, command):
+        flow = FRAMEWORK_HINT.split("* FLOW.", 1)[1].split("\n* ", 1)[0]
+        assert re.search(re.escape(command) + r"(?![\w-])", flow)
+
+    def test_amend_is_for_a_change_to_the_feature_not_any_work_beside_it(self):
+        assert "Change to a feature in flight -> /amend" in " ".join(FRAMEWORK_HINT.split())
+
+    def test_keeps_the_plain_language_and_close_out_bullets(self):
+        text = " ".join(FRAMEWORK_HINT.split())
+        assert "SAY IT PLAINLY" in text
+        assert "An id is a lookup key, not a description" in text
+        assert "DECIDE AND CLOSE" in text
+        assert "skip for chat and trivial turns" in text
+
+    def test_in_flight_text_names_amend(self):
+        assert "/amend" in IN_FLIGHT_HINT
 
 
 # === usage telemetry command line ===

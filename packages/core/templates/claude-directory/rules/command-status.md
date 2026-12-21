@@ -80,11 +80,11 @@ phase boundaries `[STATUS: /<command-name>] PHASE <N>/<M> COMPLETE → <summary>
 
 ## Every command also
 
-Details of all three: `.claude/contracts/command-completion.md`.
+Details: `.claude/contracts/command-completion.md`.
 
-- **Run records** (`.trd-state/`) go to the records ref, never into a commit.
+- **Run records** (`.trd-state/`) go to the records ref, never into a commit; read the contract before the first write.
 - **Documents** are published only through the resolver (`.claude/lib/artifacts.js`); **Never publish a document holding a credential**.
-- **Notify:** every command runs `.claude/hooks/notify-complete.sh "<cmd>" "<complete|stuck>" "<summary>"` on its COMMAND COMPLETE or STUCK turn (it also records, for the Stop judge, that no command is active; a chained run leaves it to its caller), and long-running commands also send a push notification.
+- **Notify:** every command runs `.claude/hooks/notify-complete.sh "<cmd>" "<complete|stuck>" "<summary>"` on its COMMAND COMPLETE or STUCK turn (it also tells the Stop judge no command is active; a chained run leaves it to its caller); long-running ones also push-notify.
 
 ## Enforcement
 

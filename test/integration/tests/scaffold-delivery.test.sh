@@ -60,7 +60,8 @@ check_rule_paths() {
     paths="$(grep -ohE '\.claude/[A-Za-z0-9_./-]+' "${files[@]}" | sed 's/\.*$//' | sort -u)"
     # An empty or wrong extraction would let the loop below pass having checked
     # nothing; the rules are known to point at the contract.
-    grep -qxF "$contract" <<<"$paths" || {
+    # Rules only (the first three files): the contract naming itself would not count.
+    grep -qF "$contract" "${files[@]:0:3}" || {
         printf 'No delivered rule names %s; extracted:\n%s\n' "$contract" "$paths" >&2
         return 1
     }

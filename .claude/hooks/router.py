@@ -64,7 +64,7 @@ IN_FLIGHT_HINT = """
 FRAMEWORK_HINT = """ENSEMBLE - orient first; skip for chat and trivial turns:
 
 * FLOW. Defect, small change or refactor -> propose /plan. Unrelated small fixes ->
-  /sweep. Feature in flight -> /amend. Report, not code -> /task. Push, merge or
+  /sweep. Change to a feature in flight -> /amend. Report, not code -> /task. Push, merge or
   release -> /ship-build. New feature -> /create-prd -> /create-trd ->
   /implement-trd; /audit-build re-audits, /close-feature closes.
 * SKILLS + SUBAGENTS. Invoke a fitting skill rather than work from memory; decide
