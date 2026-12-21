@@ -155,28 +155,40 @@
       "last_advanced": "2026-12-21T11:09:36.523Z"
     },
     "ALC-T002": {
-      "status": "pending",
-      "cycle_position": "implement",
+      "status": "success",
+      "cycle_position": "complete",
       "current_problem": null,
       "retry_count": 0,
-      "files_changed": [],
+      "files_changed": [
+        "test/integration/tests/scaffold-delivery.test.sh"
+      ],
       "commit": null,
-      "started_at": null,
-      "completed_at": null,
+      "started_at": "2026-12-21T11:32:26.098Z",
+      "completed_at": "2026-12-21T12:18:37.907Z",
       "description": "Add the delivery test (D11) to the existing scaffold BATS suite: fresh scaffold into a temp folder has .claude/contracts/command-completion.md and every .claude/... path the three rules and the contract name; an older project with a contracts folder (that scaffold with the contract file removed) refreshed with scaffold-project.sh --refresh has it back and passes the same path check; an older project with no .claude/contracts/ at all, upgraded with scaffold-project.sh --rebase (what /rebase-project runs), has the contract and passes the same path check",
-      "phase": 3
+      "phase": 3,
+      "dispatched_at": "2026-12-21T11:32:25.853Z",
+      "last_advanced": "2026-12-21T12:18:37.920Z"
     },
     "ALC-T003": {
-      "status": "pending",
-      "cycle_position": "implement",
+      "status": "success",
+      "cycle_position": "complete",
       "current_problem": null,
       "retry_count": 0,
-      "files_changed": [],
+      "files_changed": [
+        ".claude/rules/async-discipline.md",
+        "packages/core/templates/claude-directory/rules/async-discipline.md",
+        "docs/rules-history/async-discipline.md",
+        "docs/rules-history/autonomy.md",
+        "docs/rules-history/command-status.md"
+      ],
       "commit": null,
-      "started_at": null,
-      "completed_at": null,
+      "started_at": "2026-12-21T12:18:38.074Z",
+      "completed_at": "2026-12-21T13:02:42.781Z",
       "description": "Independent review by an agent that did not trim (code-reviewer), run last: check each rule map (D6) against the 2b58ee6e text of the three rules, confirming every rule is present with its meaning intact; compare each allow and block case of discipline-stop.source.md with the trimmed autonomy.md and async-discipline.md. Check O4's per-command clause (D10): read ALC-P004's list of remaining command-status hits and confirm none still cites a moved section, then confirm each command that sends run records or publishes names command-completion.md at that step or carries the instruction itself. Record the verdict and any finding under each map. A finding of a lost or changed rule goes back as a fix to the rule file before this task closes",
-      "phase": 3
+      "phase": 3,
+      "dispatched_at": "2026-12-21T11:32:25.853Z",
+      "last_advanced": "2026-12-21T12:18:37.920Z"
     }
   },
   "checkpoints": [
@@ -206,6 +218,22 @@
         "reason": "BATS reports no coverage"
       },
       "timestamp": "2026-12-21T11:32:02.406Z"
+    },
+    {
+      "phase": 3,
+      "commit": "3add61542872b3729224fba4bf0ed605117710a2",
+      "review": {
+        "findings": 0,
+        "applied": 0,
+        "reported": 0,
+        "summary": []
+      },
+      "coverage": {
+        "unit": 74.71,
+        "integration": null,
+        "reason": "BATS reports no coverage"
+      },
+      "timestamp": "2026-12-21T14:02:06.206Z"
     }
   ],
   "run_started_at": "2026-12-21T09:14:04.115Z",
@@ -242,8 +270,8 @@
     }
   },
   "recovery": {
-    "last_healthy_checkpoint": "a2104ecea5c3c51d6e1cbef95de56e6c02c0cc77",
-    "last_checkpoint_timestamp": "2026-12-21T11:32:02.406Z",
+    "last_healthy_checkpoint": "3add61542872b3729224fba4bf0ed605117710a2",
+    "last_checkpoint_timestamp": "2026-12-21T14:02:06.206Z",
     "interrupted": false,
     "interrupt_reason": null
   }
