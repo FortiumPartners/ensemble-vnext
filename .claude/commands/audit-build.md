@@ -440,7 +440,7 @@ after the chained fix run, so the fix run's own commits are already on the branc
 default branch, do not commit**: the owner decides what lands there. A failed commit is one line
 in STATE, never STUCK.
 
-**Publish it** (`.claude/contracts/command-completion.md` "Artifact links"; same publish-and-remember
+**Publish it** (`command-completion.md` "Artifact links"; same publish-and-remember
 shape as `implement-trd.md` §9.0a). Ask first: `node .claude/lib/artifacts.js publish --kind
 audit-build` (add `--requested` when this run's arguments carry `--publish`, a standalone flag
 token). On `publish: on`, publish; on `publish: off (…)`, make no publish call and name the local

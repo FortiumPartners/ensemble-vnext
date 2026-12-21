@@ -4,6 +4,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { commandText, commandFiles } = require('../../../test/helpers/command-text');
 
 const REPO = path.join(__dirname, '..', '..', '..');
 const read = (p) => fs.readFileSync(path.join(REPO, p), 'utf8');
@@ -16,8 +17,7 @@ const slice = (raw, from, to) => {
   return raw.slice(start, end);
 };
 
-const SRC = 'packages/core/commands/implement-trd.md';
-const raw = read(SRC);
+const raw = commandText('implement-trd');
 
 const INSTRUCTION = [
   'Also judge the tests, with the same care as the code.',
@@ -78,7 +78,11 @@ describe('implement-trd end-of-run review judges the tests', () => {
   test.each(['commands/implement-trd.md', 'lib/review-run-writer.js'])(
     'the .claude copy of %s is byte-identical to its packages/core source',
     (p) => {
-      expect(read(`.claude/${p}`)).toBe(read(`packages/core/${p}`));
+      // A command is compared file by file: its core plus any step files.
+      const bodies = (tree) => (p.startsWith('commands/')
+        ? commandFiles(path.basename(p, '.md'), { tree }).map((f) => fs.readFileSync(f, 'utf8'))
+        : [read(`${tree === 'claude' ? '.claude' : 'packages/core'}/${p}`)]);
+      expect(bodies('claude')).toEqual(bodies('packages'));
     },
   );
 });

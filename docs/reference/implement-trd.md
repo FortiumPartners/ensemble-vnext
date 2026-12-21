@@ -7,11 +7,13 @@ verification loop at the end of the run has its own page, [verification.md](veri
 and this page only summarises it.
 
 **Sources.** Everything below is taken from these files. Where a step is named (for example
-§4.4), it is a heading in the command file.
+§4.4), it is a heading in the command file or in one of its step files; "The command's files",
+below, says how to find which.
 
 | File | What it is |
 |---|---|
-| [`packages/core/commands/implement-trd.md`](../../packages/core/commands/implement-trd.md) | The command: a prompt that the lead session (your Claude Code session) follows |
+| [`packages/core/commands/implement-trd.md`](../../packages/core/commands/implement-trd.md) | The command's core: the part of the prompt that the lead session (your Claude Code session) loads when you run the command |
+| `packages/core/contracts/implement-trd-*.md` | The step files: the rest of the prompt, which the lead opens as the run reaches each step. A project runs its copies in `.claude/contracts/implement-trd-*.md` |
 | [`packages/core/workflows/implement-phase.js`](../../packages/core/workflows/implement-phase.js) | The workflow script that runs a single phase. It is dispatched once for each phase group (adjacent phases that share no dependency or file, merged into one call; §4 below) |
 | [`packages/core/lib/trd-parser.js`](../../packages/core/lib/trd-parser.js) | `parseTrd()` reads the TRD into tasks, grounding, open questions and deferred tasks |
 | [`packages/core/lib/agent-routing.js`](../../packages/core/lib/agent-routing.js) | `resolveAgentType()` decides which implementer gets each task. `parseTrd()` calls it |
@@ -28,6 +30,30 @@ one of three kinds:
 | **code** | Decided deterministically by a script, a library function, or a fixed rule the command copies without judging |
 | **model** | Decided by an agent's judgement. That agent is the lead session or a subagent, and the table names which |
 | **you** | Only you can decide it. The run either stops for you or never gets there without you |
+
+### The command's files
+
+The command is a core file plus step files. The core holds the usage and argument handling, the
+execution model, the step index, the output rules and the autonomy rules. Everything else is in
+the step files.
+
+- **The index is the only list of the step files.** It is the table under `## Step files` in the
+  core. Each row names the step and section numbers a file holds, its `.claude/contracts/` path,
+  and when to read it. Which files belong to the command, and in what order, comes from this table
+  and not from the file names. A `§` or `Step` number cited by another command is found the same
+  way.
+- **When a file is read.** The lead opens a step's file with the Read tool (never a shell command), one file at a time, the first time that step starts in a run,
+  when the row's **Read when** condition holds for the run's flags and settings, and does not
+  read it again at a later phase or step. A session sent to a section by another command opens
+  that row's file whatever the condition says.
+- **The re-read rule.** After a compaction only the core comes back, so before acting the lead
+  (1) re-reads `.trd-state/<feature>/session-log.md`, (2) finds the current step with the rule in
+  the core's "Re-reading after a compaction", (3) re-reads the files this run's flags and
+  settings pulled in, and (4) re-reads the current step's files and the files it takes inputs
+  from.
+- **A missing step file stops the run** as STUCK, naming the file. `/rebase-project` restores it.
+- **Retired history** (notes on steps that no longer exist, such as the old §7.1 hardening pass)
+  is in [`docs/rules-history/implement-trd.md`](../rules-history/implement-trd.md).
 
 ---
 
@@ -279,7 +305,8 @@ test that would still pass if its behaviour broke, every test that asserts nothi
 thing, and every requirement no test covers. **model.** The built-in reviewer forks its own
 background agents and applies what it finds to the working tree. The lead reports only that the
 review was dispatched and does not claim it will report back later. There is no per-phase review
-and no three-lens hardening pass. Both were removed on 2026-08-28; the reasoning is in §7.1.
+and no three-lens hardening pass. Both were removed on 2026-08-28; the reasoning is in
+[`docs/rules-history/implement-trd.md`](../rules-history/implement-trd.md), under §7.1.
 
 **Then the audit (§7.3).** Skipped under `--chained`, not by `--no-verify`. Once the review's
 result has arrived and its commit is made, the lead calls `/audit-build <trd> --prd <prd>

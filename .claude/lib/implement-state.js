@@ -450,7 +450,7 @@ function normalizeCoverage(raw) {
  * Record a phase checkpoint and update the recovery marker.
  *
  * Follows the `checkpoints[]` / `recovery` shape documented in
- * `packages/core/commands/implement-trd.md` "### State File Schema" (`:1541`): appends
+ * `packages/core/contracts/implement-trd-6-state.md` "### State File Schema": appends
  * `{phase, commit, review, coverage, timestamp}` to `state.checkpoints`, and sets
  * `state.recovery.last_healthy_checkpoint` / `last_checkpoint_timestamp` from it, clearing
  * `interrupted`. §3.3 does not fully specify this function's body (only the interface line);

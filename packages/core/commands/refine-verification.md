@@ -352,8 +352,8 @@ the ruling request's path, the banner is `COMMAND STUCK` and the records-ref wri
 is the environment fix, as plain text.
 
 Before the banner (and before a `COMMAND STUCK` banner), after `verification-plan.md` is on
-disk, write the records to the ref once (`command-completion.md`, "Run records go to the records
-ref"): `node .claude/lib/record-ref.js write --state-dir .trd-state/<feature> --command /refine-verification --step "verification plan"`.
+disk, write the records to the ref once (command-completion.md, Run records go to the records
+ref): `node .claude/lib/record-ref.js write --state-dir .trd-state/<feature> --command /refine-verification --step "verification plan"`.
 
 ```
 ═══ COMMAND COMPLETE: /refine-verification ═══

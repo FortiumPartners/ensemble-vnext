@@ -726,7 +726,7 @@ flag is ignored and none of this section applies. Under it:
   `/plan`'s sweep chain reads that exact string. This line is a sibling of `/implement-trd`'s `RETURN → chained by …` line.
 - **Writes the records first.** After the report is on disk and immediately before the RETURN
   line, one `node .claude/lib/record-ref.js write --state-dir .trd-state/<feature> --command /verify-build --step "chained verification run"`
-  (records-ref rule in `command-completion.md`); the run ends on another command's banner, so the
+  (records-ref rule in command-completion.md); the run ends on another command's banner, so the
   records must be on the ref by then.
 - **No banner, no `notify-complete.sh`, no `PushNotification`.** The caller owns the run's
   only terminator; `notify-complete.sh` would mark the run finished and switch off the
@@ -969,7 +969,7 @@ when that file exists; `--fix <plan-path>` names a different one explicitly.
 applies:** the run ends with the one `RETURN` line from "`--chained`", above — no banner, no
 `notify-complete.sh`, and under `--criteria` no publish and no `artifacts.js record`.
 
-### Artifact link (see `.claude/contracts/command-completion.md`)
+### Artifact link (see `command-completion.md`)
 
 Ask first: `node .claude/lib/artifacts.js publish --kind verification-report` (add `--requested`
 when this run's arguments carry `--publish`). On `publish: on`, publish the verification report (identical to

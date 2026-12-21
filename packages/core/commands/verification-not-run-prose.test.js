@@ -4,12 +4,11 @@
 // are prompts, so the wording is the behaviour. Each file must also match its .claude/ twin.
 const fs = require('fs');
 const path = require('path');
+const { commandText, commandFiles } = require('../../../test/helpers/command-text');
 
-const REPO = path.join(__dirname, '..', '..', '..');
 const load = (name) => {
-  const core = fs.readFileSync(path.join(REPO, 'packages/core/commands', name), 'utf8');
-  const vendored = fs.readFileSync(path.join(REPO, '.claude/commands', name), 'utf8');
-  return { core, vendored, flat: core.replace(/\s+/g, ' ') };
+  const core = commandText(path.basename(name, '.md'));
+  return { flat: core.replace(/\s+/g, ' ') };
 };
 const implement = load('implement-trd.md');
 const plan = load('plan.md');
@@ -20,8 +19,9 @@ describe('verification not-run prose', () => {
     ['implement-trd.md', implement],
     ['plan.md', plan],
     ['verify-build.md', verify],
-  ])('%s matches its vendored copy byte for byte', (_n, f) => {
-    expect(f.vendored).toBe(f.core);
+  ])('%s matches its vendored copy byte for byte', (name) => {
+    const n = path.basename(name, '.md');
+    expect(commandFiles(n, { tree: 'claude' }).map((f) => fs.readFileSync(f, 'utf8'))).toEqual(commandFiles(n).map((f) => fs.readFileSync(f, 'utf8')));
   });
 
   describe('implement-trd.md', () => {

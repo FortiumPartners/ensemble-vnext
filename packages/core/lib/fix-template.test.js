@@ -17,6 +17,7 @@
  */
 const fs = require('fs');
 const path = require('path');
+const { commandText } = require('../../../test/helpers/command-text');
 const { parseTrd } = require('./trd-parser');
 const { audit } = require('./fix-audit');
 
@@ -253,7 +254,7 @@ ${body}
   });
 
   test('implement-trd emits it as <decision> into EVERY task prompt', () => {
-    const impl = fs.readFileSync(path.join(REPO, 'packages/core/commands/implement-trd.md'), 'utf8');
+    const impl = commandText('implement-trd');
     expect(impl).toMatch(/`<decision>`/);
     expect(impl).toMatch(/into \*\*every\*\* task's prompt/);
   });

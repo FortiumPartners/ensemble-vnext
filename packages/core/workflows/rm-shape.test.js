@@ -8,10 +8,13 @@
 
 const fs = require('fs');
 const path = require('path');
+const { commandText } = require('../../../test/helpers/command-text');
 
 const REPO = path.join(__dirname, '..', '..', '..');
 const read = (p) => fs.readFileSync(path.join(REPO, p), 'utf8');
 const flat = (s) => s.replace(/\s+/g, ' ');
+// A core command is read with its step files; any other path as it is.
+const readWhole = (p) => (path.dirname(p) === 'packages/core/commands' ? commandText(path.basename(p, '.md')) : read(p));
 const TICK = String.fromCharCode(96);
 const FENCE = TICK.repeat(3);
 
@@ -153,7 +156,7 @@ describe('detector fixtures', () => {
     ];
 
     test.each(SITES)('%s', (f) => {
-      expect(norm(read(f))).toContain(SENTENCE);
+      expect(norm(readWhole(f))).toContain(SENTENCE);
     });
 
     test('audit-docs finish step removes the literal path by itself, never inside bash -c', () => {
@@ -191,7 +194,7 @@ describe('command bash blocks carry no dangerous rm shape', () => {
   );
 
   test.each(files)('%s', (f) => {
-    const bad = fencedShellBlocks(read(f)).flatMap(blockShapes);
+    const bad = fencedShellBlocks(readWhole(f)).flatMap(blockShapes);
     expect(bad).toEqual([]);
   });
 });

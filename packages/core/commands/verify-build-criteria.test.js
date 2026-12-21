@@ -5,11 +5,11 @@
 
 const fs = require('fs');
 const path = require('path');
+const { commandText } = require('../../../test/helpers/command-text');
 
 const REPO = path.join(__dirname, '..', '..', '..');
 const CORE = path.join(REPO, 'packages/core/commands/verify-build.md');
 const MIRROR = path.join(REPO, '.claude/commands/verify-build.md');
-const IMPLEMENT = path.join(REPO, 'packages/core/commands/implement-trd.md');
 
 const read = (p) => fs.readFileSync(p, 'utf8');
 const flat = (s) => s.replace(/\s+/g, ' ');
@@ -75,7 +75,7 @@ describe('verify-build.md --criteria (D13)', () => {
     };
     const v = fields(read(CORE), 'Workflow({ name: "verify-functional", args: {', '} })');
     expect(v.length).toBe(34);
-    expect(read(IMPLEMENT)).toContain('verify-functional');
+    expect(commandText('implement-trd')).toContain('verify-functional');
     expect(text()).toMatch(/`criterionCovers` is the one field the regression pass added: the list is the 34 fields, `blockingNote` last/);
   });
 
@@ -132,7 +132,7 @@ describe('verify-build.md derives criterionCovers (REGR-B006)', () => {
   test('names the same derive-criteria command as implement-trd.md 8.3', () => {
     const cmd = 'node .claude/lib/live-evidence.js derive-criteria --state-dir <state-dir> --trd <trd> --definition <state-dir>/success-definition.md';
     expect(derive()).toContain(cmd);
-    expect(flat(read(IMPLEMENT))).toContain(cmd);
+    expect(flat(commandText('implement-trd'))).toContain(cmd);
   });
 
   test('a sweep file passes {}', () => {

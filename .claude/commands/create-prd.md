@@ -838,7 +838,7 @@ if there are 40 of them, print the count as one line, not forty.
 
 ## Output discipline (see `.claude/rules/command-status.md`)
 
-### Artifact link (see `.claude/contracts/command-completion.md`)
+### Artifact link (see `command-completion.md`)
 
 First read any stored URL: `node .claude/lib/artifacts.js get --state-dir .trd-state/<feature> --kind prd`
 (empty output means none). Ask first: `node .claude/lib/artifacts.js publish --kind prd` (add `--requested` when this run's arguments carry `--publish`). On `publish: on`, publish the PRD with

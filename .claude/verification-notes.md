@@ -1992,3 +1992,10 @@ Reuse them; do not delete and recreate them. To pick up framework changes, re-ru
 - [ran] (fix-always-loaded-context, FS-17 iteration 2) Run all 16 BATS files in one nohup script and poll a done file: 601 tests took about 40 min and ended `bats exit=0` with the uncommitted fixes to rebase-engine.test.sh and shipped-hashes.json in the tree (evidence `FS-17-bats-iter2.txt`). A tagged `$` call in the REPL backgrounds after 120s; use `$(cmd, ms)` for long waits.
 
 - [ran] `lint-command-structure.js` needs file arguments (bare it exits 2 with a usage line); use the list in the CI `structure` job (ci.yml): `packages/core/commands/*.md packages/core/contracts/*.md .claude/rules/*.md packages/core/templates/claude-directory/rules/*.md`. `check-test-suites.sh` can take over 25 minutes when other sessions run it concurrently (693 assertions, 19 suites, 2026-12-21); run it in the background, and do not wait on it with `pgrep -f check-test-suites`, which matches the waiting shell and other worktrees' runs.
+## Exercising split implement-trd step-file reads (FS-18, 2026-12-21)
+
+- [ran] `SMOKE_KEEP=1 TMPDIR=<scratch> bash test/smoke/scenarios/implement-one-task.sh < /dev/null` took about 7 min (44 assertions passed) and keeps the project with `.session.jsonl`; it scaffolds its own project, so no fixture slot or trust prompt is needed. Delete the kept folder after copying the transcript. Evidence: `.trd-state/split-implement-trd-core-and-steps/evidence/FS-18-it1/`.
+
+## Exercising split implement-trd static criteria (FS-1..17, 2026-12-21)
+
+- [ran] All 17 are provable with no model session: compare `git show c21a99d9:packages/core/commands/implement-trd.md` with `require('./test/helpers/command-text').commandText('implement-trd')`; run the inventory's `diff` command under bash to pair hunks (inventory: `docs/plans/prompt-size-reduction/implement-trd-inventory.md`; a `diff` of two temp files can group hunks differently). Evidence in `.trd-state/split-implement-trd-core-and-steps/evidence/fv1/`. `npx jest --no-watchman < /dev/null` 180 suites / 7257 passed took under 10 min; the two BATS files (198) about 13 min on a loaded machine.

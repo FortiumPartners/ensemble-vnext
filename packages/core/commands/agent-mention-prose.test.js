@@ -8,6 +8,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { commandFiles } = require('../../../test/helpers/command-text');
 
 const REPO = path.join(__dirname, '..', '..', '..');
 const PATTERN = new RegExp('@' + 'agent-[a-zA-Z]');
@@ -24,8 +25,10 @@ function mdFiles(dir) {
 }
 
 function targets() {
+  const commands = path.join(REPO, 'packages/core/commands');
   const files = [
-    ...mdFiles(path.join(REPO, 'packages/core/commands')),
+    // A split command brings its step files; each keeps its own line numbers.
+    ...mdFiles(commands).flatMap((f) => commandFiles(path.relative(commands, f).replace(/\.md$/, ''))),
     ...mdFiles(path.join(REPO, 'packages/full/commands/plugin-only')),
   ];
   const skills = path.join(REPO, 'packages/skills');
@@ -48,8 +51,7 @@ describe('no agent-request text in command or skill prompts', () => {
   });
 
   test('the vendored implement-trd copy is byte-identical to the source', () => {
-    const a = fs.readFileSync(path.join(REPO, 'packages/core/commands/implement-trd.md'));
-    const b = fs.readFileSync(path.join(REPO, '.claude/commands/implement-trd.md'));
-    expect(b.equals(a)).toBe(true);
+    const bytes = (tree) => commandFiles('implement-trd', { tree }).map((f) => fs.readFileSync(f));
+    expect(bytes('claude')).toEqual(bytes('packages'));
   });
 });

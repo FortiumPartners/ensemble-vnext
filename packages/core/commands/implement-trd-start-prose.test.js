@@ -5,11 +5,10 @@
 // is the behaviour; removing any of these sentences must turn a test red. That the .claude copy
 // is byte-identical is checked in agent-mention-prose.test.js.
 
-const fs = require('fs');
 const path = require('path');
+const { commandText } = require('../../../test/helpers/command-text');
 
-const REPO = path.join(__dirname, '..', '..', '..');
-const raw = fs.readFileSync(path.join(REPO, 'packages/core/commands/implement-trd.md'), 'utf8');
+const raw = commandText('implement-trd');
 const flat = (s) => s.replace(/\s+/g, ' ');
 
 /** Text between two literal markers of the raw file (first occurrence of each). */
@@ -37,7 +36,7 @@ describe('implement-trd start script prose', () => {
     expect(raw.indexOf(CALL)).toBeLessThan(raw.indexOf('### 1.1 '));
     expect(s10).toMatch(/before 1\.1, before any Skill, Workflow or Agent call/);
     expect(s10).toContain('your first action, before anything else');
-    expect(s10).toMatch(/with the TRD path argument when `\$ARGUMENTS` names one \(omit `--trd` when it does not/);
+    expect(s10).toMatch(/with the TRD path argument when the user input \(`## User Input`, in implement-trd\.md\) names one \(omit `--trd` when it does not/);
   });
 
   test('Step 1.0 says what the script reports and to follow its steps, not hand tasks to another agent', () => {

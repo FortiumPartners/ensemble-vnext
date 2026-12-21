@@ -263,7 +263,7 @@ Check these hooks in `.claude/hooks/` (12 files, 14 event registrations):
 13. **Runtime-Refresh Hook** (`SessionStart`) — `.claude/hooks/runtime-refresh.sh` (refreshes vendored `.claude/` components already present from a newer installed plugin (present-only, monotonic version gate); see `docs/TRD/runtime-refresh.md`)
 14. **PreCompact Hook** (`PreCompact`) — `.claude/hooks/precompact.js` (archives a decision-trail checkpoint to `.trd-state/<feature>/session-log.md` before context compaction)
 
-Plus `.claude/hooks/notify-complete.sh` (not event-registered — invoked directly by commands (not by an event) on their COMMAND COMPLETE turn to fire `NOTIFY_ON_COMPLETE` exactly once; see `.claude/contracts/command-completion.md` Path B) and `.claude/hooks/lib/` (shared helpers).
+Plus `.claude/hooks/notify-complete.sh` (not event-registered — invoked directly by commands (not by an event) on their COMMAND COMPLETE turn to fire `NOTIFY_ON_COMPLETE` exactly once; see `command-completion.md` Path B) and `.claude/hooks/lib/` (shared helpers).
 
 <!-- ENSEMBLE:HOOKS-TABLE:END -->
 
