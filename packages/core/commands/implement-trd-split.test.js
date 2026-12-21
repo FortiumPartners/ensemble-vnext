@@ -176,6 +176,15 @@ describe('citations of implement-trd sections resolve', () => {
     );
   });
 
+  test('a citation in a .js file under a subfolder is read too', () => {
+    const root = scratch();
+    fs.mkdirSync(path.join(root, 'packages/core/lib'), { recursive: true });
+    fs.writeFileSync(path.join(root, 'packages/core/lib/fixture.js'), `// ${cite('implement-trd §', '9.9')}`);
+    expect(citationProblems(root)).toEqual([
+      'packages/core/lib/fixture.js cites §9.9, which does not resolve',
+    ]);
+  });
+
   test.each(['9.9', '11', '3.6b'])('fails on a citation of a missing section %s', (number) => {
     const root = scratch();
     fixture(root, cite('implement-trd §', number));
@@ -228,7 +237,8 @@ describe('the core tells the session how to read the step files', () => {
     ['re-read only after a compaction', 'A file already read is read again only after a compaction'],
     ['a cited section opens whatever Read when says', "opens the file of the row that lists the cited number, whatever that row's Read when says."],
     ['missing file under --chained', '[STATUS: /implement-trd] RETURN → STUCK: cannot read <file>'],
-    ['missing file otherwise', '═══ COMMAND STUCK: /implement-trd ═══` with a `Reason:` naming the file'],
+    ['missing file otherwise',
+      '═══ COMMAND STUCK: /implement-trd ═══` with a `Reason:` naming the file and a `Next:` saying to restore it with `/rebase-project`.'],
     ['session log first', 're-read `.trd-state/<feature>/session-log.md`'],
     ['current step comes from implement.json', 'Read `.trd-state/<feature>/implement.json`; the first line that matches decides.'],
     ['no state file', '1. No `implement.json`: Step 1.'],
@@ -236,7 +246,8 @@ describe('the core tells the session how to read the step files', () => {
     ['start file', "3. Every task `pending` and no checkpoint (Step 1.0's start file): Step 1."],
     ['unfinished tasks', 'neither `success` nor `deferred`: Step 3 from §3.1, then Step 4 at `phase_cursor`.'],
     ['review or audit unproven', '5. Step 7 not proven done in this run: Step 7.'],
-    ['verification unfinished', 'is missing or has `outcome: null`: Step 8.'],
+    ['verification unfinished',
+      '6. Neither --no-verify nor --chained, and the last `functional_verification.runs` entry with `command` `/implement-trd` and `started_at` at or after `state.run_started_at` is missing or has `outcome: null`: Step 8.'],
     ['otherwise', '7. Otherwise: Step 9.'],
     ['every number goes through the index', 'Every `§` and `Step` number is found through this table.'],
     ['Read when is this run only', "**Read when** governs only this command's own run, with its own flags and settings."],
@@ -324,6 +335,19 @@ describe('the core tells the session how to read the step files', () => {
   });
 });
 
+// O7 and SPLIT-B004: the frontmatter is public surface and did not move in the split.
+test('the frontmatter is the one the command had before the split', () => {
+  expect(read(commandFiles(COMMAND)[0]).split('\n').slice(0, 7)).toEqual([
+    '---',
+    'name: implement-trd',
+    'description: Execute TRD implementation with staged specialist delegation, dependency-tracked tasks, risk-aware debugging, and quality gates',
+    'argument-hint: "[trd-path] [--resume] [--reconcile] [--include-deferred] [--reset-state] [--verify] [--no-verify] [--chained] [--publish] [--shipping] [--sweep-flag <text>]"',
+    'version: 4.0.0',
+    'category: implementation',
+    '---',
+  ]);
+});
+
 // What the split keeps in the core (D4): the core is what comes back after a compaction, and
 // the tests that read commandText would still pass if any of this moved to a step file.
 // Each entry is [the heading it sits under (null: above the first), text that must be there].
@@ -337,16 +361,27 @@ const CORE_KEEPS = {
   ]],
   'the argument parsing': ['## User Input', [
     '```text\n$ARGUMENTS\n```',
-    'Parse: TRD path,',
+    'Parse: TRD path, `--resume`/`--continue`, `--reconcile`, `--include-deferred`,\n`--reset-state`, `--verify`, `--no-verify`, `--chained`, `--publish`, `--shipping`, `--sweep-flag "<text>"`.',
+    'Verification runs by default; `--no-verify` opts out;',
+    '`--chained` (§3.7) is for callers only — `/verify-build`\'s fix loop, `/audit-build`',
+    '`--shipping` (§3.7) is for `/ship-build` only.',
+    '`--sweep-flag` is likewise for callers only',
   ]],
   'the pipeline line': ['## Execution Model', [
-    'PREFLIGHT -> RESUME CHECK -> PARSE TRD + BUILD GRAPH -> PHASE LOOP -> END-OF-RUN REVIEW -> AUDIT',
+    'PREFLIGHT -> RESUME CHECK -> PARSE TRD + BUILD GRAPH -> PHASE LOOP -> END-OF-RUN REVIEW -> AUDIT -> FUNCTIONAL VERIFICATION -> CLOSE (when verification allows) -> COMPLETE',
   ]],
   'the Phase Loop with state-write-before-dispatch': ['## Execution Model', [
-    'Phase Loop (per phase N):\n  mark this phase GROUP\'s tasks in_progress (state-write-before-dispatch)\n  -> Workflow(implement-phase,',
-    '-> command runs the full deterministic battery',
-    '-> on failure: retry the WHOLE phase',
-    '-> checkpoint + commit + PHASE banner -> next phase (no pause)',
+    // The whole block: D4 keeps it unchanged.
+    [
+      'Phase Loop (per phase N):',
+      "  mark this phase GROUP's tasks in_progress (state-write-before-dispatch)",
+      '  -> Workflow(implement-phase, {trd, phase: N, tasks, gate, project})',
+      '       (per task, inside the workflow: IMPLEMENT -> checks -> [self-debug on fail])',
+      '       (phase gate, inside the workflow: verify-app; review runs once, at Step 7)',
+      '  -> command runs the full deterministic battery (resolved per project) at the phase gate',
+      '  -> on failure: retry the WHOLE phase (whole-phase retry, capped) or STUCK',
+      '  -> checkpoint + commit + PHASE banner -> next phase (no pause)',
+    ].join('\n'),
   ]],
   'Output discipline': ['## Output discipline (see `.claude/rules/command-status.md`)', [
     '[STATUS: /implement-trd] DISPATCHED →',
@@ -357,6 +392,13 @@ const CORE_KEEPS = {
     'PushNotification({',
     '.claude/hooks/notify-complete.sh "implement-trd" "complete"',
     'Nothing after the COMMAND COMPLETE banner.',
+    '**On every RESUMED turn, read the dispatch ledger before deciding anything:**',
+    '- **Nothing open** —',
+    '- **Something open and progressing** —',
+    '- **Something open and suspiciously old**',
+    'On `COMMAND STUCK`, send a `PushNotification`',
+    'For `COMMAND STUCK`, set `NOTIFY_STATUS="stuck"`',
+    'On unrecoverable failure use `═══ COMMAND STUCK: /implement-trd ═══` with Reason + Next',
   ]],
   'Autonomous-execution discipline': ['## Autonomous-execution discipline (see `.claude/rules/autonomy.md`)', [
     '`AskUserQuestion` is permitted ONLY in these four cases:',
@@ -364,8 +406,17 @@ const CORE_KEEPS = {
     '2. **Missing information that cannot be derived**',
     '3. **Truly irreversible destructive operations**',
     '4. **STUCK conditions**',
+    'Outside these four cases: **decide based on documented constraints,',
     'Forbidden patterns:',
+    '- "Should I proceed to phase N+1?"',
+    '- "Please review this artifact before I continue."',
+    '- "Multiple approaches possible; which do you prefer?"',
+    '- "Should I check with product/legal/stakeholders?"',
+    '- "Checkpoint reached. Continue?"',
+    '- "I\'ll continue unless you want me to pause."',
+    '- "Given the previous step went cleanly, do you want me to pause and review?"',
     '### Autonomy is the default, not a mode',
+    'there is no flag that turns this on, and none that turns it off.',
   ]],
 };
 
@@ -413,16 +464,18 @@ describe('the every-step rules and argument parsing stay in the core file', () =
   });
 
   test.each([
-    "  mark this phase GROUP's tasks in_progress (state-write-before-dispatch)\n",
-    '## Output discipline (see `.claude/rules/command-status.md`)\n',
-    '## Autonomous-execution discipline (see `.claude/rules/autonomy.md`)\n',
-  ])('fails when the core loses the line %j', (line) => {
+    ["  mark this phase GROUP's tasks in_progress (state-write-before-dispatch)\n",
+      'the Phase Loop with state-write-before-dispatch'],
+    ['## Output discipline (see `.claude/rules/command-status.md`)\n', 'Output discipline'],
+    ['## Autonomous-execution discipline (see `.claude/rules/autonomy.md`)\n',
+      'Autonomous-execution discipline'],
+  ])('fails when the core loses the line %j', (line, name) => {
     const root = scratch();
     const [core] = commandFiles(COMMAND, { root });
     const before = read(core);
     expect(before).toContain(line);
     fs.writeFileSync(core, before.replace(line, ''));
-    expect(coreProblems(root)).not.toEqual([]);
+    expect(coreProblems(root)).toContain(name);
   });
 });
 
@@ -450,7 +503,8 @@ describe('the reference docs describe the step files', () => {
     ['where the step files live', '`packages/core/contracts/implement-trd-*.md`'],
     ['where a project reads them', '`.claude/contracts/implement-trd-*.md`'],
     ['the index is the only list', '**The index is the only list of the step files.** It is the table under `## Step files` in the core.'],
-    ['the re-read rule', '**The re-read rule.** After a compaction only the core comes back'],
+    ['the re-read rule',
+      '**The re-read rule.** After a compaction only the core comes back, so before acting the lead (1) re-reads `.trd-state/<feature>/session-log.md`, (2) finds the current step with the rule in the core\'s "Re-reading after a compaction", (3) re-reads the files this run\'s flags and settings pulled in, and (4) re-reads the current step\'s files and the files it takes inputs from.'],
     ['where retired history went', '[`docs/rules-history/implement-trd.md`](../rules-history/implement-trd.md)'],
   ])('implement-trd.md says %s', (_name, text) => {
     expect(page).toContain(text);
