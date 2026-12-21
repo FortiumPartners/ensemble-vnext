@@ -1493,6 +1493,12 @@ class TestHintKeepsWhatTheCutMustNotDrop:
         assert "SAY IT PLAINLY" in text
         assert "An id is a lookup key, not a description" in text
         assert "DECIDE AND CLOSE" in text
+        # The title alone would survive losing what the three merged bullets said.
+        assert "Make obvious low-risk calls yourself" in text
+        assert "ask only for what only the user has" in text
+        assert "End with concrete next steps, or say there are none" in text
+        assert "say so if a request conflicts" in text
+        assert "subagent work or small enough to do inline" in text
         assert "skip for chat and trivial turns" in text
 
     def test_in_flight_text_names_amend(self):
