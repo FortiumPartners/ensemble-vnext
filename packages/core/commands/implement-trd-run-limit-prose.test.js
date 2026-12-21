@@ -7,9 +7,10 @@
 
 const fs = require('fs');
 const path = require('path');
+const { commandText, commandFiles } = require('../../../test/helpers/command-text');
 
 const REPO = path.join(__dirname, '..', '..', '..');
-const raw = fs.readFileSync(path.join(REPO, 'packages/core/commands/implement-trd.md'), 'utf8');
+const raw = commandText('implement-trd');
 const flat = (s) => s.replace(/\s+/g, ' ');
 const text = flat(raw);
 
@@ -112,6 +113,6 @@ describe('implement-trd run limit (cap-verification-runs-per-feature)', () => {
 
   test('the .claude mirror is byte-identical', () => {
     const mirror = path.join(REPO, '.claude/commands/implement-trd.md');
-    if (fs.existsSync(mirror)) expect(fs.readFileSync(mirror, 'utf8')).toBe(raw);
+    if (fs.existsSync(mirror)) expect(commandFiles('implement-trd', { tree: 'claude' }).map((f) => fs.readFileSync(f, 'utf8'))).toEqual(commandFiles('implement-trd').map((f) => fs.readFileSync(f, 'utf8')));
   });
 });

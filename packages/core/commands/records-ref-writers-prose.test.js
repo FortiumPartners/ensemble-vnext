@@ -10,6 +10,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { commandText, commandFiles: stepPathsOf } = require('../../../test/helpers/command-text');
 
 const CMD_DIR = __dirname;
 const ROOT = path.resolve(__dirname, '../../..');
@@ -52,7 +53,7 @@ describe('matcher', () => {
 
 describe('no hand-written commit of a records path', () => {
   test.each(commandFiles)('command %s', (f) => {
-    expect(badLines(read(path.join(CMD_DIR, f)))).toEqual([]);
+    expect(badLines(commandText(path.basename(f, '.md')))).toEqual([]);
   });
   test.each(contractFiles)('contract %s', (f) => {
     expect(badLines(read(path.join(CONTRACT_DIR, f)))).toEqual([]);
@@ -84,7 +85,10 @@ describe('touched writers name record-ref.js write the pinned number of times', 
     );
   });
   test.each(Object.entries(WRITE_COUNTS))('%s has %i', (rel, n) => {
-    expect(countWrites(read(path.join(ROOT, 'packages/core', rel)))).toBe(n);
+    const text = rel.startsWith('commands/')
+      ? commandText(path.basename(rel, '.md'))
+      : read(path.join(ROOT, 'packages/core', rel));
+    expect(countWrites(text)).toBe(n);
   });
 });
 
@@ -119,7 +123,8 @@ describe('command-status.md carries the rule', () => {
 
 describe('.claude/commands copies', () => {
   test.each(TOUCHED)('%s is byte-identical', (f) => {
-    expect(read(path.join(ROOT, '.claude/commands', f))).toBe(read(path.join(CMD_DIR, f)));
+    const n = path.basename(f, '.md');
+    expect(stepPathsOf(n, { tree: 'claude' }).map(read)).toEqual(stepPathsOf(n).map(read));
   });
 });
 
@@ -127,8 +132,8 @@ describe('.claude/commands copies', () => {
 // and the records-ref write must carry the checkpoint that names it. Reading COMMIT_SHA before the
 // commit records the previous phase's commit; writing before the checkpoint ships a stale record.
 describe('implement-trd.md Step 5 order', () => {
-  const step5 = (file) => {
-    const text = read(file);
+  const step5 = (tree) => {
+    const text = commandText('implement-trd', { tree });
     const from = text.indexOf('## Step 5');
     const to = text.indexOf('## Step 6');
     expect(from).toBeGreaterThanOrEqual(0);
@@ -142,10 +147,10 @@ describe('implement-trd.md Step 5 order', () => {
   };
 
   test.each([
-    ['template', path.join(CMD_DIR, 'implement-trd.md')],
-    ['.claude copy', path.join(ROOT, '.claude/commands/implement-trd.md')],
-  ])('%s: add -> commit -> COMMIT_SHA -> checkpoint -> records write', (_label, file) => {
-    const s = step5(file);
+    ['template', 'packages'],
+    ['.claude copy', 'claude'],
+  ])('%s: add -> commit -> COMMIT_SHA -> checkpoint -> records write', (_label, tree) => {
+    const s = step5(tree);
     const add = idx(s, 'git add -A');
     const commit = idx(s, 'git commit');
     const sha = idx(s, 'COMMIT_SHA=$(git rev-parse HEAD)');
@@ -160,6 +165,6 @@ describe('implement-trd.md Step 5 order', () => {
   });
 
   test('template and .claude copy are identical', () => {
-    expect(read(path.join(ROOT, '.claude/commands/implement-trd.md'))).toBe(read(path.join(CMD_DIR, 'implement-trd.md')));
+    expect(stepPathsOf('implement-trd', { tree: 'claude' }).map(read)).toEqual(stepPathsOf('implement-trd').map(read));
   });
 });

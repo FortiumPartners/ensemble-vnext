@@ -1,10 +1,9 @@
 'use strict';
 
 /** Text checks for issue #156: the phase-gate battery is not run twice and does not lose long runs. */
-const fs = require('fs');
-const path = require('path');
+const { commandText } = require('../../../test/helpers/command-text');
 
-const raw = fs.readFileSync(path.join(__dirname, 'implement-trd.md'), 'utf8');
+const raw = commandText('implement-trd');
 const flat = raw.replace(/\s+/g, ' ');
 const start = raw.indexOf('**Run the deterministic phase-gate battery**');
 const end = raw.indexOf('## Step 5');

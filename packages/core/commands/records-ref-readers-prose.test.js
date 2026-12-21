@@ -10,8 +10,9 @@
 
 const fs = require('fs');
 const path = require('path');
+const { commandText, commandFiles } = require('../../../test/helpers/command-text');
 
-const read = (f) => fs.readFileSync(path.join(__dirname, f), 'utf8');
+const read = (f) => commandText(path.basename(f, '.md'));
 const ENSURE = 'record-ref.js ensure --state-dir';
 
 // file -> the text of the first state read that follows its argument parsing
@@ -60,7 +61,8 @@ describe('records-ref readers: ensure before the first state read', () => {
 
   test('.claude/commands copies are byte-identical', () => {
     for (const f of Object.keys(FIRST_READ)) {
-      expect(fs.readFileSync(path.join(__dirname, '../../../.claude/commands', f), 'utf8')).toBe(read(f));
+      const n = path.basename(f, '.md');
+      expect(commandFiles(n, { tree: 'claude' }).map((f) => fs.readFileSync(f, 'utf8'))).toEqual(commandFiles(n).map((f) => fs.readFileSync(f, 'utf8')));
     }
   });
 

@@ -2,6 +2,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { commandText } = require('../../../test/helpers/command-text');
 
 const ROOT = path.join(__dirname, '..', '..', '..');
 const CORE = path.join(__dirname, 'rerun-scope.md');
@@ -57,8 +58,8 @@ describe('rerun-scope contract', () => {
   });
 
   test.each(COMMANDS)('%s reads the contract (both copies)', (c) => {
-    for (const dir of [path.join(ROOT, 'packages', 'core', 'commands'), path.join(ROOT, '.claude', 'commands')]) {
-      expect(fs.readFileSync(path.join(dir, `${c}.md`), 'utf8')).toContain('rerun-scope');
+    for (const tree of ['packages', 'claude']) {
+      expect(commandText(c, { tree })).toContain('rerun-scope');
     }
   });
 

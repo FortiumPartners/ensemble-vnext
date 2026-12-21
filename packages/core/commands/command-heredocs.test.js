@@ -15,6 +15,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { commandText } = require('../../../test/helpers/command-text');
 const { spawnSync } = require('child_process');
 
 const COMMANDS_DIR = __dirname;
@@ -36,7 +37,7 @@ function hasShell(name) {
 const files = fs.readdirSync(COMMANDS_DIR).filter((f) => f.endsWith('.md'));
 const cases = [];
 for (const file of files) {
-  const blocks = bashBlocksWithHeredocs(fs.readFileSync(path.join(COMMANDS_DIR, file), 'utf8'));
+  const blocks = bashBlocksWithHeredocs(commandText(path.basename(file, '.md')));
   blocks.forEach((block, i) => cases.push([file, i + 1, block]));
 }
 

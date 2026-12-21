@@ -2,9 +2,17 @@
 // (issue #90), and every vendored copy matches its source. Stable tokens only.
 const fs = require('fs');
 const path = require('path');
+const { commandText, commandFiles } = require('../../../test/helpers/command-text');
 
 const root = path.join(__dirname, '..', '..', '..');
 const read = (p) => fs.readFileSync(path.join(root, p), 'utf8');
+// A command's text includes its step files; its mirror is compared file by file.
+const content = (f) => (f.startsWith('commands/')
+  ? commandText(path.basename(f, '.md'))
+  : read(`packages/core/${f}`));
+const bodies = (f, tree) => (f.startsWith('commands/')
+  ? commandFiles(path.basename(f, '.md'), { tree }).map((p) => fs.readFileSync(p, 'utf8'))
+  : [read(`${tree === 'claude' ? '.claude' : 'packages/core'}/${f}`)]);
 
 const WIRED = [
   'commands/implement-trd.md',
@@ -17,7 +25,7 @@ const WIRED = [
 
 describe('owner-rules wiring', () => {
   test.each(WIRED)('%s calls owner-rules.js', (f) => {
-    expect(read(`packages/core/${f}`)).toContain('owner-rules.js');
+    expect(content(f)).toContain('owner-rules.js');
   });
 
   test('ship-build does not hand the branch copy of ship.md to --policy', () => {
@@ -31,13 +39,13 @@ describe('owner-rules wiring', () => {
   });
 
   test.each(WIRED)('%s has no raw branch-path read of an owner-governed rule', (f) => {
-    const t = read(`packages/core/${f}`);
+    const t = content(f);
     expect(t).not.toMatch(/readFileSync\(\s*["'`]\.claude\/rules\/(verification|stack|ship)\.md/);
     expect(t).not.toMatch(/(--policy|read-coverage-floor|check-verification-unfilled)\s+\.claude\/rules\//);
   });
 
   test.each(WIRED)('%s equals its .claude/ copy', (f) => {
-    expect(read(`.claude/${f}`)).toBe(read(`packages/core/${f}`));
+    expect(bodies(f, 'claude')).toEqual(bodies(f, 'packages'));
   });
 
   test('.claude/lib/owner-rules.js equals the core source', () => {

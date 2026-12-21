@@ -3,9 +3,10 @@
 /** Text and wiring checks for FIX-004: /implement-trd calls the Sunstone gate and report writer. */
 const fs = require('fs');
 const path = require('path');
+const { commandText, commandFiles } = require('../../../test/helpers/command-text');
 
 const root = path.join(__dirname, '..', '..', '..');
-const raw = fs.readFileSync(path.join(__dirname, 'implement-trd.md'), 'utf8');
+const raw = commandText('implement-trd');
 const s51 = raw.slice(raw.indexOf('### 5.1 Git Checkpoint'), raw.indexOf('### 5.2')).replace(/\s+/g, ' ');
 const s52 = raw.slice(raw.indexOf('### 5.2 Update State'), raw.indexOf('### 5.3')).replace(/\s+/g, ' ');
 const s90 = raw.slice(raw.indexOf('### 9.0 Final push'), raw.indexOf('**The held-back close.**')).replace(/\s+/g, ' ');
@@ -51,7 +52,7 @@ describe('implement-trd Sunstone wiring (FIX-004)', () => {
 
   test('the .claude copies are byte-identical to packages/core', () => {
     const same = (a, b) => expect(fs.readFileSync(path.join(root, a)).equals(fs.readFileSync(path.join(root, b)))).toBe(true);
-    same('.claude/commands/implement-trd.md', 'packages/core/commands/implement-trd.md');
+    expect(commandFiles('implement-trd', { tree: 'claude' }).map((f) => fs.readFileSync(f, 'utf8'))).toEqual(commandFiles('implement-trd').map((f) => fs.readFileSync(f, 'utf8')));
     same('.claude/lib/sunstone-reqs.js', 'packages/core/lib/sunstone-reqs.js');
   });
 

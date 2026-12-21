@@ -8,11 +8,10 @@
 // Mirror parity is asserted elsewhere (verify-command-surface.test.js); not repeated here.
 'use strict';
 
-const fs = require('fs');
 const path = require('path');
+const { commandText } = require('../../../test/helpers/command-text');
 
-const REPO = path.join(__dirname, '..', '..', '..');
-const cmd = (name) => fs.readFileSync(path.join(REPO, 'packages/core/commands', name), 'utf8');
+const cmd = (name) => commandText(path.basename(name, '.md'));
 const flat = (s) => s.replace(/\s+/g, ' ');
 
 const implement = cmd('implement-trd.md');

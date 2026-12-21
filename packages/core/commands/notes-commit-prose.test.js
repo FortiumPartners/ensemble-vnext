@@ -3,6 +3,7 @@
 /** Prose checks for FIX-002: each end-of-run site commits the verification notes before it pushes or opens the PR. */
 const fs = require('fs');
 const path = require('path');
+const { commandText } = require('../../../test/helpers/command-text');
 
 const read = (f) => fs.readFileSync(path.join(__dirname, f), 'utf8').replace(/\s+/g, ' ');
 const CALL = 'record-files.js commit-notes --branch';
@@ -19,7 +20,7 @@ describe('close-feature step 5', () => {
 });
 
 describe('implement-trd 9.0', () => {
-  const raw = fs.readFileSync(path.join(__dirname, 'implement-trd.md'), 'utf8');
+  const raw = commandText('implement-trd');
   const s = raw.slice(raw.indexOf('### 9.0 Final push'), raw.indexOf('**The held-back close.**')).replace(/\s+/g, ' ');
   test('commits the notes after the Sunstone report commit and before the push, not under --shipping', () => {
     const iSun = s.indexOf('requirement traceability and completion reports');

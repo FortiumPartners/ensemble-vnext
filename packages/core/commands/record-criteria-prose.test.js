@@ -7,13 +7,14 @@
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
+const { commandText, commandFiles } = require('../../../test/helpers/command-text');
 const { spawnSync } = require('child_process');
 
 const REPO = path.join(__dirname, '..', '..', '..');
 const read = (p) => fs.readFileSync(path.join(REPO, p), 'utf8');
 const flat = (s) => s.replace(/\s+/g, ' ');
 
-const implement = flat(read('packages/core/commands/implement-trd.md'));
+const implement = flat(commandText('implement-trd'));
 const verify = flat(read('packages/core/commands/verify-build.md'));
 const gate = flat(read('packages/core/contracts/ship-custody-gate.md'));
 const guide = flat(read('docs/guides/ship-build.md'));
@@ -32,7 +33,11 @@ describe('record-criteria command prose', () => {
 
   test('mirrors are byte copies', () => {
     for (const p of ['commands/implement-trd.md', 'commands/verify-build.md', 'contracts/ship-custody-gate.md']) {
-      expect(read(`.claude/${p}`)).toBe(read(`packages/core/${p}`));
+      // A command is compared file by file: its core plus any step files.
+      const bodies = (tree) => (p.startsWith('commands/')
+        ? commandFiles(path.basename(p, '.md'), { tree }).map((f) => fs.readFileSync(f, 'utf8'))
+        : [read(`${tree === 'claude' ? '.claude' : 'packages/core'}/${p}`)]);
+      expect(bodies('claude')).toEqual(bodies('packages'));
     }
   });
 
