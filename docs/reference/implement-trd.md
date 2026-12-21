@@ -42,7 +42,7 @@ the step files.
   and when to read it. Which files belong to the command, and in what order, comes from this table
   and not from the file names. A `§` or `Step` number cited by another command is found the same
   way.
-- **When a file is read.** The lead opens a step's file the first time that step starts in a run,
+- **When a file is read.** The lead opens a step's file with the Read tool (never a shell command), one file at a time, the first time that step starts in a run,
   when the row's **Read when** condition holds for the run's flags and settings, and does not
   read it again at a later phase or step. A session sent to a section by another command opens
   that row's file whatever the condition says.

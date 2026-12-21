@@ -2,7 +2,7 @@
 
 TRD: `docs/TRD/split-implement-trd-core-and-steps.md` (D8). Old file:
 `packages/core/commands/implement-trd.md` at c21a99d9 (3,326 lines, 215,682 bytes). New core:
-19,898 bytes. Written once, by SPLIT-B004; no code checks it.
+19,986 bytes. Written by SPLIT-B004, updated by SPLIT-T001; no code checks it.
 
 ## The one-time diff
 
@@ -25,20 +25,21 @@ Every hunk of its output, matched to the rows below (rows are named by their old
 | `116,126d89` | 116-126 (removed from the core) |
 | `129,134c92` | 129-135 (removed from the core) |
 | `136,143c94` | 136-144 (removed from the core); `none` (first line of the added section) |
-| `144a96,180` | `none` (added) |
-| `811a848,866` | 88-93, 116-126 (arrival) |
-| `1194c1249` | 1194 |
-| `1237c1292` | 1237 |
-| `1249a1305,1311` | 129-135 (arrival) |
-| `1375,1391d1436` | 1375-1391 |
-| `1395,1405d1439` | 1395-1405 |
-| `1704a1739,1747` | 136-144 (arrival) |
-| `1817,1824d1859` | 1817-1824 |
-| `1848c1883` | 1848 |
-| `1853a1889,1902` | 70-75, 94-99 (arrival) |
-| `1858,1881d1906` | 1858-1881 |
-| `1978a2004,2010` | 100-104 (arrival) |
-| `2673a2706,2710` | 105-107 (arrival) |
+| `144a96,181` | `none` (added) |
+| `811a849,867` | 88-93, 116-126 (arrival) |
+| `1194c1250` | 1194 |
+| `1237c1293` | 1237 |
+| `1249a1306,1312` | 129-135 (arrival) |
+| `1375,1391d1437` | 1375-1391 |
+| `1395,1405d1440` | 1395-1405 |
+| `1505c1540` | 1505 |
+| `1704a1740,1748` | 136-144 (arrival) |
+| `1817,1824d1860` | 1817-1824 |
+| `1848c1884` | 1848 |
+| `1853a1890,1903` | 70-75, 94-99 (arrival) |
+| `1858,1881d1907` | 1858-1881 |
+| `1978a2005,2011` | 100-104 (arrival) |
+| `2673a2707,2711` | 105-107 (arrival) |
 
 ## Rows
 
@@ -81,7 +82,9 @@ files are under `packages/core/contracts/`, mirrored to `.claude/contracts/`.
 | 1375-1391 | "`reviewPrompt` — REMOVED 2026-08-28" | docs/rules-history/implement-trd.md | history | Retired (TRD 3.5) |
 | 1392-1394 | `{last_checkpoint_commit_or_merge_base}` definition (live) | implement-trd-4-phase-loop.md | moved | The TRD put these lines inside the retired range; they are live |
 | 1395-1405 | "Historical (before 2026-08-28), kept for the reasoning" | docs/rules-history/implement-trd.md | history | Retired (TRD 3.5) |
-| 1406-1566 | §4.4 | implement-trd-4-phase-loop.md | moved |  |
+| 1406-1504 | §4.4 | implement-trd-4-phase-loop.md | moved |  |
+| 1505 | §4.4: scaffold-function note | implement-trd-4-phase-loop.md | changed | Factual correction: the step file is delivered by `copy_contracts()`, not `copy_commands()` |
+| 1506-1566 | §4.4 | implement-trd-4-phase-loop.md | moved |  |
 | 1567-1702 | Step 5, §5.1-§5.4 | implement-trd-5-checkpoint.md | moved |  |
 | 1703-1816 | Step 6 schema and notes | implement-trd-6-state.md | moved |  |
 | 1817-1824 | Retired session-coordination map and legacy pointer file | docs/rules-history/implement-trd.md | history | Retired (TRD 3.5) |

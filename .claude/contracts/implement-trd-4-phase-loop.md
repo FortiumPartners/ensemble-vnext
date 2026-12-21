@@ -234,7 +234,7 @@ gate already ran `verify-app` inside the workflow, so the deterministic battery 
 project-wide check on top of it — not the only one.
 
 This step read `npm run smoke` literally until 2026-08-16. That is this repository's own
-script name, and `scaffold-project.sh`'s `copy_commands()` ships this file verbatim to every
+script name, and `scaffold-project.sh` (`copy_contracts()`) ships this file verbatim to every
 project while `templates/` carries no smoke harness. In any scaffolded project the command
 was missing, Step 4.4 read the non-zero exit as phase failure, and the phase retried three
 times and went STUCK — **blaming the tasks for a gate that never existed.** Step 3.5's

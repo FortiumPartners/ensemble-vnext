@@ -96,9 +96,10 @@ Phase Loop (per phase N):
 This file is the core. The rest of the command is in the step files below, in the order they run.
 Every `§` and `Step` number is found through this table.
 
-1. Open a step's file the first time that step starts in this run, and do not act on a step from
-   memory of its file. A file already read in this run is not read again at a later phase or step;
-   it is read again only after a compaction (rule 3). Never open one earlier than its step or its Read when says.
+1. Open a step file only with the Read tool, never `cat` or another shell command, one file at a
+   time, and only when its step first starts in this run: never ahead of that step or its Read when.
+   Do not act on a step from memory of its file. A file already read is read again only after a
+   compaction (rule 3).
 2. **Read when** governs only this command's own run, with its own flags and settings. A session
    sent here by another command, such as `/verify-build` or `/audit-build` saying "read
    /implement-trd §8.1a and follow it", opens the file of the row that lists the cited number,
