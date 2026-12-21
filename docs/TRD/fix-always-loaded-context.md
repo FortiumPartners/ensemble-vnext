@@ -409,15 +409,9 @@ None apply — this change has no UI design, no interaction diagram and renders 
 
 ## Could Not Verify
 
-State after the delivered-code audit of 2026-12-21 (/audit-build; five of five verifiers reported, against `docs/plan/fix-always-loaded-context.investigation.md`). The three rows the plan carried were checked on the delivered tree and are resolved, so they are removed:
-
-- The trims reached the target: the three rules total 12,000 bytes in each copy (`command-status.md` 4,638, `autonomy.md` 4,259, `async-discipline.md` 3,103; template and vendored byte-identical), and the step-only text moved to `command-completion.md` (7,445 bytes). O1's fallback was not needed.
-- No citation of a moved section still names `command-status.md` (`rg` across `packages`, `.claude`, `docs/guides`, `docs/reference`, `test/integration` for the moved headings beside `command-status` finds none), matching ALC-T003's recorded verdict.
-- A project with no `.claude/contracts/` upgraded with `--rebase` gets the contract and every path the rules name: `test/integration/tests/scaffold-delivery.test.sh` test 7 passes (18 of 18 in that suite).
-
-What this audit found wrong is reported in its readout, not here.
+State after the delivered-code re-audit of 2026-12-21 (/audit-build; five of five verifiers reported, against `docs/plan/fix-always-loaded-context.investigation.md`). It was limited to whether the previous round's defects are fixed and to the files changed since commit `129d9f85`, and it raised no findings. It took no fresh sample, so it does not re-attest the requirements or tasks outside that scope. The three claims the plan originally carried here were resolved by the earlier full round and stay removed. The two rows below were not checked.
 
 | Claim | How I'd check it | Why this audit did not check it |
 |-------|------------------|---------------------------------|
-| A live session in an adopting project behaves the same with the shorter rules and hint (banners, notify call, no mid-command pause, no unbacked async claim) | Headless fixture sessions (`verification.md` §1 `fixtures`) running a command end to end, and a `test/discipline-corpus/replay/` run | Out of scope: the project's verification level is unit-only, no task here is `[LIVE]`, and §Verification Environment names it as not checked; this audit read text and ran unit-level tests only |
-| The suites pass on the GitHub Actions runner | The CI run on the pushed branch | Not reproducible from this machine (`verification.md` §5); the phase checkpoints record the local battery green |
+| A live session in an adopting project behaves the same with the shorter rules and hint (banners, notify call, no mid-command pause, no unbacked async claim) | Headless fixture sessions (`verification.md` §1 `fixtures`) running a command end to end, and a `test/discipline-corpus/replay/` run | Outside the re-audit's scope, and not part of this feature's verification: the project's verification level is unit-only, no task here is `[LIVE]`, and §Verification Environment names it as not checked |
+| The suites pass on the GitHub Actions runner | The CI run on the pushed branch | Outside the re-audit's scope and not reproducible from this machine (`verification.md` §5) |
