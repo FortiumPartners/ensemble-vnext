@@ -1,0 +1,169 @@
+[
+  {
+    "criterion": "FS-1",
+    "artifact": ".trd-state/fix-always-loaded-context/evidence/FS-1-wc.txt",
+    "locator": "TOTAL .claude/rules = 11999 bytes (budget 12000)",
+    "reason": "Both the template and vendored copies total 11,999 bytes against a 12,000 budget.",
+    "judgeOnly": false
+  },
+  {
+    "criterion": "FS-2",
+    "artifact": ".trd-state/fix-always-loaded-context/evidence/FS-2-hint-bytes.txt",
+    "locator": ".claude/hooks/router.py: FRAMEWORK_HINT=835 IN_FLIGHT_HINT=444 SUM=1279 (budgets 900 / 1400)",
+    "reason": "Measured from both router.py files, by parsing and by import: 835 bytes base, 1,279 bytes combined.",
+    "judgeOnly": false
+  },
+  {
+    "criterion": "FS-8",
+    "artifact": ".trd-state/fix-always-loaded-context/evidence/FS-8-fresh-scaffold.txt",
+    "locator": "CONTRACT .claude/contracts/command-completion.md EXISTS 7445 bytes",
+    "reason": "Fresh scaffold from a copy of HEAD exited 0; the contract and every .claude/ path the three rules name exist. The listed MISSING entries (docs/rules-history/*.md and packages/core/hooks/prompts/discipline-stop.source.md) are framework-repository paths that scaffolding does not copy; the TRD (D11) excludes them.",
+    "judgeOnly": false
+  },
+  {
+    "criterion": "FS-9",
+    "artifact": ".trd-state/fix-always-loaded-context/evidence/FS-9-refresh.txt",
+    "locator": "contract identical to current source",
+    "reason": "A project scaffolded from 2b58ee6e had no contract before; --refresh exited 0, brought the contract and the three current rule files, and every .claude/ path exists. The same framework-repository paths as in FS-8 are listed MISSING.",
+    "judgeOnly": false
+  },
+  {
+    "criterion": "FS-11",
+    "artifact": ".trd-state/fix-always-loaded-context/evidence/FS-11-size-tests.txt",
+    "locator": "= 12100 bytes, exceeds 12000",
+    "reason": "Both size tests pass on the real tree. In a scratch copy, padding the template rules, the vendored rules, and each router.py separately made the matching test fail.",
+    "judgeOnly": false
+  },
+  {
+    "criterion": "FS-15",
+    "artifact": ".trd-state/fix-always-loaded-context/evidence/FS-15-jest.txt",
+    "locator": "7107 passed, 7109 total",
+    "reason": "npx jest exited 0: 177 suites passed, 7,107 tests passed, 2 skipped.",
+    "judgeOnly": false
+  },
+  {
+    "criterion": "FS-16",
+    "artifact": ".trd-state/fix-always-loaded-context/evidence/FS-16-pytest.txt",
+    "locator": "187 passed in 14.83s",
+    "reason": "pytest over packages/router/tests exited 0.",
+    "judgeOnly": false
+  },
+  {
+    "criterion": "FS-17",
+    "artifact": ".trd-state/fix-always-loaded-context/evidence/FS-17-bats.txt",
+    "locator": "bats exit=1",
+    "reason": "The BATS run exited 1: 598 ok and 3 not ok, all in packages/core/scripts/rebase-engine.test.sh (tests 198, 203, 213). Repeating them failed again. FS-17-failures-base-vs-branch.txt shows test 213 (file modes) also fails on a clean clone of pre-change commit 2b58ee6e. Tests 198 and 203 (generate --check) pass at 2b58ee6e only because tag v4.17.19 is that commit and a tag at HEAD is skipped. 2b58ee6e plus one empty commit gives the same message: 'newest v* tag merged into HEAD is v4.17.19, but the list's newest is v4.17.18'. This branch does not change shipped-hashes.json or the scripts.",
+    "judgeOnly": false
+  },
+  {
+    "criterion": "FS-18",
+    "artifact": ".trd-state/fix-always-loaded-context/evidence/FS-18-all-checks.txt",
+    "locator": "check-test-suites exit=1",
+    "reason": "Two of the three checks pass: generate-hooks-artifacts.sh --check exited 0, and lint-command-structure.js with CI's file list exited 0 (65 files); a bare call with no files only prints usage and exits 2. check-test-suites.sh exited 1 (19 suites, 690 assertions passing) because of the same 3 rebase-engine.test.sh failures described under FS-17.",
+    "judgeOnly": false
+  },
+  {
+    "criterion": "FS-3",
+    "artifact": ".trd-state/fix-always-loaded-context/evidence/FS-3-hints.txt",
+    "locator": "* IN FLIGHT: {feature}. An issue in THIS feature's path is an AMENDMENT to its TRD,",
+    "reason": "Both router.py copies imported and both hints printed. The plain-language instruction is the 'SAY IT PLAINLY' bullet.",
+    "screenshot": null,
+    "judgeOnly": false
+  },
+  {
+    "criterion": "FS-4",
+    "artifact": ".trd-state/fix-always-loaded-context/evidence/FS-4-mapping.txt",
+    "locator": "| Never publish a document holding a credential | `command-status.md` and `command-completion.md` | Every command also; Artifact links |",
+    "reason": "Holds the three mapping tables, each rule's text at 2b58ee6e, the current rule text and the new contract.",
+    "screenshot": null,
+    "judgeOnly": false
+  },
+  {
+    "criterion": "FS-5",
+    "artifact": ".trd-state/fix-always-loaded-context/evidence/FS-5-review.txt",
+    "locator": "Reviewer: ALC-T003 code-reviewer a35d2ac0b024aa174.",
+    "reason": "The recorded verdicts name commit 2b58ee6e but not the reviewer's or trimmers' ids; those come from the dispatch ledger. After the review, three lines of autonomy.md and command-status.md changed; the diff is at the end of the artifact.",
+    "screenshot": null,
+    "judgeOnly": false
+  },
+  {
+    "criterion": "FS-6",
+    "artifact": ".trd-state/fix-always-loaded-context/evidence/FS-6-contract.txt",
+    "locator": "packages/core/contracts/command-completion.md:48:## Run records go to the records ref",
+    "reason": "The rule file has one shared pointer line to the contract above three one-line obligations, rather than a pointer on each line.",
+    "screenshot": null,
+    "judgeOnly": false
+  },
+  {
+    "criterion": "FS-7",
+    "artifact": ".trd-state/fix-always-loaded-context/evidence/FS-7-pointers.txt",
+    "locator": "Run records go to the records ref: heading exists=true",
+    "reason": "Lists each command's publish and record lines and the cited headings. audit-prd, audit-trd, close-feature and ship-build carry the instruction themselves instead of naming the contract. The only hit for a stale command-status citation is the regex inside a test.",
+    "screenshot": null,
+    "judgeOnly": false
+  },
+  {
+    "criterion": "FS-10",
+    "artifact": ".trd-state/fix-always-loaded-context/evidence/FS-10-history.txt",
+    "locator": "SUMMARY: each of the three rules (.claude and template copies) links docs/rules-history/<rule>.md",
+    "reason": "The duplication check is a 10-word-run match, so it would not catch a paraphrased repeat. It found one short repeat each in the autonomy and async-discipline history files; both are quoted in the artifact, with the full added text.",
+    "screenshot": null,
+    "judgeOnly": false
+  },
+  {
+    "criterion": "FS-12",
+    "artifact": ".trd-state/fix-always-loaded-context/evidence/FS-12-diff.txt",
+    "locator": "git diff exit code: 0",
+    "screenshot": null,
+    "judgeOnly": false
+  },
+  {
+    "criterion": "FS-13",
+    "artifact": ".trd-state/fix-always-loaded-context/evidence/FS-13.txt",
+    "locator": ".claude/rules/autonomy.md  (exit 0, occurrences 1)",
+    "screenshot": null,
+    "judgeOnly": false
+  },
+  {
+    "criterion": "FS-14",
+    "artifact": ".trd-state/fix-always-loaded-context/evidence/FS-14.txt",
+    "locator": "PAIRS=22 DIFFERING=0",
+    "screenshot": null,
+    "judgeOnly": false
+  },
+  {
+    "criterion": "FS-19",
+    "artifact": ".trd-state/fix-always-loaded-context/evidence/FS-19.txt",
+    "locator": "notify-on-complete.test.sh: only header comments and the unused ARTIFACT_CMDS array removed",
+    "screenshot": null,
+    "judgeOnly": false
+  },
+  {
+    "criterion": "FS-20",
+    "artifact": ".trd-state/fix-always-loaded-context/evidence/FS-20.txt",
+    "locator": ".claude/rules/command-status.md:67:### Write for someone who was not in the session",
+    "screenshot": null,
+    "judgeOnly": false
+  },
+  {
+    "criterion": "FS-21",
+    "artifact": ".trd-state/fix-always-loaded-context/evidence/FS-21.txt",
+    "locator": "HINT_BULLETS=5 bytes=835",
+    "screenshot": null,
+    "judgeOnly": false
+  },
+  {
+    "criterion": "FS-22",
+    "artifact": ".trd-state/fix-always-loaded-context/evidence/FS-22.txt",
+    "locator": "changed hunks=46 hunks that are a pure file-name swap=44 other hunks=2",
+    "screenshot": null,
+    "judgeOnly": false
+  },
+  {
+    "criterion": "FS-23",
+    "artifact": ".trd-state/fix-always-loaded-context/evidence/FS-23.txt",
+    "locator": "packages/router/hooks/router.py: diff should_skip@2b58ee6e should_skip@worktree -> exit 0, output bytes 0",
+    "screenshot": null,
+    "judgeOnly": false
+  }
+]

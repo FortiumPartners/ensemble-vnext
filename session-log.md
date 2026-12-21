@@ -58,3 +58,25 @@
 **Transcript:** `/Users/james/.claude-seats/fortium/projects/-private-tmp-ensemble-vnext-feature-27-fix-always-loaded-context/e3f27361-a9bb-4325-8058-cb6533a2cf86.jsonl`
 
 ---
+
+## Compaction checkpoint — 2026-12-21T17:41:23.774Z
+
+**Trigger:** auto
+**TRD:** docs/TRD/fix-always-loaded-context.md
+**Phase:** 3
+**Strategy:** tdd
+**Branch:** feature/27-fix-always-loaded-context
+
+**Recently completed (last 5):**
+- `ALC-T002` — Add the delivery test (D11) to the existing scaffold BATS suite: fresh scaffold into a temp folder has .claude/contracts/command-completion.md and every .claude/... path the three rules and the contract name; an older project with a contracts folder (that scaffold with the contract file removed) refreshed with scaffold-project.sh --refresh has it back and passes the same path check; an older project with no .claude/contracts/ at all, upgraded with scaffold-project.sh --rebase (what /rebase-project runs), has the contract and passes the same path check
+- `ALC-T003` — Independent review by an agent that did not trim (code-reviewer), run last: check each rule map (D6) against the 2b58ee6e text of the three rules, confirming every rule is present with its meaning intact; compare each allow and block case of discipline-stop.source.md with the trimmed autonomy.md and async-discipline.md. Check O4's per-command clause (D10): read ALC-P004's list of remaining command-status hits and confirm none still cites a moved section, then confirm each command that sends run records or publishes names command-completion.md at that step or carries the instruction itself. Record the verdict and any finding under each map. A finding of a lost or changed rule goes back as a fix to the rule file before this task closes
+- `AMEND-001` — AMEND-001
+- `AMEND-002` — AMEND-002
+- `AMEND-003` — AMEND-003
+
+**Decisions & rationale (model: fill on resume):**
+- _Why was the in-flight approach chosen? Anything tried and rejected? Open questions?_
+
+**Transcript:** `/Users/james/.claude-seats/fortium/projects/-private-tmp-ensemble-vnext-feature-27-fix-always-loaded-context/e3f27361-a9bb-4325-8058-cb6533a2cf86.jsonl`
+
+---

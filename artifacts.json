@@ -11,5 +11,17 @@
     "url": "",
     "updated_at": "2026-12-21T16:35:58.449Z",
     "command": "/audit-build"
+  },
+  "success-definition": {
+    "path": ".trd-state/fix-always-loaded-context/success-definition.md",
+    "url": "",
+    "updated_at": "2026-12-21T16:47:11.190Z",
+    "command": "/implement-trd"
+  },
+  "verification-report": {
+    "path": ".trd-state/fix-always-loaded-context/verification-report.md",
+    "url": "",
+    "updated_at": "2026-12-21T19:39:50.121Z",
+    "command": "/implement-trd"
   }
 }

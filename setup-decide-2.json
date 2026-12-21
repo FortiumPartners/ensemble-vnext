@@ -1,0 +1,30 @@
+{
+  "head": "6ea12ac3a3df932d1b1e35c678ddc13f05bd2f86",
+  "checkout": "/private/tmp/ensemble-vnext-feature-27-fix-always-loaded-context",
+  "facts": [
+    {
+      "environment": "local",
+      "refreshable": false,
+      "reach": {
+        "ok": null,
+        "detail": "target names no url"
+      },
+      "identity": {
+        "command": "",
+        "output": null,
+        "exitCode": null,
+        "ancestry": []
+      },
+      "servedFrom": "",
+      "holderCheck": "not-applicable",
+      "listeners": []
+    }
+  ],
+  "refreshCommand": "",
+  "refreshCount": 0,
+  "refreshExitCode": null,
+  "debugRefresh": {
+    "ran": false,
+    "exitCode": null
+  }
+}

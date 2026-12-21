@@ -1,0 +1,390 @@
+{
+  "iteration": 2,
+  "criteria": [
+    {
+      "id": "FS-1",
+      "status": "met",
+      "tier1": "pass",
+      "artifact": ".trd-state/fix-always-loaded-context/evidence/FS-1-wc.txt",
+      "reason": "Both locations total 11,999 bytes for the three rule files, under the 12,000 budget.",
+      "cause": null,
+      "provenAt": 1,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null
+    },
+    {
+      "id": "FS-2",
+      "status": "met",
+      "tier1": "pass",
+      "artifact": ".trd-state/fix-always-loaded-context/evidence/FS-2-hint-bytes.txt",
+      "reason": "FRAMEWORK_HINT 835 bytes (budget 900), plus IN_FLIGHT_HINT 1,279 bytes (budget 1,400), in both router.py copies.",
+      "cause": null,
+      "provenAt": 1,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null
+    },
+    {
+      "id": "FS-3",
+      "status": "met",
+      "tier1": "pass",
+      "artifact": ".trd-state/fix-always-loaded-context/evidence/FS-3-hints.txt",
+      "reason": "The hints printed from both copies contain every required name, the SAY IT PLAINLY bullet and the in-flight AMENDMENT sentence.",
+      "cause": null,
+      "provenAt": 1,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null
+    },
+    {
+      "id": "FS-4",
+      "status": "met",
+      "tier1": "pass",
+      "artifact": ".trd-state/fix-always-loaded-context/evidence/FS-4-mapping.txt",
+      "reason": "Three mapping tables list every rule from 2b58ee6e with its new location. Spot-checked against the old and new text: meaning holds.",
+      "cause": null,
+      "provenAt": 1,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null
+    },
+    {
+      "id": "FS-5",
+      "status": "met",
+      "tier1": "pass",
+      "artifact": ".trd-state/fix-always-loaded-context/evidence/FS-5-review.txt",
+      "reason": "Reviewer verdicts are recorded against 2b58ee6e. The ledger shows the reviewer (code-reviewer a35d2ac0b024aa174) is a different agent from both trimmers.",
+      "cause": null,
+      "provenAt": 1,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null
+    },
+    {
+      "id": "FS-6",
+      "status": "met",
+      "tier1": "pass",
+      "artifact": ".trd-state/fix-always-loaded-context/evidence/FS-6-contract.txt",
+      "reason": "The contract is identical in both locations and has headings for notification, run records and artifact links. command-status.md keeps one-line obligations under a pointer to the contract.",
+      "cause": null,
+      "provenAt": 1,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null
+    },
+    {
+      "id": "FS-7",
+      "status": "met",
+      "tier1": "pass",
+      "artifact": ".trd-state/fix-always-loaded-context/evidence/FS-7-pointers.txt",
+      "reason": "Every command that sends run records or publishes either cites the contract or carries the instruction itself. Every heading it cites exists.",
+      "cause": null,
+      "provenAt": 1,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null
+    },
+    {
+      "id": "FS-8",
+      "status": "met",
+      "tier1": "pass",
+      "artifact": ".trd-state/fix-always-loaded-context/evidence/FS-8-fresh-scaffold.txt",
+      "reason": "The fresh scaffold exited 0, and the contract and every .claude/ path exist. The missing paths are framework-repository paths, which TRD D11 excludes.",
+      "cause": null,
+      "provenAt": 1,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null
+    },
+    {
+      "id": "FS-9",
+      "status": "met",
+      "tier1": "pass",
+      "artifact": ".trd-state/fix-always-loaded-context/evidence/FS-9-refresh.txt",
+      "reason": "A project scaffolded from 2b58ee6e was refreshed from HEAD (exit 0). The refresh delivered the contract, and every .claude/ path exists.",
+      "cause": null,
+      "provenAt": 1,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null
+    },
+    {
+      "id": "FS-10",
+      "status": "met",
+      "tier1": "pass",
+      "artifact": ".trd-state/fix-always-loaded-context/evidence/FS-10-history.txt",
+      "reason": "Each rule links its history file. The only overlaps with the old history text are two incidental phrases, not duplicated passages.",
+      "cause": null,
+      "provenAt": 1,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null
+    },
+    {
+      "id": "FS-11",
+      "status": "met",
+      "tier1": "pass",
+      "artifact": ".trd-state/fix-always-loaded-context/evidence/FS-11-size-tests.txt",
+      "reason": "Both size tests pass on the real tree. Each fails on a scratch copy padded past its budget, for both copies.",
+      "cause": null,
+      "provenAt": 1,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null
+    },
+    {
+      "id": "FS-12",
+      "status": "met",
+      "tier1": "pass",
+      "artifact": ".trd-state/fix-always-loaded-context/evidence/FS-12-diff.txt",
+      "reason": "git diff --exit-code 2b58ee6e over both discipline-stop files exited 0.",
+      "cause": null,
+      "provenAt": 1,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null
+    },
+    {
+      "id": "FS-13",
+      "status": "met",
+      "tier1": "pass",
+      "artifact": ".trd-state/fix-always-loaded-context/evidence/FS-13.txt",
+      "reason": "The sentence appears word for word, once in each autonomy.md copy.",
+      "cause": null,
+      "provenAt": 1,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null
+    },
+    {
+      "id": "FS-14",
+      "status": "met",
+      "tier1": "pass",
+      "artifact": ".trd-state/fix-always-loaded-context/evidence/FS-14.txt",
+      "reason": "cmp over 22 template/vendored pairs: 0 differ.",
+      "cause": null,
+      "provenAt": 1,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null
+    },
+    {
+      "id": "FS-15",
+      "status": "met",
+      "tier1": "pass",
+      "artifact": ".trd-state/fix-always-loaded-context/evidence/FS-15-jest.txt",
+      "reason": "npx jest exited 0: 177 suites, 7,107 tests passed.",
+      "cause": null,
+      "provenAt": 1,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null
+    },
+    {
+      "id": "FS-16",
+      "status": "met",
+      "tier1": "pass",
+      "artifact": ".trd-state/fix-always-loaded-context/evidence/FS-16-pytest.txt",
+      "reason": "pytest exited 0: 187 passed.",
+      "cause": null,
+      "provenAt": 1,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null
+    },
+    {
+      "id": "FS-17",
+      "status": "met",
+      "tier1": "pass",
+      "artifact": ".trd-state/fix-always-loaded-context/evidence/FS-17-bats-iter2.txt",
+      "reason": "A fresh run of all 16 BATS files ran 601 tests and exited 0 with no 'not ok' line. Some headless tests were skipped by design. The three rebase-engine failures are fixed: shipped-hashes.json now lists v4.17.19, and the file-mode test now reads the mode a scaffold installs under the local umask instead of assuming 022. Both fixes are uncommitted on HEAD 6ea12ac3 and must be committed for the pass to hold.",
+      "cause": null,
+      "provenAt": 2,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null
+    },
+    {
+      "id": "FS-18",
+      "status": "met",
+      "tier1": "pass",
+      "artifact": ".trd-state/fix-always-loaded-context/evidence/regression-1/FS-18-all-three.txt",
+      "reason": "All three checks exit 0: check-test-suites.sh ran 19 suites with 693 passing assertions and no failures, lint-command-structure.js passed over 65 files, and generate-hooks-artifacts.sh --check passed. The rebase-engine fixes this relies on are still uncommitted on HEAD 6ea12ac3.",
+      "cause": null,
+      "provenAt": 2,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null,
+      "regression": 1
+    },
+    {
+      "id": "FS-19",
+      "status": "met",
+      "tier1": "pass",
+      "artifact": ".trd-state/fix-always-loaded-context/evidence/FS-19.txt",
+      "reason": "Every removed assertion was repointed to the text's new location, and the repointed suites pass. The only lines removed outright are comments and an unused array.",
+      "cause": null,
+      "provenAt": 1,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null
+    },
+    {
+      "id": "FS-20",
+      "status": "met",
+      "tier1": "pass",
+      "artifact": ".trd-state/fix-always-loaded-context/evidence/FS-20.txt",
+      "reason": "The heading is present in both copies, so the CLAUDE.md citation resolves.",
+      "cause": null,
+      "provenAt": 1,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null
+    },
+    {
+      "id": "FS-21",
+      "status": "met",
+      "tier1": "pass",
+      "artifact": ".trd-state/fix-always-loaded-context/evidence/FS-21.txt",
+      "reason": "hooks.md describes five bullets by name, which matches the printed hint.",
+      "cause": null,
+      "provenAt": 1,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null
+    },
+    {
+      "id": "FS-22",
+      "status": "met",
+      "tier1": "pass",
+      "artifact": ".trd-state/fix-always-loaded-context/evidence/FS-22.txt",
+      "reason": "Of 46 changed hunks, 44 swap a cited file name and 2 correct a cited heading. All are citation changes.",
+      "cause": null,
+      "provenAt": 1,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null
+    },
+    {
+      "id": "FS-23",
+      "status": "met",
+      "tier1": "pass",
+      "artifact": ".trd-state/fix-always-loaded-context/evidence/FS-23.txt",
+      "reason": "should_skip diffed against 2b58ee6e in both copies: exit 0, empty diff.",
+      "cause": null,
+      "provenAt": 1,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null
+    }
+  ],
+  "gapsClosed": [
+    0,
+    1
+  ],
+  "outcome": "satisfied",
+  "causes": [
+    {
+      "key": "rebase-engine-bats-failures",
+      "representative": "FS-17",
+      "members": [
+        "FS-17",
+        "FS-18"
+      ],
+      "status": "closed",
+      "closedAt": 2
+    }
+  ],
+  "exercised": [
+    {
+      "iteration": 1,
+      "ids": [
+        "FS-1",
+        "FS-2",
+        "FS-3",
+        "FS-4",
+        "FS-5",
+        "FS-6",
+        "FS-7",
+        "FS-8",
+        "FS-9",
+        "FS-10",
+        "FS-11",
+        "FS-12",
+        "FS-13",
+        "FS-14",
+        "FS-15",
+        "FS-16",
+        "FS-17",
+        "FS-18",
+        "FS-19",
+        "FS-20",
+        "FS-21",
+        "FS-22",
+        "FS-23"
+      ]
+    },
+    {
+      "iteration": 2,
+      "ids": [
+        "FS-17"
+      ]
+    },
+    {
+      "iteration": 2,
+      "ids": [
+        "FS-18"
+      ],
+      "regression": 1
+    }
+  ],
+  "regression": {
+    "rounds": [
+      {
+        "round": 1,
+        "iteration": 2,
+        "scope": [
+          {
+            "id": "FS-18",
+            "reason": "cause-member"
+          }
+        ],
+        "counts": {
+          "cause-member": 1
+        },
+        "scopeWord": "targeted",
+        "caught": []
+      }
+    ],
+    "notRewalked": [
+      "FS-1",
+      "FS-2",
+      "FS-3",
+      "FS-4",
+      "FS-5",
+      "FS-6",
+      "FS-7",
+      "FS-8",
+      "FS-9",
+      "FS-10",
+      "FS-11",
+      "FS-12",
+      "FS-13",
+      "FS-14",
+      "FS-15",
+      "FS-16",
+      "FS-17",
+      "FS-19",
+      "FS-20",
+      "FS-21",
+      "FS-22",
+      "FS-23"
+    ],
+    "unclaimedChanges": [
+      "packages/core/scripts/rebase-engine.test.sh",
+      "packages/core/templates/shipped-hashes.json"
+    ],
+    "gateBeforeEdits": false
+  }
+}
