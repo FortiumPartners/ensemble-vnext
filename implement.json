@@ -4,7 +4,7 @@
   "trd_hash": "83a7c9bbec9d5fb8211eca6cde4f8d5f5e4758a145347dd54d0f47d45eaf7295",
   "branch": "feature/10-split-implement-trd-into-a-core-and-step-files",
   "strategy": "refactor",
-  "phase_cursor": 4,
+  "phase_cursor": 5,
   "tasks": {
     "SPLIT-B001": {
       "status": "success",
@@ -121,40 +121,54 @@
       "last_advanced": "2026-12-21T11:42:48.069Z"
     },
     "SPLIT-B005": {
-      "status": "pending",
-      "cycle_position": "implement",
+      "status": "success",
+      "cycle_position": "complete",
       "current_problem": null,
       "retry_count": 0,
-      "files_changed": [],
+      "files_changed": [
+        "packages/core/commands/implement-trd-split.test.js",
+        "packages/core/scripts/scaffold-project.sh",
+        "packages/core/scripts/scaffold-project.test.sh"
+      ],
       "commit": null,
-      "started_at": null,
-      "completed_at": null,
+      "started_at": "2026-12-21T11:43:13.133Z",
+      "completed_at": "2026-12-21T12:15:37.163Z",
       "description": "Split guards. (1) Write packages/core/commands/implement-trd-split.test.js implementing D12 (a) and (b), reading the index through commandFiles. (2) Make --refresh deliver the step files (D18): in copy_contracts, key the absent-folder skip on .claude/commands/, update the comment above refresh_skips_absent, and add one case to packages/core/scripts/scaffold-project.test.sh",
-      "phase": 4
+      "phase": 4,
+      "dispatched_at": "2026-12-21T11:43:12.878Z",
+      "last_advanced": "2026-12-21T12:16:02.409Z"
     },
     "SPLIT-B006": {
-      "status": "pending",
-      "cycle_position": "implement",
+      "status": "success",
+      "cycle_position": "complete",
       "current_problem": null,
       "retry_count": 0,
-      "files_changed": [],
+      "files_changed": [
+        "packages/core/commands/command-size.test.js"
+      ],
       "commit": null,
-      "started_at": null,
-      "completed_at": null,
+      "started_at": "2026-12-21T12:15:37.419Z",
+      "completed_at": "2026-12-21T12:16:02.404Z",
       "description": "Write packages/core/commands/command-size.test.js implementing D11 with the 3.6 ceiling map",
-      "phase": 4
+      "phase": 4,
+      "dispatched_at": "2026-12-21T11:43:12.878Z",
+      "last_advanced": "2026-12-21T12:16:02.410Z"
     },
     "SPLIT-D001": {
-      "status": "pending",
-      "cycle_position": "implement",
+      "status": "success",
+      "cycle_position": "complete",
       "current_problem": null,
       "retry_count": 0,
-      "files_changed": [],
+      "files_changed": [
+        "docs/reference/implement-trd.md"
+      ],
       "commit": null,
-      "started_at": null,
-      "completed_at": null,
+      "started_at": "2026-12-21T11:43:15.379Z",
+      "completed_at": "2026-12-21T11:43:49.603Z",
       "description": "Update docs/reference/implement-trd.md to describe the core-plus-step-files layout: where the step files live, that the index is the only list of them, the re-read rule, and where retired history went",
-      "phase": 4
+      "phase": 4,
+      "dispatched_at": "2026-12-21T11:43:12.878Z",
+      "last_advanced": "2026-12-21T12:16:02.410Z"
     },
     "SPLIT-T001": {
       "status": "pending",
@@ -208,6 +222,19 @@
         "reason": "Markdown move; coverage not collected"
       },
       "timestamp": "2026-12-21T11:43:04.601Z"
+    },
+    {
+      "phase": 4,
+      "commit": "26b1bd8377b3d1034efcfdb7ebe4749e9932c31c",
+      "review": {
+        "findings": 0
+      },
+      "coverage": {
+        "unit": null,
+        "integration": null,
+        "reason": "No runner reported a percentage: Jest ran with --coverage=false, pytest and BATS ran without a coverage tool."
+      },
+      "timestamp": "2026-12-21T12:38:13.642Z"
     }
   ],
   "run_started_at": "2026-12-21T10:28:48.754Z",
@@ -244,8 +271,8 @@
     }
   },
   "recovery": {
-    "last_healthy_checkpoint": "5ba42a873b98e3036d442deec02c75c0ea8ceafe",
-    "last_checkpoint_timestamp": "2026-12-21T11:43:04.601Z",
+    "last_healthy_checkpoint": "26b1bd8377b3d1034efcfdb7ebe4749e9932c31c",
+    "last_checkpoint_timestamp": "2026-12-21T12:38:13.642Z",
     "interrupted": false,
     "interrupt_reason": null
   }

@@ -3,20 +3,20 @@
   "baseline": null,
   "runs": {
     "unit": {
-      "tree": "68131ab148f4a28224d5c0953396d75ef854d33c+670592e518fa",
+      "tree": "5ba42a873b98e3036d442deec02c75c0ea8ceafe+efa9b62d0724",
       "status": "pass",
-      "command": "pytest packages/router/tests",
-      "durationSeconds": 41,
+      "command": "npx jest --no-watchman; pytest packages/router/tests",
+      "durationSeconds": 329,
       "failures": [],
-      "at": "2026-12-21T11:42:41.109Z"
+      "at": "2026-12-21T12:26:26.224Z"
     },
     "integration": {
-      "tree": "68131ab148f4a28224d5c0953396d75ef854d33c+670592e518fa",
+      "tree": "5ba42a873b98e3036d442deec02c75c0ea8ceafe+efa9b62d0724",
       "status": "pass",
-      "command": "bats test/integration/tests/runtime-integrity.test.sh packages/core/scripts/scaffold-project.test.sh",
-      "durationSeconds": 910,
+      "command": "bats packages/core/scripts/scaffold-project.test.sh",
+      "durationSeconds": 693,
       "failures": [],
-      "at": "2026-12-21T11:42:41.492Z"
+      "at": "2026-12-21T12:37:57.406Z"
     }
   }
 }
