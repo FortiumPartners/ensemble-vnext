@@ -287,3 +287,75 @@ only remaining consumer. To change this guard, edit `discipline-stop.source.md`,
 
 If you find a command in this framework asking a question outside the four valid cases,
 file an issue or patch the command's prompt.
+
+## Wording trimmed in 2026-12 (fix-always-loaded-context)
+
+Rationale and mechanism cut from the always-loaded rule that the record above does not hold,
+quoted from commit 2b58ee6e.
+
+On the standing authorization in `ship.md` and the opening of a PR:
+
+> The one exception: with
+> `ensemble.openPullRequest: auto`, opening a PR (never merging one) is authorized by that
+> setting.
+>
+> A step listed in `.claude/rules/ship.md` is the owner's standing authorization for that act.
+> It is the act's own authorization, given in advance by running `/ship-setup`: a listed
+> `merge`, `run` or `release` (to any environment, production included) needs no further go.
+
+The `design-setup` skill is the same shape of exemption as `verification-setup` (above): it
+interviews the owner because its answers are policy only the owner holds.
+
+On when an `active` run record lapses (this changes the 30-minute ceiling described above):
+
+> an `active` record older than 30 minutes degrades to
+> `unknown` unless the command is one of this framework's own (it closes its own run via
+> `notify-complete.sh`) and its session is still showing agent activity — then it stays
+> `active` until 30 minutes after that last sign of life. Any other slash command still lapses
+> 30 minutes after it opened, exactly as before.
+
+## Where each rule went (2026-12)
+
+Every rule of `autonomy.md` as it stood at commit 2b58ee6e. `autonomy.md` is the always-loaded
+rule (`.claude/rules/`); "this file" means this history record.
+
+| Rule | File | Section |
+|---|---|---|
+| Applies to every workflow command; refine commands exempt in interactive mode only | `autonomy.md` | header |
+| Run autonomously from one invocation to one result; no re-asking mid-loop | `autonomy.md` | The rule |
+| Authorization covers one command, up to its banner; not the next command | `autonomy.md` | The authorization is scoped to ONE command |
+| Naming the next command, or asking which successor once work is done, is fine | `autonomy.md` | The authorization is scoped to ONE command |
+| While work is unfinished, or with a default available, do it rather than ask | `autonomy.md` | The authorization is scoped to ONE command; What's legitimate to ask |
+| A false promise is dropped, never fixed by running the command; a chain only when asked for | `autonomy.md` | The authorization is scoped to ONE command |
+| Outward-facing or irreversible acts need their own authorization; openPullRequest auto opens, never merges | `autonomy.md` | The authorization is scoped to ONE command |
+| A listed ship.md step is the standing authorization (sentence unchanged) | `autonomy.md` | The authorization is scoped to ONE command |
+| The four cases, numbered; try a default first | `autonomy.md` | What's legitimate to ask (the FOUR cases) |
+| Uncertainty is decided and noted; outside the four cases do not ask | `autonomy.md` | What's legitimate to ask (the FOUR cases) |
+| Each anti-pattern and what to do instead (table became a list) | `autonomy.md` | Anti-patterns to eliminate |
+| COMMAND COMPLETE is the first return of control; only STUCK stops early; no flag | `autonomy.md` | Anti-patterns to eliminate |
+| Ask one decision, state the default, give context, resume | `autonomy.md` | When one of the four cases does apply |
+| Refine exemption is by mode; the non-interactive flags; unsourced requirement is removed; --auto resolves and records; both end with COMMAND COMPLETE | `autonomy.md` | Refine commands |
+| verification-setup and design-setup are exempt, owner-invoked only | `autonomy.md` | Two skills exempt |
+| The judge enforces; it does not ban AskUserQuestion | `autonomy.md` | Enforcement |
+| Judgment B only on state=active; Judgment A unconditional | `autonomy.md` | Enforcement (lapse mechanism: this file, above) |
+| Loop guard, override, if caveat as async-discipline | `autonomy.md` | Enforcement |
+
+### Reviewer verdict (ALC-T003, 2026-12-21)
+
+**Verdict: no rule lost or changed in meaning.** Checked against `git show 2b58ee6e:.claude/rules/autonomy.md`,
+rule by rule, by a reviewer that did not trim. The ship.md sentence is byte for byte; no heading changed.
+Compression the review looked at and accepted:
+
+- "(try a default first)" in case 1 became "with no reasonable default": same test.
+- "the user can correct via `/refine-*` or `--resume`" left the rule (rationale; it is in this file).
+- The ten-row anti-pattern table became eight bullets; every row is still covered ("Have you verified
+  this?" joined the review-and-confirm bullet, "pause and review?" the hedged-offer bullet).
+- The 30-minute lapse of `state=active` and `disable-model-invocation` are mechanism, kept in this file
+  and in `docs/reference/hooks.md`.
+
+**Against the judge** (`discipline-stop.source.md`, unchanged since 2b58ee6e, as is the generated prompt):
+case B applies only when the last `ENSEMBLE_COMMAND` line says `state=active`, as Enforcement says.
+Case B never blocks naming the next command, a choice between next commands, a stated decision not to
+act, asking before an irreversible or outward-facing act, or a STUCK report; the rule allows each of these.
+The judge's list is narrower than the anti-patterns (it also allows asking before a merge that ship.md
+lists), which leaves the rule stricter, not contradicted.

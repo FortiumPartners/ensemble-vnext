@@ -36,9 +36,8 @@ beats "dispatched the phase workflow, ran the gate, applied review findings."
 
 **Numbers carry their unit and their baseline.** "677s, was 341s" beats "improved latency."
 
-Fuller guidance, with a worked before/after pair taken from a real session, is in
-`.claude/rules/command-status.md` under "Write for someone who was not in the session". The
-router's orientation hint carries a short form of this on every turn. Neither will land every
+Fuller guidance: `.claude/rules/command-status.md`, "Write for someone who was not in the
+session"; worked example in `docs/rules-history/command-status.md`. The router's orientation hint carries a short form of this on every turn. Neither will land every
 time; that is expected, and it is why the guidance appears in more than one place.
 
 ---

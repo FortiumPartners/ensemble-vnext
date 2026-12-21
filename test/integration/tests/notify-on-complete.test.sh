@@ -10,10 +10,9 @@
 #   degrades when discovery sources (git / jq / tmux / CLAUDE_SESSION_ID) are
 #   missing.
 #
-#   Layer 2 (documentation / contract) — the command-status rule + all 16
-#   workflow commands document the contract correctly. Catches refactor
-#   regressions where someone renames the env var, drops a command from the
-#   sweep, or breaks the helper-script invocation pattern.
+#   Layer 2 (documentation / contract) — the shipped command-status rule, Stop
+#   prompt and settings stay in step. The notify paths themselves are written in
+#   .claude/contracts/command-completion.md, whose text Jest checks.
 #
 #   Layer 3 (session-context.js CLAUDE_SESSION_ID export) — the SessionStart
 #   hook appends `export CLAUDE_SESSION_ID=<id>` to CLAUDE_ENV_FILE when a
@@ -617,15 +616,12 @@ print('  all three settings.json match', prompt_path)
 }
 
 # =============================================================================
-# Layer 2c — Artifact-link contract (command-status.md + per-command pointers)
+# Layer 2c — Shipped settings the command-completion rules depend on
 # =============================================================================
 #
-# The convention is defined ONCE in command-status.md and referenced from each
-# command that produces a document. These tests exist because the alternative —
-# restating it per command — is the failure the fix-plan rework was built to
-# stop: one rule written in seven places disagrees with itself in six.
-
-ARTIFACT_CMDS=(create-prd refine-prd create-trd refine-trd plan verify-build implement-trd)
+# Covers the shipped settings.json files only: `publishArtifacts`,
+# `openPullRequest` and the Stop-hook block cap. Per-command citations are not
+# asserted here.
 
 @test "L2c: settings.json ships publishArtifacts in all three copies" {
     for f in "${REPO_ROOT}/packages/core/templates/claude-directory/settings.json" \

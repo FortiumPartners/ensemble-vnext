@@ -253,7 +253,7 @@ agent; the owner files are yours.
 | `design.md` | You, only via `/design-setup` | The design system, each platform, how to reach a screen, design rules |
 | `async-discipline.md` | Framework | Never claim background work without something real that will report back |
 | `autonomy.md` | Framework | A command runs from your invocation to its banner without asking you to confirm what it can decide, and authorizes only itself |
-| `command-status.md` | Framework | The banners, the four-part readout, artifact links, completion notifications |
+| `command-status.md` | Framework | The banners and the four-part readout; artifact links and completion notifications are in `.claude/contracts/command-completion.md` |
 
 `/update-project` may propose a change to `constitution.md` or `stack.md`; it is applied only
 with your approval. No upgrade and no unattended run changes an owner file.

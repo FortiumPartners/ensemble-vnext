@@ -139,7 +139,7 @@ non-zero exit is a git failure: **COMMAND STUCK**.
 
 ### 6. Publish the change set
 
-Ask first (see "Artifact links" in `.claude/rules/command-status.md`): `node
+Ask first (see "Artifact links" in `.claude/contracts/command-completion.md`): `node
 .claude/lib/artifacts.js publish --kind docs-audit` (add `--requested` when this run's arguments
 carry `--publish`, a standalone flag token). On `publish: on`, publish the FILE, never a
 rendering of it; on `publish: off (…)`, make no publish call and name the local change-set path.

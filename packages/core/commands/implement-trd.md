@@ -222,7 +222,7 @@ This command spans multiple turns. Emit these standard status lines so the user 
      kills work that may be nearly done, and this framework does not use one here.
 
    `--json` gives machine-readable output; `--session <id>` scopes to this session.
-   See `.claude/rules/async-discipline.md` § "Orchestration pattern: the scheduled nudge".
+   See `async-discipline.md` § "Orchestration pattern: dispatch, end the turn, nudge only if late".
 
 3. **PHASE N/M COMPLETE** — at each phase boundary (progress marker, NOT completion):
    ```

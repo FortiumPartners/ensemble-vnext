@@ -59,7 +59,7 @@ describe('fix-plan: the invariant that prose kept breaking', () => {
 
   test('the completion signal never fires at handoff', () => {
     // notify-complete.sh signals webhooks/queues. On a chained run the work is
-    // BEGINNING — command-status.md Path B requires exactly-once at real completion.
+    // BEGINNING — command-completion.md Path B requires exactly-once at real completion.
     expect(P({ implement: true }).notify).toBe(false);
   });
 
