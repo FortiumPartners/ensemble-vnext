@@ -629,3 +629,25 @@ always-loaded rule (`.claude/rules/`); "this file" means this history record.
 | No SubagentStop judge; the lead's guard unaffected (what covers it instead: this file) | `async-discipline.md` | SubagentStop has no model judge |
 | Dispatch and end the turn; ScheduleWakeup for external waits only | `async-discipline.md` | Orchestration pattern |
 | Read the dispatch ledger, nudge stalled agents; state keyed by agent_id | `async-discipline.md` | Orchestration pattern |
+
+### Reviewer verdict (ALC-T003, 2026-12-21)
+
+**Verdict: one rule had been weakened in wording and is restored; none lost.** Checked against
+`git show 2b58ee6e:.claude/rules/async-discipline.md`, rule by rule, by a reviewer that did not trim.
+
+- **Fixed:** the orchestration section said "lists subagents not yet stopped. Nudge it with
+  `SendMessage`", where "it" referred to nothing and could read as nudging everything listed. The
+  2b58ee6e rule was "Nudge anything stalled". It now reads "nudge a stalled one with `SendMessage`", in
+  both copies, with the fallback sentence tightened to pay for it (three files: 11,997 bytes per copy).
+- **Accepted:** teammate pairing went from "Recommended but not mandatory" to "optional". The rule (not
+  required) is unchanged, and the orchestration section's measurement (no fallback wake-up caught a
+  hang) argues against the recommendation.
+- **Accepted:** the per-primitive explanations, the "why" story, the SubagentStop replacement checks and
+  the ledger's hook wiring left the rule; each is in this file.
+
+**Against the judge** (`discipline-stop.source.md`, unchanged since 2b58ee6e): case A's backing list
+(`session_crons`, an unfinished `background_tasks` entry, a `Monitor`, a background shell job, a
+background agent) matches "What counts as async machinery in flight", including the background-shell
+exception and the platform-armed watch that does not count. Its "now" promises match "no about-to escape".
+"If you are unsure, allow" matches "ambiguous fails open", and "if `stop_hook_active` is true, allow"
+fits "`stop_hook_active` is unreliable; the bound is the block cap". No contradiction.

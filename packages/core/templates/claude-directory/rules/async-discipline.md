@@ -59,13 +59,13 @@ Removed; **the lead's `Stop` guard is unaffected**.
 
 ## Orchestration pattern: dispatch, end the turn, nudge only if late
 
-Dispatch with `Agent({run_in_background: true, name: "be-001", ...})` and **end the turn**:
-with no fallback `ScheduleWakeup`, which (unavailable to subagents)
-is for external waits only: CI, deploy, remote queue.
+Dispatch with `Agent({run_in_background: true, name: "be-001", ...})` and **end the turn**,
+with no fallback `ScheduleWakeup` (unavailable to subagents; external waits only: CI,
+deploy, remote queue).
 
 For long work, read the ledger, not memory:
 `node .claude/hooks/dispatch-ledger.js --open` (`--json`, `--session <id>`) lists subagents not
-yet stopped. Nudge it with `SendMessage`. File: `.trd-state/<feature>/dispatch.jsonl` (else `_dispatch.jsonl`), last event per
-`agent_id`.
+yet stopped; nudge a stalled one with `SendMessage`. File: `.trd-state/<feature>/dispatch.jsonl`
+(else `_dispatch.jsonl`), last event per `agent_id`.
 
 History: `FortiumPartners/ensemble-vnext`, `docs/rules-history/async-discipline.md`.

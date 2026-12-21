@@ -354,3 +354,23 @@ rule (`.claude/rules/`); "this file" means this history record.
 | The judge enforces; it does not ban AskUserQuestion | `autonomy.md` | Enforcement |
 | Judgment B only on state=active; Judgment A unconditional | `autonomy.md` | Enforcement (lapse mechanism: this file, above) |
 | Loop guard, override, if caveat as async-discipline | `autonomy.md` | Enforcement |
+
+### Reviewer verdict (ALC-T003, 2026-12-21)
+
+**Verdict: no rule lost or changed in meaning.** Checked against `git show 2b58ee6e:.claude/rules/autonomy.md`,
+rule by rule, by a reviewer that did not trim. The ship.md sentence is byte for byte; no heading changed.
+Compression the review looked at and accepted:
+
+- "(try a default first)" in case 1 became "with no reasonable default": same test.
+- "the user can correct via `/refine-*` or `--resume`" left the rule (rationale; it is in this file).
+- The ten-row anti-pattern table became eight bullets; every row is still covered ("Have you verified
+  this?" joined the review-and-confirm bullet, "pause and review?" the hedged-offer bullet).
+- The 30-minute lapse of `state=active` and `disable-model-invocation` are mechanism, kept in this file
+  and in `docs/reference/hooks.md`.
+
+**Against the judge** (`discipline-stop.source.md`, unchanged since 2b58ee6e, as is the generated prompt):
+case B applies only when the last `ENSEMBLE_COMMAND` line says `state=active`, as Enforcement says.
+Case B never blocks naming the next command, a choice between next commands, a stated decision not to
+act, asking before an irreversible or outward-facing act, or a STUCK report; the rule allows each of these.
+The judge's list is narrower than the anti-patterns (it also allows asking before a merge that ship.md
+lists), which leaves the rule stricter, not contradicted.

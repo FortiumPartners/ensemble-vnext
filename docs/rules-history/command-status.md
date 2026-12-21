@@ -526,3 +526,67 @@ that needs it (`.claude/contracts/`, source `packages/core/contracts/`).
 | Never publish a document holding a credential | `command-status.md` and `command-completion.md` | Every command also; Artifact links |
 | Banners are a documented contract, not hook-enforced; a missing banner is a bug to fix | `command-status.md` | Enforcement |
 | A chaining command emits no banner (`/plan --implement`, `--chained` runs, the sweep chain, no `notify-complete.sh` there); one banner per run | `command-status.md` | Enforcement |
+
+### Reviewer verdict (ALC-T003, 2026-12-21)
+
+**Verdict: no rule lost or changed in meaning.** Checked against `git show 2b58ee6e:.claude/rules/command-status.md`,
+rule by rule, by a reviewer that did not trim. Every row above holds. The three moved sections
+("Notification on completion" with Paths A, B and C, "Run records go to the records ref", "Artifact links")
+are in `command-completion.md` word for word: a word diff against the 2b58ee6e text differs only in
+the new title and Read-by lines, "linked below" becoming "at the end of this file", and the closing
+history pointer. The worked example ("A3 zero-tolerance class FP") left the rule and is at line 144 of
+this file, where `CLAUDE.md` now points; `CLAUDE.md.template` no longer claims an example, because
+adopting projects have no `docs/rules-history/`.
+
+**Remaining `command-status` hits.** ALC-P004's list was not kept in the run record, so the search
+was run again: 183 hits outside this folder and `test/fixtures/rebase-engine/older/`. Each one within
+two lines of a moved-section name was read. None cites a moved section: they cite the banners, the
+readout, "Output discipline" or "one banner per RUN" (Enforcement), all still in `command-status.md`.
+Every Path, records-ref and artifact-link citation names `command-completion.md`.
+
+**Commands that send run records or publish (22), and the line that covers each** (in `packages/core/commands/`;
+each `.claude/commands/` copy is identical). The four design commands publish through
+`packages/core/contracts/design-commands.md`, which each one names near its top as the binding text for the shared
+steps; that contract cites `command-completion.md` at line 206 (§5, publishing off) and line 213 (§6, "Never publish a
+credential", pointing at "Artifact links"):
+
+| Command | Line | How |
+|---|---|---|
+| amend | 206 | cites `command-completion.md`, "Run records go to the records ref" |
+| audit-build | 443 (publish); 462-466 (records) | cites "Artifact links"; carries the records write itself ("not committed, and the write below carries it") |
+| audit-docs | 142 | cites "Artifact links" |
+| audit-prd | 149 | carries the publish instruction (resolver, file, link above banner, failure not fatal); the credential rule reaches it from `command-status.md` (D3) |
+| audit-trd | 137 | as audit-prd |
+| close-feature | 118 | carries it: "Write the record to the records ref, never a commit" |
+| create-design | 13 (reads the contract); 175 (publish, contract §4/§5); 195, 249 (credential) | publish through the contract, which cites `command-completion.md`; carries the credential rule itself and cites contract §6; records into `artifacts.json` (191) and commits `docs/ui/<slug>/` and nothing else (188) |
+| create-prd | 841 | "Artifact link (see `.claude/contracts/command-completion.md`)" |
+| create-trd | 1272 | as create-prd |
+| design-system | 15 (reads the contract); 68 (publish, contract §4/§5); 161 (credential) | as create-design: publish through the contract; carries the credential rule in "must not do"; records into `artifacts.json` (101) |
+| implement-trd | 1652 (records), 2993 (publish), 3080 (final write, carried) | cites the contract; the final write is spelled out |
+| plan | 1381 (publish), 1394 (records), 1410 (Path B); 1322 sweep write carried | cites the contract |
+| rebase-project | 154 (records live on the ref); 196 (engine call); 282-286 (readout); 304-305 (pushed refs) | writes run records indirectly: the engine (`scaffold-project.sh --rebase`) seeds and pushes each in-flight feature's records ref through `records-cutover.js`, commits nothing and only untracks, staged; carries it, no `command-completion.md` citation needed; publishes nothing |
+| refine-design | 12 (reads the contract); 222 (publish, contract §4/§5); 258 (credential) | as create-design; records into `artifacts.json` (248, 251) |
+| refine-prd | 250 | as create-prd |
+| refine-trd | 284 | as create-prd |
+| refine-verification | 355 (records); 109 ruling-request publish carried | cites the contract; publish step spelled out |
+| ship-build | 177, 226 | carries it (records-ref writes, `--no-fallback`, never STUCK) |
+| sweep | 165 | cites "Run records go to the records ref" |
+| sync-design | 11 (reads the contract); 87 (publish, contract §4/§5); 94 (credential) | as create-design; records into `artifacts.json` (90) and commits `docs/ui/<slug>/` and nothing else (88) |
+| task | 203 (records), 255 (Path A); 168 publish carried, with the credential line | cites the contract |
+| verify-build | 729, 961, 972, 999 | cites the contract at the chained write, the push notification, the artifact link and the final write |
+
+Not changed by this review: create-prd, create-trd, refine-prd, refine-trd, audit-prd and audit-trd
+record into `artifacts.json` with no records-ref write, both before and after this change (none
+contains `record-ref` at 2b58ee6e either). The same holds for create-design, design-system, refine-design and
+sync-design: their records step is `artifacts.js record`, which only restores the folder from the ref before
+writing `artifacts.json` and never writes the ref; none of the four contains `record-ref` at 2b58ee6e or now.
+
+**Swept for indirect writers** (through a contract, workflow, lib or script): every command of the 28 that the
+first list left out. Besides the four design commands, only rebase-project was missing, and it is now listed; the
+six still outside the table follow. audit-design does neither: it never
+publishes (line 28; its record passes `--url ""`, 141-144), has no commit step (147), and writes only
+`.trd-state/<slug>/audit-design-report.md` and its `artifacts.json` entry on disk, never the records ref. Its
+workflow (`packages/core/workflows/audit-design.js`), like the other design workflows, calls neither the Artifact
+tool nor `record-ref.js`. init-project creates `.trd-state/current.json` (a working file, not a run record) and its
+scaffold seeds no records ref; augment-trd-figma, cleanup-project, fold-prompt and update-project do neither. No
+command in the table needed a citation added.
