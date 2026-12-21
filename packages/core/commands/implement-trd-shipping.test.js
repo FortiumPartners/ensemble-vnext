@@ -3,9 +3,10 @@
 /** Text checks for FIX-004: review edits and build edits are committed, not left dirty. */
 const fs = require('fs');
 const path = require('path');
+const { commandText } = require('../../../test/helpers/command-text');
 
 const flat = (p) => fs.readFileSync(path.join(__dirname, p), 'utf8').replace(/\s+/g, ' ');
-const trd = flat('implement-trd.md');
+const trd = commandText('implement-trd').replace(/\s+/g, ' ');
 const fix = flat('../contracts/ship-primitive-fix-findings.md');
 
 describe('implement-trd §7.2 and --shipping', () => {

@@ -2,10 +2,9 @@
 
 /** Prompt-surface checks for BEADS-B006: /implement-trd's optional beads mirror (ensemble.beads). */
 const fs = require('fs');
-const path = require('path');
+const { commandText, commandFiles } = require('../../../test/helpers/command-text');
 
-const root = path.join(__dirname, '..', '..', '..');
-const raw = fs.readFileSync(path.join(__dirname, 'implement-trd.md'), 'utf8');
+const raw = commandText('implement-trd');
 const flat = (s) => s.replace(/\s+/g, ' ');
 const between = (from, to) => {
   const a = raw.indexOf(from);
@@ -132,6 +131,6 @@ describe('implement-trd beads wiring (BEADS-B006)', () => {
   });
 
   test('the .claude copy is byte-identical to packages/core', () => {
-    expect(fs.readFileSync(path.join(root, '.claude/commands/implement-trd.md')).equals(fs.readFileSync(path.join(root, 'packages/core/commands/implement-trd.md')))).toBe(true);
+    expect(commandFiles('implement-trd', { tree: 'claude' }).map((f) => fs.readFileSync(f, 'utf8'))).toEqual(commandFiles('implement-trd').map((f) => fs.readFileSync(f, 'utf8')));
   });
 });

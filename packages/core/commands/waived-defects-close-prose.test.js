@@ -6,6 +6,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { commandText, commandFiles } = require('../../../test/helpers/command-text');
 
 const REPO = path.join(__dirname, '..', '..', '..');
 const read = (p) => fs.readFileSync(path.join(REPO, p), 'utf8');
@@ -83,7 +84,7 @@ describe('waived-defect close gate prose', () => {
   test.each(['implement-trd', 'verify-build'])(
     '%s Not blocking readout line says each is filed as a defect issue when the feature closes',
     (n) => {
-      const t = flat(read(`packages/core/commands/${n}.md`));
+      const t = flat(commandText(n));
       const at = t.indexOf('Not blocking: {n} criteria failed but are not must-pass');
       expect(at).toBeGreaterThan(-1);
       expect(t.slice(at, at + 500)).toMatch(
@@ -102,7 +103,7 @@ describe('waived-defect close gate prose', () => {
   });
 
   test.each(['implement-trd', 'verify-build', 'ship-build'])('.claude mirror of %s is byte-identical', (n) => {
-    expect(read(`.claude/commands/${n}.md`)).toBe(read(`packages/core/commands/${n}.md`));
+    expect(commandFiles(n, { tree: 'claude' }).map((f) => fs.readFileSync(f, 'utf8'))).toEqual(commandFiles(n).map((f) => fs.readFileSync(f, 'utf8')));
   });
 
   test.each(['audit-build', 'close-feature'])('.claude mirror of %s is byte-identical', (n) => {

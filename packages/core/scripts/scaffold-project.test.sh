@@ -644,6 +644,28 @@ _assert_plugin_dir_accepted_with_only() {
     ! grep -q "locally corrupted" "$first_lib"
 }
 
+@test "SPLIT-B005: --refresh delivers the implement-trd step files when .claude/contracts is absent" {
+    local plugin_dir
+    plugin_dir="$(_get_plugin_dir)"
+
+    run "$SCAFFOLD_SCRIPT" --plugin-dir "$plugin_dir" "$TEST_DIR"
+    [ "$status" -eq 0 ]
+    rm -rf "$TEST_DIR/.claude/contracts"
+
+    run "$SCAFFOLD_SCRIPT" --refresh --plugin-dir "$plugin_dir" "$TEST_DIR"
+    [ "$status" -eq 0 ]
+
+    # Names come from the delivered core's index, not from the plugin's folder,
+    # so a file the index names but the plugin lacks fails here.
+    local step_files step_file
+    step_files="$(sed -n '/^## Step files/,/^## Output/p' "$TEST_DIR/.claude/commands/implement-trd.md" \
+        | grep -o '\.claude/contracts/implement-trd-[A-Za-z0-9-]*\.md' | sort -u)"
+    [ -n "$step_files" ]
+    for step_file in $step_files; do
+        [ -f "$TEST_DIR/$step_file" ] || { echo "missing after refresh: $step_file"; return 1; }
+    done
+}
+
 @test "ITR-B014: --force delivers .claude/lib over a pre-existing modified copy" {
     local plugin_dir
     plugin_dir="$(_get_plugin_dir)"

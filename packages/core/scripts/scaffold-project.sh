@@ -345,6 +345,12 @@ error() {
 # 2026-08-16: withholding them handed projects the new implement-trd.md without
 # the audit-build.md it hands off to.
 #
+# One exception (D18, split-implement-trd): contracts/ is keyed on commands/, not on
+# itself. A split command's step files live in contracts/, so wherever commands are
+# installed contracts are installed with them, and copy_contracts creates the folder.
+# A project scaffolded before contracts/ shipped would otherwise receive the new
+# command core and none of the step files it reads.
+#
 # Returns 0 when the caller should skip, 1 when it should proceed.
 refresh_skips_absent() {
     local dest="$1" label="$2"
@@ -477,7 +483,8 @@ copy_agents() {
 # exist, which is the same delivery gap that left five hook files unshipped before 4.1.1.
 copy_contracts() {
     local dest="$1/.claude/contracts"
-    refresh_skips_absent "$dest" "contracts" && return 0
+    # Keyed on commands/, not $dest: see the exception above refresh_skips_absent.
+    refresh_skips_absent "$1/.claude/commands" "contracts" && return 0
     local src=""
     if [[ -z "$PLUGIN_DIR" ]]; then warn "No plugin directory specified, skipping contracts"; return 0; fi
     if [[ -d "$PLUGIN_DIR/contracts" ]]; then src="$PLUGIN_DIR/contracts"

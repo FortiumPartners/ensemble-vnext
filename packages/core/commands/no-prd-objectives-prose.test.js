@@ -8,6 +8,7 @@ const { spawnSync } = require('child_process');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
+const { commandText, commandFiles } = require('../../../test/helpers/command-text');
 const { readDefinitionRows } = require('../lib/functional-verification');
 
 const REPO = path.join(__dirname, '..', '..', '..');
@@ -34,12 +35,17 @@ const MIRRORED = [
 
 describe.each(MIRRORED)('%s mirror parity', (file) => {
   test('the .claude copy is byte-identical', () => {
-    expect(read(`.claude/${file}`)).toBe(read(`packages/core/${file}`));
+    // A command is compared file by file: its core plus any step files.
+    const bodies = (tree) => (file.startsWith('commands/')
+      ? commandFiles(path.basename(file, '.md'), { tree }).map((f) => fs.readFileSync(f, 'utf8'))
+      : [read(`${tree === 'claude' ? '.claude' : 'packages/core'}/${file}`)]);
+    expect(bodies('claude')).toEqual(bodies('packages'));
   });
 });
 
 describe.each(['packages/core', '.claude'])('%s: implement-trd.md', (root) => {
-  const text = () => flat(`${root}/commands/implement-trd.md`);
+  const tree = root === '.claude' ? 'claude' : 'packages';
+  const text = () => commandText('implement-trd', { tree }).replace(/\s+/g, ' ');
   const step2a = () => between(text(), '**2a. The objectives.**', 'already on `constitution.md`');
 
   test('a section source passes every objective, must-pass told apart', () => {

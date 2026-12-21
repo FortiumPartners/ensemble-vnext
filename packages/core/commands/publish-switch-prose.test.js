@@ -9,17 +9,23 @@
 
 const fs = require('fs');
 const path = require('path');
+const { commandText, commandFiles } = require('../../../test/helpers/command-text');
 
 const REPO = path.join(__dirname, '..', '..', '..');
-const DIRS = ['packages/core/commands', 'packages/core/contracts'];
 
 const read = (p) => fs.readFileSync(p, 'utf8');
 const flat = (s) => s.replace(/\s+/g, ' ');
 
-const files = DIRS.flatMap((d) =>
-  fs.readdirSync(path.join(REPO, d))
-    .filter((f) => f.endsWith('.md'))
-    .map((f) => ({ name: `${d}/${f}`, text: read(path.join(REPO, d, f)) })));
+const mdNames = (d) => fs.readdirSync(path.join(REPO, d)).filter((f) => f.endsWith('.md'));
+const commandNames = mdNames('packages/core/commands').map((f) => path.basename(f, '.md'));
+// A step file is scanned as part of its command, not again as a contract.
+const stepFiles = new Set(commandNames.flatMap((n) => commandFiles(n).slice(1).map((p) => path.basename(p))));
+const files = [
+  ...commandNames.map((n) => ({ name: `packages/core/commands/${n}.md`, text: commandText(n) })),
+  ...mdNames('packages/core/contracts')
+    .filter((f) => !stepFiles.has(f))
+    .map((f) => ({ name: `packages/core/contracts/${f}`, text: read(path.join(REPO, 'packages/core/contracts', f)) })),
+];
 
 /** Split a document into its ## / ### sections (the heading line starts each one). */
 const sections = (text) => text.split(/^(?=#{2,3} )/m);

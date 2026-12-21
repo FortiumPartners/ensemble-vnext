@@ -1977,3 +1977,11 @@ Reuse them; do not delete and recreate them. To pick up framework changes, re-ru
 - [ran] A sibling slice's live derive under `evidence/it1/` (its `fs11-session.jsonl` holds the derive prompt as the lead's `Agent` tool_use input) can prove the derived-definition and no-TRD-path criteria, so no second fixture session is needed. Files under `evidence/live/` and the top level of `evidence/` predate HEAD b6968481 and fail the freshness floor.
 
 - [ran] (fix-no-prd-objectives-criteria, regression-1, 2026-12-19, at b6968481) Re-ran `evidence/live/fs11-driver.sh` into `evidence/regression-1/` (rc=0, about 9 min): the derive prompt now carries no TRD path and the definition's `**Source**` line reads `§Reproduction`; this supersedes the earlier note that the prompt passed the TRD path as the "Source header value".
+
+## Exercising split implement-trd step-file reads (FS-18, 2026-12-21)
+
+- [ran] `SMOKE_KEEP=1 TMPDIR=<scratch> bash test/smoke/scenarios/implement-one-task.sh < /dev/null` took about 7 min (44 assertions passed) and keeps the project with `.session.jsonl`; it scaffolds its own project, so no fixture slot or trust prompt is needed. Delete the kept folder after copying the transcript. Evidence: `.trd-state/split-implement-trd-core-and-steps/evidence/FS-18-it1/`.
+
+## Exercising split implement-trd static criteria (FS-1..17, 2026-12-21)
+
+- [ran] All 17 are provable with no model session: compare `git show c21a99d9:packages/core/commands/implement-trd.md` with `require('./test/helpers/command-text').commandText('implement-trd')`; run the inventory's `diff` command under bash to pair hunks (inventory: `docs/plans/prompt-size-reduction/implement-trd-inventory.md`; a `diff` of two temp files can group hunks differently). Evidence in `.trd-state/split-implement-trd-core-and-steps/evidence/fv1/`. `npx jest --no-watchman < /dev/null` 180 suites / 7257 passed took under 10 min; the two BATS files (198) about 13 min on a loaded machine.
