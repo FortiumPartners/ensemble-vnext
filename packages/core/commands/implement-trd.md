@@ -98,7 +98,7 @@ Every `§` and `Step` number is found through this table.
 
 1. Open a step's file the first time that step starts in this run, and do not act on a step from
    memory of its file. A file already read in this run is not read again at a later phase or step;
-   it is read again only after a compaction (rule 3).
+   it is read again only after a compaction (rule 3). Never open one earlier than its step or its Read when says.
 2. **Read when** governs only this command's own run, with its own flags and settings. A session
    sent here by another command, such as `/verify-build` or `/audit-build` saying "read
    /implement-trd §8.1a and follow it", opens the file of the row that lists the cited number,
@@ -121,7 +121,7 @@ Every `§` and `Step` number is found through this table.
 | Step 3: §3.6a | `.claude/contracts/implement-trd-3-environment.md` | unless --chained (--no-verify does not skip §3.6a: its owner-rules notices and needs-owner environments reach Step 9) |
 | Step 3: §3.7 | `.claude/contracts/implement-trd-3-chained.md` | only with --chained (--shipping is valid only with --chained) |
 | Step 4: §4.0, §4.1, §4.1a, §4.2, §4.3, §4.4 | `.claude/contracts/implement-trd-4-phase-loop.md` | always |
-| Step 5: §5.1, §5.2, §5.3, §5.4 | `.claude/contracts/implement-trd-5-checkpoint.md` | always |
+| Step 5: §5.1, §5.2, §5.3, §5.4 | `.claude/contracts/implement-trd-5-checkpoint.md` | always, when Step 4 starts |
 | Step 6 (state file schema) | `.claude/contracts/implement-trd-6-state.md` | always (read at §2.3, which validates against its schema) |
 | Step 7: §7.2, §7.3 | `.claude/contracts/implement-trd-7-review-audit.md` | always |
 | Step 8 (introduction) | `.claude/contracts/implement-trd-8-verify-intro.md` | always |

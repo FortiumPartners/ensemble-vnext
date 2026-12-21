@@ -105,7 +105,8 @@ Files are named by the part after `implement-trd-`. "Always" files, read on ever
 `1-preflight` (Step 1), `2-state-check` (§2.3, §2.4), `3-parse` (§3.1), `3-delegation`
 (§3.2-§3.5), `4-phase-loop` (Step 4, including §4.1a), `5-checkpoint` (Step 5), `6-state`
 (Step 6), `7-review-audit` (§7.2, §7.3), `8-verify-intro` (Step 8 introduction),
-`9-completion` (Step 9), `10-stuck-errors` (Step 10).
+`9-completion` (Step 9), `10-stuck-errors` (Step 10). `5-checkpoint` and `10-stuck-errors` are
+read when Step 4 starts, because Step 4's loop uses both.
 
 | Path | Also read | Not opened |
 |------|-----------|------------|

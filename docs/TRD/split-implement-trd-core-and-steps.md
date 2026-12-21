@@ -17,6 +17,7 @@
 | 1.0.0 | 2026-12-21 | Initial TRD creation | @technical-architect |
 | 1.1.0 | 2026-12-21 | Adversarial review applied. The current-step rule (3.3) counts `deferred` tasks as done, needs proof that the audit ran in this run, counts only this run's verification entries, and sends --resume --verify with an unfinished verification-state.json to §8.2. File 7 is read unless --chained, because §7.3 needs §3.6 step 1 under --no-verify. After a compaction the session re-reads the flag and setting files plus the current step's inputs; otherwise each step file is read once per run. Read when governs this command's own run only, and a missing step file ends as §10.1 does. 1.1 states the bytes each path reads. --refresh now delivers contracts with commands (D18, in SPLIT-B005). Removed: split-inventory.js and its task (SPLIT-B002), the flag-path evaluator, the condition vocabulary and `stepIndex`. The inventory gains `added` rows and is proven once by a diff | @technical-architect |
 | 1.2.0 | 2026-12-21 | /audit-trd findings applied. §3.6a's file (8) is read unless --chained: --no-verify does not skip §3.6a today (3.2, 3.7, 1.1). The current-step rule (3.3) applies after a compaction only, since a --resume run walks Steps 1 to 3 as today; Step 1.0's all-pending start file sends the session to Step 1; unfinished tasks re-run Step 3 from §3.1 before Step 4; the audit is proven by a this-run verification entry or by an `audit.runId` that matches a this-run round, and never under --no-verify or --chained. D4 gains ordered moves (d) and (e) and keeps 3.3's field list out of the core, because the measured text did not fit; it also records where state-write-before-dispatch stays. 3.8 gains item 5, which checks that no step file is read before its step begins. Citations fixed: the roadmap has no F-1 label; runtime-refresh.sh is in packages/core/hooks/ | @technical-architect |
+| 1.3.0 | 2026-12-21 | Live run finding (SPLIT-T001): file 11 (implement-trd-5-checkpoint.md) is read when Step 4 starts, as file 10 is, because Step 5 closes every phase inside Step 4's loop and the session reads it then. 3.2 rule 1, row 11 and 3.8 item 5 say so | @orchestrator |
 
 ## Objectives
 
@@ -173,7 +174,7 @@ The core is lines 1-146 and 3213-3326 (the file has 3,326 lines), plus the step 
 
 **Rule text** (the core states it once, above the table; every line of it is `added` in the inventory):
 
-1. Open a step's file the first time that step starts in this run, and do not act on a step from memory of its file. A file already read in this run is not read again at a later phase or step; it is read again only after a compaction (D6).
+1. Open a step's file the first time that step starts in this run, and do not act on a step from memory of its file. A file already read in this run is not read again at a later phase or step; it is read again only after a compaction (D6). Never open one earlier than its step or its Read when says.
 2. Read when governs only this command's own run, with its own flags and settings. A session sent here by another command, such as /verify-build or /audit-build saying "read /implement-trd §8.1a and follow it", opens the file of the row that lists the cited number, whatever that row's Read when says.
 3. After a compaction: the re-read rule of D6 and the current-step rule of 3.3, with its list of files per step.
 4. A step file that cannot be read is a STUCK condition naming the file, ended as §10.1 ends one. The core states the ending itself, because §10.1 is in a step file: under --chained, the line `[STATUS: /implement-trd] RETURN → STUCK: cannot read <file>` and no banner; otherwise `═══ COMMAND STUCK: /implement-trd ═══` with a `Reason:` naming the file and a `Next:` saying to restore it with /rebase-project.
@@ -192,7 +193,7 @@ The core is lines 1-146 and 3213-3326 (the file has 3,326 lines), plus the step 
 | 8 | unless --chained (--no-verify does not skip §3.6a: its owner-rules notices and needs-owner environments reach Step 9) |
 | 9 | only with --chained (--shipping is valid only with --chained) |
 | 10 | always |
-| 11 | always |
+| 11 | always, when Step 4 starts |
 | 12 | always (read at §2.3, which validates against its schema) |
 | 13 | always |
 | 14 | always |
@@ -299,7 +300,7 @@ Over the stream-json transcript, using jq as the scenario already does:
 2. Files 2, 5 and 9 are never read before the first Skill call whose skill is `audit-build`. After it, /audit-build may chain `/implement-trd --reconcile --chained` in the same session. That is a run of its own, whose flags read files 2 and 9 (3.2, rule 2), so later reads are not counted. File 5 is never read, because the fixture has ensemble.beads off.
 3. The first Read of implement-trd-4-phase-loop.md comes before the first Workflow call whose name is implement-phase. If verification ran, the first Read of implement-trd-8-verify.md comes before the first Workflow call whose name is verify-functional.
 4. The first Reads of files 1, 4, 10, 13 and 16 happen in that order.
-5. No step file is first read before its step begins. The step boundaries are tool calls in the transcript: S1, the first Bash call whose command runs `implement-start.js` (Step 1.0, held in file 1, so file 1 is read before it); S3, the first Bash call whose command loads `trd-parser` (§3.1); S4, the first Workflow call whose name is implement-phase; S7, the first Skill call whose skill is `audit-build` (§7.3). The first Reads of files 3, 4, 6, 7, 8 and 12 come after S1; of files 10 and 17, after S3; of files 11 and 13, after S4; of files 14, 15 and 16, after S7. A session that reads every step file at invocation fails this item, which items 1 to 4 alone would let pass.
+5. No step file is first read before its step begins. The step boundaries are tool calls in the transcript: S1, the first Bash call whose command runs `implement-start.js` (Step 1.0, held in file 1, so file 1 is read before it); S3, the first Bash call whose command loads `trd-parser` (§3.1); S4, the first Workflow call whose name is implement-phase; S7, the first Skill call whose skill is `audit-build` (§7.3). The first Reads of files 3, 4, 6, 7, 8 and 12 come after S1; of files 10, 11 and 17, after S3 (Step 5 closes every phase inside Step 4's loop, so file 11's step begins when Step 4 begins); of file 13, after S4; of files 14, 15 and 16, after S7. A session that reads every step file at invocation fails this item, which items 1 to 4 alone would let pass.
 
 ## 4. Master Task List
 
