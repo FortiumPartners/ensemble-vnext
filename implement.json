@@ -4,7 +4,7 @@
   "trd_hash": "e6b22246a247c04325208ffc6061ff87f28ccb5e7566689500e4129e65dfb7ba",
   "branch": "feature/40-pass-subagent-briefs-and-contracts-by-path",
   "strategy": "tdd",
-  "phase_cursor": 2,
+  "phase_cursor": 3,
   "tasks": {
     "BYPATH-B001": {
       "status": "success",
@@ -152,64 +152,101 @@
       "last_advanced": "2026-12-21T21:53:08.747Z"
     },
     "BYPATH-B007": {
-      "status": "pending",
-      "cycle_position": "implement",
+      "status": "success",
+      "cycle_position": "complete",
       "current_problem": null,
       "retry_count": 0,
-      "files_changed": [],
+      "files_changed": [
+        "packages/core/contracts/task-delegation.md",
+        "packages/core/contracts/task-implementer.md",
+        "packages/core/contracts/task-delegation.test.js",
+        "packages/core/lib/fix-template.test.js",
+        "packages/core/workflows/rm-shape.test.js",
+        "test/integration/tests/runtime-integrity.test.sh",
+        ".claude/contracts/task-delegation.md",
+        ".claude/contracts/task-implementer.md"
+      ],
       "commit": null,
-      "started_at": null,
-      "completed_at": null,
+      "started_at": "2026-12-21T22:05:36.802Z",
+      "completed_at": "2026-12-21T22:13:19.008Z",
       "description": "Split packages/core/contracts/task-delegation.md per 3.2 (D2, D15): the orchestrator's half stays and opens with the line 3.2 gives (not the implementer's instruction set; a step pasting this file into a prompt predates contracts by path and must end STUCK naming /rebase-project); the implementer's half moves to a new task-implementer.md with the 3.7 brief check. Add ## Role files (File, Read by) to task-delegation.md naming task-implementer.md. Move fix-template.test.js:265 and rm-shape.test.js SITES to the new file with the same matchers. Add task-implementer.md to runtime-integrity.test.sh's named list. Write the D14 element test. Mirror",
-      "phase": 3
+      "phase": 3,
+      "dispatched_at": "2026-12-21T22:05:36.620Z",
+      "last_advanced": "2026-12-21T22:42:05.626Z"
     },
     "BYPATH-B009": {
-      "status": "pending",
-      "cycle_position": "implement",
+      "status": "success",
+      "cycle_position": "complete",
       "current_problem": null,
       "retry_count": 0,
-      "files_changed": [],
+      "files_changed": [
+        "packages/core/workflows/implement-phase.js",
+        "packages/core/workflows/implement-phase.test.js",
+        ".claude/workflows/implement-phase.js"
+      ],
       "commit": null,
-      "started_at": null,
-      "completed_at": null,
+      "started_at": "2026-12-21T22:13:19.171Z",
+      "completed_at": "2026-12-21T22:14:27.898Z",
       "description": "implement-phase.js takes briefs (3.4, 3.7, D1, D5, D20): require contractDir, read rec.brief, build the 3.7 prompt, add ROLE_FILES (D12), update the args comment and whenToUse. Move implement-phase.test.js baseArgs to brief plus contractDir. Add the IC-3 and IC-7 harness tests, and the D14 check that ROLE_FILES equals task-delegation.md's ## Role files rows, in implement-phase.test.js. Mirror",
-      "phase": 3
+      "phase": 3,
+      "dispatched_at": "2026-12-21T22:05:36.620Z",
+      "last_advanced": "2026-12-21T22:42:05.627Z"
     },
     "BYPATH-B010": {
-      "status": "pending",
-      "cycle_position": "implement",
+      "status": "success",
+      "cycle_position": "complete",
       "current_problem": null,
       "retry_count": 0,
-      "files_changed": [],
+      "files_changed": [
+        "packages/core/commands/implement-trd.md",
+        "packages/core/commands/verify-build.md",
+        ".claude/commands/implement-trd.md",
+        ".claude/commands/verify-build.md"
+      ],
       "commit": null,
-      "started_at": null,
-      "completed_at": null,
+      "started_at": "2026-12-21T22:14:28.011Z",
+      "completed_at": "2026-12-21T22:42:05.623Z",
       "description": "Command side, both commands together (D1, D4, D5, D6, D12, D13, D19, D22). /implement-trd step files: 1-preflight (the check after 1.0, with the two STUCK forms of 3.5), 3-delegation §3.5 (write the brief, set rec.brief), 3-derive §3.6 step 2 (the deriver's prompt names .claude/contracts/functional-verification.md and the deriver's role files, .claude/contracts/functional-verification-derive.md and .claude/contracts/functional-verification-evidence.md, never their text; investigation IC-4), 4-phase-loop §4.2 (brief, contractDir) and §4.4 (stale fallback, same two forms), 8-verify §8.1 and §8.3 (paths, rulingsPath: \"\"). Core implement-trd.md: the Phase Loop line gains , contractDir (D22), and so does the copy implement-trd-split.test.js:378 pins. verify-build.md: step 2 check with the two STUCK forms, step 3 inputs, step 3a derive (core and the deriver's role files, as §3.6), step 4 dispatch block and its \"34 fields\" lines, the --criteria rulings fold and the fix loop step 0 fold to owner-rulings.md and rulingsPath, and step 0's \"so the Judge applies them (D11)\" corrected to name Exercise and Debug (OQ-1). Tests: verify-command-surface.test.js 34 to 35 throughout with a negative assertion for 34; verify-build-criteria.test.js 34 to 35 (:71, :77, :79, :120, :123); ship-primitives.test.js:799-812 \"into notes\" becomes \"rulingsPath\"; prose tests for IC-4, IC-6 (prose half), IC-8 (prose half) and the two STUCK forms; the D14 check on both derive texts. Before the final commit apply D19. Mirror. One task because verify-command-surface.test.js:276-335 requires both dispatch blocks to carry the same fields, so neither command can change alone",
-      "phase": 3
+      "phase": 3,
+      "dispatched_at": "2026-12-21T22:05:36.620Z",
+      "last_advanced": "2026-12-21T22:42:05.627Z"
     },
     "BYPATH-D001": {
-      "status": "pending",
-      "cycle_position": "implement",
+      "status": "success",
+      "cycle_position": "complete",
       "current_problem": null,
       "retry_count": 0,
-      "files_changed": [],
+      "files_changed": [
+        "docs/reference/verification.md",
+        "docs/reference/implement-trd.md",
+        "packages/core/commands/reference-docs-by-path.test.js"
+      ],
       "commit": null,
-      "started_at": null,
-      "completed_at": null,
+      "started_at": "2026-12-21T22:42:05.751Z",
+      "completed_at": "2026-12-21T22:43:13.119Z",
       "description": "Update docs/reference/verification.md (line 82 \"inside stackHints\", and the contract sections cited at 150 and 208, to the role files and path fields) and docs/reference/implement-trd.md (briefs on disk under .trd-state/<feature>/briefs/, the preflight workflow check)",
-      "phase": 3
+      "phase": 3,
+      "dispatched_at": "2026-12-21T22:05:36.620Z",
+      "last_advanced": "2026-12-21T22:42:05.627Z"
     },
     "BYPATH-T001": {
-      "status": "pending",
-      "cycle_position": "implement",
+      "status": "success",
+      "cycle_position": "complete",
       "current_problem": null,
       "retry_count": 0,
-      "files_changed": [],
+      "files_changed": [
+        "test/smoke/scenarios/implement-by-path.sh",
+        "test/smoke/run-smoke.sh",
+        "test/smoke/README.md",
+        "docs/plans/prompt-size-reduction/pass-briefs-by-path-measurements.md"
+      ],
       "commit": null,
-      "started_at": null,
-      "completed_at": null,
+      "started_at": "2026-12-21T22:42:05.760Z",
+      "completed_at": "2026-12-21T22:55:45.047Z",
       "description": "[LIVE] Write test/smoke/scenarios/implement-by-path.sh (D16) with the 3.10 assertions, run it in the fixtures environment, and save the transcript, assertion output and --starts JSON under .trd-state/<feature>/evidence/live/BYPATH-T001/, listed in the live manifest. Run the OQ-2 probe (3.10 item 6) and the before run against a worktree of 35444848 (3.10 item 7). Write docs/plans/prompt-size-reduction/pass-briefs-by-path-measurements.md (D17): prompt length before (396,514 and 396,408 characters at 35444848) and after (the inputs-by-path harness with the real files and eight criteria); starting and peak input tokens per agent type, before and after; and which copy a bare Workflow({ name }) ran",
-      "phase": 3
+      "phase": 3,
+      "dispatched_at": "2026-12-21T22:05:36.620Z",
+      "last_advanced": "2026-12-21T22:42:05.627Z"
     }
   },
   "checkpoints": [
@@ -238,6 +275,19 @@
         "reason": "gate ran Jest without --coverage"
       },
       "timestamp": "2026-12-21T22:05:31.188Z"
+    },
+    {
+      "phase": 3,
+      "commit": "d0710fbb244b9e6212fb7be0018e5df7ecb87ffb",
+      "review": {
+        "findings": 0
+      },
+      "coverage": {
+        "unit": null,
+        "integration": null,
+        "reason": "gate ran Jest without --coverage; 185 suites 7380 passed"
+      },
+      "timestamp": "2026-12-21T23:03:26.440Z"
     }
   ],
   "run_started_at": "2026-12-21T21:11:26.339Z",
@@ -274,8 +324,8 @@
     }
   },
   "recovery": {
-    "last_healthy_checkpoint": "87fe66126edb6d0d4c6ca6440fd9a99b9093d934",
-    "last_checkpoint_timestamp": "2026-12-21T22:05:31.188Z",
+    "last_healthy_checkpoint": "d0710fbb244b9e6212fb7be0018e5df7ecb87ffb",
+    "last_checkpoint_timestamp": "2026-12-21T23:03:26.440Z",
     "interrupted": false,
     "interrupt_reason": null
   }

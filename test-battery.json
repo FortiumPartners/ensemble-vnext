@@ -22,20 +22,20 @@
   },
   "runs": {
     "unit": {
-      "tree": "a50f0dcd1aab159c5bbfdf5270f37c9c7bd0c218+cf20edcba5db",
+      "tree": "87fe66126edb6d0d4c6ca6440fd9a99b9093d934+825874e96e3a",
       "status": "pass",
       "command": "npx jest --no-watchman",
-      "durationSeconds": 455,
+      "durationSeconds": 417,
       "failures": [],
-      "at": "2026-12-21T22:01:13.841Z"
+      "at": "2026-12-21T23:03:08.764Z"
     },
     "integration": {
-      "tree": "a50f0dcd1aab159c5bbfdf5270f37c9c7bd0c218+cf20edcba5db",
+      "tree": "87fe66126edb6d0d4c6ca6440fd9a99b9093d934+825874e96e3a",
       "status": "pass",
-      "command": "bats rebase-engine generate|shipped-hashes; scaffold-delivery; pytest router",
-      "durationSeconds": 225,
+      "command": "bats test/integration/tests/runtime-integrity.test.sh",
+      "durationSeconds": 30,
       "failures": [],
-      "at": "2026-12-21T22:05:29.282Z"
+      "at": "2026-12-21T23:03:08.945Z"
     }
   }
 }
