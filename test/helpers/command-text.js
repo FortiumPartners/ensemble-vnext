@@ -15,6 +15,17 @@
  *   core. With no such section, the core unchanged.
  * commandFiles(name, {root, tree}) -> [corePath, ...stepPaths in index order]
  *
+ * A split contract works the same way: contracts/<name>.md keeps the shared rules
+ * and its "## Role files" table (File, Read by) names the other files.
+ *
+ *   contractText('functional-verification');                    // packages/core
+ *   contractFiles('functional-verification', { tree: 'claude' });
+ *
+ * contractText(name, {root, tree}) -> the whole core, then each indexed role file
+ *   in table order (nothing is spliced mid-core). No such section: the core
+ *   unchanged.
+ * contractFiles(name, {root, tree}) -> [corePath, ...rolePaths in table order]
+ *
  * Only files the index names are read, and only its `File` column is parsed; the
  * other columns are prose for the session. A missing indexed file throws.
  */
@@ -29,66 +40,89 @@ const {
 
 const REPO_ROOT = path.resolve(__dirname, '..', '..');
 const TREES = { packages: path.join('packages', 'core'), claude: '.claude' };
-const INDEX_HEADING = 'Step files';
+// Where each kind of split file keeps its core, and the heading of its index.
+const COMMAND = { dir: 'commands', heading: 'Step files' };
+const CONTRACT = { dir: 'contracts', heading: 'Role files' };
 
-/** The "## Step files" section, or null. findSection matches loosely, so narrow it. */
-function findIndexSection(lines) {
-  let section = findSection(lines, INDEX_HEADING);
-  while (section && !(section.level === 2 && section.text === INDEX_HEADING)) {
-    section = findSection(lines, INDEX_HEADING, { fromIndex: section.headingIndex + 1 });
+/** The "## <heading>" section, or null. findSection matches loosely, so narrow it. */
+function findIndexSection(lines, heading) {
+  let section = findSection(lines, heading);
+  while (section && !(section.level === 2 && section.text === heading)) {
+    section = findSection(lines, heading, { fromIndex: section.headingIndex + 1 });
   }
   return section;
 }
 
-/** Read the core and locate its index: the step paths, and where to splice them in. */
-function load(name, { root = REPO_ROOT, tree = 'packages' } = {}) {
+/** Read the core and locate its index: the part paths, and where the index section ends. */
+function load({ dir, heading }, name, { root = REPO_ROOT, tree = 'packages' } = {}) {
   if (!Object.prototype.hasOwnProperty.call(TREES, tree)) {
     throw new Error(`unknown tree "${tree}": expected ${Object.keys(TREES).join(' or ')}`);
   }
   const base = path.join(root, TREES[tree]);
-  const corePath = path.join(base, 'commands', `${name}.md`);
+  const corePath = path.join(base, dir, `${name}.md`);
   const core = fs.readFileSync(corePath, 'utf8');
 
   const rawLines = core.split('\n');
   // Masked so a heading or table quoted inside a code fence is never taken for the index.
   const lines = maskFencedLines(rawLines.map((l) => l.replace(/\r$/, '')));
-  const section = findIndexSection(lines);
-  if (!section) return { corePath, core, stepPaths: [], splitAt: core.length };
+  const section = findIndexSection(lines, heading);
+  if (!section) return { corePath, core, partPaths: [], splitAt: core.length };
 
   const [table] = findTables(lines, section.start, section.end);
   const column = table ? table.headerCells.indexOf('File') : -1;
   if (column === -1) {
-    throw new Error(`${corePath}: "## ${INDEX_HEADING}" has no table with a File column`);
+    throw new Error(`${corePath}: "## ${heading}" has no table with a File column`);
   }
   // The cell names the shipped path (.claude/contracts/<file>) whichever tree is
   // being read, so only the basename is kept and resolved under this tree.
-  const stepPaths = table.dataRows.map(({ cells }) =>
+  const partPaths = table.dataRows.map(({ cells }) =>
     path.join(base, 'contracts', path.basename((cells[column] || '').replace(/`/g, '').trim()))
   );
 
   // A character offset into the untouched text: nothing is trimmed or re-joined,
   // because prose tests slice on exact strings.
   const splitAt = Math.min(core.length, rawLines.slice(0, section.end).join('\n').length + 1);
-  return { corePath, core, stepPaths, splitAt };
+  return { corePath, core, partPaths, splitAt };
+}
+
+/** The indexed files' text, in index order. */
+function readParts(corePath, partPaths) {
+  return partPaths
+    .map((partPath) => {
+      try {
+        return fs.readFileSync(partPath, 'utf8');
+      } catch (err) {
+        throw new Error(`${corePath}: cannot read indexed file ${partPath} (${err.code})`);
+      }
+    })
+    .join('');
+}
+
+/** [corePath, ...partPaths], after checking every indexed file exists. */
+function listFiles(corePath, partPaths) {
+  const missing = partPaths.find((partPath) => !fs.existsSync(partPath));
+  if (missing) throw new Error(`${corePath}: indexed file is missing: ${missing}`);
+  return [corePath, ...partPaths];
 }
 
 function commandText(name, options) {
-  const { corePath, core, stepPaths, splitAt } = load(name, options);
-  const steps = stepPaths.map((stepPath) => {
-    try {
-      return fs.readFileSync(stepPath, 'utf8');
-    } catch (err) {
-      throw new Error(`${corePath}: cannot read indexed step file ${stepPath} (${err.code})`);
-    }
-  });
-  return core.slice(0, splitAt) + steps.join('') + core.slice(splitAt);
+  const { corePath, core, partPaths, splitAt } = load(COMMAND, name, options);
+  return core.slice(0, splitAt) + readParts(corePath, partPaths) + core.slice(splitAt);
 }
 
 function commandFiles(name, options) {
-  const { corePath, stepPaths } = load(name, options);
-  const missing = stepPaths.find((stepPath) => !fs.existsSync(stepPath));
-  if (missing) throw new Error(`${corePath}: indexed step file is missing: ${missing}`);
-  return [corePath, ...stepPaths];
+  const { corePath, partPaths } = load(COMMAND, name, options);
+  return listFiles(corePath, partPaths);
 }
 
-module.exports = { commandText, commandFiles };
+function contractText(name, options) {
+  const { corePath, core, partPaths } = load(CONTRACT, name, options);
+  return core + readParts(corePath, partPaths);
+}
+
+function contractFiles(name, options) {
+  const { corePath, partPaths } = load(CONTRACT, name, options);
+  return listFiles(corePath, partPaths);
+}
+
+module.exports = { commandText, commandFiles, contractText, contractFiles };

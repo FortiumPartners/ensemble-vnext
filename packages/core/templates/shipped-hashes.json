@@ -223,6 +223,7 @@
       "968c97554ecc7881c84f6dbefc8a079f93066aa8",
       "9f5489b4ea131095c0fa586f3baa88015a5262f8",
       "b35c199a73c26292c8067d6600c528a739c1ef86",
+      "b5b1d686cb05d4ae5464a915c47b05bca180eb03",
       "bc5449e30ff06920d60f442d69484f8bc2a0a1ec",
       "cef46f52e4b8c992e53fea674c291c7d464fc43e",
       "d423eb4849c19e1d9470d18e6ac4d9c410be5400",
@@ -238,6 +239,7 @@
       "d56a9c3fc3b8198dc73640779ad3aa1dab748bef"
     ],
     "commands/plan.md": [
+      "0a2b3acafa22ab7f8ccf996ee50db3fb12066c98",
       "0a3e5d4df02c1a6897cdfeab3b513e3df6e62fec",
       "1a0c16300bff0ce1247747c90281b9e1b0a7cb10",
       "4437885a7e626be8ff53d060c334befde82b7f2a",
@@ -336,6 +338,7 @@
     "commands/verify-build.md": [
       "060f5fcd10b0f9a4623fdf437b3cf06428e90ba7",
       "07cf070d092ceb21d866bdc3c2a921117a6d3551",
+      "0873dccd6a492d13cc1a72e5e115b793de745738",
       "10372ac1bd25ff36dcfeaf449322bdba884e3f17",
       "1a9f9bce1241b0e9bde22b81c43cb6b7c81b8ea0",
       "27f674188b50c411d2a9c761eda0b16f6179ac0a",
@@ -370,6 +373,7 @@
       "0626014b0a56278d51ec5b6ed2ae8a0c8ea7be08",
       "140b4e24f7f946fb12c308b3838c5d7d35a70328",
       "24a37f52c228dc248182e352af50e5fb8ff4e11a",
+      "29aa069b8b6b757762c78edb17249f3eb9fe09ef",
       "3681e7c7c29b2d6d2edd18c960c8d19fa56f2af4",
       "4af57b87a60118240ee2fe88dc496b5a5251bb6b",
       "5e353356767f3240d77047a173b26c874ec5a9f6",
@@ -477,6 +481,7 @@
       "086d01c94069bc95e350cf0735b90ece070058d3",
       "24b5d4a1eecd75cd4927b529692637ae594ddc30",
       "4201ed9b29cb7dba89c25eae17c7780a64d0df18",
+      "6392767b1a06002968d25b5c3d562c2540d3bc14",
       "65d1e5fbb7f3a17f75d93ed9e7b03e63c6c63cf3",
       "6a87c9aaef8a0c17148ace030c88f110751ae621",
       "72fcfb1a208eb2059988b6df8a342edf272ad337",
@@ -2546,7 +2551,8 @@
     "v4.17.15",
     "v4.17.16",
     "v4.17.17",
-    "v4.17.18"
+    "v4.17.18",
+    "v4.17.19"
   ],
   "version": 1
 }

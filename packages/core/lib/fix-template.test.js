@@ -17,7 +17,7 @@
  */
 const fs = require('fs');
 const path = require('path');
-const { commandText } = require('../../../test/helpers/command-text');
+const { commandText, contractText } = require('../../../test/helpers/command-text');
 const { parseTrd } = require('./trd-parser');
 const { audit } = require('./fix-audit');
 
@@ -262,7 +262,7 @@ ${body}
   test('the contract warns <decision> is NOT prior art', () => {
     // Delivered under **Follow:** it read as "an existing pattern in this
     // repository", which is untrue of a decision being taken right now.
-    const contract = fs.readFileSync(path.join(REPO, 'packages/core/contracts/task-delegation.md'), 'utf8');
+    const contract = contractText('task-delegation');
     expect(contract).toMatch(/NOT prior art/);
   });
 });

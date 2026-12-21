@@ -11,6 +11,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { contractText } = require('../../../test/helpers/command-text');
 const { readScript, runWorkflow, makeAgentStub, makeParallelStub, unpinnedLabels } = require('./test-harness');
 
 const SOURCE = readScript('verify-functional.js');
@@ -2594,7 +2595,7 @@ describe('verify-functional: report images', () => {
   });
 
   it('KS-1 and KS-2 appear word for word in the contract and in the Judge prompt', async () => {
-    const contract = fs.readFileSync(path.join(__dirname, '..', 'contracts', 'functional-verification.md'), 'utf8');
+    const contract = contractText('functional-verification');
     let jp = null;
     const agent = makeAgentStub((prompt, opts) => {
       if (opts.label === 'exercise') return exercisePlanClaims([{ criterion: 'FS-1', artifact: 'a' }, { criterion: 'FS-2', artifact: 'b' }]);

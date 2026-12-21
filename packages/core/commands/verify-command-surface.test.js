@@ -20,7 +20,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const { commandText, commandFiles } = require('../../../test/helpers/command-text');
+const { commandText, commandFiles, contractText, contractFiles } = require('../../../test/helpers/command-text');
 
 const REPO = path.join(__dirname, '..', '..', '..');
 
@@ -995,7 +995,6 @@ describe('implement-trd section 2.1a: audit-promoted tasks fix the class', () =>
 describe('[LIVE] tasks feed the verification loop (verification-reuses-evidence)', () => {
   const CORE_TRD_AUTHORING = path.join(REPO, 'packages/core/contracts/trd-authoring.md');
   const CORE_CREATE_TRD = path.join(REPO, 'packages/core/commands/create-trd.md');
-  const CORE_CONTRACT = path.join(REPO, 'packages/core/contracts/functional-verification.md');
   const impl = flat(implementText());
   const sec35 = flat(implementText().split('### 3.5 ')[1].split('\n### 3.6')[0]);
 
@@ -1017,7 +1016,7 @@ describe('[LIVE] tasks feed the verification loop (verification-reuses-evidence)
   });
 
   test('the contract names the reuse path in the freshness bullet and the evidence-stale row', () => {
-    const c = flat(read(CORE_CONTRACT));
+    const c = flat(contractText('functional-verification'));
     expect(c).toMatch(/unless it qualifies for reuse/);
     expect(c).toMatch(/\| `evidence-stale` \| `evidence-gap` \|[^|]*reuse[^|]*\|/);
   });
@@ -1040,6 +1039,12 @@ describe('[LIVE] tasks feed the verification loop (verification-reuses-evidence)
     ['contracts/trd-authoring.md', 'contracts/trd-authoring.md'],
     ['commands/create-trd.md', 'commands/create-trd.md'],
   ])('%s mirrors byte for byte', (_n, rel) => {
+    if (rel === 'contracts/functional-verification.md') {
+      // The core and each role file, in both trees.
+      const bodiesOf = (tree) => contractFiles('functional-verification', { tree }).map(read);
+      expect(bodiesOf('claude')).toEqual(bodiesOf('packages'));
+      return;
+    }
     expect(read(path.join(REPO, '.claude', rel))).toBe(read(path.join(REPO, 'packages/core', rel)));
   });
 });
@@ -1136,7 +1141,7 @@ describe('Must pass column on the TRD authoring surfaces (verification-must-pass
   });
 
   test('the contract Must pass section states the test and that no stage applies it to a failure', () => {
-    const fv = read(path.join(REPO, 'packages/core/contracts/functional-verification.md'));
+    const fv = contractText('functional-verification');
     const section = flat(fv.split('## Must pass')[1].split('\n---\n')[0]);
     for (const part of ['main user flow', 'lost or corrupted', 'private data', 'AI spend']) {
       expect(section).toContain(part);
@@ -1729,7 +1734,7 @@ describe('verify-build.md --chained (a sweep file, or a TRD with --criteria)', (
 
 describe('functional-verification contract lists the spec source kind', () => {
   test('Source kind includes spec', () => {
-    const c = read(path.join(REPO, 'packages/core/contracts/functional-verification.md'));
+    const c = contractText('functional-verification');
     expect(c).toMatch(/\*\*Source kind\*\*: prd \| reproduction \| intended-change \| behaviour-preserved \| spec/);
   });
 });

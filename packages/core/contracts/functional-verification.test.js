@@ -3,25 +3,41 @@
 const fs = require('fs');
 const path = require('path');
 const { KIND_BY_CAUSE } = require('../lib/functional-verification');
+const { contractText, contractFiles } = require('../../../test/helpers/command-text');
 
-const CORE_PATH = path.join(__dirname, 'functional-verification.md');
-const MIRROR_PATH = path.join(__dirname, '..', '..', '..', '.claude', 'contracts', 'functional-verification.md');
+// The section starting at `start`, ending at the next "## " heading (D9), so a slice
+// does not depend on which file the next section lands in.
+const sectionFrom = (text, start) => {
+  const from = text.indexOf(start);
+  const to = text.indexOf('\n## ', from + start.length);
+  return text.slice(from, to === -1 ? text.length : to + 1);
+};
 
 describe('functional-verification contract', () => {
   let coreText;
   let mirrorText;
 
   beforeAll(() => {
-    coreText = fs.readFileSync(CORE_PATH, 'utf8');
-    mirrorText = fs.readFileSync(MIRROR_PATH, 'utf8');
+    coreText = contractText('functional-verification');
+    mirrorText = contractText('functional-verification', { tree: 'claude' });
   });
 
   test('exists in both packages/core/contracts and .claude/contracts', () => {
-    expect(fs.existsSync(CORE_PATH)).toBe(true);
-    expect(fs.existsSync(MIRROR_PATH)).toBe(true);
+    // contractFiles throws when an indexed file is missing, so listing proves existence.
+    for (const tree of ['packages', 'claude']) {
+      for (const p of contractFiles('functional-verification', { tree })) {
+        expect(fs.existsSync(p)).toBe(true);
+      }
+    }
   });
 
   test('the two copies are byte-identical', () => {
+    const core = contractFiles('functional-verification');
+    const mirror = contractFiles('functional-verification', { tree: 'claude' });
+    expect(mirror.map((p) => path.basename(p))).toEqual(core.map((p) => path.basename(p)));
+    core.forEach((p, i) => {
+      expect(fs.readFileSync(mirror[i], 'utf8')).toBe(fs.readFileSync(p, 'utf8'));
+    });
     expect(mirrorText).toBe(coreText);
   });
 
@@ -124,7 +140,7 @@ describe('functional-verification contract', () => {
     });
 
     test('the debugger brief is per cause, runs pre-checks after the refresh, and no longer says per gap', () => {
-      const brief = flat(coreText.slice(coreText.indexOf("## The debugger's brief"), coreText.indexOf('## The notes file')));
+      const brief = flat(sectionFrom(coreText, "## The debugger's brief"));
       expect(brief).toMatch(/one gap per open cause/);
       expect(brief).toMatch(/one cause at a time/);
       expect(brief).toMatch(/\*\*Returns\*\*, per cause/);
@@ -164,7 +180,7 @@ describe('functional-verification contract', () => {
     });
 
     test('S-3 has the exerciser delete a credential capture and the Judge look at every image', () => {
-      const s3 = flat(coreText.slice(coreText.indexOf('## S-3'), coreText.indexOf('## The report shape')));
+      const s3 = flat(sectionFrom(coreText, '## S-3'));
       expect(s3).toMatch(/exerciser deletes/);
       expect(s3).toMatch(/not a source edit/);
       expect(s3).toMatch(/Judge looks at every image before citing it/);

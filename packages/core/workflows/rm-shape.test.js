@@ -8,13 +8,18 @@
 
 const fs = require('fs');
 const path = require('path');
-const { commandText } = require('../../../test/helpers/command-text');
+const { commandText, contractText } = require('../../../test/helpers/command-text');
 
 const REPO = path.join(__dirname, '..', '..', '..');
 const read = (p) => fs.readFileSync(path.join(REPO, p), 'utf8');
 const flat = (s) => s.replace(/\s+/g, ' ');
 // A core command is read with its step files; any other path as it is.
-const readWhole = (p) => (path.dirname(p) === 'packages/core/commands' ? commandText(path.basename(p, '.md')) : read(p));
+// task-delegation is read through its role files too.
+const readWhole = (p) => {
+  if (path.dirname(p) === 'packages/core/commands') return commandText(path.basename(p, '.md'));
+  if (p === 'packages/core/contracts/task-delegation.md') return contractText('task-delegation');
+  return read(p);
+};
 const TICK = String.fromCharCode(96);
 const FENCE = TICK.repeat(3);
 
