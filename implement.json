@@ -4,7 +4,7 @@
   "trd_hash": "83a7c9bbec9d5fb8211eca6cde4f8d5f5e4758a145347dd54d0f47d45eaf7295",
   "branch": "feature/10-split-implement-trd-into-a-core-and-step-files",
   "strategy": "refactor",
-  "phase_cursor": 5,
+  "phase_cursor": 6,
   "tasks": {
     "SPLIT-B001": {
       "status": "success",
@@ -171,24 +171,22 @@
       "last_advanced": "2026-12-21T12:16:02.410Z"
     },
     "SPLIT-T001": {
-      "status": "failed",
-      "cycle_position": "implement",
-      "current_problem": "run 3: 25 passed, 19 failed: the session loaded step files with shell cat, several ahead of their step",
-      "retry_count": 3,
+      "status": "success",
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
       "files_changed": [
         "packages/core/commands/implement-trd.md",
-        ".claude/commands/implement-trd.md",
-        "docs/TRD/split-implement-trd-core-and-steps.md",
-        "docs/plans/prompt-size-reduction/implement-trd-inventory.md",
         "test/smoke/scenarios/implement-one-task.sh",
-        "test/smoke/README.md"
+        "test/smoke/README.md",
+        "docs/TRD/split-implement-trd-core-and-steps.md"
       ],
       "commit": null,
-      "started_at": "2026-12-21T13:04:02.329Z",
+      "started_at": null,
       "completed_at": null,
       "description": "[LIVE] Extend test/smoke/scenarios/implement-one-task.sh with the assertions of 3.8, run it in the fixtures environment, and save the transcript and the assertion output under .trd-state/<feature>/evidence/live/SPLIT-T001/, listed in the live manifest",
       "phase": 5,
-      "dispatched_at": "2026-12-21T13:04:02.011Z",
+      "dispatched_at": "2026-12-21T14:11:52.671Z",
       "last_advanced": "2026-12-21T12:51:12.785Z"
     }
   },
@@ -244,6 +242,19 @@
         "reason": "No runner reported a percentage: Jest ran with --coverage=false, pytest and BATS ran without a coverage tool."
       },
       "timestamp": "2026-12-21T12:38:13.642Z"
+    },
+    {
+      "phase": 5,
+      "commit": "47424c0a",
+      "review": {
+        "findings": 0
+      },
+      "coverage": {
+        "unit": null,
+        "integration": null,
+        "reason": "No runner reported a percentage: Markdown and shell-scenario change."
+      },
+      "timestamp": "2026-12-21T14:31:40.140Z"
     }
   ],
   "run_started_at": "2026-12-21T10:28:48.754Z",
@@ -280,8 +291,8 @@
     }
   },
   "recovery": {
-    "last_healthy_checkpoint": "26b1bd8377b3d1034efcfdb7ebe4749e9932c31c",
-    "last_checkpoint_timestamp": "2026-12-21T12:38:13.642Z",
+    "last_healthy_checkpoint": "47424c0a",
+    "last_checkpoint_timestamp": "2026-12-21T14:31:40.140Z",
     "interrupted": false,
     "interrupt_reason": null
   }
