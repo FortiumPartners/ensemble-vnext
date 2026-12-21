@@ -188,6 +188,66 @@
       "phase": 5,
       "dispatched_at": "2026-12-21T14:11:52.671Z",
       "last_advanced": "2026-12-21T12:51:12.785Z"
+    },
+    "AMEND-001": {
+      "status": "success",
+      "cycle_position": "complete",
+      "retry_count": 0,
+      "current_problem": null,
+      "files_changed": [
+        "docs/plans/prompt-size-reduction/implement-trd-inventory.md"
+      ],
+      "phase": 5,
+      "description": "AMEND-001",
+      "dispatched_at": "2026-12-21T15:44:50.001Z",
+      "started_at": "2026-12-21T15:44:50.221Z",
+      "completed_at": "2026-12-21T15:45:51.449Z",
+      "last_advanced": "2026-12-21T15:51:15.716Z"
+    },
+    "AMEND-002": {
+      "status": "success",
+      "cycle_position": "complete",
+      "retry_count": 0,
+      "current_problem": null,
+      "files_changed": [
+        "packages/core/commands/implement-trd-split.test.js"
+      ],
+      "phase": 5,
+      "description": "AMEND-002",
+      "dispatched_at": "2026-12-21T15:44:50.002Z",
+      "started_at": "2026-12-21T15:44:50.223Z",
+      "completed_at": "2026-12-21T15:50:32.960Z",
+      "last_advanced": "2026-12-21T15:51:15.717Z"
+    },
+    "AMEND-003": {
+      "status": "success",
+      "cycle_position": "complete",
+      "retry_count": 0,
+      "current_problem": null,
+      "files_changed": [
+        "packages/core/commands/implement-trd-split.test.js"
+      ],
+      "phase": 5,
+      "description": "AMEND-003",
+      "dispatched_at": "2026-12-21T15:44:50.002Z",
+      "started_at": "2026-12-21T15:50:33.182Z",
+      "completed_at": "2026-12-21T15:51:15.725Z",
+      "last_advanced": "2026-12-21T15:51:15.717Z"
+    },
+    "AMEND-004": {
+      "status": "success",
+      "cycle_position": "complete",
+      "retry_count": 0,
+      "current_problem": null,
+      "files_changed": [
+        "packages/core/commands/implement-trd-split.test.js"
+      ],
+      "phase": 5,
+      "description": "AMEND-004",
+      "dispatched_at": "2026-12-21T15:44:50.002Z",
+      "started_at": "2026-12-21T15:51:15.872Z",
+      "completed_at": "2026-12-21T15:51:38.350Z",
+      "last_advanced": "2026-12-21T15:51:15.717Z"
     }
   },
   "checkpoints": [
@@ -255,6 +315,19 @@
         "reason": "No runner reported a percentage: Markdown and shell-scenario change."
       },
       "timestamp": "2026-12-21T14:31:40.140Z"
+    },
+    {
+      "phase": 5,
+      "commit": "d12e9f61eb8042bd684e9a5231ca2d6d501b6471",
+      "review": {
+        "findings": 0
+      },
+      "coverage": {
+        "unit": null,
+        "integration": null,
+        "reason": "test and documentation changes"
+      },
+      "timestamp": "2026-12-21T15:52:17.425Z"
     }
   ],
   "run_started_at": "2026-12-21T10:28:48.754Z",
@@ -291,8 +364,8 @@
     }
   },
   "recovery": {
-    "last_healthy_checkpoint": "47424c0a",
-    "last_checkpoint_timestamp": "2026-12-21T14:31:40.140Z",
+    "last_healthy_checkpoint": "d12e9f61eb8042bd684e9a5231ca2d6d501b6471",
+    "last_checkpoint_timestamp": "2026-12-21T15:52:17.425Z",
     "interrupted": false,
     "interrupt_reason": null
   }
