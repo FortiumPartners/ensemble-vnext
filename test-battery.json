@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "baseline": {
+    "base": "35444848",
+    "capturedAt": "2026-12-21T21:12:02.865Z",
+    "suites": {
+      "unit": {
+        "command": "npx jest",
+        "durationSeconds": 291,
+        "failures": []
+      },
+      "integration": {
+        "command": "./packages/core/scripts/check-test-suites.sh",
+        "durationSeconds": 3000,
+        "failures": [
+          "rebase-engine.test.sh generate --check: a retired entry covers a listed path no render ships",
+          "rebase-engine.test.sh generate --check: exits 0 on the committed files",
+          "rebase-engine.test.sh rebase apply: a replaced file keeps its mode (umask 002 on this machine)"
+        ]
+      }
+    }
+  },
+  "runs": {
+    "unit": {
+      "tree": "35444848bac533927952fc4f27a90c22271cc931+a2641efffcd7",
+      "status": "pass",
+      "command": "npx jest --no-watchman --coverage",
+      "durationSeconds": 263,
+      "failures": [],
+      "at": "2026-12-21T21:33:39.223Z"
+    },
+    "integration": {
+      "tree": "35444848bac533927952fc4f27a90c22271cc931+a2641efffcd7",
+      "status": "pass",
+      "command": "bats rebase-engine generate|shipped-hashes; scaffold-delivery",
+      "durationSeconds": 150,
+      "failures": [],
+      "at": "2026-12-21T21:33:39.397Z"
+    }
+  }
+}

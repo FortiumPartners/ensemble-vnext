@@ -1,0 +1,242 @@
+{
+  "version": "4.0.0",
+  "trd_file": "docs/TRD/pass-briefs-and-contracts-by-path.md",
+  "trd_hash": "e6b22246a247c04325208ffc6061ff87f28ccb5e7566689500e4129e65dfb7ba",
+  "branch": "feature/40-pass-subagent-briefs-and-contracts-by-path",
+  "strategy": "tdd",
+  "phase_cursor": 1,
+  "tasks": {
+    "BYPATH-B001": {
+      "status": "success",
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [
+        "test/helpers/command-text.js",
+        "test/helpers/command-text.test.js"
+      ],
+      "commit": null,
+      "started_at": "2026-12-21T21:12:05.449Z",
+      "completed_at": "2026-12-21T21:12:56.612Z",
+      "description": "Add contractText and contractFiles to test/helpers/command-text.js (3.9), with unit tests in test/helpers/command-text.test.js",
+      "phase": 1,
+      "dispatched_at": "2026-12-21T21:12:05.062Z",
+      "last_advanced": "2026-12-21T21:13:45.989Z"
+    },
+    "BYPATH-B002": {
+      "status": "success",
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [
+        "packages/core/contracts/functional-verification.test.js",
+        "packages/core/commands/no-prd-objectives-prose.test.js",
+        "packages/core/commands/verify-command-surface.test.js",
+        "packages/core/commands/waived-defect-wording.test.js",
+        "packages/core/commands/owner-rules-wiring.test.js",
+        "packages/core/lib/owner-rules.wiring.test.js",
+        "packages/core/lib/fix-template.test.js",
+        "packages/core/workflows/rm-shape.test.js",
+        "packages/core/workflows/verify-functional.test.js"
+      ],
+      "commit": null,
+      "started_at": "2026-12-21T21:23:21.353Z",
+      "completed_at": "2026-12-21T21:24:58.707Z",
+      "description": "Switch every test that reads functional-verification.md or task-delegation.md text to contractText, and every byte-identity check of them to compare each path of contractFiles in both trees. Known readers: contracts/functional-verification.test.js, commands/no-prd-objectives-prose, verify-command-surface, waived-defect-wording, owner-rules-wiring, lib/owner-rules.wiring, lib/fix-template, workflows/rm-shape, workflows/verify-functional (the KS-1/KS-2 test). Re-grep before editing. In contracts/functional-verification.test.js, change the two slices that end at a fixed later heading (line 127, ## The debugger's brief to ## The notes file; line 167, ## S-3 to ## The report shape) to end at the next ##  heading after their start (D9). List every assertion that compares positions of two headings, and confirm each holds under D9's join order",
+      "phase": 1,
+      "dispatched_at": "2026-12-21T21:12:05.062Z",
+      "last_advanced": "2026-12-21T21:13:45.989Z"
+    },
+    "BYPATH-B003": {
+      "status": "success",
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [
+        "packages/core/lib/workflow-inputs.js",
+        "packages/core/lib/workflow-inputs.test.js",
+        "packages/full/lib/workflow-inputs.js",
+        ".claude/lib/workflow-inputs.js",
+        "test/integration/tests/scaffold-delivery.test.sh"
+      ],
+      "commit": null,
+      "started_at": "2026-12-21T21:12:05.443Z",
+      "completed_at": "2026-12-21T21:20:42.709Z",
+      "description": "Write packages/core/lib/workflow-inputs.js (3.5, D12, D20) with packages/core/lib/workflow-inputs.test.js; add the packages/full/lib symlink and the module to scaffold-delivery.test.sh's loaded list; mirror to .claude/lib",
+      "phase": 1,
+      "dispatched_at": "2026-12-21T21:12:05.062Z",
+      "last_advanced": "2026-12-21T21:13:45.989Z"
+    },
+    "BYPATH-B004": {
+      "status": "success",
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [
+        "packages/core/scripts/token-usage.js",
+        "packages/core/scripts/token-usage.test.js"
+      ],
+      "commit": null,
+      "started_at": "2026-12-21T21:12:06.723Z",
+      "completed_at": "2026-12-21T21:13:45.987Z",
+      "description": "Add --starts to packages/core/scripts/token-usage.js (3.8, D7): starting tokens, peak input tokens and prompt characters per agent type; extend token-usage.test.js's temporary-tree tests",
+      "phase": 1,
+      "dispatched_at": "2026-12-21T21:12:05.062Z",
+      "last_advanced": "2026-12-21T21:13:45.989Z"
+    },
+    "BYPATH-B005": {
+      "status": "success",
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [
+        "packages/core/templates/shipped-hashes.json"
+      ],
+      "commit": null,
+      "started_at": "2026-12-21T21:12:06.775Z",
+      "completed_at": "2026-12-21T21:23:21.237Z",
+      "description": "Run packages/core/scripts/generate-shipped-hashes.sh --append v4.17.19 and commit packages/core/templates/shipped-hashes.json (D18)",
+      "phase": 1,
+      "dispatched_at": "2026-12-21T21:12:05.062Z",
+      "last_advanced": "2026-12-21T21:13:45.989Z"
+    },
+    "BYPATH-B006": {
+      "status": "pending",
+      "cycle_position": "implement",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [],
+      "commit": null,
+      "started_at": null,
+      "completed_at": null,
+      "description": "Split packages/core/contracts/functional-verification.md per 3.1 (D2, D9): the core keeps rows 0, 1, 11, 15, 16, 17 and gains the preamble sentence and the ## Role files table (File, Read by) as its last section; four role files get their rows verbatim, the debug file holding rows 12, 13, 14 and 19 in that order. Add D3's notes policy to the core's notes section, in words that share no 120-character run with the prompts' method (D23). Change verify-app.md Mode 2 (packages/full/agents-lib/ and its .claude/agents/ mirror) to read the files its prompt names, and the notes as 3.6 says. Repoint packages/skills/verify-flow-as-built/SKILL.md:31 at the exercise file. Write the D14 heading test in contracts/functional-verification.test.js. Mirror",
+      "phase": 2
+    },
+    "BYPATH-B008": {
+      "status": "pending",
+      "cycle_position": "implement",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [],
+      "commit": null,
+      "started_at": null,
+      "completed_at": null,
+      "description": "verify-functional.js takes paths (3.3, 3.6, D1, D3, D4, D6, D20): replace the three text arguments with the four path fields, add ROLE_FILES (D12), rebuild the Exercise and Debug prompts, extend SCOPE's list of run-owned paths, update whenToUse. In the same change: verify-functional.test.js baseArgs; verify-functional-trd-sync.test.js and docs/TRD/functional-verification.md §3.3 to 35 fields; the D14 check that ROLE_FILES equals the ## Role files rows; a new packages/core/workflows/inputs-by-path.test.js. Mirror. One task because the trd-sync test passes only when the workflow and the §3.3 interface change together",
+      "phase": 2
+    },
+    "BYPATH-B007": {
+      "status": "pending",
+      "cycle_position": "implement",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [],
+      "commit": null,
+      "started_at": null,
+      "completed_at": null,
+      "description": "Split packages/core/contracts/task-delegation.md per 3.2 (D2, D15): the orchestrator's half stays and opens with the line 3.2 gives (not the implementer's instruction set; a step pasting this file into a prompt predates contracts by path and must end STUCK naming /rebase-project); the implementer's half moves to a new task-implementer.md with the 3.7 brief check. Add ## Role files (File, Read by) to task-delegation.md naming task-implementer.md. Move fix-template.test.js:265 and rm-shape.test.js SITES to the new file with the same matchers. Add task-implementer.md to runtime-integrity.test.sh's named list. Write the D14 element test. Mirror",
+      "phase": 3
+    },
+    "BYPATH-B009": {
+      "status": "pending",
+      "cycle_position": "implement",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [],
+      "commit": null,
+      "started_at": null,
+      "completed_at": null,
+      "description": "implement-phase.js takes briefs (3.4, 3.7, D1, D5, D20): require contractDir, read rec.brief, build the 3.7 prompt, add ROLE_FILES (D12), update the args comment and whenToUse. Move implement-phase.test.js baseArgs to brief plus contractDir. Add the IC-3 and IC-7 harness tests, and the D14 check that ROLE_FILES equals task-delegation.md's ## Role files rows, in implement-phase.test.js. Mirror",
+      "phase": 3
+    },
+    "BYPATH-B010": {
+      "status": "pending",
+      "cycle_position": "implement",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [],
+      "commit": null,
+      "started_at": null,
+      "completed_at": null,
+      "description": "Command side, both commands together (D1, D4, D5, D6, D12, D13, D19, D22). /implement-trd step files: 1-preflight (the check after 1.0, with the two STUCK forms of 3.5), 3-delegation §3.5 (write the brief, set rec.brief), 3-derive §3.6 step 2 (the deriver's prompt names .claude/contracts/functional-verification.md and the deriver's role files, .claude/contracts/functional-verification-derive.md and .claude/contracts/functional-verification-evidence.md, never their text; investigation IC-4), 4-phase-loop §4.2 (brief, contractDir) and §4.4 (stale fallback, same two forms), 8-verify §8.1 and §8.3 (paths, rulingsPath: \"\"). Core implement-trd.md: the Phase Loop line gains , contractDir (D22), and so does the copy implement-trd-split.test.js:378 pins. verify-build.md: step 2 check with the two STUCK forms, step 3 inputs, step 3a derive (core and the deriver's role files, as §3.6), step 4 dispatch block and its \"34 fields\" lines, the --criteria rulings fold and the fix loop step 0 fold to owner-rulings.md and rulingsPath, and step 0's \"so the Judge applies them (D11)\" corrected to name Exercise and Debug (OQ-1). Tests: verify-command-surface.test.js 34 to 35 throughout with a negative assertion for 34; verify-build-criteria.test.js 34 to 35 (:71, :77, :79, :120, :123); ship-primitives.test.js:799-812 \"into notes\" becomes \"rulingsPath\"; prose tests for IC-4, IC-6 (prose half), IC-8 (prose half) and the two STUCK forms; the D14 check on both derive texts. Before the final commit apply D19. Mirror. One task because verify-command-surface.test.js:276-335 requires both dispatch blocks to carry the same fields, so neither command can change alone",
+      "phase": 3
+    },
+    "BYPATH-D001": {
+      "status": "pending",
+      "cycle_position": "implement",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [],
+      "commit": null,
+      "started_at": null,
+      "completed_at": null,
+      "description": "Update docs/reference/verification.md (line 82 \"inside stackHints\", and the contract sections cited at 150 and 208, to the role files and path fields) and docs/reference/implement-trd.md (briefs on disk under .trd-state/<feature>/briefs/, the preflight workflow check)",
+      "phase": 3
+    },
+    "BYPATH-T001": {
+      "status": "pending",
+      "cycle_position": "implement",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [],
+      "commit": null,
+      "started_at": null,
+      "completed_at": null,
+      "description": "[LIVE] Write test/smoke/scenarios/implement-by-path.sh (D16) with the 3.10 assertions, run it in the fixtures environment, and save the transcript, assertion output and --starts JSON under .trd-state/<feature>/evidence/live/BYPATH-T001/, listed in the live manifest. Run the OQ-2 probe (3.10 item 6) and the before run against a worktree of 35444848 (3.10 item 7). Write docs/plans/prompt-size-reduction/pass-briefs-by-path-measurements.md (D17): prompt length before (396,514 and 396,408 characters at 35444848) and after (the inputs-by-path harness with the real files and eight criteria); starting and peak input tokens per agent type, before and after; and which copy a bare Workflow({ name }) ran",
+      "phase": 3
+    }
+  },
+  "checkpoints": [
+    {
+      "phase": 1,
+      "commit": "a50f0dcd1aab159c5bbfdf5270f37c9c7bd0c218",
+      "review": {
+        "findings": 0
+      },
+      "coverage": {
+        "unit": 96,
+        "integration": null,
+        "reason": "unit is statement coverage of the new workflow-inputs.js (96.42%); no integration coverage tool exists"
+      },
+      "timestamp": "2026-12-21T21:34:05.218Z"
+    }
+  ],
+  "run_started_at": "2026-12-21T21:11:26.339Z",
+  "functional_verification": {
+    "prd_resolved": true,
+    "prd_path": "docs/plan/pass-briefs-and-contracts-by-path.investigation.md",
+    "source_kind": "prd",
+    "derive_dispatched": true,
+    "target": {
+      "environment": "local",
+      "source": "trd"
+    },
+    "environments": {
+      "local": {
+        "status": "usable",
+        "reason": "declared, tooling installed"
+      },
+      "fixtures": {
+        "status": "usable",
+        "reason": "declared; claude logged in"
+      },
+      "claude-artifacts": {
+        "status": "usable",
+        "reason": "always authorized"
+      },
+      "github-live-test": {
+        "status": "usable",
+        "reason": "gh logged in"
+      },
+      "production": {
+        "status": "unusable",
+        "reason": "must not be touched"
+      }
+    }
+  },
+  "recovery": {
+    "last_healthy_checkpoint": "a50f0dcd1aab159c5bbfdf5270f37c9c7bd0c218",
+    "last_checkpoint_timestamp": "2026-12-21T21:34:05.218Z",
+    "interrupted": false,
+    "interrupt_reason": null
+  }
+}
