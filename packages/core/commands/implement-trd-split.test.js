@@ -238,8 +238,50 @@ describe('the core tells the session how to read the step files', () => {
     ['review or audit unproven', '5. Step 7 not proven done in this run: Step 7.'],
     ['verification unfinished', 'is missing or has `outcome: null`: Step 8.'],
     ['otherwise', '7. Otherwise: Step 9.'],
+    ['every number goes through the index', 'Every `§` and `Step` number is found through this table.'],
+    ['Read when is this run only', "**Read when** governs only this command's own run, with its own flags and settings."],
+    ['rule 3', '3. After a compaction, follow **Re-reading after a compaction**, below, before acting.'],
+    ['missing file is STUCK', '4. A step file that cannot be read is a STUCK condition naming the file, ended as §10.1 ends one:'],
+    ['re-read item 2', '(2) find the current step with the rule below;'],
+    ['re-read item 3: flag and setting files',
+      "(3) re-read every file this run's flags and settings pulled in: `2-resume-flags` with --reset-state, --reconcile, --resume or --continue, `3-beads` with ensemble.beads on, `3-chained` under --chained;"],
+    ["re-read item 4: the step's files and its inputs",
+      "(4) re-read the current step's files and the files it takes inputs from, as the table after the rule gives them."],
+    ['unreadable on re-read', 'A step file that cannot be read is STUCK (rule 4); never carry on from memory.'],
+    ['the rule is for compaction only',
+      "This applies after a compaction only. A run started with --resume or --continue begins at Step 1 and finds its place through §2.2 and Step 4's `phase_cursor`."],
+    ['the --resume --verify condition',
+      'Started with --resume or --continue and an explicit --verify, and `.trd-state/<feature>/verification-state.json` has a top-level'],
+    ['that path skips Steps 4 to 7', 'Steps 4 to 7 do not run on this path.'],
+    ['start file re-runs Steps 1 to 3', 'Steps 1 to 3 run again.'],
+    ['Steps 1 and 2 are not repeated', 'Step 3 runs again, each file as its Read when holds. Do not run Steps 1 and 2 again.'],
+    ['Step 7 under --no-verify or --chained',
+      'Under --no-verify or --chained this line always matches once every task is done; under --chained, Step 7 runs §7.2 only.'],
+    ['Step 7 proof by a verification run',
+      "Otherwise Step 7 is proven done by (a) a `functional_verification.runs` entry with `command` `/implement-trd` and `started_at` at or after `state.run_started_at`,"],
+    ['Step 7 proof by the audit',
+      "(b) an `audit` field whose `runId` is not null and equals the `runId` of a round in `.trd-state/<feature>/audit-rounds.jsonl` whose `ts` is at or after `state.run_started_at`. An `audit` field alone is not proof."],
+    ['earlier runs never count', 'Entries from earlier runs never count.'],
+    ['after the line 2 path',
+      "On the line 2 path, once its loop has ended, the continued run's `run_started_at` and run entry count as this run's for lines 5 and 6, and the session goes to Step 9."],
+    ['state is never repaired here',
+      'An `implement.json` that does not parse is handled by §2.3/§2.4; this rule never repairs state.'],
   ])('%s', (_name, sentence) => {
     expect(core).toContain(sentence);
+  });
+
+  // The files each current step re-reads, its own and the ones it takes inputs from (item 4).
+  test.each([
+    ['Step 1', '`1-preflight`'],
+    ['Step 2', '`2-state-check`, `6-state`'],
+    ['Step 3', '`3-parse`, `3-delegation`, `3-derive`, `3-environment`, each as its Read when holds'],
+    ['Step 4 or 5',
+      '`1-preflight`, `3-parse`, `3-delegation`, `4-phase-loop`, `5-checkpoint`, `6-state`, `10-stuck-errors`'],
+    ['Step 7', '`7-review-audit`, `3-derive` (not under --chained), `6-state`, `10-stuck-errors`'],
+    ['Step 8', '`8-verify-intro`, `8-verify`, `3-derive`, `3-environment`, `6-state`, `10-stuck-errors`'],
+    ['Step 9', '`9-completion`, `8-verify-intro`, `6-state`, `10-stuck-errors`'],
+  ])('after a compaction, %s re-reads exactly its files', (step, files) => {
+    expect(core).toContain(`| ${step} | ${files} |`);
   });
 
   const READ_WHEN = {
@@ -282,6 +324,108 @@ describe('the core tells the session how to read the step files', () => {
   });
 });
 
+// What the split keeps in the core (D4): the core is what comes back after a compaction, and
+// the tests that read commandText would still pass if any of this moved to a step file.
+// Each entry is [the heading it sits under (null: above the first), text that must be there].
+const CORE_KEEPS = {
+  'the Usage block': [null, [
+    '> **Usage:** `/implement-trd [trd-path] [options]`',
+    ...['<trd-path>', '--resume', '--reconcile', '--include-deferred', '--reset-state', '--verify',
+      '--no-verify', '--publish', '--chained', '--shipping', '--sweep-flag "<text>"',
+    ].map((flag) => `> - \`${flag}\``),
+    '> **Examples:**',
+  ]],
+  'the argument parsing': ['## User Input', [
+    '```text\n$ARGUMENTS\n```',
+    'Parse: TRD path,',
+  ]],
+  'the pipeline line': ['## Execution Model', [
+    'PREFLIGHT -> RESUME CHECK -> PARSE TRD + BUILD GRAPH -> PHASE LOOP -> END-OF-RUN REVIEW -> AUDIT',
+  ]],
+  'the Phase Loop with state-write-before-dispatch': ['## Execution Model', [
+    'Phase Loop (per phase N):\n  mark this phase GROUP\'s tasks in_progress (state-write-before-dispatch)\n  -> Workflow(implement-phase,',
+    '-> command runs the full deterministic battery',
+    '-> on failure: retry the WHOLE phase',
+    '-> checkpoint + commit + PHASE banner -> next phase (no pause)',
+  ]],
+  'Output discipline': ['## Output discipline (see `.claude/rules/command-status.md`)', [
+    '[STATUS: /implement-trd] DISPATCHED →',
+    '[STATUS: /implement-trd] RESUMED →',
+    'node .claude/hooks/dispatch-ledger.js --open',
+    '[STATUS: /implement-trd] PHASE <N>/<M> COMPLETE →',
+    '═══ COMMAND COMPLETE: /implement-trd ═══',
+    'PushNotification({',
+    '.claude/hooks/notify-complete.sh "implement-trd" "complete"',
+    'Nothing after the COMMAND COMPLETE banner.',
+  ]],
+  'Autonomous-execution discipline': ['## Autonomous-execution discipline (see `.claude/rules/autonomy.md`)', [
+    '`AskUserQuestion` is permitted ONLY in these four cases:',
+    '1. **Genuine requirement ambiguity**',
+    '2. **Missing information that cannot be derived**',
+    '3. **Truly irreversible destructive operations**',
+    '4. **STUCK conditions**',
+    'Forbidden patterns:',
+    '### Autonomy is the default, not a mode',
+  ]],
+};
+
+/** [start, end) of a level-2 section in the raw text; fenced blocks are masked while looking. */
+function sectionRange(text, heading) {
+  const raw = text.split('\n');
+  const masked = maskFencedLines(raw);
+  const start = heading === null ? 0 : masked.indexOf(heading);
+  if (start === -1) return null;
+  let end = masked.findIndex((line, i) => (heading === null || i > start) && line.startsWith('## '));
+  if (end === -1) end = raw.length;
+  const offset = (n) => raw.slice(0, n).join('\n').length + (n ? 1 : 0);
+  return [offset(start), offset(end)];
+}
+
+/** The names of the CORE_KEEPS entries the core file, read alone, no longer holds. */
+function coreProblems(root) {
+  const core = read(commandFiles(COMMAND, { root })[0]);
+  return Object.entries(CORE_KEEPS)
+    .filter(([, [heading, texts]]) => {
+      const range = sectionRange(core, heading);
+      const section = range ? core.slice(...range) : '';
+      return !texts.every((text) => section.includes(text));
+    })
+    .map(([name]) => name);
+}
+
+describe('the every-step rules and argument parsing stay in the core file', () => {
+  test('the core, read alone, holds all of them', () => {
+    expect(coreProblems(REPO)).toEqual([]);
+  });
+
+  // Moved to a step file, the joined text still holds the text; only the core check notices.
+  test.each(Object.entries(CORE_KEEPS))('fails when %s moves to a step file', (name, [, texts]) => {
+    const root = scratch();
+    const [core, step] = commandFiles(COMMAND, { root });
+    const text = read(core);
+    for (const moved of texts) {
+      expect(text).toContain(moved);
+      fs.writeFileSync(core, read(core).split(moved).join(''));
+      fs.appendFileSync(step, `\n${moved}\n`);
+    }
+    for (const moved of texts) expect(commandText(COMMAND, { root })).toContain(moved);
+    expect(coreProblems(root)).toContain(name);
+  });
+
+  test.each([
+    "  mark this phase GROUP's tasks in_progress (state-write-before-dispatch)\n",
+    '## Output discipline (see `.claude/rules/command-status.md`)\n',
+    '## Autonomous-execution discipline (see `.claude/rules/autonomy.md`)\n',
+  ])('fails when the core loses the line %j', (line) => {
+    const root = scratch();
+    const [core] = commandFiles(COMMAND, { root });
+    const before = read(core);
+    expect(before).toContain(line);
+    fs.writeFileSync(core, before.replace(line, ''));
+    expect(coreProblems(root)).not.toEqual([]);
+  });
+});
+
 describe('retired passages left the command for the rules history (O10)', () => {
   const command = commandText(COMMAND);
   const history = read(path.join(REPO, 'docs/rules-history/implement-trd.md'));
@@ -294,5 +438,45 @@ describe('retired passages left the command for the rules history (O10)', () => 
   ])('%s', (passage) => {
     expect(command).not.toContain(passage);
     expect(history).toContain(passage);
+  });
+});
+
+// SPLIT-D001 (AC-D001, O13): what the reference pages say about the split. Nothing else reads it.
+describe('the reference docs describe the step files', () => {
+  const doc = (name) => read(path.join(REPO, 'docs/reference', name));
+  const page = doc('implement-trd.md').replace(/\s+/g, ' ');
+
+  test.each([
+    ['where the step files live', '`packages/core/contracts/implement-trd-*.md`'],
+    ['where a project reads them', '`.claude/contracts/implement-trd-*.md`'],
+    ['the index is the only list', '**The index is the only list of the step files.** It is the table under `## Step files` in the core.'],
+    ['the re-read rule', '**The re-read rule.** After a compaction only the core comes back'],
+    ['where retired history went', '[`docs/rules-history/implement-trd.md`](../rules-history/implement-trd.md)'],
+  ])('implement-trd.md says %s', (_name, text) => {
+    expect(page).toContain(text);
+  });
+
+  test('the index and the history page it points at exist', () => {
+    expect(read(commandFiles(COMMAND)[0])).toMatch(/^## Step files$/m);
+    expect(fs.existsSync(path.join(REPO, 'docs/rules-history/implement-trd.md'))).toBe(true);
+  });
+
+  // README.md cites single step files, each with the heading or section it means.
+  test.each([
+    ['implement-trd-1-preflight.md', '"Step 1: Preflight"', /^## Step 1: Preflight/m],
+    ['implement-trd-4-phase-loop.md', '§4.2', /^### 4\.2 /m],
+  ])('README.md cites %s %s, which is there', (name, cited, heading) => {
+    expect(doc('README.md')).toContain(`\`contracts/${name}\` ${cited}`);
+    expect(read(path.join(REPO, 'packages/core/contracts', name))).toMatch(heading);
+  });
+
+  test('every step file a reference page names exists', () => {
+    const named = fs
+      .readdirSync(path.join(REPO, 'docs/reference'))
+      .flatMap((f) => [...doc(f).matchAll(/contracts\/(implement-trd-[\w-]+\.md)/g)])
+      .map((m) => m[1]);
+    const indexed = indexRows(REPO).map((r) => r.file);
+    expect(named.length).toBeGreaterThan(0);
+    expect(named.filter((f) => !indexed.includes(f))).toEqual([]);
   });
 });

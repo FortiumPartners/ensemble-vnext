@@ -2,12 +2,11 @@
 
 TRD: `docs/TRD/split-implement-trd-core-and-steps.md` (D8). Old file:
 `packages/core/commands/implement-trd.md` at c21a99d9 (3,326 lines, 215,682 bytes). New core:
-19,981 bytes. Written by SPLIT-B004, updated by SPLIT-T001 and code review; no code checks it.
+19,981 bytes. Written by SPLIT-B004, updated by SPLIT-T001, code review and AMEND-001; no code checks it.
 
 ## The one-time diff
 
-Run from the repository root, on the working tree on top of 68131ab1, before the split was
-committed:
+Run from the repository root. The table below is its output at e90ec89b:
 
 ```bash
 diff <(git show c21a99d9:packages/core/commands/implement-trd.md) \
@@ -26,7 +25,10 @@ Every hunk of its output, matched to the rows below (rows are named by their old
 | `129,134c92` | 129-135 (removed from the core) |
 | `136,143c94` | 136-144 (removed from the core); `none` (first line of the added section) |
 | `144a96,181` | `none` (added) |
+| `152c189` | 152 |
+| `193c230` | 193 |
 | `811a849,867` | 88-93, 116-126 (arrival) |
+| `1115c1171` | 1115 |
 | `1194c1250` | 1194 |
 | `1237c1293` | 1237 |
 | `1249a1306,1312` | 129-135 (arrival) |
@@ -39,6 +41,7 @@ Every hunk of its output, matched to the rows below (rows are named by their old
 | `1853a1890,1903` | 70-75, 94-99 (arrival) |
 | `1858,1881d1907` | 1858-1881 |
 | `1978a2005,2011` | 100-104 (arrival) |
+| `2022c2055` | 2022 |
 | `2673a2707,2711` | 105-107 (arrival) |
 
 ## Rows
@@ -65,16 +68,20 @@ files are under `packages/core/contracts/`, mirrored to `.claude/contracts/`.
 | 136-144 | "**Task vs Agent:**..." | implement-trd-6-state.md | changed | D4 move (a): verbatim, under the `## Step 6` heading |
 | 145-146 | separator | core (`commands/implement-trd.md`) | moved |  |
 | none | `## Step files`: the step index, its four read rules, **Re-reading after a compaction**, **Finding the current step after a compaction** and the per-step file table | core (`commands/implement-trd.md`) | added | New text (TRD 3.2, D6, 3.3) |
-| 147-333 | Step 1, §1.0-§1.6 | implement-trd-1-preflight.md | moved |  |
-| 152, 193 | §1.0, §1.2 | implement-trd-1-preflight.md | changed | Code review: `$ARGUMENTS` is substituted only in the command file, so both now name the user input |
+| 147-151 | Step 1, §1.0 | implement-trd-1-preflight.md | moved |  |
+| 152 | §1.0 | implement-trd-1-preflight.md | changed | Code review: `$ARGUMENTS` is substituted only in the command file, so this now names the user input |
+| 153-192 | §1.0-§1.2 | implement-trd-1-preflight.md | moved |  |
+| 193 | §1.2 | implement-trd-1-preflight.md | changed | Code review: the same `$ARGUMENTS` rewording as line 152 |
+| 194-333 | §1.2-§1.6 | implement-trd-1-preflight.md | moved |  |
 | 334-435 | Step 2, §2.1-§2.2 | implement-trd-2-resume-flags.md | moved |  |
 | 436-481 | §2.3, §2.4 | implement-trd-2-state-check.md | moved |  |
 | 482-532 | Step 3, §3.1 | implement-trd-3-parse.md | moved |  |
 | 533-571 | §3.1b | implement-trd-3-beads.md | moved |  |
 | 572-809 | §3.2-§3.5 | implement-trd-3-delegation.md | moved |  |
 | 810-1040 | §3.6 | implement-trd-3-derive.md | moved |  |
-| 1041-1176 | §3.6a | implement-trd-3-environment.md | moved |  |
+| 1041-1114 | §3.6a | implement-trd-3-environment.md | moved |  |
 | 1115 | §3.6a | implement-trd-3-environment.md | changed | Anchor: "above" is now "in §3.6" |
+| 1116-1176 | §3.6a | implement-trd-3-environment.md | moved |  |
 | 1177-1193 | §3.7 | implement-trd-3-chained.md | moved |  |
 | 1194 | §3.7 | implement-trd-3-chained.md | changed | Anchor: "User Input, above" is now "User Input, in implement-trd.md" |
 | 1195-1236 | §3.7 | implement-trd-3-chained.md | moved |  |
@@ -97,8 +104,9 @@ files are under `packages/core/contracts/`, mirrored to `.claude/contracts/`.
 | 1858-1881 | §7.1 hardening pass — REMOVED | docs/rules-history/implement-trd.md | history | Retired (TRD 3.5) |
 | 1882-1976 | §7.2, §7.3 | implement-trd-7-review-audit.md | moved |  |
 | 1977-2018 | Step 8 introduction | implement-trd-8-verify-intro.md | moved |  |
-| 2019-2672 | §8.1-§8.5 | implement-trd-8-verify.md | moved |  |
+| 2019-2021 | §8.1 | implement-trd-8-verify.md | moved |  |
 | 2022 | §8.1 | implement-trd-8-verify.md | changed | Anchor: "§6 above" is now "Step 6 schema" |
+| 2023-2672 | §8.1-§8.5 | implement-trd-8-verify.md | moved |  |
 | 2673-3116 | Step 9, §9.0-§9.1 | implement-trd-9-completion.md | moved |  |
 | 3117-3212 | Step 10, Error Handling, Task Priority, Task Timeout, Compatibility | implement-trd-10-stuck-errors.md | moved |  |
 | 3213-3326 | Output discipline, Autonomous-execution discipline | core (`commands/implement-trd.md`) | moved |  |
