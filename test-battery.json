@@ -22,20 +22,20 @@
   },
   "runs": {
     "unit": {
-      "tree": "35444848bac533927952fc4f27a90c22271cc931+a2641efffcd7",
+      "tree": "a50f0dcd1aab159c5bbfdf5270f37c9c7bd0c218+cf20edcba5db",
       "status": "pass",
-      "command": "npx jest --no-watchman --coverage",
-      "durationSeconds": 263,
+      "command": "npx jest --no-watchman",
+      "durationSeconds": 455,
       "failures": [],
-      "at": "2026-12-21T21:33:39.223Z"
+      "at": "2026-12-21T22:01:13.841Z"
     },
     "integration": {
-      "tree": "35444848bac533927952fc4f27a90c22271cc931+a2641efffcd7",
+      "tree": "a50f0dcd1aab159c5bbfdf5270f37c9c7bd0c218+cf20edcba5db",
       "status": "pass",
-      "command": "bats rebase-engine generate|shipped-hashes; scaffold-delivery",
-      "durationSeconds": 150,
+      "command": "bats rebase-engine generate|shipped-hashes; scaffold-delivery; pytest router",
+      "durationSeconds": 225,
       "failures": [],
-      "at": "2026-12-21T21:33:39.397Z"
+      "at": "2026-12-21T22:05:29.282Z"
     }
   }
 }
