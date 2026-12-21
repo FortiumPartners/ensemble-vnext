@@ -1229,6 +1229,16 @@ class TestInFlightCarveOut:
         assert "objectives be satisfied with" in text
         assert "LATER" in text  # the not-blocking branch has somewhere to go
 
+    def test_in_flight_text_does_not_tell_the_agent_to_run_a_command(self):
+        # At 2b58ee6e the hint only said what picks the records up later. It is
+        # injected on ordinary prompts, so "then run ..." / "/plan it" would
+        # order a command nobody invoked.
+        text = " ".join(IN_FLIGHT_HINT.split())
+        assert "let /implement-trd --reconcile pick them up" in text
+        assert not re.search(r"\brun\s+`?/", text, re.IGNORECASE)
+        assert "or a separate /plan LATER" in text
+        assert "/plan it" not in text
+
     def test_base_hint_does_not_mention_in_flight(self):
         # The carve-out must be APPENDED conditionally, never baked into the base hint --
         # with nothing in flight there is no amendment to make and /plan is correct.

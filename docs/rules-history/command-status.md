@@ -478,9 +478,9 @@ wake-ups that fired, all 37 found the work already finished.
 ## Wording trimmed in 2026-12 (fix-always-loaded-context)
 
 Rationale cut from the rule to fit the 12,000-byte total: a finished `Workflow`, background
-`Agent` or `Bash` re-invokes the session by itself, so a leftover fallback timer only keeps the
-session reading busy. The readout's four one-line descriptions, once a fenced block, are now
-carried by the four section bullets.
+`Agent` or `Bash` re-invokes the session by itself (what a leftover fallback timer then costs
+is under "Why no fallback wake-up is scheduled", above). The readout's four one-line
+descriptions, once a fenced block, are now carried by the four section bullets.
 
 ## Where each rule went (2026-12)
 

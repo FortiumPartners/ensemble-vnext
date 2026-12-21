@@ -108,7 +108,7 @@ neither waits for the other.
 | 2 | Each subagent's start and stop are appended to the dispatch ledger (§8) | *code* | `dispatch-ledger.js` `main()` |
 | 3 | Each subagent stop also runs `status.js` (§9) | *code* | `status.js` `main()` |
 | 4 | Before the platform compacts the conversation, `precompact.js` appends a checkpoint (§10) | *code* | `precompact.js` `main()` |
-| 5 | On its final turn, a workflow command runs `.claude/hooks/notify-complete.sh "<cmd>" "<complete\|stuck>" "<summary>"` itself; it is not an event hook. That closes the run record (§7) | *model* follows the command's prose; the script is *code* | `.claude/contracts/command-completion.md` "Path B"; all 27 command files call it (a chained run skips it, because it marks the run finished) |
+| 5 | On its final turn, a workflow command runs `.claude/hooks/notify-complete.sh "<cmd>" "<complete\|stuck>" "<summary>"` itself; it is not an event hook. That closes the run record (§7) | *model* follows the command's prose; the script is *code* | `.claude/contracts/command-completion.md` "Path B"; all 27 command files call it (a `--chained` run skips it, because it marks the run finished) |
 | 6 | Every turn end fires Stop: the judge (§6), `command-log.js` (§10c; it does nothing unless `ensemble.sunstoneMetrics` is `true` and a command just ended) and `notify.sh` (§7). They run in parallel | *model* / *code* | manifest entries `discipline-stop.js`, `command-log.js`, `notify.sh` |
 
 ---

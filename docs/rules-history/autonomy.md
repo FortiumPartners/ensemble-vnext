@@ -297,37 +297,22 @@ On the standing authorization in `ship.md` and the opening of a PR:
 
 > The one exception: with
 > `ensemble.openPullRequest: auto`, opening a PR (never merging one) is authorized by that
-> setting. The whole pipeline unattended stays available; it just has to be **asked for**.
+> setting.
 >
 > A step listed in `.claude/rules/ship.md` is the owner's standing authorization for that act.
 > It is the act's own authorization, given in advance by running `/ship-setup`: a listed
 > `merge`, `run` or `release` (to any environment, production included) needs no further go.
 
-On the two interactive skills:
+The `design-setup` skill is the same shape of exemption as `verification-setup` (above): it
+interviews the owner because its answers are policy only the owner holds.
 
-> `packages/skills/verification-setup/SKILL.md` and `design-setup` sit beside the refine
-> commands. Each is invoked directly by the owner, never chained or run unattended, and sets
-> `disable-model-invocation: true`. It interviews the owner (one `AskUserQuestion` per topic,
-> offering a default) because its answers are policy only the owner holds, not something to
-> derive a default for.
+On when an `active` run record lapses (this changes the 30-minute ceiling described above):
 
-On when Judgment B applies (the run-state record and when it lapses):
-
-> **Judgment B applies conditionally on command state.** `router.py` injects `ENSEMBLE_COMMAND
-> state=<active|none|unknown> session=<id>` on every prompt; `discipline-stop` binds to the
-> LAST such marker and **applies Judgment B only on an explicit `state=active` match** — other
-> states skip it. State lives in `.trd-state/_command-runs/<session>.json`: `router.py` writes
-> `active` for a slash-command prompt, `notify-complete.sh` writes `none` on every
-> COMMAND COMPLETE/STUCK turn, and an `active` record older than 30 minutes degrades to
+> an `active` record older than 30 minutes degrades to
 > `unknown` unless the command is one of this framework's own (it closes its own run via
 > `notify-complete.sh`) and its session is still showing agent activity — then it stays
 > `active` until 30 minutes after that last sign of life. Any other slash command still lapses
-> 30 minutes after it opened, exactly as before. Judgment A is unconditional and reads none of
-> this.
-
-Also trimmed to fit the 12,000-byte total: a wrong decision made under uncertainty is
-correctable via `/refine-*` or `--resume`; there is no product owner or stakeholder inside
-a running command to check with.
+> 30 minutes after it opened, exactly as before.
 
 ## Where each rule went (2026-12)
 

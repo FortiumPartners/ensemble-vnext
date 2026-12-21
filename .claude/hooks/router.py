@@ -56,10 +56,10 @@ IN_FLIGHT_HINT = """
 
 * IN FLIGHT: {feature}. An issue in THIS feature's path is an AMENDMENT to its TRD,
   not a new /plan. One change -> /amend <what>. Several, or found by an audit ->
-  record them (`discovered.record(..., blocksFeature: true)`), then run
-  /implement-trd --reconcile.
+  record them (`discovered.record(..., blocksFeature: true)`) and let
+  /implement-trd --reconcile pick them up.
   Would this feature's objectives be satisfied with the issue left alone?
-  No -> amendment. Yes -> report it, or /plan it LATER."""
+  No -> amendment. Yes -> report it, or a separate /plan LATER, once this feature is done."""
 
 FRAMEWORK_HINT = """ENSEMBLE - orient first; skip for chat and trivial turns:
 
