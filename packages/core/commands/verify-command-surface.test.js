@@ -2921,7 +2921,7 @@ describe('implement-trd audit before verification (ABFV-B003)', () => {
   });
 
   test('Step 7.2 still says it does not block, and Step 7 intro names Step 7.3 between 7.2 and 8', () => {
-    const intro = between(text, '## Step 7: End-of-Run Review', '### 7.1');
+    const intro = between(text, '## Step 7: End-of-Run Review', '### 7.2 ');
     expect(intro).toMatch(/Step 7\.3/);
     expect(intro).not.toMatch(/before Step 8's functional verification \(unless `--no-verify` was set\) and Step 9's completion report/);
     const s72 = between(text, '### 7.2 End-of-run full-branch code review', '## Step 8');
@@ -2941,14 +2941,17 @@ describe('implement-trd audit before verification (ABFV-B003)', () => {
   test('the Execution Model orders REVIEW -> AUDIT -> FUNCTIONAL VERIFICATION -> CLOSE', () => {
     const model = between(text, '## Execution Model', '## Step 1');
     expect(model).toMatch(/END-OF-RUN REVIEW -> AUDIT -> FUNCTIONAL VERIFICATION -> CLOSE \(when verification allows\) -> COMPLETE/);
-    expect(model).toMatch(/AUDIT \(Step 7\.3/);
+    // The split moved the AUDIT block from the Execution Model to the Step 7 file.
+    const step7 = between(text, '## Step 7: End-of-Run Review', '### 7.2 ');
+    expect(step7).toMatch(/AUDIT \(Step 7\.3/);
   });
 
   test('the usage header and User Input say --chained skips Step 7.3 and --no-verify does not', () => {
     expect(header()).toMatch(/Step 7\.3's audit/);
-    const userInput = between(text, '## User Input', '## Execution Model');
-    expect(userInput).toMatch(/Step 7\.3/);
-    expect(userInput).toMatch(/`--no-verify` does not skip/);
+    // The split moved User Input's audit paragraph to the Step 7 file.
+    const step7 = between(text, '## Step 7: End-of-Run Review', '### 7.2 ');
+    expect(step7).toMatch(/A default run \(no `--chained`\) audits its own delivered code at Step 7\.3/);
+    expect(step7).toMatch(/`--no-verify` does not skip/);
   });
 
   test('section 1.5 lets a --chained run in the same session proceed under its caller lock', () => {

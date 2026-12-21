@@ -8,7 +8,7 @@ const flat = raw.replace(/\s+/g, ' ');
 const start = raw.indexOf('**Run the deterministic phase-gate battery**');
 const end = raw.indexOf('## Step 5');
 const battery = raw.slice(start, end).replace(/\s+/g, ' ');
-const gate = raw.slice(raw.indexOf('**`verifyPrompt`**'), raw.indexOf('**`reviewPrompt`')).replace(/\s+/g, ' ');
+const gate = raw.slice(raw.indexOf('**`verifyPrompt`**'), raw.indexOf('`{last_checkpoint_commit_or_merge_base}` is')).replace(/\s+/g, ' ');
 
 describe('implement-trd phase-gate battery (issue #156)', () => {
   test('the battery section is found', () => {
