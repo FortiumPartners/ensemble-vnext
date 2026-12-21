@@ -1,0 +1,201 @@
+{
+  "version": "4.0.0",
+  "trd_file": "docs/TRD/split-create-trd-and-create-prd.md",
+  "trd_hash": "50105f651d76088dd0e11bc0ee06536ca6b7dc0a05c969b6b04a97cf3d514ea9",
+  "branch": "feature/30-split-create-trd-and-create-prd",
+  "strategy": "refactor",
+  "phase_cursor": 1,
+  "tasks": {
+    "CRSPLIT-B001": {
+      "status": "success",
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [
+        "packages/core/commands/create-trd.md",
+        "packages/core/contracts/create-trd-design.md",
+        "packages/core/contracts/create-trd-fallback.md",
+        ".claude/commands/create-trd.md",
+        ".claude/contracts/create-trd-design.md",
+        ".claude/contracts/create-trd-fallback.md",
+        "docs/rules-history/create-trd.md",
+        "docs/plans/prompt-size-reduction/create-trd-inventory.md",
+        "packages/core/commands/create-trd-grounding-prose.test.js",
+        "packages/core/commands/create-trd-design-prose.test.js",
+        "packages/core/commands/create-trd-beads-prose.test.js",
+        "packages/core/commands/waived-defect-wording.test.js",
+        "packages/core/commands/verify-command-surface.test.js"
+      ],
+      "commit": null,
+      "started_at": "2026-12-21T20:31:17.442Z",
+      "completed_at": "2026-12-21T20:38:47.587Z",
+      "description": "Split create-trd.md per 3.1 and 3.2: write the core with its \"## Step files\" section and the D8 rules; create create-trd-design.md and create-trd-fallback.md by verbatim paragraph moves (D9); compare the command's template and typing rule with trd-authoring.md and handle every difference per D5; write docs/rules-history/create-trd.md (D11) and docs/plans/prompt-size-reduction/create-trd-inventory.md (D10); switch the create-trd prose tests to commandText() and re-anchor per D13; mirror every packages/core file to .claude/ (D16). Kept as one task, though large: the inventory, the moves and the test re-anchoring are checked as one unit, because a test can only be judged re-anchored against the moves it follows",
+      "phase": 1,
+      "dispatched_at": "2026-12-21T20:31:17.285Z",
+      "last_advanced": "2026-12-21T20:34:00.119Z"
+    },
+    "CRSPLIT-B002": {
+      "status": "success",
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [
+        "packages/core/commands/create-prd.md",
+        "packages/core/contracts/create-prd-brief.md",
+        "packages/core/contracts/create-prd-session-fidelity.md",
+        "packages/core/contracts/create-prd-fallback.md",
+        ".claude/commands/create-prd.md",
+        ".claude/contracts/create-prd-brief.md",
+        ".claude/contracts/create-prd-session-fidelity.md",
+        ".claude/contracts/create-prd-fallback.md",
+        "docs/rules-history/create-prd.md",
+        "docs/plans/prompt-size-reduction/create-prd-inventory.md"
+      ],
+      "commit": null,
+      "started_at": "2026-12-21T20:42:33.232Z",
+      "completed_at": "2026-12-21T20:44:49.048Z",
+      "description": "Split create-prd.md per 3.1 and 3.3: write the core with its \"## Step files\" section and the D8 rules; create create-prd-brief.md, create-prd-session-fidelity.md and create-prd-fallback.md by verbatim paragraph moves; compare with prd-authoring.md per D5; write docs/rules-history/create-prd.md and docs/plans/prompt-size-reduction/create-prd-inventory.md; switch any test that reads create-prd.md text to commandText() and re-anchor per D13; mirror to .claude/. Not merged with CRSPLIT-B001: each is a full split with its own inventory, and the two share no file (D10, D14), so they run in parallel",
+      "phase": 1,
+      "dispatched_at": "2026-12-21T20:31:17.285Z",
+      "last_advanced": "2026-12-21T20:34:00.120Z"
+    },
+    "CRSPLIT-B003": {
+      "status": "success",
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [
+        "packages/core/commands/implement-trd-split.test.js"
+      ],
+      "commit": null,
+      "started_at": "2026-12-21T20:31:19.291Z",
+      "completed_at": "2026-12-21T20:33:09.591Z",
+      "description": "Extend packages/core/commands/implement-trd-split.test.js per 3.4 (D12): discover split commands; generalise the mirror check and the predecessor's CORE_KEEPS/coreProblems, Read when, frontmatter and retired-passage checks to run per discovered command, with the create-trd and create-prd entries 3.4 lists; add the unindexed-file, $ARGUMENTS and name-citation checks; give each a failing temporary-copy case. Leave every existing implement-trd test case as it is",
+      "phase": 1,
+      "dispatched_at": "2026-12-21T20:31:17.285Z",
+      "last_advanced": "2026-12-21T20:34:00.120Z"
+    },
+    "CRSPLIT-B004": {
+      "status": "success",
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [
+        "test/smoke/scenarios/trd-run.sh",
+        "test/smoke/scenarios/prd-run.sh",
+        "test/smoke/README.md"
+      ],
+      "commit": null,
+      "started_at": "2026-12-21T20:31:19.292Z",
+      "completed_at": "2026-12-21T20:34:00.114Z",
+      "description": "Extend test/smoke/scenarios/trd-run.sh and prd-run.sh per 3.5 (D17), and update their rows in test/smoke/README.md to say what they now assert",
+      "phase": 1,
+      "dispatched_at": "2026-12-21T20:31:17.285Z",
+      "last_advanced": "2026-12-21T20:34:00.120Z"
+    },
+    "CRSPLIT-B005": {
+      "status": "success",
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [
+        "packages/core/templates/shipped-hashes.json"
+      ],
+      "commit": null,
+      "started_at": "2026-12-21T20:31:19.292Z",
+      "completed_at": "2026-12-21T20:42:33.088Z",
+      "description": "[absorbed blocker] Add release 4.17.19 to the shipped-file hash list: run packages/core/scripts/generate-shipped-hashes.sh --append v4.17.19. The release on main did not append it, so two rebase-engine tests fail before this feature touches anything",
+      "phase": 1,
+      "dispatched_at": "2026-12-21T20:31:17.285Z",
+      "last_advanced": "2026-12-21T20:34:00.120Z"
+    },
+    "CRSPLIT-I001": {
+      "status": "pending",
+      "cycle_position": "implement",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [],
+      "commit": null,
+      "started_at": null,
+      "completed_at": null,
+      "description": "Remove 'create-trd.md' and 'create-prd.md' from CEILINGS in packages/core/commands/command-size.test.js (D14). Check whether fix-always-loaded-context has merged to origin/main and, if it has, carry its citation changes into the new cores and step files (D15). Prove O3 by diff and run the battery O10 names",
+      "phase": 2
+    },
+    "CRSPLIT-D001": {
+      "status": "pending",
+      "cycle_position": "implement",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [],
+      "commit": null,
+      "started_at": null,
+      "completed_at": null,
+      "description": "Update docs/reference/authoring.md for the new layout: its file table (line 79 says the authoring contracts are read by \"Nobody at runtime ... instead of the full command file\") now also lists the step files and who reads them. Each \"Source\" column entry that cites a moved section names the step file that holds it. Update docs/reference/README.md line 50 if its cited section moved. Then add the reference-doc check for create-trd and create-prd to packages/core/commands/implement-trd-split.test.js (D12(i)), in the form of the predecessor's \"the reference docs describe the step files\" block",
+      "phase": 2
+    },
+    "CRSPLIT-T001": {
+      "status": "pending",
+      "cycle_position": "implement",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [],
+      "commit": null,
+      "started_at": null,
+      "completed_at": null,
+      "description": "[LIVE] Run the trd-run and prd-run smoke scenarios with --with-llm and SMOKE_KEEP=1 (fixtures environment). Then, in each kept project, run /audit-trd on the produced TRD and /audit-prd on the produced PRD headlessly. Record the transcripts, the parser output, both audit reports and their banners under .trd-state/split-create-trd-and-create-prd/evidence/live/CRSPLIT-T001/, and list them in live-manifest.jsonl",
+      "phase": 3
+    }
+  },
+  "checkpoints": [
+    {
+      "phase": 1,
+      "commit": "2ad8cde2226844fcaf082768c5e1b4432f518069",
+      "review": null,
+      "coverage": {
+        "unit": null,
+        "integration": null,
+        "reason": "prose, shell and test changes only; no non-test JavaScript"
+      },
+      "timestamp": "2026-12-21T21:26:22.552Z"
+    }
+  ],
+  "run_started_at": "2026-12-21T20:30:36Z",
+  "functional_verification": {
+    "prd_resolved": true,
+    "prd_path": "docs/plan/split-create-trd-and-create-prd.investigation.md",
+    "source_kind": "prd",
+    "derive_dispatched": true,
+    "environments": {
+      "local": {
+        "status": "usable",
+        "reason": "working tree"
+      },
+      "fixtures": {
+        "status": "usable",
+        "reason": "claude logged in"
+      },
+      "claude-artifacts": {
+        "status": "usable",
+        "reason": "publish tool present"
+      },
+      "github-live-test": {
+        "status": "usable",
+        "reason": "gh logged in"
+      },
+      "production": {
+        "status": "unusable",
+        "reason": "verification.md marks it must not be touched"
+      }
+    },
+    "target": {
+      "environment": "local",
+      "source": "trd"
+    }
+  },
+  "recovery": {
+    "last_healthy_checkpoint": "2ad8cde2226844fcaf082768c5e1b4432f518069",
+    "last_checkpoint_timestamp": "2026-12-21T21:26:22.552Z",
+    "interrupted": false,
+    "interrupt_reason": null
+  }
+}
