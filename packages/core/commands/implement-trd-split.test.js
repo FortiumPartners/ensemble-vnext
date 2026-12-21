@@ -515,6 +515,24 @@ const CORE_KEEPS_BY_COMMAND = {
   [COMMAND]: CORE_KEEPS,
   'create-trd': {
     'the design trigger': ['## User Input', ['The design is `--design docs/ui/<slug>`, or a']],
+    // O9: the argument forms, the output path, the state update and the artifact steps are public
+    // surface that runs on every path. The prose tests read commandText(), so they would pass if
+    // any of it moved into a step file or was deleted.
+    'the argument parsing': ['## User Input', [
+      '```text\n$ARGUMENTS\n```',
+      'Remove a standalone `--publish` token first',
+      'resolve from `.trd-state/current.json` field `prd`',
+      '`--design` alone is not a source',
+    ]],
+    'Output Management': ['## Output Management', [
+      'Save to `docs/TRD/<feature-name>.md`', '"trd": "docs/TRD/<feature-name>.md"', '"status": "trd-created"',
+    ]],
+    Usage: ['## Usage', ['/create-trd [path-to-prd] [--publish]', '`--publish` — publish this run\'s document']],
+    'the artifact link and record': [OUTPUT, [
+      'artifacts.js get --state-dir .trd-state/<feature> --kind trd',
+      'artifacts.js publish --kind trd',
+      'artifacts.js record --state-dir .trd-state/<feature> --kind trd --path docs/TRD/<feature>.md --command /create-trd',
+    ]],
     'the workflow call, assemble and the which-path sentence': [EXECUTION, [
       'Workflow({ name: "create-trd"', 'trd-grounding.js assemble', 'Say which path you',
     ]],
@@ -531,6 +549,23 @@ const CORE_KEEPS_BY_COMMAND = {
     'Autonomous-execution discipline': [AUTONOMY, FOUR_CASES],
   },
   'create-prd': {
+    // O9, as for create-trd: public surface that runs on every path stays in the core.
+    'the argument parsing': ['## User Input', [
+      '```text\n$ARGUMENTS\n```',
+      'If no arguments provided, conduct a user interview',
+    ]],
+    'Output Management': ['## Output Management', [
+      'Save to `docs/PRD/<feature-name>.md`', '"trd": null', '"status": "prd-created"',
+    ]],
+    Usage: ['## Usage', [
+      '/create-prd <product description or feature idea> [--publish]',
+      'Strip the flag from the description before using it.',
+    ]],
+    'the artifact link and record': [OUTPUT, [
+      'artifacts.js get --state-dir .trd-state/<feature> --kind prd',
+      'artifacts.js publish --kind prd',
+      'artifacts.js record --state-dir .trd-state/<feature> --kind prd --path docs/PRD/<feature>.md --command /create-prd',
+    ]],
     'the workflow call and the which-path sentence': [EXECUTION, [
       'Workflow({ name: "create-prd"', 'Say which path you',
     ]],
@@ -913,7 +948,8 @@ function referenceNamingProblems(root, name) {
 /** A quoted section after a step file's name is a heading in that file. */
 function referenceCitationProblems(root, name) {
   const dir = path.join(root, 'docs/reference');
-  const pattern = new RegExp(`\\\`(${name}-[\\w-]+\\.md)\\\`\\s+"([^"\\n]+)"`, 'g');
+  // The file name may carry a folder (`contracts/<file>.md`), as docs/reference/design.md writes it.
+  const pattern = new RegExp(`\\\`(?:[\\w./-]*/)?(${name}-[\\w-]+\\.md)\\\`\\s+"([^"\\n]+)"`, 'g');
   return fs
     .readdirSync(dir)
     .filter((f) => f.endsWith('.md'))
@@ -964,6 +1000,59 @@ describe.each(['create-trd', 'create-prd'])('the reference docs describe the ste
     ]);
     expect(referenceCitationProblems(root, name)).toEqual([
       `docs/reference/fixture.md cites ${indexRows(root, name)[0].file} "No such heading", which is not a heading`,
+    ]);
+  });
+});
+
+// O9 and O12: a section cited by name keeps resolving. NAME_CITATION above covers the
+// `<command>.md`'s "<Heading>" section form under packages/core; the step files cite the
+// core as "<Heading>" in <command>.md, and the pages under docs/ cite it as `<command>.md`
+// "<Heading>". Neither form reached the check, so a renamed core heading broke them silently.
+/** Quoted headings that step files and docs pages cite for <name>, which no heading or paragraph lead holds. */
+function quotedCitationProblems(root, name) {
+  const squash = (text) => text.replace(/\s+/g, ' ');
+  const files = commandFiles(name, { root });
+  // A heading, or the bold lead of a paragraph (the pages cite a few of those by name).
+  const targets = files.flatMap((file) =>
+    maskFencedLines(read(file).split(/\r?\n/))
+      .map((line) => line.match(/^#{1,6} (.*)$/)?.[1] ?? line.match(/^\*\*(.*)$/)?.[1])
+      .filter(Boolean)
+  );
+  const resolves = (cited) => targets.some((target) => target.startsWith(cited));
+  const pages = ['docs/reference', 'docs/guides'].flatMap((dir) =>
+    fs.existsSync(path.join(root, dir))
+      ? fs.readdirSync(path.join(root, dir)).filter((f) => f.endsWith('.md')).map((f) => path.join(root, dir, f))
+      : []
+  );
+  const cite = new RegExp(
+    `\\b${name}\\.md\`?(?:'s)?\\s+"([^"]+)"|"([^"]+)" (?:in|of) \`?${name}\\.md`,
+    'g'
+  );
+  return [...files, ...pages].flatMap((file) =>
+    [...squash(read(file)).matchAll(cite)]
+      .map((m) => m[1] || m[2])
+      .filter((cited) => !resolves(cited))
+      .map((cited) => `${path.relative(root, file)} cites ${name}.md "${cited}", which is not there`)
+  );
+}
+
+describe.each(['create-trd', 'create-prd'])('quoted citations of the %s core resolve', (name) => {
+  test('every one in the step files and under docs/reference and docs/guides resolves', () => {
+    expect(quotedCitationProblems(REPO, name)).toEqual([]);
+  });
+
+  test('fails on a step file, and on a page, citing a heading that is not there', () => {
+    const root = scratch(name);
+    const step = commandFiles(name, { root })[1];
+    fs.appendFileSync(step, `\nSee "No such heading" in ${name}.md.\n`);
+    fs.mkdirSync(path.join(root, 'docs/reference'), { recursive: true });
+    fs.writeFileSync(
+      path.join(root, 'docs/reference/fixture.md'),
+      `\`${name}.md\` "Gone, wrapped\nacross two lines"\n`
+    );
+    expect(quotedCitationProblems(root, name)).toEqual([
+      `${path.relative(root, step)} cites ${name}.md "No such heading", which is not there`,
+      `docs/reference/fixture.md cites ${name}.md "Gone, wrapped across two lines", which is not there`,
     ]);
   });
 });

@@ -1116,10 +1116,10 @@ describe('Must pass column on the TRD authoring surfaces (verification-must-pass
   });
 
   test('every authoring surface carries the test for marking must-pass (block-only-on-material-failures FIX-007)', () => {
+    // /create-trd's Objectives template is held only by the contract (see the next test), so the
+    // contract is the one authoring surface to check here besides plan.md's three.
     const surfaces = {
       contract: contract.split('### Section 1a: Objectives')[1].split('### Section 2:')[0],
-      // /create-trd's Objectives template is held only by the contract.
-      createTrd: read(path.join(REPO, 'packages/core/contracts/trd-authoring.md')),
     };
     const planMarks = plan.split('**Must pass** marks the objectives');
     expect(planMarks.length - 1).toBe(3);
@@ -1150,8 +1150,13 @@ describe('Must pass column on the TRD authoring surfaces (verification-must-pass
     expect(flat(plan)).toMatch(/keeps any `Must pass` mark/);
   });
 
-  test('the contract /create-trd authors from carries the same section', () => {
+  test('the contract /create-trd authors from carries the same section, and the command keeps no second copy', () => {
     expect(contract).toContain(HEADER);
+    // O4 of split-create-trd-and-create-prd: a rule kept once, in the contract. A copy put back in
+    // the command or a step file would drift from the contract, and the author never reads it.
+    const command = commandText('create-trd');
+    expect(command).not.toContain(HEADER);
+    expect(command).not.toContain('**Must pass** marks the objectives');
   });
 
   test.each([
@@ -1172,9 +1177,14 @@ describe('Verification Environment on the TRD authoring surfaces (verification-p
   const surfaces = {
     contract: read(path.join(REPO, 'packages/core/contracts/trd-authoring.md')),
     plan: read(CORE_PLAN),
-    // /create-trd's Verification Environment template is held only by the contract.
-    createTrd: read(path.join(REPO, 'packages/core/contracts/trd-authoring.md')),
   };
+
+  // /create-trd's Verification Environment template is held only by the contract.
+  test('the /create-trd command and its step files keep no second copy of the section', () => {
+    const command = commandText('create-trd');
+    expect(command).not.toContain('## Verification Environment');
+    for (const line of LINES) expect(command).not.toContain(line);
+  });
 
   test.each(Object.entries(surfaces))('%s has the heading and the same three lines', (_name, text) => {
     expect(text).toContain('## Verification Environment');
@@ -1330,7 +1340,11 @@ describe('no citation sends a reader to command-status.md for a moved section (f
   const MOVED = [
     /command-status\.md`?\)?(?:'s)?,? ?"?(?:Artifact links?|Run records|Path [ABC]|Notification on completion)/g,
     /(?:Artifact links?|Run records[^`"]{0,40}|records-ref rule|failure is never fatal)"?\)? (?:\(?see |in |rule in )`?(?:\.claude\/rules\/)?command-status\.md/g,
+    // "under \"Run records\"" after the file name, and "\"Artifact links\" section of command-status.md"
+    /command-status\.md`?\)?,? (?:under|in|at|section) "?(?:Artifact links?|Run records|Path [ABC]|Notification on completion)/g,
+    /(?:Artifact links?|Run records[^"]{0,40}|Path [ABC]|Notification on completion)"? section (?:of|in) `?(?:\.claude\/rules\/)?command-status\.md/g,
   ];
+  const staleIn = (text) => MOVED.flatMap((re) => text.match(re) || []);
   const DIRS = [
     'packages/core/commands',
     'packages/core/contracts',
@@ -1346,9 +1360,22 @@ describe('no citation sends a reader to command-status.md for a moved section (f
     expect(files.length).toBeGreaterThan(30);
     const stale = files.flatMap((rel) => {
       const text = flat(read(path.join(REPO, rel))).replace(/\\"/g, '"');
-      return MOVED.flatMap((re) => (text.match(re) || []).map((hit) => `${rel}: ${hit}`));
+      return staleIn(text).map((hit) => `${rel}: ${hit}`);
     });
     expect(stale).toEqual([]);
+  });
+
+  // A citation check that matches nothing passes whatever the files say.
+  test.each([
+    'See `.claude/rules/command-status.md` "Artifact links" for more',
+    'Artifact link (see `.claude/rules/command-status.md`)',
+    'see command-status.md Path B',
+    'the rule in command-status.md "Run records go to the records ref"',
+    'per command-status.md under "Run records"',
+    'see the "Artifact links" section of .claude/rules/command-status.md',
+    'Run records go to the records ref (see `.claude/rules/command-status.md`)',
+  ])('the patterns catch a stale citation: %s', (sample) => {
+    expect(staleIn(sample)).not.toEqual([]);
   });
 });
 
