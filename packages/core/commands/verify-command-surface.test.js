@@ -1965,7 +1965,7 @@ describe('prd/trd/audit-build commands record through artifacts.js', () => {
     ['audit-build', 'audit-build', '/audit-build'],
   ];
   test.each(cases)('%s names record, --kind %s and --command %s', (cmd, kind, command) => {
-    const text = flat(read(path.join(REPO, 'packages/core/commands', `${cmd}.md`)));
+    const text = flat(commandText(cmd));
     expect(text).toContain('artifacts.js record');
     expect(text).toContain('artifacts.js get');
     expect(text).toContain(`--kind ${kind}`);
