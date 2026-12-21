@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "baseline": null,
+  "runs": {
+    "unit": {
+      "tree": "35444848bac533927952fc4f27a90c22271cc931+b401f8d74d49",
+      "status": "pass",
+      "command": "npx jest --runInBand --findRelatedTests <changed> test/helpers/command-text.test.js",
+      "durationSeconds": 47,
+      "failures": [],
+      "at": "2026-12-21T22:33:28.007Z"
+    },
+    "integration": {
+      "tree": "35444848bac533927952fc4f27a90c22271cc931+b401f8d74d49",
+      "status": "pass",
+      "command": "umask 022; bats packages/core/scripts/rebase-engine.test.sh",
+      "durationSeconds": 540,
+      "failures": [],
+      "at": "2026-12-21T22:33:28.583Z"
+    }
+  }
+}
