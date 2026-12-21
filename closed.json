@@ -1,0 +1,13 @@
+{
+  "feature": "split-implement-trd-core-and-steps",
+  "trd": "docs/TRD/split-implement-trd-core-and-steps.md",
+  "closedAt": "2026-12-21T18:05:16Z",
+  "closedBy": "audit",
+  "note": null,
+  "audit": {
+    "verdict": "VERDICT: proceed with these caveats: in the live run the model opened two step files one step early against the core's \"never ahead of that step\" rule, and the owner has not ruled on it; four Could Not Verify rows are unchecked (run-id uniqueness, behaviour after a compaction, non-default flag paths live, and the verification step file read before a verification dispatch)",
+    "report": ".trd-state/split-implement-trd-core-and-steps/audit-build-report.md",
+    "auditedCommit": "46dc61f693027dd3219e1513c54252160be686a1",
+    "anchorCommit": "0fec44697e85ab0ed83c06aa8b7a389da2987c62"
+  }
+}

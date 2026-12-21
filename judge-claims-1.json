@@ -1,0 +1,129 @@
+[
+ {
+  "criterion": "FS-1",
+  "artifact": ".trd-state/split-implement-trd-core-and-steps/evidence/fv1/FS-1-wc.txt",
+  "locator": "19981 packages/core/commands/implement-trd.md",
+  "screenshot": null,
+  "judgeOnly": false
+ },
+ {
+  "criterion": "FS-2",
+  "artifact": ".trd-state/split-implement-trd-core-and-steps/evidence/fv1/FS-2-step-files.txt",
+  "locator": "missing in .claude/contracts: 0",
+  "screenshot": null,
+  "judgeOnly": false
+ },
+ {
+  "criterion": "FS-3",
+  "artifact": ".trd-state/split-implement-trd-core-and-steps/evidence/fv1/FS-3-line-coverage.txt",
+  "locator": "unaccounted lines: 0",
+  "screenshot": null,
+  "judgeOnly": false
+ },
+ {
+  "criterion": "FS-4",
+  "artifact": ".trd-state/split-implement-trd-core-and-steps/evidence/fv1/FS-4-diff-pairing.txt",
+  "locator": "hunks: 26 unpaired: 0",
+  "screenshot": null,
+  "judgeOnly": false
+ },
+ {
+  "criterion": "FS-5",
+  "artifact": ".trd-state/split-implement-trd-core-and-steps/evidence/fv1/FS-5-retired.txt",
+  "locator": "60:### 7.1 Feature-scale hardening pass — REMOVED 2026-08-28",
+  "screenshot": null,
+  "judgeOnly": false
+ },
+ {
+  "criterion": "FS-6",
+  "artifact": ".trd-state/split-implement-trd-core-and-steps/evidence/fv1/FS-6-flag-paths.txt",
+  "locator": "=== notes on the rows marked NO above ===",
+  "screenshot": null,
+  "judgeOnly": false
+ },
+ {
+  "criterion": "FS-7",
+  "artifact": ".trd-state/split-implement-trd-core-and-steps/evidence/fv1/FS-7-unconditional.txt",
+  "locator": "| Step 2: §2.3, §2.4 | `.claude/contracts/implement-trd-2-state-check.md` | always |",
+  "screenshot": null,
+  "judgeOnly": false
+ },
+ {
+  "criterion": "FS-8",
+  "artifact": ".trd-state/split-implement-trd-core-and-steps/evidence/fv1/FS-8-index.txt",
+  "locator": "old numbered headings with no index entry: 7.1",
+  "screenshot": null,
+  "judgeOnly": false
+ },
+ {
+  "criterion": "FS-9",
+  "artifact": ".trd-state/split-implement-trd-core-and-steps/evidence/fv1/FS-9-citations.txt",
+  "locator": "unresolved: 0",
+  "screenshot": null,
+  "judgeOnly": false
+ },
+ {
+  "criterion": "FS-10",
+  "artifact": ".trd-state/split-implement-trd-core-and-steps/evidence/fv1/FS-10-surface.txt",
+  "locator": "banner lines: 35 not verbatim: 0",
+  "screenshot": null,
+  "judgeOnly": false
+ },
+ {
+  "criterion": "FS-11",
+  "artifact": ".trd-state/split-implement-trd-core-and-steps/evidence/fv1/FS-11-tests.txt",
+  "locator": "EXIT: 0",
+  "screenshot": null,
+  "judgeOnly": false
+ },
+ {
+  "criterion": "FS-12",
+  "artifact": ".trd-state/split-implement-trd-core-and-steps/evidence/fv1/FS-12-size-test.txt",
+  "locator": "implement-trd.md is 20001 bytes, over its limit of 20000",
+  "screenshot": null,
+  "judgeOnly": false
+ },
+ {
+  "criterion": "FS-13",
+  "artifact": ".trd-state/split-implement-trd-core-and-steps/evidence/fv1/FS-13-ceilings.txt",
+  "locator": "over 20000 at base: 10 mismatches: 0",
+  "screenshot": null,
+  "judgeOnly": false
+ },
+ {
+  "criterion": "FS-14",
+  "artifact": ".trd-state/split-implement-trd-core-and-steps/evidence/fv1/FS-14-summary.txt",
+  "locator": "Test Suites: 180 passed, 180 total",
+  "screenshot": null,
+  "judgeOnly": false
+ },
+ {
+  "criterion": "FS-15",
+  "artifact": ".trd-state/split-implement-trd-core-and-steps/evidence/fv1/FS-15-test-changes.txt",
+  "locator": "7257 passed",
+  "screenshot": null,
+  "judgeOnly": false
+ },
+ {
+  "criterion": "FS-16",
+  "artifact": ".trd-state/split-implement-trd-core-and-steps/evidence/fv1/FS-16-integrity.txt",
+  "locator": "pairs: 17 differing: 0",
+  "screenshot": null,
+  "judgeOnly": false
+ },
+ {
+  "criterion": "FS-17",
+  "artifact": ".trd-state/split-implement-trd-core-and-steps/evidence/fv1/FS-17-helper.txt",
+  "locator": "shared headings in identical order: true",
+  "screenshot": null,
+  "judgeOnly": false
+ },
+ {
+  "criterion": "FS-18",
+  "artifact": "/private/tmp/ensemble-vnext-feature-10-split-implement-trd-into-a-core-and-step-files/.trd-state/split-implement-trd-core-and-steps/evidence/FS-18-it1/step-read-pairing.txt",
+  "locator": "ASSERTIONS: 44 passed, 0 failed",
+  "reason": "Fresh headless run on HEAD 2faf1cb5; artifact pairs each step file's Read with its step's actions and ends with the COMMAND COMPLETE banner. Full transcript is session.jsonl in the same folder. No verify-functional call occurred (no PRD), and the feature was left open.",
+  "screenshot": null,
+  "judgeOnly": false
+ }
+]

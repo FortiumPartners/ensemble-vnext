@@ -38,3 +38,47 @@
 **Transcript:** `/Users/james/.claude-seats/fortium/projects/-private-tmp-ensemble-vnext-feature-10-split-implement-trd-into-a-core-and-step-files/522b36f6-ca97-4e1f-b5b8-07521e88cbdc.jsonl`
 
 ---
+
+## Compaction checkpoint — 2026-12-21T16:46:00.533Z
+
+**Trigger:** auto
+**TRD:** docs/TRD/split-implement-trd-core-and-steps.md
+**Phase:** 6
+**Strategy:** refactor
+**Branch:** feature/10-split-implement-trd-into-a-core-and-step-files
+
+**Recently completed (last 5):**
+- `SPLIT-T001` — [LIVE] Extend test/smoke/scenarios/implement-one-task.sh with the assertions of 3.8, run it in the fixtures environment, and save the transcript and the assertion output under .trd-state/<feature>/evidence/live/SPLIT-T001/, listed in the live manifest
+- `AMEND-001` — AMEND-001
+- `AMEND-002` — AMEND-002
+- `AMEND-003` — AMEND-003
+- `AMEND-004` — AMEND-004
+
+**Decisions & rationale (model: fill on resume):**
+- _Why was the in-flight approach chosen? Anything tried and rejected? Open questions?_
+
+**Transcript:** `/Users/james/.claude-seats/fortium/projects/-private-tmp-ensemble-vnext-feature-10-split-implement-trd-into-a-core-and-step-files/85738724-d814-44b1-b4b7-4ecf5b3ac9fe.jsonl`
+
+---
+
+## Compaction checkpoint — 2026-12-21T16:49:11.104Z
+
+**Trigger:** auto
+**TRD:** docs/TRD/split-implement-trd-core-and-steps.md
+**Phase:** 6
+**Strategy:** refactor
+**Branch:** feature/10-split-implement-trd-into-a-core-and-step-files
+
+**Recently completed (last 5):**
+- `SPLIT-T001` — [LIVE] Extend test/smoke/scenarios/implement-one-task.sh with the assertions of 3.8, run it in the fixtures environment, and save the transcript and the assertion output under .trd-state/<feature>/evidence/live/SPLIT-T001/, listed in the live manifest
+- `AMEND-001` — AMEND-001
+- `AMEND-002` — AMEND-002
+- `AMEND-003` — AMEND-003
+- `AMEND-004` — AMEND-004
+
+**Decisions & rationale (model: fill on resume):**
+- _Why was the in-flight approach chosen? Anything tried and rejected? Open questions?_
+
+**Transcript:** `/Users/james/.claude-seats/fortium/projects/-private-tmp-ensemble-vnext-feature-10-split-implement-trd-into-a-core-and-step-files/85738724-d814-44b1-b4b7-4ecf5b3ac9fe.jsonl`
+
+---
