@@ -351,4 +351,72 @@ describe('functional-verification contract', () => {
       expect(partsParagraph).toMatch(/the\s+`Parts`\s+criterion\s+is\s*\n?\s*ruled\s+from\s+them/);
     });
   });
+
+  describe('role split (D2, D14)', () => {
+    const ROLE_NAMES = [
+      'functional-verification.md',
+      'functional-verification-derive.md',
+      'functional-verification-evidence.md',
+      'functional-verification-exercise.md',
+      'functional-verification-debug.md',
+    ];
+    // Every `## ` line of the contract at 35444848, as raw lines: the 18 real headings and
+    // `## Untestable objectives`, which sits inside the fenced template of the deriving section.
+    const OLD_HEADINGS = [
+      '## Evidence markers — the key travels with the grounding',
+      '## Deriving the success definition',
+      '## Untestable objectives',
+      '## The four stack hint rows (D12)',
+      '## What counts as an evidence artifact',
+      '## The locator rule, and its limit',
+      '## Tier 1 — locator or judge-only (§3.8)',
+      '## Must pass — the objectives a criterion proves',
+      '## Check criteria',
+      '## The exercise discipline',
+      '## The four judge statuses, and the unbuilt/misbehaving boundary (D14)',
+      '## The cause vocabulary (D3, §3.1)',
+      '## Cause keys (D1-D4, D20)',
+      "## The debugger's brief",
+      '## The notes file — `[read]` / `[ran]` / `[inferred]`, and correct-don\'t-work-around',
+      '## S-1 — the credential rule',
+      '## S-2 — the authorization rule',
+      '## S-3 — the image rule',
+      '## The report shape',
+    ];
+    const read = (tree, name) =>
+      fs.readFileSync(path.join(__dirname, '..', '..', '..', tree === 'claude' ? '.claude' : 'packages/core', 'contracts', name), 'utf8');
+
+    test('the five files exist in both trees, byte-identical, and the table names exactly the four role files', () => {
+      expect(contractFiles('functional-verification').map((p) => path.basename(p))).toEqual(ROLE_NAMES);
+      for (const name of ROLE_NAMES) {
+        expect(read('packages', name)).toBe(read('claude', name));
+      }
+    });
+
+    test('each of the 19 old ## lines appears exactly once across the five files', () => {
+      const lines = contractFiles('functional-verification').flatMap((p) => fs.readFileSync(p, 'utf8').split('\n'));
+      for (const h of OLD_HEADINGS) {
+        expect(lines.filter((l) => l === h)).toHaveLength(1);
+      }
+      expect(OLD_HEADINGS).toHaveLength(19);
+    });
+
+    test('## Untestable objectives is still inside the fenced template of the deriving section', () => {
+      const derive = read('packages', 'functional-verification-derive.md').split('\n');
+      const fenceOpen = derive.findIndex((l) => l === '```markdown');
+      const at = derive.indexOf('## Untestable objectives');
+      const fenceClose = derive.findIndex((l, i) => i > fenceOpen && l === '```');
+      expect(fenceOpen).toBeGreaterThan(-1);
+      expect(at).toBeGreaterThan(fenceOpen);
+      expect(at).toBeLessThan(fenceClose);
+    });
+
+    test('## Role files is the last section of the core', () => {
+      const core = read('packages', 'functional-verification.md');
+      const headings = core.split('\n').filter((l) => l.startsWith('## '));
+      expect(headings[headings.length - 1]).toBe('## Role files');
+      expect(core).toMatch(/\| File \| Read by \|/);
+    });
+  });
+
 });

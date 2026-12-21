@@ -30,9 +30,10 @@ function checkCriterion(id, skill, overrides = {}) {
 function baseArgs(overrides = {}) {
   return {
     criteria: [criterion('FS-1'), criterion('FS-2')],
-    contract: 'contract text',
-    notes: '',
-    stackHints: 'stack hints',
+    contractDir: '.claude/contracts',
+    notesPath: '.claude/verification-notes.md',
+    stackHintPaths: ['.claude/rules/stack.md', 'CLAUDE.md', '.claude/rules/verification.md'],
+    rulingsPath: '',
     evidenceDir: '.trd-state/example/evidence',
     checker: '.claude/lib/functional-verification.js',
     since: 1700000000,
