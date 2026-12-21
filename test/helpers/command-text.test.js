@@ -2,7 +2,7 @@
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { commandText, commandFiles } = require('./command-text');
+const { commandText, commandFiles, stepIndex } = require('./command-text');
 
 const HEAD = [
   '---',
@@ -125,6 +125,45 @@ describe('command-text', () => {
   it('throws when the index section has no File column', () => {
     put('packages/core/commands/demo.md', '## Step files\n\nNone yet.\n');
     expect(() => commandText('demo', { root })).toThrow('File column');
+  });
+
+  describe('stepIndex', () => {
+    it('returns [] for a core with no index', () => {
+      put('packages/core/commands/demo.md', '## Step 1\n\nNo index.\n');
+      expect(stepIndex('demo', { root })).toEqual([]);
+    });
+
+    it('returns the rows in index order with basename and prose cells', () => {
+      split('packages/core', 'only with --chained');
+      expect(stepIndex('demo', { root })).toEqual([
+        { sections: 'Step 1', file: 'demo-1-first.md', readWhen: 'always' },
+        { sections: 'Step 2', file: 'demo-2-second.md', readWhen: 'only with --chained' },
+      ]);
+    });
+
+    it('throws naming the core when Sections or Read when is missing', () => {
+      const core = '## Step files\n\n| File |\n|---|\n| `.claude/contracts/demo-1-first.md\` |\n';
+      put('packages/core/commands/demo.md', core);
+      put('packages/core/contracts/demo-1-first.md', FIRST);
+      expect(() => stepIndex('demo', { root })).toThrow(
+        path.join(root, 'packages/core/commands/demo.md')
+      );
+      expect(() => stepIndex('demo', { root })).toThrow('Read when');
+      // The other helpers still work on a File-only table.
+      expect(commandFiles('demo', { root })).toHaveLength(2);
+      expect(commandText('demo', { root })).toContain(FIRST);
+    });
+
+    it('ignores a table quoted in a fenced block', () => {
+      put('packages/core/commands/demo.md', '```\n' + index() + '```\n');
+      expect(stepIndex('demo', { root })).toEqual([]);
+    });
+
+    it("reads .claude/ with tree 'claude'", () => {
+      split('.claude');
+      expect(stepIndex('demo', { root, tree: 'claude' })).toHaveLength(2);
+      expect(() => stepIndex('demo', { root })).toThrow('demo.md');
+    });
   });
 
   it('rejects an unknown tree', () => {

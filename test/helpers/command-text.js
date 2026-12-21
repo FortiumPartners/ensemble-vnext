@@ -15,8 +15,13 @@
  *   core. With no such section, the core unchanged.
  * commandFiles(name, {root, tree}) -> [corePath, ...stepPaths in index order]
  *
- * Only files the index names are read, and only its `File` column is parsed; the
- * other columns are prose for the session. A missing indexed file throws.
+ * stepIndex(name, {root, tree}) -> the index rows as [{sections, file, readWhen}] in
+ *   index order (file is the basename); [] with no index. Throws, naming the core,
+ *   when the table lacks a Sections or Read when column.
+ *
+ * Only files the index names are read. commandText and commandFiles parse only the
+ * `File` column; only stepIndex also requires Sections and Read when, which are
+ * prose for the session. A missing indexed file throws.
  */
 
 const fs = require('fs');
@@ -53,7 +58,7 @@ function load(name, { root = REPO_ROOT, tree = 'packages' } = {}) {
   // Masked so a heading or table quoted inside a code fence is never taken for the index.
   const lines = maskFencedLines(rawLines.map((l) => l.replace(/\r$/, '')));
   const section = findIndexSection(lines);
-  if (!section) return { corePath, core, stepPaths: [], splitAt: core.length };
+  if (!section) return { corePath, core, stepPaths: [], splitAt: core.length, table: null, column: -1 };
 
   const [table] = findTables(lines, section.start, section.end);
   const column = table ? table.headerCells.indexOf('File') : -1;
@@ -69,7 +74,7 @@ function load(name, { root = REPO_ROOT, tree = 'packages' } = {}) {
   // A character offset into the untouched text: nothing is trimmed or re-joined,
   // because prose tests slice on exact strings.
   const splitAt = Math.min(core.length, rawLines.slice(0, section.end).join('\n').length + 1);
-  return { corePath, core, stepPaths, splitAt };
+  return { corePath, core, stepPaths, splitAt, table, column };
 }
 
 function commandText(name, options) {
@@ -91,4 +96,23 @@ function commandFiles(name, options) {
   return [corePath, ...stepPaths];
 }
 
-module.exports = { commandText, commandFiles };
+/** The index rows, parsed from the table `load` already found. */
+function stepIndex(name, options) {
+  const { corePath, table, column } = load(name, options);
+  if (!table) return [];
+  const sectionsColumn = table.headerCells.indexOf('Sections');
+  const readWhenColumn = table.headerCells.indexOf('Read when');
+  if (sectionsColumn === -1 || readWhenColumn === -1) {
+    throw new Error(
+      `${corePath}: "## ${INDEX_HEADING}" table needs Sections, File and Read when columns`
+    );
+  }
+  const text = (cells, i) => (cells[i] || '').trim();
+  return table.dataRows.map(({ cells }) => ({
+    sections: text(cells, sectionsColumn),
+    file: path.basename(text(cells, column).replace(/`/g, '')),
+    readWhen: text(cells, readWhenColumn),
+  }));
+}
+
+module.exports = { commandText, commandFiles, stepIndex };

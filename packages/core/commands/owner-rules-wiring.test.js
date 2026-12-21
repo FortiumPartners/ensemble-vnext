@@ -6,7 +6,7 @@ const { commandText } = require('../../../test/helpers/command-text');
 
 const read = (p) => fs.readFileSync(path.join(__dirname, '..', p), 'utf8');
 const impl = commandText('implement-trd');
-const vb = read('commands/verify-build.md');
+const vb = commandText('verify-build');
 const contract = read('contracts/functional-verification.md');
 
 // Count read sites through the path form, tolerant of a line break inside the command.

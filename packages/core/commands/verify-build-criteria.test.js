@@ -5,24 +5,23 @@
 
 const fs = require('fs');
 const path = require('path');
-const { commandText } = require('../../../test/helpers/command-text');
+const { commandText, commandFiles } = require('../../../test/helpers/command-text');
 
 const REPO = path.join(__dirname, '..', '..', '..');
-const CORE = path.join(REPO, 'packages/core/commands/verify-build.md');
-const MIRROR = path.join(REPO, '.claude/commands/verify-build.md');
 
 const read = (p) => fs.readFileSync(p, 'utf8');
 const flat = (s) => s.replace(/\s+/g, ' ');
-const text = () => flat(read(CORE));
+const text = () => flat(commandText('verify-build'));
 const criteria = () => text().split('## `--criteria <ids>`')[1].split('## `--fix [plan-path]`')[0];
 
 describe('verify-build.md --criteria (D13)', () => {
   test('mirror is byte-identical', () => {
-    expect(read(MIRROR)).toBe(read(CORE));
+    const files = (tree) => commandFiles('verify-build', { tree }).map(read);
+    expect(files('claude')).toEqual(files('packages'));
   });
 
   test('argument-hint carries --criteria <ids>', () => {
-    expect(read(CORE).split('\n')[4]).toMatch(/^argument-hint:.*\[--criteria <ids>\] \[--publish\] \[--chained\]"/);
+    expect(commandText('verify-build').split('\n')[4]).toMatch(/^argument-hint:.*\[--criteria <ids>\] \[--publish\] \[--chained\]"/);
   });
 
   test('the flag and its value are stripped before the path is read', () => {
@@ -73,7 +72,7 @@ describe('verify-build.md --criteria (D13)', () => {
       const block = src.split(marker)[1].split(end)[0];
       return [...block.matchAll(/^\s{2}([A-Za-z]+),?\s|^\s{2}([A-Za-z]+):/gm)].map((m) => m[1] || m[2]);
     };
-    const v = fields(read(CORE), 'Workflow({ name: "verify-functional", args: {', '} })');
+    const v = fields(commandText('verify-build'), 'Workflow({ name: "verify-functional", args: {', '} })');
     expect(v.length).toBe(34);
     expect(commandText('implement-trd')).toContain('verify-functional');
     expect(text()).toMatch(/`criterionCovers` is the one field the regression pass added: the list is the 34 fields, `blockingNote` last/);

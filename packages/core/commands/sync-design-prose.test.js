@@ -6,19 +6,23 @@
 
 const fs = require('fs');
 const path = require('path');
+const { commandText, commandFiles } = require('../../../test/helpers/command-text');
 
 const REPO = path.join(__dirname, '..', '..', '..');
 const read = (p) => fs.readFileSync(path.join(REPO, p), 'utf8');
 const flat = (s) => s.replace(/\s+/g, ' ');
 const sync = flat(read('packages/core/commands/sync-design.md'));
-const auditBuild = flat(read('packages/core/commands/audit-build.md'));
+const auditBuild = flat(commandText('audit-build'));
 const auditDesign = flat(read('packages/core/commands/audit-design.md'));
 
 describe('sync-design command prose', () => {
   test('command, workflow and the edited commands are byte-identical in .claude/', () => {
-    for (const f of ['commands/sync-design.md', 'commands/audit-build.md', 'commands/close-feature.md', 'commands/audit-design.md', 'workflows/sync-design.js', 'workflows/audit-design.js']) {
+    for (const f of ['commands/sync-design.md', 'commands/close-feature.md', 'commands/audit-design.md', 'workflows/sync-design.js', 'workflows/audit-design.js']) {
       expect(read(`.claude/${f}`)).toBe(read(`packages/core/${f}`));
     }
+    // audit-build is compared file by file: its core plus any step files.
+    const files = (tree) => commandFiles('audit-build', { tree }).map((p) => fs.readFileSync(p, 'utf8'));
+    expect(files('claude')).toEqual(files('packages'));
   });
 
   test('only an owner ruling accepts a difference; an architect TRD decision does not', () => {

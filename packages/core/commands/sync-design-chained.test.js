@@ -6,6 +6,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { commandText, commandFiles } = require('../../../test/helpers/command-text');
 
 const REPO = path.join(__dirname, '..', '..', '..');
 const read = (p) => fs.readFileSync(path.join(REPO, p), 'utf8');
@@ -37,7 +38,7 @@ describe('/sync-design --chained', () => {
 });
 
 describe.each([['audit-build'], ['close-feature']])('%s Unsynced boards paragraph', (name) => {
-  const text = flat(read(`packages/core/commands/${name}.md`));
+  const text = flat(commandText(name));
 
   test('where ship.md lists sync-design the step says the boards sync after the merge and names no /sync-design', () => {
     expect(text).toContain("Where `.claude/rules/ship.md` lists `sync-design`, that step is a line naming that design's boards and saying they sync after the merge, naming no `/sync-design` and carrying no fenced block.");
@@ -51,7 +52,9 @@ describe.each([['audit-build'], ['close-feature']])('%s Unsynced boards paragrap
 });
 
 test('commands are byte-identical in .claude/', () => {
-  for (const f of ['sync-design', 'audit-build', 'close-feature']) {
+  for (const f of ['sync-design', 'close-feature']) {
     expect(read(`.claude/commands/${f}.md`)).toBe(read(`packages/core/commands/${f}.md`));
   }
+  const files = (tree) => commandFiles('audit-build', { tree }).map((p) => fs.readFileSync(p, 'utf8'));
+  expect(files('claude')).toEqual(files('packages'));
 });

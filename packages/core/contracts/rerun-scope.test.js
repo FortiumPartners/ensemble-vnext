@@ -71,7 +71,7 @@ describe('rerun-scope contract', () => {
   });
 
   test('/verify-build continues a restarted run from verification-state.json', () => {
-    const vb = fs.readFileSync(path.join(ROOT, 'packages', 'core', 'commands', 'verify-build.md'), 'utf8');
+    const vb = commandText('verify-build');
     expect(vb).toMatch(/restarted session continues, it does not start over/);
     expect(vb).toMatch(/`outcome` is `null`/);
   });

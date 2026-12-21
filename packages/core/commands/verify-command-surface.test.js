@@ -52,6 +52,8 @@ const bodies = (name, tree) => commandFiles(name, { tree }).map(read);
 // For path tables that mix implement-trd with files read as they are.
 const readText = (p) => {
   if (p === CORE_IMPLEMENT) return implementText();
+  if (p === CORE_VERIFY_BUILD) return commandText('verify-build');
+  if (p === CLAUDE_VERIFY_BUILD) return commandText('verify-build', { tree: 'claude' });
   return p === CLAUDE_IMPLEMENT ? implementText('claude') : read(p);
 };
 
@@ -65,7 +67,7 @@ describe('packages/core <-> .claude mirror parity', () => {
   });
 
   test('verify-build.md is byte-identical to its mirror', () => {
-    expect(read(CLAUDE_VERIFY_BUILD)).toBe(read(CORE_VERIFY_BUILD));
+    expect(bodies('verify-build', 'claude')).toEqual(bodies('verify-build'));
   });
 
   test('amend.md is byte-identical to its mirror', () => {
@@ -195,7 +197,7 @@ describe('implement-trd.md §8.1a reads the coverage floor through read-coverage
 });
 
 describe('verify-build.md points at §3.6a for environments and §8.1a for lanes, not one pointer for both', () => {
-  const src = () => read(CORE_VERIFY_BUILD);
+  const src = () => commandText('verify-build');
 
   test('step 2 (environment preflight) still points at §3.6a as identical', () => {
     expect(src()).toMatch(/Identical to `\/implement-trd` §3\.6a/);
@@ -303,7 +305,7 @@ describe('both dispatch blocks carry the same 34 fields in the same order (VSET-
   });
 
   test('verify-build.md Step 4 runs off-host-proofs fresh before every dispatch (OHP-B003, D11)', () => {
-    const t = flat(read(CORE_VERIFY_BUILD));
+    const t = flat(commandText('verify-build'));
     expect(t).toMatch(/`offHostProofs` is looked up \*\*fresh before every dispatch\*\*/);
     expect(t).toMatch(/each fix round's step 4/);
     expect(t).toMatch(/Under `--criteria` the call is restricted with `--ids <the named ids>`/);
@@ -314,21 +316,21 @@ describe('both dispatch blocks carry the same 34 fields in the same order (VSET-
 
   test('verify-build.md §4 lists the identical 34 fields in the identical order', () => {
     const implFields = extractDispatchFields(implementText());
-    const vbFields = extractDispatchFields(read(CORE_VERIFY_BUILD));
+    const vbFields = extractDispatchFields(commandText('verify-build'));
     expect(vbFields).toEqual(implFields);
   });
 
   test('verify-build.md §4 intro says 34 fields, not 32, 31, 30, 29, 28, 26, 25, 23, 22, 21 or 18', () => {
-    expect(read(CORE_VERIFY_BUILD)).toMatch(/All 34 fields/);
-    expect(read(CORE_VERIFY_BUILD)).not.toMatch(/All 30 fields/);
-    expect(read(CORE_VERIFY_BUILD)).not.toMatch(/All 29 fields/);
-    expect(read(CORE_VERIFY_BUILD)).not.toMatch(/All 28 fields/);
-    expect(read(CORE_VERIFY_BUILD)).not.toMatch(/All 26 fields/);
-    expect(read(CORE_VERIFY_BUILD)).not.toMatch(/All 25 fields/);
-    expect(read(CORE_VERIFY_BUILD)).not.toMatch(/All 23 fields/);
-    expect(read(CORE_VERIFY_BUILD)).not.toMatch(/All 22 fields/);
-    expect(read(CORE_VERIFY_BUILD)).not.toMatch(/All 21 fields/);
-    expect(read(CORE_VERIFY_BUILD)).not.toMatch(/All 18 fields/);
+    expect(commandText('verify-build')).toMatch(/All 34 fields/);
+    expect(commandText('verify-build')).not.toMatch(/All 30 fields/);
+    expect(commandText('verify-build')).not.toMatch(/All 29 fields/);
+    expect(commandText('verify-build')).not.toMatch(/All 28 fields/);
+    expect(commandText('verify-build')).not.toMatch(/All 26 fields/);
+    expect(commandText('verify-build')).not.toMatch(/All 25 fields/);
+    expect(commandText('verify-build')).not.toMatch(/All 23 fields/);
+    expect(commandText('verify-build')).not.toMatch(/All 22 fields/);
+    expect(commandText('verify-build')).not.toMatch(/All 21 fields/);
+    expect(commandText('verify-build')).not.toMatch(/All 18 fields/);
   });
 });
 
@@ -440,7 +442,7 @@ describe('implement-trd.md §8.1b appends check criteria in the right place, doi
 });
 
 describe('verify-build.md 3b points at §8.1b, 3c at §8.1a', () => {
-  const src = () => read(CORE_VERIFY_BUILD);
+  const src = () => commandText('verify-build');
 
   test('step 3b is "Identical to /implement-trd §8.1b"', () => {
     expect(src()).toMatch(/### 3b\. .*\n\n\*\*Identical to `\/implement-trd` §8\.1b/);
@@ -551,13 +553,13 @@ describe('must-pass-unproven is a sixth terminal outcome everywhere it is enumer
   });
 
   test('verify-build.md §5 outcome list names all six', () => {
-    const src = flat(read(CORE_VERIFY_BUILD));
+    const src = flat(commandText('verify-build'));
     expect(src).toMatch(/satisfied.*unbuilt.*stalled.*stuck.*insufficient-coverage.*must-pass-unproven/);
     expect(src).toMatch(/`must-pass-unproven` \/ `setup-failure`, or either `not run` case/);
   });
 
   test('verify-build.md --resume section says "seven" outcome strings and lists setup-failure last', () => {
-    const src = flat(read(CORE_VERIFY_BUILD));
+    const src = flat(commandText('verify-build'));
     expect(src).toMatch(/seven outcome strings \(`satisfied`, `unbuilt`, `stalled`, `stuck`, `insufficient-coverage`, `must-pass-unproven`, `setup-failure`\)/);
     expect(src).not.toMatch(/six outcome strings/);
   });
@@ -624,7 +626,7 @@ describe('§3.6 step 0 is the one gate that must NOT flip', () => {
 });
 
 describe('verify-build.md "Why this exists separately" is rewritten for a default-on loop', () => {
-  const src = () => read(CORE_VERIFY_BUILD);
+  const src = () => commandText('verify-build');
 
   test('no longer frames the ordinary case as a run made WITHOUT --verify', () => {
     expect(src()).not.toMatch(/implementation ran \*\*without\*\* `--verify`/);
@@ -728,7 +730,7 @@ describe('process docs describe the new default', () => {
 
 describe('verify-build.md argument-hint', () => {
   test('argument-hint carries --no-fix and --fix [plan-path]', () => {
-    expect(read(CORE_VERIFY_BUILD)).toMatch(
+    expect(commandText('verify-build')).toMatch(
       /argument-hint: "\[trd-path\] \[--resume\] \[--cap N\] \[--no-fix\] \[--fix \[plan-path\]\] \[--criteria <ids>\] \[--publish\] \[--chained\]"/
     );
   });
@@ -736,7 +738,7 @@ describe('verify-build.md argument-hint', () => {
 
 describe('verify-build.md readout NEXT matches renderReport\'s wording (O4)', () => {
   test('non-satisfied branch: NEXT names /refine-verification then /verify-build', () => {
-    const section = flat(read(CORE_VERIFY_BUILD).split('## Readout')[1].split("## `--fix")[0]);
+    const section = flat(commandText('verify-build').split('## Readout')[1].split("## `--fix")[0]);
     expect(section).toMatch(
       /refine the plan with `\/refine-verification`.*then run `\/verify-build`/
     );
@@ -745,7 +747,7 @@ describe('verify-build.md readout NEXT matches renderReport\'s wording (O4)', ()
   // ABFV-B004 (§3.4, D11, D20): a satisfied run completes the held-back close; /audit-build is
   // named only when no usable audit pass is on record.
   test('satisfied branch: NEXT follows the held-back close, /audit-build only with no audit on record', () => {
-    const section = flat(read(CORE_VERIFY_BUILD).split('## Readout')[1].split("## `--fix")[0]);
+    const section = flat(commandText('verify-build').split('## Readout')[1].split("## `--fix")[0]);
     expect(section).not.toMatch(/outcome `satisfied` → `\/audit-build`/);
     expect(section).toMatch(/outcome `satisfied` with no criterion carrying `settled: 'definition-problem'`/);
     expect(section).toMatch(/audit-rounds\.js pending-close/);
@@ -756,7 +758,7 @@ describe('verify-build.md readout NEXT matches renderReport\'s wording (O4)', ()
 
 describe('verify-build.md `--fix` uses the names code and implement-trd.md define', () => {
   const fixSection = () =>
-    flat(read(CORE_VERIFY_BUILD).split("### The fix loop (default when a plan exists")[1].split('## Output discipline')[0]);
+    flat(commandText('verify-build').split("### The fix loop (default when a plan exists")[1].split('## Output discipline')[0]);
 
   test('chains /implement-trd with the --chained flag it declares', () => {
     expect(fixSection()).toMatch(/--reconcile --chained/);
@@ -783,7 +785,7 @@ describe('verify-build.md `--fix` uses the names code and implement-trd.md defin
 // pr-at-cycle-end FIX-003: the commands that end the cycle open the PR; merging stays the owner's.
 // ---------------------------------------------------------------------------
 describe('the cycle-ending commands open the pull request', () => {
-  const auditBuild = flat(read(path.join(REPO, 'packages/core/commands/audit-build.md')));
+  const auditBuild = flat(commandText('audit-build'));
   const closeFeature = flat(read(path.join(REPO, 'packages/core/commands/close-feature.md')));
   const implementTrd = flat(implementText());
   const autonomy = read(path.join(REPO, '.claude/rules/autonomy.md'));
@@ -845,7 +847,7 @@ describe('the cycle-ending commands open the pull request', () => {
 // decision (audit-rounds.js decide) owns whether to re-audit or close.
 // ---------------------------------------------------------------------------
 describe('audit-build owns the fix run and the round decision', () => {
-  const auditBuild = flat(read(path.join(REPO, 'packages/core/commands/audit-build.md')));
+  const auditBuild = flat(commandText('audit-build'));
   const implementTrd = implementText();
   const section37 = implementTrd.slice(implementTrd.indexOf('### 3.7 `--chained` mode'), implementTrd.indexOf('### 3.7 `--chained` mode') + 4000);
 
@@ -972,7 +974,7 @@ describe('audit-build owns the fix run and the round decision', () => {
   });
 
   test('the mirrors are byte-identical', () => {
-    expect(read(path.join(REPO, '.claude/commands/audit-build.md'))).toBe(read(path.join(REPO, 'packages/core/commands/audit-build.md')));
+    expect(bodies('audit-build', 'claude')).toEqual(bodies('audit-build'));
     expect(bodies('implement-trd', 'claude')).toEqual(bodies('implement-trd'));
   });
 });
@@ -1008,7 +1010,7 @@ describe('[LIVE] tasks feed the verification loop (verification-reuses-evidence)
 
   test('§8.3 and verify-build.md pass liveEvidence, read from live-evidence.js read', () => {
     expect(impl).toMatch(/liveEvidence,\s+\/\/[^\n]*live-evidence\.js read/);
-    expect(flat(read(CORE_VERIFY_BUILD))).toMatch(/liveEvidence,\s+\/\/[^\n]*live-evidence\.js read/);
+    expect(flat(commandText('verify-build'))).toMatch(/liveEvidence,\s+\/\/[^\n]*live-evidence\.js read/);
   });
 
   test('§8.3 qualifies "produced by THIS run" and line 18 no longer calls [LIVE] deferred', () => {
@@ -1258,7 +1260,7 @@ describe('implement-trd.md and verify-build.md NEXT list ordered steps', () => {
   });
 
   test('verify-build.md states the ordered fenced-steps rule and the first-step-as-text rule', () => {
-    const section = flat(read(CORE_VERIFY_BUILD).split('## Readout')[1].split("## `--fix")[0]);
+    const section = flat(commandText('verify-build').split('## Readout')[1].split("## `--fix")[0]);
     expect(section).toMatch(/numbered steps/);
     expect(section).toMatch(/one fenced block per slash command/i);
     expect(section).toMatch(/must come first[^.]*plain text/i);
@@ -1636,7 +1638,7 @@ describe('sweep.md --chained (plan-sweep-chain)', () => {
 // ---------------------------------------------------------------------------
 
 describe('verify-build.md verifies spec-sourced inputs without deriving', () => {
-  const body = () => flat(read(CORE_VERIFY_BUILD));
+  const body = () => flat(commandText('verify-build'));
   const step3a = () => body().split('### 3a.')[1].split('### 3b.')[0];
 
   test('both inputs write the definition with spec-scope.js criteria and skip the derive', () => {
@@ -1681,7 +1683,7 @@ describe('verify-build.md verifies spec-sourced inputs without deriving', () => 
 
 // plan-sweep-chain FIX-004: `/verify-build <sweep file> --chained` is one step of /plan's run.
 describe('verify-build.md --chained (a sweep file, or a TRD with --criteria)', () => {
-  const body = () => flat(read(CORE_VERIFY_BUILD));
+  const body = () => flat(commandText('verify-build'));
   const section = () => body().split('## `--chained`')[1].split('## `--fix [plan-path]`')[0];
 
   test('flag is stripped before the path is read and honoured for a sweep file or a TRD with --criteria', () => {
@@ -1721,7 +1723,7 @@ describe('verify-build.md --chained (a sweep file, or a TRD with --criteria)', (
   });
 
   test('without the flag the banner and notify-complete.sh instructions are intact', () => {
-    const b = read(CORE_VERIFY_BUILD);
+    const b = commandText('verify-build');
     expect(b).toContain('═══ COMMAND COMPLETE: /verify-build ═══');
     expect(b).toContain('.claude/hooks/notify-complete.sh "verify-build" "complete"');
   });
@@ -1866,7 +1868,7 @@ describe('audit-docs.md readout covers PRD handling', () => {
 
 describe('must-pass is plumbed through both commands (VMP-B005)', () => {
   const impl = () => implementText();
-  const vb = () => read(CORE_VERIFY_BUILD);
+  const vb = () => commandText('verify-build');
 
   test('implement-trd runs the objectives and must-pass-coverage CLIs and passes their output unchanged', () => {
     expect(impl()).toMatch(/spec-scope\.js objectives --trd/);
@@ -1900,7 +1902,7 @@ describe('must-pass is plumbed through both commands (VMP-B005)', () => {
 
 describe('report publish sequence (verification-report-images D10): one written sequence, in §9.0a', () => {
   const implSection = () => flat(implementText().split('### 9.0a')[1].split('### 9.1')[0]);
-  const vbLink = () => flat(read(CORE_VERIFY_BUILD).split('### Artifact link')[1]);
+  const vbLink = () => flat(commandText('verify-build').split('### Artifact link')[1]);
   const vbReportParagraph = () => vbLink().split('Then, under the same switch')[0];
 
   test('§9.0a names report-publish-plan, --published-file and a files listing', () => {
@@ -1922,13 +1924,13 @@ describe('report publish sequence (verification-report-images D10): one written 
   });
 
   test("/verify-build no longer carries its own bare report publish call", () => {
-    expect(read(CORE_VERIFY_BUILD)).not.toContain(
+    expect(commandText('verify-build')).not.toContain(
       'Artifact({ file_path: ".trd-state/<feature>/verification-report.md", icon: "check" })'
     );
   });
 
   test("/verify-build step 6's republish points at the Artifact link section", () => {
-    const step6 = flat(read(CORE_VERIFY_BUILD).split('6. **Render and close.**')[1].split('Its `criteria` input')[0]);
+    const step6 = flat(commandText('verify-build').split('6. **Render and close.**')[1].split('Its `criteria` input')[0]);
     expect(step6).toMatch(/republish it.*publish --kind verification-report.*Artifact link/i);
   });
 });
@@ -1972,7 +1974,7 @@ describe('prd/trd/audit-build commands record through artifacts.js', () => {
   });
 
   test('audit-build no longer uses the audit-build-report key and commits artifacts.json unconditionally', () => {
-    const text = flat(read(path.join(REPO, 'packages/core/commands/audit-build.md')));
+    const text = flat(commandText('audit-build'));
     expect(text).not.toMatch(/audit-build-report` key|under\s+`audit-build-report`/);
     expect(text).not.toMatch(/When "Publish it" just changed `artifacts\.json`/);
     expect(text).toMatch(/The manifest is a record too: it is not committed/);
@@ -2040,7 +2042,7 @@ describe('verification commands record and read through artifacts.js', () => {
   const REC = 'node .claude/lib/artifacts.js record --state-dir .trd-state/<feature>';
   const GET = 'node .claude/lib/artifacts.js get --state-dir .trd-state/<feature>';
   const implement = flat(implementText());
-  const verify = flat(read(CORE_VERIFY_BUILD));
+  const verify = flat(commandText('verify-build'));
   const refine = flat(read(path.join(REPO, 'packages/core/commands/refine-verification.md')));
   const between = (t, a, b) => t.split(a)[1].split(b)[0];
 
@@ -2212,7 +2214,7 @@ describe('implement-trd.md verification-preflight surface (VPRE-B005)', () => {
 
 // VPRE-B006 (preflight D1, D11, D12, D13, D17): /verify-build and /refine-verification on a setup failure.
 describe('verify-build.md and refine-verification.md handle setup-failure (VPRE-B006)', () => {
-  const vb = () => flat(read(CORE_VERIFY_BUILD));
+  const vb = () => flat(commandText('verify-build'));
   const rv = () => flat(read(path.join(REPO, 'packages/core/commands/refine-verification.md')));
 
   test('step 2 classifies policy only and delegates to §3.6a; the old question paragraphs are gone', () => {
@@ -2454,7 +2456,7 @@ describe('ship-build: implement-trd --shipping and Step 7.2 recording', () => {
 });
 
 describe('ship-build: audit-build full audited commit and NEXT', () => {
-  const ab = read(path.join(REPO, 'packages/core/commands/audit-build.md'));
+  const ab = commandText('audit-build');
 
   test('both header mentions use git rev-parse HEAD, not --short', () => {
     expect(ab).not.toContain('git rev-parse --short HEAD');
@@ -2478,7 +2480,7 @@ describe('ship-build: audit-build full audited commit and NEXT', () => {
 
 describe('triage by kind: command wiring (TRIAGE-B008, D14, D20, D24, D25)', () => {
   const impl = () => implementText();
-  const vb = () => read(CORE_VERIFY_BUILD);
+  const vb = () => commandText('verify-build');
   const s81a = () => flat(impl().split('### 8.1a Resolve criteria to environments and lanes')[1].split('### 8.3 Assemble')[0]);
   const fixLoop = () => vb().split('### The fix loop')[1].split('## Output discipline')[0];
   const step = (n) => {
@@ -2644,7 +2646,7 @@ describe('trd-authoring.md documents the Off-host proof column (OHP-B003, D1, D6
 
 describe('blocking policy wiring in implement-trd.md and verify-build.md', () => {
   const impl = () => flat(implementText());
-  const vb = () => flat(read(CORE_VERIFY_BUILD));
+  const vb = () => flat(commandText('verify-build'));
   const POLICY_CMD = 'node .claude/lib/functional-verification.js read-blocking-policy "$(node .claude/lib/owner-rules.js path verification.md)" --stack "$(node .claude/lib/owner-rules.js path stack.md)"';
 
   test('both commands run read-blocking-policy through owner-rules.js path verification.md', () => {
@@ -2701,7 +2703,7 @@ describe('blocking policy wiring in implement-trd.md and verify-build.md', () =>
 
   test('.claude copies stay identical', () => {
     expect(bodies('implement-trd', 'claude')).toEqual(bodies('implement-trd'));
-    expect(read(CLAUDE_VERIFY_BUILD)).toBe(read(CORE_VERIFY_BUILD));
+    expect(bodies('verify-build', 'claude')).toEqual(bodies('verify-build'));
   });
 });
 
@@ -2742,7 +2744,7 @@ describe('O7 CI re-run wording', () => {
 // --close-deferred` (perform it later). Standalone /audit-build is unchanged (O4).
 // ---------------------------------------------------------------------------
 describe('audit-build caller-only modes (ABFV-B002)', () => {
-  const raw = read(path.join(REPO, 'packages/core/commands/audit-build.md'));
+  const raw = commandText('audit-build');
   const ab = flat(raw);
   const between = (text, start, end) => {
     const from = text.indexOf(start);
@@ -2863,7 +2865,7 @@ describe('audit-build caller-only modes (ABFV-B002)', () => {
   });
 
   test('the mirror is byte-identical', () => {
-    expect(read(path.join(REPO, '.claude/commands/audit-build.md'))).toBe(raw);
+    expect(bodies('audit-build', 'claude')).toEqual(bodies('audit-build'));
   });
 });
 
@@ -3021,7 +3023,7 @@ describe('implement-trd audit before verification (ABFV-B003)', () => {
 // ---------------------------------------------------------------------------
 
 describe('verify-build.md completes the held-back close (ABFV-B004)', () => {
-  const raw = read(CORE_VERIFY_BUILD);
+  const raw = commandText('verify-build');
   const readout = () => flat(raw.split('## Readout')[1].split('## `--chained`')[0]);
   const step6 = () => flat(raw.split('6. **Render and close.**')[1].split('## Output discipline')[0]);
   const nonSweepReadout = () => readout().split('A sweep file\'s NEXT replaces the rule above.')[0];
@@ -3096,7 +3098,7 @@ describe('verify-build.md completes the held-back close (ABFV-B004)', () => {
   });
 
   test('mirror is byte-identical', () => {
-    expect(read(CLAUDE_VERIFY_BUILD)).toBe(raw);
+    expect(bodies('verify-build', 'claude')).toEqual(bodies('verify-build'));
   });
 });
 
@@ -3139,7 +3141,7 @@ describe('Core boards: coverage read at the end of 8.1b, class fields dispatched
   });
 
   test('verify-build holds both fields, runs the tail at 3c only, and restricts both under --criteria', () => {
-    const vb = flat(read(CORE_VERIFY_BUILD));
+    const vb = flat(commandText('verify-build'));
     expect(vb).toMatch(/Stop before §8\.1b's last two steps/);
     expect(vb).toMatch(/§8\.1b steps 7 and 8/);
     expect(vb).toMatch(/`evidenceOnly` \(sent as `evidenceOnlyIds`\)/);
@@ -3150,6 +3152,6 @@ describe('Core boards: coverage read at the end of 8.1b, class fields dispatched
 
   test('package and .claude copies are identical', () => {
     expect(bodies('implement-trd', 'claude')).toEqual(bodies('implement-trd'));
-    expect(read(CLAUDE_VERIFY_BUILD)).toBe(read(CORE_VERIFY_BUILD));
+    expect(bodies('verify-build', 'claude')).toEqual(bodies('verify-build'));
   });
 });
