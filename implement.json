@@ -247,6 +247,23 @@
       "phase": 3,
       "dispatched_at": "2026-12-21T22:05:36.620Z",
       "last_advanced": "2026-12-21T22:42:05.627Z"
+    },
+    "AMEND-001": {
+      "status": "success",
+      "phase": 3,
+      "agent": "backend-implementer",
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [
+        "packages/core/contracts/functional-verification.test.js"
+      ],
+      "commit": null,
+      "started_at": null,
+      "completed_at": "2026-12-21T23:24:58.769Z",
+      "description": null,
+      "dispatched_at": "2026-12-21T23:24:36.894Z",
+      "last_advanced": "2026-12-21T23:25:23.811Z"
     }
   },
   "checkpoints": [
@@ -288,6 +305,19 @@
         "reason": "gate ran Jest without --coverage; 185 suites 7380 passed"
       },
       "timestamp": "2026-12-21T23:03:26.440Z"
+    },
+    {
+      "phase": 3,
+      "commit": "6bbb82b0ecadcb9e5b1c5583a32738d8afe4b991",
+      "review": {
+        "findings": 0
+      },
+      "coverage": {
+        "unit": null,
+        "integration": null,
+        "reason": "test-only change; no coverage measured"
+      },
+      "timestamp": "2026-12-21T23:31:17.533Z"
     }
   ],
   "run_started_at": "2026-12-21T21:11:26.339Z",
@@ -324,8 +354,8 @@
     }
   },
   "recovery": {
-    "last_healthy_checkpoint": "d0710fbb244b9e6212fb7be0018e5df7ecb87ffb",
-    "last_checkpoint_timestamp": "2026-12-21T23:03:26.440Z",
+    "last_healthy_checkpoint": "6bbb82b0ecadcb9e5b1c5583a32738d8afe4b991",
+    "last_checkpoint_timestamp": "2026-12-21T23:31:17.533Z",
     "interrupted": false,
     "interrupt_reason": null
   }
