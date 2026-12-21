@@ -72,7 +72,7 @@ items like `verification.md`'s §5 entries.
 
 **Persist the result — this is what §8.1a reads back, hundreds of tool calls later.** Set it
 on the in-memory state object first, then persist with `implement-state.save()` — follow
-EXACTLY the pattern §3.6 ("Set it on the in-memory state object first…", above) already
+EXACTLY the pattern §3.6 ("Set it on the in-memory state object first…", in §3.6) already
 documents for `functional_verification`: never a bare `writeFileSync`, never a read-modify-write
 of the file on disk.
 

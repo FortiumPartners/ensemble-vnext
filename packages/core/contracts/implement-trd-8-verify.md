@@ -1,7 +1,7 @@
 ### 8.1 Resolve the definition, distinguishing all three outcomes (§3.1)
 
 1. Read `.trd-state/<feature>/implement.json`'s `functional_verification` field (written by
-   Step 3.6, §6 above) — `prd_resolved` decides which branch below runs, `source_kind` says
+   Step 3.6, Step 6 schema) — `prd_resolved` decides which branch below runs, `source_kind` says
    which of the three sources won, and `prd_path` is the display string §8.1's second branch
    and §8.3's `prd` argument both need (Step 3.6 ran hundreds of tool calls ago; this file,
    not memory, is where it lives). If `prd_resolved` is `false`: **no source resolved at all** —

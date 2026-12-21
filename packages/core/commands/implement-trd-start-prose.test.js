@@ -36,7 +36,7 @@ describe('implement-trd start script prose', () => {
     expect(raw.indexOf(CALL)).toBeLessThan(raw.indexOf('### 1.1 '));
     expect(s10).toMatch(/before 1\.1, before any Skill, Workflow or Agent call/);
     expect(s10).toContain('your first action, before anything else');
-    expect(s10).toMatch(/with the TRD path argument when `\$ARGUMENTS` names one \(omit `--trd` when it does not/);
+    expect(s10).toMatch(/with the TRD path argument when the user input \(`## User Input`, in implement-trd\.md\) names one \(omit `--trd` when it does not/);
   });
 
   test('Step 1.0 says what the script reports and to follow its steps, not hand tasks to another agent', () => {

@@ -2,7 +2,7 @@
 
 TRD: `docs/TRD/split-implement-trd-core-and-steps.md` (D8). Old file:
 `packages/core/commands/implement-trd.md` at c21a99d9 (3,326 lines, 215,682 bytes). New core:
-19,986 bytes. Written by SPLIT-B004, updated by SPLIT-T001; no code checks it.
+19,981 bytes. Written by SPLIT-B004, updated by SPLIT-T001 and code review; no code checks it.
 
 ## The one-time diff
 
@@ -66,6 +66,7 @@ files are under `packages/core/contracts/`, mirrored to `.claude/contracts/`.
 | 145-146 | separator | core (`commands/implement-trd.md`) | moved |  |
 | none | `## Step files`: the step index, its four read rules, **Re-reading after a compaction**, **Finding the current step after a compaction** and the per-step file table | core (`commands/implement-trd.md`) | added | New text (TRD 3.2, D6, 3.3) |
 | 147-333 | Step 1, §1.0-§1.6 | implement-trd-1-preflight.md | moved |  |
+| 152, 193 | §1.0, §1.2 | implement-trd-1-preflight.md | changed | Code review: `$ARGUMENTS` is substituted only in the command file, so both now name the user input |
 | 334-435 | Step 2, §2.1-§2.2 | implement-trd-2-resume-flags.md | moved |  |
 | 436-481 | §2.3, §2.4 | implement-trd-2-state-check.md | moved |  |
 | 482-532 | Step 3, §3.1 | implement-trd-3-parse.md | moved |  |
@@ -73,6 +74,7 @@ files are under `packages/core/contracts/`, mirrored to `.claude/contracts/`.
 | 572-809 | §3.2-§3.5 | implement-trd-3-delegation.md | moved |  |
 | 810-1040 | §3.6 | implement-trd-3-derive.md | moved |  |
 | 1041-1176 | §3.6a | implement-trd-3-environment.md | moved |  |
+| 1115 | §3.6a | implement-trd-3-environment.md | changed | Anchor: "above" is now "in §3.6" |
 | 1177-1193 | §3.7 | implement-trd-3-chained.md | moved |  |
 | 1194 | §3.7 | implement-trd-3-chained.md | changed | Anchor: "User Input, above" is now "User Input, in implement-trd.md" |
 | 1195-1236 | §3.7 | implement-trd-3-chained.md | moved |  |
@@ -96,6 +98,7 @@ files are under `packages/core/contracts/`, mirrored to `.claude/contracts/`.
 | 1882-1976 | §7.2, §7.3 | implement-trd-7-review-audit.md | moved |  |
 | 1977-2018 | Step 8 introduction | implement-trd-8-verify-intro.md | moved |  |
 | 2019-2672 | §8.1-§8.5 | implement-trd-8-verify.md | moved |  |
+| 2022 | §8.1 | implement-trd-8-verify.md | changed | Anchor: "§6 above" is now "Step 6 schema" |
 | 2673-3116 | Step 9, §9.0-§9.1 | implement-trd-9-completion.md | moved |  |
 | 3117-3212 | Step 10, Error Handling, Task Priority, Task Timeout, Compatibility | implement-trd-10-stuck-errors.md | moved |  |
 | 3213-3326 | Output discipline, Autonomous-execution discipline | core (`commands/implement-trd.md`) | moved |  |
@@ -128,6 +131,8 @@ read when Step 4 starts, because Step 4's loop uses both.
 
 - **Current-step table (TRD 3.3).** `1-preflight` was added to the Step 4 or 5 row: §4 and §5
   cite §1.1 (coverage floors), §1.4 (strategy) and §1.6 (non-goals and risks).
+- **Current-step table (TRD 3.3).** `3-derive` was added to the Step 8 row: §8.1 re-derives a
+  missing definition by §3.6 step 1's order.
 - **Retired range (TRD 3.5).** The first passage is lines 1375-1391, not 1375-1393.
 - **D17.** origin/main was still c21a99d9 when the split was made, so there were no new citations
   to carry.

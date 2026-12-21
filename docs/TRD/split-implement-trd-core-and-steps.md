@@ -1,6 +1,6 @@
 # TRD: Split /implement-trd into a core and step files
 
-**Version**: 1.2.0
+**Version**: 1.5.0
 **Status**: Draft
 **Created**: 2026-12-21
 **Last Updated**: 2026-12-21
@@ -19,6 +19,7 @@
 | 1.2.0 | 2026-12-21 | /audit-trd findings applied. §3.6a's file (8) is read unless --chained: --no-verify does not skip §3.6a today (3.2, 3.7, 1.1). The current-step rule (3.3) applies after a compaction only, since a --resume run walks Steps 1 to 3 as today; Step 1.0's all-pending start file sends the session to Step 1; unfinished tasks re-run Step 3 from §3.1 before Step 4; the audit is proven by a this-run verification entry or by an `audit.runId` that matches a this-run round, and never under --no-verify or --chained. D4 gains ordered moves (d) and (e) and keeps 3.3's field list out of the core, because the measured text did not fit; it also records where state-write-before-dispatch stays. 3.8 gains item 5, which checks that no step file is read before its step begins. Citations fixed: the roadmap has no F-1 label; runtime-refresh.sh is in packages/core/hooks/ | @technical-architect |
 | 1.3.0 | 2026-12-21 | Live run finding (SPLIT-T001): file 11 (implement-trd-5-checkpoint.md) is read when Step 4 starts, as file 10 is, because Step 5 closes every phase inside Step 4's loop and the session reads it then. 3.2 rule 1, row 11 and 3.8 item 5 say so | @orchestrator |
 | 1.4.0 | 2026-12-21 | Live run finding (SPLIT-T001, third run: the session loaded step files with shell `cat`, several ahead of their step): 3.2 rule 1 and D6 require the Read tool, one step file at a time, opened only when its step starts. 3.8 is unchanged (OWNER-CALL by the owner's delegate) | @orchestrator |
+| 1.5.0 | 2026-12-21 | Code review: 3.3's Step 8 row re-reads file 7, because §8.1 re-derives a missing definition by §3.6 step 1. Step files no longer carry `$ARGUMENTS` (substituted only in the command file), and two "above" anchors that pointed into another file name it | @orchestrator |
 
 ## Objectives
 
@@ -236,7 +237,7 @@ On the path of line 2 the run continues an earlier one (§8.3: `verification-run
 | Step 3 | 4, 6, 7, 8, each as its Read when holds | none |
 | Step 4 or 5 | 4, 6, 10, 11, 12, 17 | the task graph (§3.1), the delegation prompts (§3.5), the state schema, the STUCK rules |
 | Step 7 | 13, 7, 12, 17 | §7.3 resolves the PRD by §3.6 step 1's order and writes the schema's `audit` field. File 7 is not read under --chained, which skips §7.3 |
-| Step 8 | 14, 15, 8, 12, 17 | §8.1a and §8.2 use §3.6a's recorded environments, and on the line-2 path §8.2 runs its checks |
+| Step 8 | 14, 15, 7, 8, 12, 17 | §8.1 re-derives a missing definition by §3.6 step 1's order; §8.1a and §8.2 use §3.6a's recorded environments, and on the line-2 path §8.2 runs its checks |
 | Step 9 | 16, 14, 12, 17 | Step 8's introduction defines what a skipped verification records (D14); Step 9 reads the `audit` and `functional_verification` fields |
 
 SPLIT-B004 checks each row against the cross-references in that step's own text and records any change in the inventory.

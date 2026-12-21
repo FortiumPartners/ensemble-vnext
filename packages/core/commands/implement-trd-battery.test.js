@@ -8,12 +8,17 @@ const flat = raw.replace(/\s+/g, ' ');
 const start = raw.indexOf('**Run the deterministic phase-gate battery**');
 const end = raw.indexOf('## Step 5');
 const battery = raw.slice(start, end).replace(/\s+/g, ' ');
-const gate = raw.slice(raw.indexOf('**`verifyPrompt`**'), raw.indexOf('`{last_checkpoint_commit_or_merge_base}` is')).replace(/\s+/g, ' ');
+const gateStart = raw.indexOf('**`verifyPrompt`**');
+const gateEnd = raw.indexOf('`{last_checkpoint_commit_or_merge_base}` is');
+const gate = raw.slice(gateStart, gateEnd).replace(/\s+/g, ' ');
 
 describe('implement-trd phase-gate battery (issue #156)', () => {
   test('the battery section is found', () => {
     expect(start).toBeGreaterThan(0);
     expect(end).toBeGreaterThan(start);
+    // A missing marker would widen `gate` to most of the command.
+    expect(gateStart).toBeGreaterThan(0);
+    expect(gateEnd).toBeGreaterThan(gateStart);
   });
 
   test('reuse: a suite that already ran on this tree is not run again, and the banner says so', () => {

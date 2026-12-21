@@ -2922,7 +2922,8 @@ describe('implement-trd audit before verification (ABFV-B003)', () => {
 
   test('Step 7.2 still says it does not block, and Step 7 intro names Step 7.3 between 7.2 and 8', () => {
     const intro = between(text, '## Step 7: End-of-Run Review', '### 7.2 ');
-    expect(intro).toMatch(/Step 7\.3/);
+    // The intro's own ordering sentence: the moved AUDIT block also says "Step 7.3".
+    expect(intro).toMatch(/then Step 7\.3's audit \(§7\.3, between §7\.2 and Step 8\)/);
     expect(intro).not.toMatch(/before Step 8's functional verification \(unless `--no-verify` was set\) and Step 9's completion report/);
     const s72 = between(text, '### 7.2 End-of-run full-branch code review', '## Step 8');
     expect(s72).toMatch(/does not block waiting for it to finish/);

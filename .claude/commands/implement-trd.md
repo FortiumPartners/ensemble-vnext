@@ -176,7 +176,7 @@ Files to re-read, by current step (each name is `.claude/contracts/implement-trd
 | Step 3 | `3-parse`, `3-delegation`, `3-derive`, `3-environment`, each as its Read when holds | |
 | Step 4 or 5 | `1-preflight`, `3-parse`, `3-delegation`, `4-phase-loop`, `5-checkpoint`, `6-state`, `10-stuck-errors` | strategy, floors and non-goals, task graph, prompts, schema, STUCK rules |
 | Step 7 | `7-review-audit`, `3-derive` (not under --chained), `6-state`, `10-stuck-errors` | PRD order, `audit` field |
-| Step 8 | `8-verify-intro`, `8-verify`, `3-environment`, `6-state`, `10-stuck-errors` | §3.6a's recorded environments |
+| Step 8 | `8-verify-intro`, `8-verify`, `3-derive`, `3-environment`, `6-state`, `10-stuck-errors` | §3.6, §3.6a |
 | Step 9 | `9-completion`, `8-verify-intro`, `6-state`, `10-stuck-errors` | what a skipped verification records; `audit` and `functional_verification` |
 
 ---

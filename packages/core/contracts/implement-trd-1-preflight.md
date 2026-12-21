@@ -3,7 +3,7 @@
 ### 1.0 Start the run — your first action, before anything else
 
 Run this before 1.1, before any Skill, Workflow or Agent call, with the TRD path argument when
-`$ARGUMENTS` names one (omit `--trd` when it does not; the script then only prints the steps):
+the user input (`## User Input`, in implement-trd.md) names one (omit `--trd` when it does not; the script then only prints the steps):
 
 ```bash
 node .claude/lib/implement-start.js --trd <trd-path>
@@ -44,7 +44,7 @@ and its absence is never an error — `.gitignore` untracks it deliberately; see
 comment for why a git-tracked pointer breaks two worktrees off one repo. **Priority order,
 stopping at the first hit:**
 
-1. **Explicit path argument** — `$ARGUMENTS` names a TRD path that exists. This step is
+1. **Explicit path argument** — the user input names a TRD path that exists. This step is
    first because it is a user override (AC-F11.2): an explicit argument must win even when
    the branch would resolve to something else.
 2. **Branch-derived** — read the current branch (`git branch --show-current`) and parse it
