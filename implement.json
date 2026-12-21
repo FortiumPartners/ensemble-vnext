@@ -4,7 +4,7 @@
   "trd_hash": "c12bfdf7a54b8cb4fa4ac0fbb05c420bbd746404c8debed1404f8172e11c04bf",
   "branch": "feature/27-fix-always-loaded-context",
   "strategy": "tdd",
-  "phase_cursor": 2,
+  "phase_cursor": 3,
   "tasks": {
     "ALC-P001": {
       "status": "success",
@@ -69,28 +69,90 @@
       "last_advanced": "2026-12-21T09:16:43.311Z"
     },
     "ALC-P004": {
-      "status": "pending",
-      "cycle_position": "implement",
+      "status": "success",
+      "cycle_position": "complete",
       "current_problem": null,
       "retry_count": 0,
-      "files_changed": [],
+      "files_changed": [
+        "packages/core/commands/amend.md",
+        "packages/core/commands/audit-build.md",
+        "packages/core/commands/audit-docs.md",
+        "packages/core/commands/create-prd.md",
+        "packages/core/commands/create-trd.md",
+        "packages/core/commands/implement-trd.md",
+        "packages/core/commands/init-project.md",
+        "packages/core/commands/plan.md",
+        "packages/core/commands/rebase-project.md",
+        "packages/core/commands/refine-prd.md",
+        "packages/core/commands/refine-trd.md",
+        "packages/core/commands/refine-verification.md",
+        "packages/core/commands/sweep.md",
+        "packages/core/commands/task.md",
+        "packages/core/commands/verify-build.md",
+        ".claude/commands/amend.md",
+        ".claude/commands/audit-build.md",
+        ".claude/commands/audit-docs.md",
+        ".claude/commands/create-prd.md",
+        ".claude/commands/create-trd.md",
+        ".claude/commands/implement-trd.md",
+        ".claude/commands/init-project.md",
+        ".claude/commands/plan.md",
+        ".claude/commands/rebase-project.md",
+        ".claude/commands/refine-prd.md",
+        ".claude/commands/refine-trd.md",
+        ".claude/commands/refine-verification.md",
+        ".claude/commands/sweep.md",
+        ".claude/commands/task.md",
+        ".claude/commands/verify-build.md",
+        "packages/full/commands/plugin-only/init-project.md",
+        "packages/full/commands/plugin-only/rebase-project.md",
+        "packages/core/contracts/design-commands.md",
+        ".claude/contracts/design-commands.md",
+        "packages/core/hooks/hooks.manifest.json",
+        "packages/core/lib/fix-plan.js",
+        ".claude/lib/fix-plan.js",
+        "packages/core/lib/fix-plan.test.js",
+        "docs/reference/hooks.md",
+        "docs/reference/README.md",
+        "docs/reference/design.md",
+        "docs/guides/stop-hook-notification.md",
+        "docs/guides/PROCESS.md",
+        "docs/guides/ARCHITECTURE.md",
+        "test/integration/tests/notify-on-complete.test.sh"
+      ],
       "commit": null,
-      "started_at": null,
-      "completed_at": null,
+      "started_at": "2026-12-21T10:24:02.885Z",
+      "completed_at": "2026-12-21T10:26:28.040Z",
       "description": "Repoint every citation of a moved section to .claude/contracts/command-completion.md, file name only (D2). Search again before editing; this list is from one search. Each command is edited with its .claude/commands/ copy. Run records: amend, implement-trd, plan, sweep, task, refine-verification, verify-build. Artifact links (\"Artifact links\" and \"### Artifact link (see ...)\"): audit-build, audit-docs, create-prd, refine-prd, create-trd, refine-trd, implement-trd, plan, verify-build, and packages/core/contracts/design-commands.md with its .claude/contracts/ copy. Path A/B/C and notification: verify-build, task, plan; packages/core/hooks/hooks.manifest.json, then run generate-hooks-artifacts.sh (it rewrites init-project.md and rebase-project.md) and copy both to packages/full/commands/plugin-only/; the code comments in packages/core/lib/fix-plan.js ~199 with its .claude/lib/fix-plan.js mirror and packages/core/lib/fix-plan.test.js ~62. Docs: docs/reference/hooks.md (~111, ~361, ~401), docs/reference/README.md ~169, docs/reference/design.md ~170, docs/guides/stop-hook-notification.md, docs/guides/PROCESS.md, docs/guides/ARCHITECTURE.md. Correct the stale title \"Orchestration pattern: the scheduled nudge\" to the real heading in implement-trd.md ~3254 and docs/reference/hooks.md ~424. In test/integration/tests/notify-on-complete.test.sh, delete the unused ARTIFACT_CMDS line and correct the Layer 2c header comment (D10). In commands the parallel prompt-size-reduction plan also edits, change the citation and nothing else. Do not edit test/fixtures/rebase-engine/older/",
-      "phase": 2
+      "phase": 2,
+      "dispatched_at": "2026-12-21T10:24:02.521Z",
+      "last_advanced": "2026-12-21T11:09:36.504Z"
     },
     "ALC-T001": {
-      "status": "pending",
-      "cycle_position": "implement",
+      "status": "success",
+      "cycle_position": "complete",
       "current_problem": null,
       "retry_count": 0,
-      "files_changed": [],
+      "files_changed": [
+        "test/integration/tests/runtime-integrity.test.sh",
+        "packages/core/commands/refine-design-prose.test.js",
+        ".claude/rules/command-status.md",
+        ".claude/rules/autonomy.md",
+        ".claude/rules/async-discipline.md",
+        "packages/core/templates/claude-directory/rules/command-status.md",
+        "packages/core/templates/claude-directory/rules/autonomy.md",
+        "packages/core/templates/claude-directory/rules/async-discipline.md",
+        "docs/rules-history/command-status.md",
+        "docs/rules-history/autonomy.md",
+        "docs/rules-history/async-discipline.md"
+      ],
       "commit": null,
-      "started_at": null,
-      "completed_at": null,
+      "started_at": "2026-12-21T10:24:07.870Z",
+      "completed_at": "2026-12-21T10:31:02.556Z",
       "description": "Tighten the ceiling test in test/integration/tests/runtime-integrity.test.sh (D7, §3.4) to one three-file total of 12,000 bytes per copy, replacing the 17,000 and 15,000 checks, CLAUDE.md's 16,500 kept; extend the comment block with this change. Change refine-design-prose.test.js's ceiling test to sum the three files. Only if the three-file total exceeds 12,000 because a rule could not be cut without losing meaning (as ALC-P001 or ALC-P002 reported), set the ceiling to the measured total and state the rule and reason in the comment (O1's fallback, §3.2); a single file over its D5 working target while the total fits leaves the ceiling at 12,000. A separate task because the total spans the two parallel trims' output, which neither owns",
-      "phase": 2
+      "phase": 2,
+      "dispatched_at": "2026-12-21T10:24:02.521Z",
+      "last_advanced": "2026-12-21T11:09:36.523Z"
     },
     "ALC-T002": {
       "status": "pending",
@@ -128,6 +190,22 @@
         "reason": "unit: pytest-cov on router.py, the only production code changed; integration: BATS has no coverage instrumentation"
       },
       "timestamp": "2026-12-21T10:23:47.961Z"
+    },
+    {
+      "phase": 2,
+      "commit": "a2104ecea5c3c51d6e1cbef95de56e6c02c0cc77",
+      "review": {
+        "findings": 0,
+        "applied": 0,
+        "reported": 0,
+        "summary": []
+      },
+      "coverage": {
+        "unit": 74.71,
+        "integration": null,
+        "reason": "BATS reports no coverage"
+      },
+      "timestamp": "2026-12-21T11:32:02.406Z"
     }
   ],
   "run_started_at": "2026-12-21T09:14:04.115Z",
@@ -164,8 +242,8 @@
     }
   },
   "recovery": {
-    "last_healthy_checkpoint": "ea6eec56d648ee7799737d5063fb75f480ddcb1b",
-    "last_checkpoint_timestamp": "2026-12-21T10:23:47.961Z",
+    "last_healthy_checkpoint": "a2104ecea5c3c51d6e1cbef95de56e6c02c0cc77",
+    "last_checkpoint_timestamp": "2026-12-21T11:32:02.406Z",
     "interrupted": false,
     "interrupt_reason": null
   }

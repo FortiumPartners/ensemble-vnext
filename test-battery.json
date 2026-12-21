@@ -17,24 +17,24 @@
   },
   "runs": {
     "unit": {
-      "tree": "b2626528e67a2d0f301cb9108400d3c9420d1133+be0ee600f2ae",
+      "tree": "ea6eec56d648ee7799737d5063fb75f480ddcb1b+a2924a03b77c",
       "status": "pass",
-      "command": "npx jest && pytest packages/router/tests (via uv)",
-      "durationSeconds": 377,
+      "command": "npx jest --coverage && pytest packages/router/tests",
+      "durationSeconds": 322,
       "failures": [],
-      "at": "2026-12-21T10:23:09.520Z"
+      "at": "2026-12-21T11:31:24.420Z"
     },
     "integration": {
-      "tree": "b2626528e67a2d0f301cb9108400d3c9420d1133+be0ee600f2ae",
+      "tree": "ea6eec56d648ee7799737d5063fb75f480ddcb1b+a2924a03b77c",
       "status": "fail",
       "command": "./packages/core/scripts/check-test-suites.sh",
-      "durationSeconds": 1800,
+      "durationSeconds": 2102,
       "failures": [
         "rebase-engine: generate --check: a retired entry covers a listed path no render ships",
         "rebase-engine: generate --check: exits 0 on the committed files",
         "rebase-engine: rebase apply: a replaced file keeps its mode, added files take their rendered modes, none is 0600"
       ],
-      "at": "2026-12-21T10:23:09.731Z"
+      "at": "2026-12-21T11:31:24.809Z"
     }
   }
 }
