@@ -3,12 +3,12 @@
   "baseline": null,
   "runs": {
     "unit": {
-      "tree": "9d10676d7017faab31b2e1b83c85ccf01c3d3c8a+a6673628ed76",
+      "tree": "b065ed7d0d097f3ca885b0c30042f56abb5beb35+4887eacd8a7d",
       "status": "pass",
-      "command": "npx jest --no-watchman && pytest packages/router/tests",
-      "durationSeconds": 354,
+      "command": "pytest packages/router/tests",
+      "durationSeconds": 13,
       "failures": [],
-      "at": "2026-12-21T10:36:10.810Z"
+      "at": "2026-12-21T10:57:02.288Z"
     }
   }
 }

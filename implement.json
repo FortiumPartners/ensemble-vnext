@@ -4,7 +4,7 @@
   "trd_hash": "83a7c9bbec9d5fb8211eca6cde4f8d5f5e4758a145347dd54d0f47d45eaf7295",
   "branch": "feature/10-split-implement-trd-into-a-core-and-step-files",
   "strategy": "refactor",
-  "phase_cursor": 2,
+  "phase_cursor": 3,
   "tasks": {
     "SPLIT-B001": {
       "status": "success",
@@ -24,16 +24,44 @@
       "last_advanced": "2026-12-21T10:30:12.087Z"
     },
     "SPLIT-B003": {
-      "status": "pending",
-      "cycle_position": "implement",
+      "status": "success",
+      "cycle_position": "complete",
       "current_problem": null,
       "retry_count": 0,
-      "files_changed": [],
+      "files_changed": [
+        "packages/core/commands/agent-mention-prose.test.js",
+        "packages/core/commands/audit-first-order.test.js",
+        "packages/core/commands/command-heredocs.test.js",
+        "packages/core/commands/implement-trd-battery.test.js",
+        "packages/core/commands/implement-trd-beads-prose.test.js",
+        "packages/core/commands/implement-trd-review-tests-prose.test.js",
+        "packages/core/commands/implement-trd-run-limit-prose.test.js",
+        "packages/core/commands/implement-trd-shipping.test.js",
+        "packages/core/commands/implement-trd-start-prose.test.js",
+        "packages/core/commands/implement-trd-sunstone-prose.test.js",
+        "packages/core/commands/no-prd-objectives-prose.test.js",
+        "packages/core/commands/notes-commit-prose.test.js",
+        "packages/core/commands/owner-rules-wiring.test.js",
+        "packages/core/commands/publish-switch-prose.test.js",
+        "packages/core/commands/record-criteria-prose.test.js",
+        "packages/core/commands/records-ref-readers-prose.test.js",
+        "packages/core/commands/records-ref-writers-prose.test.js",
+        "packages/core/commands/verification-not-run-prose.test.js",
+        "packages/core/commands/verify-build-criteria.test.js",
+        "packages/core/commands/verify-command-surface.test.js",
+        "packages/core/commands/waived-defects-close-prose.test.js",
+        "packages/core/contracts/rerun-scope.test.js",
+        "packages/core/lib/fix-template.test.js",
+        "packages/core/lib/owner-rules.wiring.test.js",
+        "packages/core/workflows/rm-shape.test.js"
+      ],
       "commit": null,
-      "started_at": null,
-      "completed_at": null,
+      "started_at": "2026-12-21T10:36:30.656Z",
+      "completed_at": "2026-12-21T10:50:31.918Z",
       "description": "Switch every existing test that reads implement-trd.md content to commandText('implement-trd'), and every byte-identity check of implement-trd.md to compare each path of commandFiles in both trees. Extend the directory walkers (command-heredocs.test.js, publish-switch-prose.test.js, records-ref-writers-prose.test.js, rm-shape.test.js) so that a split command's step files are checked as part of that command. The investigation's grounding lists the affected files (packages/core/commands/*-prose, -battery, -shipping, verify-command-surface, verify-build-criteria and others; packages/core/lib fix-template, owner-rules.wiring, task-graph; packages/core/workflows rm-shape, implement-phase, verify-functional-trd-sync). Re-grep before editing. One task because every edit is the same mechanical substitution, and splitting it would serialise on shared test files anyway",
-      "phase": 2
+      "phase": 2,
+      "dispatched_at": "2026-12-21T10:36:30.434Z",
+      "last_advanced": "2026-12-21T10:57:08.722Z"
     },
     "SPLIT-B004": {
       "status": "pending",
@@ -109,6 +137,19 @@
         "reason": "command-text.js only; no integration seam"
       },
       "timestamp": "2026-12-21T10:36:25.906Z"
+    },
+    {
+      "phase": 2,
+      "commit": "68131ab148f4a28224d5c0953396d75ef854d33c",
+      "review": {
+        "findings": 0
+      },
+      "coverage": {
+        "unit": null,
+        "integration": null,
+        "reason": "test-only changes; coverage not collected"
+      },
+      "timestamp": "2026-12-21T10:57:20.356Z"
     }
   ],
   "run_started_at": "2026-12-21T10:28:48.754Z",
@@ -145,8 +186,8 @@
     }
   },
   "recovery": {
-    "last_healthy_checkpoint": "b065ed7d0d097f3ca885b0c30042f56abb5beb35",
-    "last_checkpoint_timestamp": "2026-12-21T10:36:25.906Z",
+    "last_healthy_checkpoint": "68131ab148f4a28224d5c0953396d75ef854d33c",
+    "last_checkpoint_timestamp": "2026-12-21T10:57:20.356Z",
     "interrupted": false,
     "interrupt_reason": null
   }
