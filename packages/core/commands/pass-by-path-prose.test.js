@@ -102,7 +102,11 @@ describe.each(TREES)('pass by path, command side (%s tree)', (_tree, cmdText, re
     // The files an Agent prompt names, in the order it names them.
     const named = (text, anchor) => {
       const from = text.indexOf(anchor);
-      const prompt = text.slice(from, text.indexOf(' + <source file path', from));
+      const to = text.indexOf(' + <source file path', from);
+      // Both ends must be found, or the slice would run to the end of the file and read files this prompt never names.
+      expect(from).toBeGreaterThan(-1);
+      expect(to).toBeGreaterThan(from);
+      const prompt = text.slice(from, to);
       return [...prompt.matchAll(/\.claude\/contracts\/functional-verification[a-z-]*\.md/g)].map((m) => m[0]);
     };
 

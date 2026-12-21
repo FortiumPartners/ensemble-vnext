@@ -500,6 +500,8 @@ describe('implement-phase: briefs and contracts by path', () => {
       expect(p).toContain('brief unreadable: ' + BRIEF(id));
       expect(p).toContain('"status": "failed"');
       expect(p).toContain('"filesChanged": []');
+      // O10: a brief that is missing, empty or another task's makes the task fail, not guess.
+      expect(p).toContain('If the brief is missing or empty, or its <task><id> is not ' + id + ', change nothing and return');
     }
   });
 

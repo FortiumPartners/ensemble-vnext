@@ -131,6 +131,7 @@ describe('verify-functional: inputs by path', () => {
     for (const p of prompts.debug) {
       for (const f of dbg) expect(p).toContain('.claude/contracts/' + f);
       expect(p).toContain(NOTES_PATH);
+      for (const h of STACK_HINT_PATHS) expect(p).toContain(h);
     }
   });
 

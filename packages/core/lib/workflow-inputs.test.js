@@ -131,6 +131,17 @@ describe('workflow-inputs check', () => {
     });
   });
 
+  test('an empty ROLE_FILES is stale: a workflow that names no file to read has no contract', () => {
+    workflow('const ROLE_FILES = {}\n');
+    expect(run('verify-functional')).toEqual({
+      code: 1,
+      stdout: stale('verify-functional', 'ROLE_FILES lists no file'),
+      stderr: '',
+    });
+    workflow('const ROLE_FILES = { implementer: [] }\n');
+    expect(run('verify-functional').code).toBe(1);
+  });
+
   test('a listed name that is a folder, not a file, is missing', () => {
     workflow("const ROLE_FILES = { implementer: ['core.md'] }\n");
     fs.mkdirSync(path.join(root, '.claude/contracts/core.md'), { recursive: true });

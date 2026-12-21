@@ -464,6 +464,27 @@ describe('functional-verification contract', () => {
       }
     });
 
+    // D2 / B006: the four sentences the split makes false are the one exception to the verbatim move.
+    test('the four sentences the split made false are reworded to point at the file that now holds the thing', () => {
+      const flat = (s) => s.replace(/\s+/g, ' ');
+      const core = flat(read('packages', 'functional-verification.md'));
+      // 1. the preamble no longer claims this one file is all a role needs
+      expect(core).not.toMatch(/this file is the whole of what they need/);
+      expect(core).toContain('this file, with the role files it lists for you, is the whole of what they need');
+      expect(core).toContain('Every role reads this file first, then each file the `## Role files` table at its end lists for that role.');
+      // 2. the status table no longer says "below" for a vocabulary the deriver and exerciser do not read
+      expect(core).not.toMatch(/see the cause vocabulary below/);
+      expect(core).toContain('the cause vocabulary is in `functional-verification-debug.md`, which only the debugger reads');
+      // 3. the derive section names the evidence file for "Check criteria"
+      const derive = flat(read('packages', 'functional-verification-derive.md'));
+      expect(derive).not.toMatch(/See "Check criteria,"? below/);
+      expect(derive).toContain('See "Check criteria" in `functional-verification-evidence.md`');
+      // 4. the notes section is a method, not "read at the start of every Exercise stage"
+      expect(core).not.toMatch(/read at the start of every Exercise/);
+      expect(core).toMatch(/never read whole: the agent that needs it first lists the headings/);
+      expect(core).toMatch(/A correction edits only the entry it concerns/);
+    });
+
     test('## Role files is the last section of the core', () => {
       const core = read('packages', 'functional-verification.md');
       const headings = core.split('\n').filter((l) => l.startsWith('## '));

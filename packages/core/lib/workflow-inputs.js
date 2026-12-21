@@ -11,6 +11,7 @@
  * CONTRACT
  *   - A current workflow declares one `const ROLE_FILES = {...}`. Every quoted string between its
  *     braces is a file name that must exist in <root>/.claude/contracts/.
+ *   - A ROLE_FILES that lists no file is stale too: a workflow that names nothing to read has no contract.
  *   - The workflow is read as text, never executed.
  *   - Nothing is read outside <root>/.claude/workflows/ and <root>/.claude/contracts/: a workflow
  *     name or listed entry that is not a plain name is reported, never joined to a path.
@@ -63,6 +64,7 @@ function staleReason(name, root) {
   }
   const entries = markerEntries(source);
   if (!entries) return 'no ROLE_FILES marker';
+  if (!entries.length) return 'ROLE_FILES lists no file';
   for (const entry of entries) {
     if (!FILE_NAME.test(entry)) return `ROLE_FILES lists '${entry}', not a plain file name`;
     if (!isFile(path.join(root, '.claude/contracts', entry))) return `${entry} missing from .claude/contracts/`;
