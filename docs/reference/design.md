@@ -374,7 +374,7 @@ later re-check.
 
 ### `/create-trd <prd> --design docs/ui/<slug>`
 
-Source: `commands/create-trd.md` "Design input", "Design approval — after the TRD is written".
+Source: `contracts/create-trd-design.md` "Design input"; `commands/create-trd.md` "Design approval — after the TRD is written".
 
 | # | Step | Kind | What it does |
 |---|---|---|---|

@@ -891,3 +891,79 @@ describe('each per-command check fails on a temporary copy', () => {
     ]);
   });
 });
+
+// --- CRSPLIT-D001: the reference docs, for every split command ------------------------------
+
+/** Step files of <name> that a page under docs/reference names but the core's index lacks. */
+function referenceNamingProblems(root, name) {
+  const dir = path.join(root, 'docs/reference');
+  const indexed = indexRows(root, name).map((r) => r.file);
+  const pattern = new RegExp(`\\b(${name}-[\\w-]+\\.md)`, 'g');
+  return fs
+    .readdirSync(dir)
+    .filter((f) => f.endsWith('.md'))
+    .flatMap((f) =>
+      [...read(path.join(dir, f)).matchAll(pattern)]
+        .map((m) => m[1])
+        .filter((file) => !indexed.includes(file))
+        .map((file) => `docs/reference/${f} names ${file}, which is not in the ${name} index`)
+    );
+}
+
+/** A quoted section after a step file's name is a heading in that file. */
+function referenceCitationProblems(root, name) {
+  const dir = path.join(root, 'docs/reference');
+  const pattern = new RegExp(`\\\`(${name}-[\\w-]+\\.md)\\\`\\s+"([^"\\n]+)"`, 'g');
+  return fs
+    .readdirSync(dir)
+    .filter((f) => f.endsWith('.md'))
+    .flatMap((f) =>
+      [...read(path.join(dir, f)).matchAll(pattern)]
+        .filter(([, file, heading]) =>
+          !maskFencedLines(read(path.join(root, 'packages/core/contracts', file)).split('\n')).some(
+            (line) => line.match(/^#{1,6} (.*)$/)?.[1]?.startsWith(heading)
+          )
+        )
+        .map(([, file, heading]) => `docs/reference/${f} cites ${file} "${heading}", which is not a heading`)
+    );
+}
+
+describe.each(['create-trd', 'create-prd'])('the reference docs describe the step files of %s', (name) => {
+  const page = read(path.join(REPO, 'docs/reference/authoring.md')).replace(/\s+/g, ' ');
+
+  test('authoring.md lists every step file, with the path a project reads it from', () => {
+    const missing = indexRows(REPO, name)
+      .map((r) => r.file)
+      .filter((file) => !page.includes(`.claude/contracts/${file}`) && !page.includes(`\`${file}\``));
+    expect(indexRows(REPO, name).length).toBeGreaterThan(0);
+    expect(missing).toEqual([]);
+  });
+
+  test('authoring.md links the history page, which exists', () => {
+    expect(page).toContain(`(../rules-history/${name}.md)`);
+    expect(fs.existsSync(historyFile(REPO, name))).toBe(true);
+  });
+
+  test('every step file a reference page names is in the index', () => {
+    expect(referenceNamingProblems(REPO, name)).toEqual([]);
+  });
+
+  test('every section cited from a step file is a heading there', () => {
+    expect(referenceCitationProblems(REPO, name)).toEqual([]);
+  });
+
+  test('fails on a page naming a step file the index lacks, or citing a missing heading', () => {
+    const root = scratch(name);
+    fs.mkdirSync(path.join(root, 'docs/reference'), { recursive: true });
+    fs.writeFileSync(
+      path.join(root, 'docs/reference/fixture.md'),
+      `See \`contracts/${name}-99-stray.md\` and \`${indexRows(root, name)[0].file}\` "No such heading".\n`
+    );
+    expect(referenceNamingProblems(root, name)).toEqual([
+      `docs/reference/fixture.md names ${name}-99-stray.md, which is not in the ${name} index`,
+    ]);
+    expect(referenceCitationProblems(root, name)).toEqual([
+      `docs/reference/fixture.md cites ${indexRows(root, name)[0].file} "No such heading", which is not a heading`,
+    ]);
+  });
+});

@@ -201,3 +201,11 @@ not revisited.
 | same file, "prd/trd/audit-build commands record through artifacts.js" (the `create-trd` row; the loop also serves unsplit commands) | `packages/core/commands/<cmd>.md` | `commandText(cmd)`; every assertion unchanged |
 
 The `.claude/` mirror comparisons in these files still compare the core files.
+
+## fix-always-loaded-context check (CRSPLIT-I001, D15)
+
+Checked 2026-12-21 after `git fetch`: it HAS merged. `origin/main` is 2cbbf26b ("fix-always-loaded-context: shrink what Ensemble loads into every session and prompt (#288)"), one squash commit past 35444848. The grounding's "not merged" was true when written and stale at task time.
+
+Carried by merging `origin/main` into this branch (clean, no conflicts). In `create-trd.md` (core and `.claude/` copy) the one hunk is the heading `### Artifact link (see \`command-completion.md\`)`, which merged into the core's Output discipline section; no step file cites `command-status.md`, so no step file needed the hunk. `verify-command-surface.test.js` merged with the re-anchors above intact. After the merge: `wc -c` create-trd.md = 19,862 bytes (budget 20,000); the 4-line delta against the inventory's figure is the citation change only.
+
+Battery after the merge (baseline at 35444848: 180 suites, 7,257 passed, 2 skipped; 175 pytest): the six command suites touching these files, 6 suites, 745 passed; pytest packages/router/tests, 187 passed (175 plus the 12 router tests the merged feature added); check-version-sync.sh, generate-hooks-artifacts.sh --check and lint-command-structure.js over 87 files, all exit 0; bats runtime-integrity.test.sh, 25 ok, 0 not ok. The full `npx jest --runInBand` count and check-test-suites.sh were left to the phase gate (machine load; check-test-suites.sh was still running after 17 minutes).

@@ -77,11 +77,18 @@ that something is built (`CORPUS_RULE` in `create-trd.js`, `audit-prd.js`, `audi
 | `.trd-state/<feature>/artifacts.json` | every command here, only through `node .claude/lib/artifacts.js record` (keys `prd`, `trd`, `audit-prd`, `audit-trd`); `"version": 2`, one `{path, url, updated_at, command}` entry per kind. The path is recorded even with publishing off (`url` empty); the audit reports are never published and record `url: ""` | Same commands (`artifacts.js get`), to republish to the same link; tools such as Forge, to find the files |
 | `.trd-state/current.json` | `/create-prd` (`prd`, status `prd-created`), `/create-trd` (`trd`, status `trd-created`) | Every command here when no path argument is given |
 | `.claude/contracts/prd-authoring.md`, `trd-authoring.md` | Nobody at runtime (shipped) | The authoring and grounding agents, instead of the full command file |
+| `.claude/contracts/create-prd-brief.md`, `create-prd-session-fidelity.md`, `create-prd-fallback.md` | Nobody at runtime (shipped, from `packages/core/contracts/`) | The `/create-prd` lead, with the Read tool, only on the path that needs one: the brief file when a brief is written, the session-fidelity file at the final step when there was no source document, the fallback file when the `Workflow` tool is unavailable |
+| `.claude/contracts/create-trd-design.md`, `create-trd-fallback.md` | Nobody at runtime (shipped, from `packages/core/contracts/`) | The `/create-trd` lead, with the Read tool, only on the path that needs one: the design file with `--design`, the fallback file when the `Workflow` tool is unavailable |
+
+The core of each command lists its step files in a `## Step files` table, the only list of them.
+Passages retired when the commands were split (history and reasoning that no run needs) are in
+[`create-prd.md`](../rules-history/create-prd.md) and [`create-trd.md`](../rules-history/create-trd.md)
+under `docs/rules-history/`.
 
 The audits publish no artifact: their result is the edited document, the readout, and a report
 file the terminal readout matches character for character. Neither audit commits. The per-verifier `.trd-state/<feature>/findings/<verifier>.json` files exist
 only on the **fallback path**, when the `Workflow` tool is unavailable and the lead runs the
-stages by hand (`create-prd.md` "Verifier return contract — FALLBACK PATH ONLY").
+stages by hand (`create-prd-fallback.md` "Verifier return contract — FALLBACK PATH ONLY").
 
 ---
 
@@ -93,7 +100,7 @@ Source: [`create-prd.md`](../../packages/core/commands/create-prd.md),
 | # | Step | Who | Kind | Where |
 |---|---|---|---|---|
 | 1 | Resolve the source: a repo file (read it), an external issue (fetch body and comment thread through an MCP server or skill; ask for the text if none reaches it), or the conversation itself | Lead | model | `create-prd.md` "0. Resolve the source" |
-| 2 | Build the source package. A source document is passed **verbatim**. Requirements settled only in conversation get a brief with three sections: Settled (with where each was settled), Superseded, Raised-not-adopted. Later statements win. Both a document and a conversation: the document verbatim plus a brief covering only the in-session change | Lead | model | `create-prd.md` "1. Build the source package", "1a" |
+| 2 | Build the source package. A source document is passed **verbatim**. Requirements settled only in conversation get a brief with three sections: Settled (with where each was settled), Superseded, Raised-not-adopted. Later statements win. Both a document and a conversation: the document verbatim plus a brief covering only the in-session change | Lead | model | `create-prd.md` "1. Build the source package"; `create-prd-brief.md` "1a" |
 | 3 | Call the workflow. It refuses to start without `prd` and one of `source` or `brief` | Lead, then script | code | `create-prd.js` lines 50–51 |
 | 4 | **Corpus**: one cheap agent (haiku, low effort, no agent type set) greps `docs/PRD/` and `docs/TRD/` of the target project for related documents; returns up to 40, with decisions and rejected alternatives | Workflow → indexer | model | `create-prd.js` `phase('Corpus')` |
 | 5 | **Conflicts**: runs only when the corpus is non-empty. A product-manager lists where the source gives a *different answer to the same question* than a documented decision, and whether that decision was ever implemented (an `implement.json` exists) | Workflow → product-manager | model | `create-prd.js` `conflicts` |
@@ -147,7 +154,7 @@ flowchart TD
 | # | Step | Who | Kind | Where |
 |---|---|---|---|---|
 | 1 | Resolve the PRD from the argument or `current.json`. If requirements were settled in this conversation, pass the transcript path too. The script fails without `prd` or `transcript`. Pick a fresh `grounding_dir` (`.trd-state/<feature>/findings/grounding/<UTC stamp>`), so an earlier run's blocks cannot leak in | Lead, then script | model, code | `create-trd.md` "User Input", "Execution: the workflow is the orchestrator" |
-| 1a | With `--design docs/ui/<slug>` (and `--boards <ids>` to build only the named boards; a named board `buildable` does not list, or one `held` lists, is STUCK): `design-map.js buildable` lists the to-be boards still `draft` or `approved`; `design-map.js held` drops any that embed a draft part (each named in ISSUES). None left is STUCK. Commit pending edits under `docs/ui/<slug>/`, record `git rev-parse HEAD` as the source commit, and pass `design: { dir, boards, data }` to the workflow | Lead | code | `create-trd.md` "Design input"; [design](design.md) |
+| 1a | With `--design docs/ui/<slug>` (and `--boards <ids>` to build only the named boards; a named board `buildable` does not list, or one `held` lists, is STUCK): `design-map.js buildable` lists the to-be boards still `draft` or `approved`; `design-map.js held` drops any that embed a draft part (each named in ISSUES). None left is STUCK. Commit pending edits under `docs/ui/<slug>/`, record `git rev-parse HEAD` as the source commit, and pass `design: { dir, boards, data }` to the workflow | Lead | code | `create-trd-design.md` "Design input"; [design](design.md) |
 | 2 | **Triage**: a technical-architect on haiku decides whether the source is one coupled change or a list of unrelated items. The test is coupling, not size, and it defaults to one change when unsure. A list stops the run with no TRD and points at `/sweep` | Workflow → architect | model decides, code stops | `create-trd.js` `phase('Triage')` |
 | 3 | **Corpus**: same cheap index as `/create-prd`, looking for Key Technical Decisions tables and supersession banners | Workflow → indexer | model | `create-trd.js` `phase('Corpus')` |
 | 4 | **Author**: one technical-architect at `effort: 'high'` (its own frontmatter says `xhigh`; the workflow overrides it here only) reads `.claude/contracts/trd-authoring.md` and writes the TRD. Objectives must trace to a source and may carry a `Must pass` column (`yes` marks what verification must prove); every decision and task names what it serves; an optional `## Verification Environment` section names the `verification.md` environment to exercise; a design's boards become tasks per the contract's "Design as a source". The Task Grounding section is left out | Workflow → technical-architect | model | `create-trd.js` `authored`; `trd-authoring.md` Sections 1a, 9b |
