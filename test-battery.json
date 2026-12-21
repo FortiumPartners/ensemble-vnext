@@ -3,20 +3,20 @@
   "baseline": null,
   "runs": {
     "unit": {
-      "tree": "5ba42a873b98e3036d442deec02c75c0ea8ceafe+efa9b62d0724",
+      "tree": "26b1bd8377b3d1034efcfdb7ebe4749e9932c31c+57671cc861ce",
       "status": "pass",
-      "command": "npx jest --no-watchman; pytest packages/router/tests",
-      "durationSeconds": 329,
+      "command": "npx jest --no-watchman && pytest packages/router/tests",
+      "durationSeconds": 363,
       "failures": [],
-      "at": "2026-12-21T12:26:26.224Z"
+      "at": "2026-12-21T13:16:54.039Z"
     },
     "integration": {
-      "tree": "5ba42a873b98e3036d442deec02c75c0ea8ceafe+efa9b62d0724",
+      "tree": "26b1bd8377b3d1034efcfdb7ebe4749e9932c31c+d65d747d768a",
       "status": "pass",
-      "command": "bats packages/core/scripts/scaffold-project.test.sh",
-      "durationSeconds": 693,
+      "command": "bats test/integration/tests/smoke-registration.test.sh",
+      "durationSeconds": 4,
       "failures": [],
-      "at": "2026-12-21T12:37:57.406Z"
+      "at": "2026-12-21T13:03:25.568Z"
     }
   }
 }

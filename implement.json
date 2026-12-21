@@ -171,16 +171,25 @@
       "last_advanced": "2026-12-21T12:16:02.410Z"
     },
     "SPLIT-T001": {
-      "status": "pending",
+      "status": "failed",
       "cycle_position": "implement",
-      "current_problem": null,
-      "retry_count": 0,
-      "files_changed": [],
+      "current_problem": "run 3: 25 passed, 19 failed: the session loaded step files with shell cat, several ahead of their step",
+      "retry_count": 3,
+      "files_changed": [
+        "packages/core/commands/implement-trd.md",
+        ".claude/commands/implement-trd.md",
+        "docs/TRD/split-implement-trd-core-and-steps.md",
+        "docs/plans/prompt-size-reduction/implement-trd-inventory.md",
+        "test/smoke/scenarios/implement-one-task.sh",
+        "test/smoke/README.md"
+      ],
       "commit": null,
-      "started_at": null,
+      "started_at": "2026-12-21T13:04:02.329Z",
       "completed_at": null,
       "description": "[LIVE] Extend test/smoke/scenarios/implement-one-task.sh with the assertions of 3.8, run it in the fixtures environment, and save the transcript and the assertion output under .trd-state/<feature>/evidence/live/SPLIT-T001/, listed in the live manifest",
-      "phase": 5
+      "phase": 5,
+      "dispatched_at": "2026-12-21T13:04:02.011Z",
+      "last_advanced": "2026-12-21T12:51:12.785Z"
     }
   },
   "checkpoints": [
