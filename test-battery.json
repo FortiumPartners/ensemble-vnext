@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "baseline": null,
+  "runs": {
+    "unit": {
+      "tree": "9d10676d7017faab31b2e1b83c85ccf01c3d3c8a+a6673628ed76",
+      "status": "pass",
+      "command": "npx jest --no-watchman && pytest packages/router/tests",
+      "durationSeconds": 354,
+      "failures": [],
+      "at": "2026-12-21T10:36:10.810Z"
+    }
+  }
+}

@@ -1,0 +1,153 @@
+{
+  "version": "4.0.0",
+  "trd_file": "docs/TRD/split-implement-trd-core-and-steps.md",
+  "trd_hash": "83a7c9bbec9d5fb8211eca6cde4f8d5f5e4758a145347dd54d0f47d45eaf7295",
+  "branch": "feature/10-split-implement-trd-into-a-core-and-step-files",
+  "strategy": "refactor",
+  "phase_cursor": 2,
+  "tasks": {
+    "SPLIT-B001": {
+      "status": "success",
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [
+        "test/helpers/command-text.js",
+        "test/helpers/command-text.test.js"
+      ],
+      "commit": null,
+      "started_at": "2026-12-21T10:29:11.086Z",
+      "completed_at": "2026-12-21T10:30:02.140Z",
+      "description": "Write test/helpers/command-text.js (commandText, commandFiles) as specified in 3.4, with its unit tests in test/helpers/command-text.test.js",
+      "phase": 1,
+      "dispatched_at": "2026-12-21T10:29:10.895Z",
+      "last_advanced": "2026-12-21T10:30:12.087Z"
+    },
+    "SPLIT-B003": {
+      "status": "pending",
+      "cycle_position": "implement",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [],
+      "commit": null,
+      "started_at": null,
+      "completed_at": null,
+      "description": "Switch every existing test that reads implement-trd.md content to commandText('implement-trd'), and every byte-identity check of implement-trd.md to compare each path of commandFiles in both trees. Extend the directory walkers (command-heredocs.test.js, publish-switch-prose.test.js, records-ref-writers-prose.test.js, rm-shape.test.js) so that a split command's step files are checked as part of that command. The investigation's grounding lists the affected files (packages/core/commands/*-prose, -battery, -shipping, verify-command-surface, verify-build-criteria and others; packages/core/lib fix-template, owner-rules.wiring, task-graph; packages/core/workflows rm-shape, implement-phase, verify-functional-trd-sync). Re-grep before editing. One task because every edit is the same mechanical substitution, and splitting it would serialise on shared test files anyway",
+      "phase": 2
+    },
+    "SPLIT-B004": {
+      "status": "pending",
+      "cycle_position": "implement",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [],
+      "commit": null,
+      "started_at": null,
+      "completed_at": null,
+      "description": "Perform the split. (1) Create the 17 step files of 3.1 from the old file's line ranges, verbatim, removing the 3.5 passages. (2) Rewrite packages/core/commands/implement-trd.md as the core of D4: frontmatter, Usage and User Input unchanged, Execution Model, ## Step files (3.2) with its four rules, the D6 re-read rule and the 3.3 current-step rule with its list of files per step, then Output discipline and Autonomy unchanged. (3) Write docs/rules-history/implement-trd.md (3.5). (4) Write docs/plans/prompt-size-reduction/implement-trd-inventory.md (D8): its rows, its flag-path section (3.7) and, in its header, the one-time diff of the old file against commandText('implement-trd') with each hunk matched to a row. (5) Re-anchor tests whose anchors were retired text (TR4). (6) Mirror every file to .claude/ (D16). (7) Before the final commit, apply D17. One task because the core shrinking and the step files appearing must land together for any test to be green",
+      "phase": 3
+    },
+    "SPLIT-B005": {
+      "status": "pending",
+      "cycle_position": "implement",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [],
+      "commit": null,
+      "started_at": null,
+      "completed_at": null,
+      "description": "Split guards. (1) Write packages/core/commands/implement-trd-split.test.js implementing D12 (a) and (b), reading the index through commandFiles. (2) Make --refresh deliver the step files (D18): in copy_contracts, key the absent-folder skip on .claude/commands/, update the comment above refresh_skips_absent, and add one case to packages/core/scripts/scaffold-project.test.sh",
+      "phase": 4
+    },
+    "SPLIT-B006": {
+      "status": "pending",
+      "cycle_position": "implement",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [],
+      "commit": null,
+      "started_at": null,
+      "completed_at": null,
+      "description": "Write packages/core/commands/command-size.test.js implementing D11 with the 3.6 ceiling map",
+      "phase": 4
+    },
+    "SPLIT-D001": {
+      "status": "pending",
+      "cycle_position": "implement",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [],
+      "commit": null,
+      "started_at": null,
+      "completed_at": null,
+      "description": "Update docs/reference/implement-trd.md to describe the core-plus-step-files layout: where the step files live, that the index is the only list of them, the re-read rule, and where retired history went",
+      "phase": 4
+    },
+    "SPLIT-T001": {
+      "status": "pending",
+      "cycle_position": "implement",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [],
+      "commit": null,
+      "started_at": null,
+      "completed_at": null,
+      "description": "[LIVE] Extend test/smoke/scenarios/implement-one-task.sh with the assertions of 3.8, run it in the fixtures environment, and save the transcript and the assertion output under .trd-state/<feature>/evidence/live/SPLIT-T001/, listed in the live manifest",
+      "phase": 5
+    }
+  },
+  "checkpoints": [
+    {
+      "phase": 1,
+      "commit": "b065ed7d0d097f3ca885b0c30042f56abb5beb35",
+      "review": {
+        "findings": 0
+      },
+      "coverage": {
+        "unit": 100,
+        "integration": null,
+        "reason": "command-text.js only; no integration seam"
+      },
+      "timestamp": "2026-12-21T10:36:25.906Z"
+    }
+  ],
+  "run_started_at": "2026-12-21T10:28:48.754Z",
+  "functional_verification": {
+    "prd_resolved": true,
+    "source_kind": "prd",
+    "prd_path": "docs/plan/split-implement-trd-core-and-steps.investigation.md",
+    "derive_dispatched": true,
+    "target": {
+      "environment": "local",
+      "source": "trd"
+    },
+    "environments": {
+      "local": {
+        "status": "usable",
+        "reason": "jest, bats, pytest and node installed"
+      },
+      "fixtures": {
+        "status": "usable",
+        "reason": "claude CLI headless and gh login present"
+      },
+      "claude-artifacts": {
+        "status": "usable",
+        "reason": "artifact publish tool connected"
+      },
+      "github-live-test": {
+        "status": "usable",
+        "reason": "gh login present"
+      },
+      "production": {
+        "status": "unusable",
+        "reason": "must not be touched (verification.md §1)"
+      }
+    }
+  },
+  "recovery": {
+    "last_healthy_checkpoint": "b065ed7d0d097f3ca885b0c30042f56abb5beb35",
+    "last_checkpoint_timestamp": "2026-12-21T10:36:25.906Z",
+    "interrupted": false,
+    "interrupt_reason": null
+  }
+}
