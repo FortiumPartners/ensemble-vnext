@@ -321,9 +321,9 @@ args.tasks.records: { id: string, brief: string, agentType?: string }[]
 
 ```text
 node .claude/lib/workflow-inputs.js check <workflow>... [--root <dir>]
-  exit 0  every named workflow declares ROLE_FILES and every file it lists exists in <root>/.claude/contracts/
+  exit 0  every named workflow declares ROLE_FILES, it lists at least one file, and every file it lists exists in <root>/.claude/contracts/
   exit 1  one line per stale workflow: "<name>: <reason> -- the installed workflow predates contracts by path; run /rebase-project"
-          reasons: ".claude/workflows/<name>.js not found", "no ROLE_FILES marker",
+          reasons: ".claude/workflows/<name>.js not found", "no ROLE_FILES marker", "ROLE_FILES lists no file",
                    "ROLE_FILES lists '<entry>', not a plain file name", "<file> missing from .claude/contracts/"
   exit 2  usage error, including a name not matching ^[a-z0-9-]+$
 ```
@@ -739,17 +739,13 @@ None apply — this change has no UI design, no interaction diagram and renders 
 
 ## Could Not Verify
 
-Audit of 2026-12-21 (/audit-build, 5 of 5 verifiers reporting, source: docs/plan/pass-briefs-and-contracts-by-path.investigation.md). Five of the six rows carried from /audit-trd were checked against the delivered code and removed:
+Re-audit of 2026-12-21 (/audit-build, 5 of 5 verifiers reporting, source: docs/plan/pass-briefs-and-contracts-by-path.investigation.md). It was limited to whether the previous audit's defects are fixed and to the files changed since commit 5cad7240. It took no fresh sample of the other requirements, so nothing here says they were checked again.
 
-- heading-position assertions hold under D9's join order: the 14 test files that read the contracts through `contractText`/`contractFiles`, plus token-usage.test.js and rm-shape.test.js, pass on the final tree (22 suites, 1,791 tests) [ran];
-- a scaffolded project has no `packages/` folder, only `.claude/contracts/` with the five verification files and `task-implementer.md` [ran: scaffold-project.sh into a scratch folder];
-- `selectFolder` in `.claude/lib/record-ref.js` (lines 274-303) excludes only `record.json`, `dispatch.jsonl`, `implement.lock`, `.DS_Store`, `findings/`, temp files and unreferenced `evidence/`, so `briefs/` and `owner-rulings.md` are folded with no change [read];
-- verify-build.md is 77,439 bytes, under its 77,496 ceiling, on this branch and after a trial merge with `origin/main` [ran];
-- PR #288 has merged into `main` (2cbbf26b); a trial merge of this branch with it leaves `implement-trd.md` at 19,962 bytes, under 20,000 [ran: `git merge-tree`].
+The previous audit's test gaps are closed: `functional-verification.test.js` now pins every `## ` heading to the one file 3.1 assigns it, and the credential rule (S-1) to the core and no role file (AMEND-001). The 12 suites holding those tests and the other changed tests pass (466 tests) [ran].
 
-Two rows remain. The first was carried forward; the audit added the second.
+Two rows remain, both carried forward. Neither can be settled by reading the changed files.
 
 | Claim | How I'd check it |
 |-------|------------------|
-| The owner wants O15 (peak input tokens per agent type, measured before and after). Its only source, "adversarial review of this TRD, decision 3", is not recorded in docs/ or .trd-state/ [ran: grep for "reading a path costs" and "decision 3"], and NG10 cites the same review. The feature is built and tested (`--starts` in token-usage.js, token-usage.test.js, section 3 of docs/plans/prompt-size-reduction/pass-briefs-by-path-measurements.md). Only an owner can confirm the source | the owner confirms O15, or strikes it along with the peak column of 3.8, B004 and the peak figures in D17 and T001 |
-| A Debug agent in a live session gets its contract and notes by path (part of O1 and O8). The BYPATH-T001 run had no Debug pass because both criteria were met on the first pass, and the fixture had no `.claude/verification-notes.md`. Only inputs-by-path.test.js, which runs the workflow through the test harness, proves the Debug prompt and the notes path [read: assertions.txt, measurements section 3 and 4] | a fixture run with a criterion that fails on its first pass and a notes file present, checked with 3.10 assertion 3 |
+| The owner wants O15 (peak input tokens per agent type, measured before and after). Out of scope for this re-audit, and only an owner can settle it: its one source, "adversarial review of this TRD, decision 3", is recorded nowhere outside this TRD and this feature's run records [ran: grep for "decision 3"], and NG10 cites the same review. The previous audit found the feature built and tested (`--starts` in token-usage.js, token-usage.test.js, section 3 of docs/plans/prompt-size-reduction/pass-briefs-by-path-measurements.md) | the owner confirms O15, or strikes it along with the peak column of 3.8, B004 and the peak figures in D17 and T001 |
+| A Debug agent in a live session gets its contract and notes by path (part of O1 and O8). Out of scope for this re-audit, which ran no live session: the BYPATH-T001 run had no Debug pass because both criteria were met on the first pass ("no Debug agent ran, so its half of 3 is not exercised" [read: assertions.txt]), and this feature's own verification run dispatched no `app-debugger` either [ran: grep of dispatch.jsonl]. Only inputs-by-path.test.js, which runs the workflow through the test harness, proves the Debug prompt | a fixture run with a criterion that fails on its first pass and a `.claude/verification-notes.md` present, checked with 3.10 assertion 3 |
