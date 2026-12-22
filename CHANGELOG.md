@@ -12,6 +12,24 @@ the work is actually released.
 
 ## [Unreleased]
 
+## [4.17.20] - 2026-12-21
+
+Five changes since 4.17.19 that shrink what Ensemble loads into a session. Before release they were run side by side against 4.17.19 on the same small feature: 6 full runs and 8 implement-only runs on each version.
+
+### Changed
+
+- **The always-loaded rules are smaller.** `command-status.md`, `autonomy.md` and `async-discipline.md` total 11,999 bytes (was 31,731). Rules needed at only one step (run records, artifact links, notifications) moved to `.claude/contracts/command-completion.md`; history went to `docs/rules-history/`. The router's per-turn hint is shorter. Projects get the new contract on `/rebase-project` (PR #288).
+- **`/implement-trd`, `/verify-build`, `/audit-build`, `/create-trd` and `/create-prd` are each a core file plus step files read at their step.** Core sizes: `/implement-trd` 20.0 KB (was 215.7 KB), `/verify-build` 16.2 KB (was 77.5 KB), `/audit-build` 14.5 KB (was 49.2 KB), `/create-trd` 19.9 KB (was 61.8 KB), `/create-prd` 15.3 KB (was 39.1 KB). A size test fails when a core passes 20,000 bytes (PRs #287, #289, #291).
+- **Subagents get their brief and contracts as file paths to read, not pasted into the prompt** (PR #290).
+
+### Measured (4.17.19 against this release)
+
+- **Tokens at the start of a command, in the main conversation:** `/implement-trd` 36,795, was 108,060 (-66%); `/create-trd` -30%; `/create-prd` -13%.
+- **Total tokens and wall-clock time:** unchanged within run-to-run spread. One feature took 14.53M tokens before and 13.70M after; wall time was 672 s before and 751 s after, and the ranges overlap.
+- **Quality:** no worse. In 26 of 26 commands the banner was the last line, above the readout (22 of 26 before). No pauses and no Stop-judge blocks on either version; every run built, tested, audited and verified.
+- **Bytes per feature:** 334,806 (was 426,723, -22%), not the roughly 120 KB expected. A normal run still reads nearly every step file.
+- **Follow-ups found:** in 3 of 14 runs a step file was not read before its step ran, though the outcome was correct; `/create-prd` wall time leaned slower (median 182 s against 119 s, within spread).
+
 ## [4.17.19] - 2026-12-19
 
 One change since 4.17.18, from a measurement by Forge's PM of why verification stalls.

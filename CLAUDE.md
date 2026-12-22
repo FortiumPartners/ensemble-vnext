@@ -312,7 +312,7 @@ if (!normalizedPath.startsWith(absoluteBase + path.sep)) {
 
 ## Current Status
 
-Released **4.17.19** (2026-12-19). 28 commands, 13 subagents. Test battery: 6855 Jest,
+Released **4.17.20** (2026-12-21). 28 commands, 13 subagents. Test battery: 6855 Jest,
 175 pytest, 668 BATS. **History: `CHANGELOG.md`.**
 
 4.15.0–4.16.1: design stage (`/create-design` etc.). 4.17.0–4.17.2: `/ship-build`,
@@ -323,7 +323,7 @@ Released **4.17.19** (2026-12-19). 28 commands, 13 subagents. Test battery: 6855
 4.17.11–13: scripted rebase (#181–#186), Stop judge, graded merge (#191–#199).
 4.17.14: setup check, security bumps (#234–#237).
 4.17.15: Sunstone metrics, beads (#240–#266). 4.17.16: rm shape, notes (#268–#270).
-4.17.17–19: scaffold dir, CLAUDE.md size, tests reviewed, all objectives (#275–#284).
+4.17.17–20: scaffold dir, CLAUDE.md size, tests reviewed, all objectives, smaller prompts (#275–#291).
 
 Every framework-shipped skill is named once, in `packages/skills/framework-skills.txt`,
 marked `check` or `support`, and `/rebase-project` reads that list rather than a hardcoded
