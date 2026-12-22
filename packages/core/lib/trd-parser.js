@@ -639,6 +639,106 @@ function parseOpenQuestions(lines, warnings) {
 }
 
 // ---------------------------------------------------------------------------
+// Decided Questions, and what /refine-trd hands back from them
+// ---------------------------------------------------------------------------
+
+/**
+ * Rows of the `## Decided Questions` table /refine-trd writes when it closes a question.
+ * A row whose cell count does not match its header is reported by line, never dropped silently:
+ * it may hold a decision taken for the owner.
+ *
+ * @returns {{rows: {id:string, question:string, decision:string, reasoning:string, verdict:string}[], malformed: number[]}}
+ */
+function parseDecidedQuestions(markdown) {
+  const lines = maskFencedLines(splitLines(markdown));
+  const section = findSection(lines, 'Decided Questions', { strategy: 'last' });
+  const rows = [];
+  const malformed = [];
+  if (!section) return { rows, malformed };
+  for (const table of findTables(lines, section.start, section.end)) {
+    const idCol = table.headerCells.findIndex((c) => isIdHeader(c));
+    if (idCol === -1) continue;
+    const col = (word) => table.headerCells.findIndex((c) => headerHasWord(c, word));
+    const cols = { question: col('question'), decision: col('decision'), reasoning: col('reasoning'), verdict: col('verdict') };
+    for (const row of table.dataRows) {
+      if (row.cells.length !== table.headerCells.length) {
+        malformed.push(row.line + 1);
+        continue;
+      }
+      const cell = (i) => (i === -1 ? '' : stripMarkup(row.cells[i]));
+      const id = cell(idCol);
+      if (!id) continue;
+      rows.push({
+        id,
+        question: cell(cols.question),
+        decision: cell(cols.decision),
+        reasoning: cell(cols.reasoning),
+        verdict: cell(cols.verdict),
+      });
+    }
+  }
+  return { rows, malformed };
+}
+
+const isOwnerCall = (row) => /^OWNER-CALL\b/.test(row.verdict);
+const sentence = (text) => text.replace(/[.\s]+$/, '');
+const unreadable = (malformed) =>
+  malformed.map((n) => `Decided Questions row at line ${n} is malformed: read it in the TRD`);
+
+/**
+ * One line per decision /refine-trd took for the owner, each opening with its id, for a readout's
+ * DECISIONS. Printed by code because live runs that wrote these from memory left the ids out.
+ */
+function ownerCallLines(markdown) {
+  const { rows, malformed } = parseDecidedQuestions(markdown);
+  return [
+    ...rows.filter(isOwnerCall).map(
+      (r) => `Taken for you (${r.id}): ${sentence(r.question)} → ${sentence(r.decision)}. Why: ${sentence(r.reasoning)}.`
+    ),
+    ...unreadable(malformed),
+  ];
+}
+
+/** What still stands under Open Questions, in words; '' when nothing does (/plan's zero rule). */
+function standingQuestions(markdown) {
+  const { openQuestions, warnings } = parseTrd(markdown);
+  if (openQuestions.length) return openQuestions.map((q) => `${q.id}: ${sentence(q.question)}`).join('; ');
+  const bad = warnings.find((w) => /^Malformed Open Questions row/.test(w));
+  if (bad) return bad;
+  const lines = maskFencedLines(splitLines(markdown));
+  const section = findSection(lines, 'Open Questions', { strategy: 'last' });
+  if (!section) return '';
+  const prose = lines.slice(section.start, section.end).filter((l) => l.trim() && !TABLE_ROW_RE.test(l));
+  const uncounted =
+    findTables(lines, section.start, section.end).some((t) => t.dataRows.length) ||
+    (prose.length > 0 && !/^\W*none\b/i.test(prose[0]));
+  return uncounted ? 'the Open Questions section holds text that cannot be counted as questions' : '';
+}
+
+/**
+ * What a chained /refine-trd hands its caller: an OWNER-CALL line per decision taken for the
+ * owner, then one return line. Read from the TRD, so it cannot be forgotten or disagree with it.
+ * Counts cover the whole Decided Questions table, earlier runs included.
+ */
+function refineReturnLines(markdown) {
+  const { rows, malformed } = parseDecidedQuestions(markdown);
+  const calls = rows.filter(isOwnerCall);
+  let stuck;
+  try {
+    stuck = standingQuestions(markdown);
+  } catch (err) {
+    stuck = `the TRD cannot be read: ${err.message}`;
+  }
+  return [
+    ...calls.map((r) => `OWNER-CALL ${sentence(r.question)} (${r.id}): ${sentence(r.decision)}. Why: ${sentence(r.reasoning)}.`),
+    ...unreadable(malformed),
+    stuck
+      ? `[STATUS: /refine-trd] RETURN → STUCK: ${stuck}`
+      : `[STATUS: /refine-trd] RETURN → complete, ${rows.length} questions closed, ${calls.length} OWNER-CALL`,
+  ];
+}
+
+// ---------------------------------------------------------------------------
 // Could Not Verify
 // ---------------------------------------------------------------------------
 
@@ -916,6 +1016,9 @@ function parseTrd(markdown, opts = {}) {
 module.exports = {
   maskFencedLines,
   parseTrd,
+  parseDecidedQuestions,
+  ownerCallLines,
+  refineReturnLines,
   parseSessionAgents,
   normalizeLineEndings,
   headingContains,
@@ -924,15 +1027,24 @@ module.exports = {
   splitRowCells,
 };
 
-// Manual smoke-check entry point: `node packages/core/lib/trd-parser.js <file.md>`.
+// `node trd-parser.js <file.md>` prints the counts as JSON. Two flags print lines instead:
+// `--refine-return` (what a chained /refine-trd hands back) and `--owner-calls` (the decisions
+// taken for the owner, for a readout's DECISIONS).
 if (require.main === module) {
   const fs = require('fs');
-  const path = process.argv[2];
-  if (!path) {
-    console.error('Usage: node trd-parser.js <path-to-trd.md>');
+  const args = process.argv.slice(2);
+  const path = args.find((a) => !a.startsWith('--'));
+  const flags = args.filter((a) => a.startsWith('--'));
+  const printers = { '--refine-return': refineReturnLines, '--owner-calls': ownerCallLines };
+  if (!path || flags.length > 1 || flags.some((f) => !Object.hasOwn(printers, f))) {
+    console.error('Usage: node trd-parser.js <path-to-trd.md> [--refine-return | --owner-calls]');
     process.exit(1);
   }
   const markdown = fs.readFileSync(path, 'utf8');
+  if (flags.length) {
+    console.log(printers[flags[0]](markdown).join('\n') || 'no decision was taken for the owner');
+    process.exit(0);
+  }
   const result = parseTrd(markdown, { path });
   console.log(
     JSON.stringify(

@@ -213,7 +213,8 @@ is allowed. Interactive mode is exempt from the no-questions rule in
   carries is struck or lowered, and a locked `**Source spec**:` section is never edited. A
   `--source` path that does not exist is STUCK.
 - **`--chained`** (callers only, implies `--auto`; `/plan --implement` uses it). No banner,
-  readout or notify. It still publishes and records the TRD, then prints one `OWNER-CALL` line per
+  readout or notify. It still publishes and records the TRD, then runs
+  `trd-parser.js <trd> --refine-return`, which prints from the TRD one `OWNER-CALL` line per
   such decision and `[STATUS: /refine-trd] RETURN → complete, …` or `… → STUCK: <reason>`. These are
   a report: before a STUCK exit it writes the contradiction or failure as an open-question row, and
   `/plan` builds nothing while a row stands.

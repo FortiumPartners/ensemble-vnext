@@ -26,6 +26,11 @@ describe.each(['packages', 'claude'])('implement-trd OWNER-CALL readout entry (%
     expect(first).toMatch(/taken for (you|the owner)/i);
   });
 
+  test('the lines are printed by code and keep their id opening', () => {
+    expect(first).toContain('trd-parser.js <trd> --owner-calls');
+    expect(first).toMatch(/keep each line's opening exactly, id included/);
+  });
+
   test('a TRD with no such table or row adds nothing', () => {
     expect(first).toMatch(/no such table or (no such )?row adds nothing/);
   });

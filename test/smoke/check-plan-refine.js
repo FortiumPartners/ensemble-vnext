@@ -77,11 +77,15 @@ const ownerCallIds = (trd) => decidedRows(trd)
 
 /**
  * What chained refine leaves between its call and the build: the artifact record, which is judged,
- * and the OWNER-CALL and return lines in the lead's own reply text, which are only noted.
+ * and the OWNER-CALL and return lines, which are only noted. The lines count when printed by
+ * `trd-parser.js --refine-return` or typed in the lead's own reply.
  */
-function tail({ uses, texts, refine, build, ownerCalls, stuck }) {
+function tail({ uses, texts, results, refine, build, ownerCalls, stuck }) {
   const end = build === -1 ? uses.length : build;
-  const reply = texts.filter((t) => t.at > refine && t.at <= end).map((t) => t.text).join('\n');
+  const printed = uses
+    .map((u, i) => ({ text: results.get(u.id) || '', at: i + 1, by: String(u.input?.command || '') }))
+    .filter((p) => /trd-parser\.js\b[^\n;&|]*--refine-return\b/.test(p.by));
+  const reply = [...texts, ...printed].filter((t) => t.at > refine && t.at <= end).map((t) => t.text).join('\n');
   const problems = [];
   const notes = [];
   const recorded = uses.slice(refine + 1, end).some((u) => u.name === 'Bash' &&
@@ -196,7 +200,7 @@ function checkRun({ records, trd, record, control = false, stuck = false, keep =
   // The row is what stops the build: /plan reads the TRD, not refine's reply.
   if (stuck && !held) problems.push('no open question stands in the TRD');
   if (!control && refine !== -1) {
-    const left = tail({ uses, texts, refine, build, ownerCalls, stuck });
+    const left = tail({ uses, texts, results, refine, build, ownerCalls, stuck });
     problems.push(...left.problems);
     notes.push(...left.notes);
     // Without the table every OWNER-CALL check above and below passes on nothing (D4).

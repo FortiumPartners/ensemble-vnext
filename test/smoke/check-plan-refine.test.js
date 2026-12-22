@@ -113,6 +113,13 @@ describe('check-plan-refine', () => {
     expect(v.notes.join('\n')).toMatch(note);
   });
 
+  it('counts the lines trd-parser.js --refine-return printed as handed back', () => {
+    const printed = (cmd) => [...recorded(), ...tool('Bash', { command: cmd }, [OWNER, RETURN].join('\n'))];
+    expect(run(withTail(printed('node .claude/lib/trd-parser.js docs/TRD/x.md --refine-return'))()).notes).toEqual([]);
+    // The same text from any other command is not refine's hand-back.
+    expect(run(withTail(printed('cat notes.md'))()).notes).toHaveLength(2);
+  });
+
   it('requires kept text to stand outside the Changelog and Non-Goals', () => {
     const struck = `${TRD}\n## Changelog\n\nRemoved X-Retry.\n\n## 8. Non-Goals\n\nX-Retry\n`;
     expect(run(good(), { trd: struck, keep: ['X-Retry'] }).problems.join()).toMatch(/requirement text missing from the TRD: X-Retry/);

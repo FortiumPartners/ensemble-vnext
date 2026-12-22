@@ -8,7 +8,11 @@
 
 const fs = require('fs');
 const path = require('path');
-const { parseTrd, normalizeLineEndings, findSection, findTables, splitRowCells } = require('./trd-parser');
+const { spawnSync } = require('child_process');
+const {
+  parseTrd, parseDecidedQuestions, ownerCallLines, refineReturnLines,
+  normalizeLineEndings, findSection, findTables, splitRowCells,
+} = require('./trd-parser');
 
 const REPO_ROOT = path.resolve(__dirname, '..', '..', '..');
 
@@ -1021,5 +1025,62 @@ describe('(Nh) estimate suffixes on Description cells (AC-F5.4)', () => {
       expect(t.rawDescription).toMatch(/ \(\d+(?:\.\d+)?h\)$/);
       expect(t.rawDescription.replace(/ \(\d+(?:\.\d+)?h\)$/, '')).toBe(b.tasks[i].rawDescription);
     });
+  });
+});
+
+// plan-runs-refine-trd: a chained /refine-trd hands back lines printed from the TRD. Typed ones
+// were dropped in live runs, and a typed readout lost the ids.
+describe('Decided Questions and the lines printed from it', () => {
+  const HEAD = '| ID | Question | Decision | Reasoning | Verdict |\n|---|---|---|---|---|\n';
+  const ROWS = '| OQ-1 | What is `code`? | `INTERNAL_ERROR` | No source names one. | OWNER-CALL |\n' +
+    '| OQ-2 | Order? | In parallel | No shared file | default |\n';
+  const trd = ({ rows = ROWS, open = 'none' } = {}) =>
+    `# T\n\n## Master Task List\n\n- [ ] **SMP-B001**: do it\n\n## Decided Questions\n\n${HEAD}${rows}\n## Open Questions\n\n${open}\n`;
+  const last = (md) => refineReturnLines(md).pop();
+
+  it('reads the rows, and reports a short row by line instead of dropping it', () => {
+    const { rows, malformed } = parseDecidedQuestions(trd({ rows: ROWS + '| OQ-3 | short | OWNER-CALL |\n' }));
+    expect(rows.map((r) => [r.id, r.verdict])).toEqual([['OQ-1', 'OWNER-CALL'], ['OQ-2', 'default']]);
+    expect(malformed).toEqual([13]);
+    expect(ownerCallLines(trd({ rows: '| OQ-3 | short | OWNER-CALL |\n' })).join()).toMatch(/row at line 11 is malformed/);
+  });
+
+  it('opens each owner-call line with its id, and leaves other verdicts out', () => {
+    expect(ownerCallLines(trd())).toEqual([
+      'Taken for you (OQ-1): What is code? → INTERNAL_ERROR. Why: No source names one.',
+    ]);
+    expect(ownerCallLines('# T\n')).toEqual([]);
+  });
+
+  it('returns complete, after one OWNER-CALL line per such row', () => {
+    expect(refineReturnLines(trd())).toEqual([
+      'OWNER-CALL What is code? (OQ-1): INTERNAL_ERROR. Why: No source names one.',
+      '[STATUS: /refine-trd] RETURN → complete, 2 questions closed, 1 OWNER-CALL',
+    ]);
+  });
+
+  it.each([
+    ['an open row, in its own words', '| ID | Question |\n|---|---|\n| OQ-4 | O1 and O2 cannot both hold |', /STUCK: OQ-4: O1 and O2 cannot both hold$/],
+    ['a malformed row', '| ID | Question |\n|---|---|\n| OQ-4 |', /STUCK: Malformed Open Questions row/],
+    ['questions written as bullets', '- which code?', /STUCK: .*cannot be counted/],
+    ['a table with no ID column', '| Question |\n|---|\n| which? |', /STUCK: .*cannot be counted/],
+  ])('returns STUCK on %s', (_name, open, expected) => {
+    expect(last(trd({ open }))).toMatch(expected);
+  });
+
+  it('returns STUCK, and does not throw, on a TRD it cannot read', () => {
+    expect(last('# T\n')).toMatch(/RETURN → STUCK: the TRD cannot be read/);
+  });
+
+  it('the command prints the lines, and refuses an unknown flag', () => {
+    const dir = fs.mkdtempSync(path.join(require('os').tmpdir(), 'trd-parser-'));
+    const f = path.join(dir, 'x.md');
+    fs.writeFileSync(f, trd());
+    const cli = (...args) => spawnSync('node', [path.join(__dirname, 'trd-parser.js'), f, ...args], { encoding: 'utf8' });
+    expect(cli('--refine-return').stdout).toBe(refineReturnLines(trd()).join('\n') + '\n');
+    expect(cli('--owner-calls').stdout).toBe(ownerCallLines(trd()).join('\n') + '\n');
+    expect(JSON.parse(cli().stdout).openQuestionCount).toBe(0);
+    expect(cli('--bogus').status).toBe(1);
+    fs.rmSync(dir, { recursive: true });
   });
 });

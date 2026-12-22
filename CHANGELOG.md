@@ -41,6 +41,9 @@ three without, each with 2 to 5 questions still open after the audit.
 - **A contradiction no open question recorded:** `/refine-trd --auto --chained` on a fixture TRD with two contradicting tasks and `none` under Open Questions wrote the contradiction there as a row; the open-question count went from 0 to 1, which is what stops `/plan`. One run.
 - **Contradiction through `/plan`:** two requirements that cannot both hold, six attempts. Five reached the refine step and `/plan` ended `COMMAND STUCK` naming the contradiction, with nothing built and no commit; one of the five printed refine's `RETURN → STUCK` line. In the sixth, `/plan` ran no audit and no refine, and built the 13 handlers the contradiction did not touch.
 
+- **Measured again on later code, twice.** First re-run, total tokens worse: 30.0M to 32.0M, against 26.7M to 28.3M without. The refine step was then made cheaper (its two agents go out together, the TRD is edited once, and it does not repeat what the audit just checked). Second re-run, three runs: 26.6M to 34.0M (median 28.2M, against 28.0M without), 1091 to 1369 s (median 1129 s, against 1239 s), refine step 64 to 102 s. The ranges overlap, so neither counts as worse under the rule fixed beforehand. All nine runs with the step taken together still lean higher on tokens (median 30.0M). The later runs ran one at a time inside this repository; the runs without were not repeated.
+- **Report lines printed by code.** `trd-parser.js` now prints refine's `RETURN` and `OWNER-CALL` lines (`--refine-return`) and the readout's "Taken for you" lines with their ids (`--owner-calls`). Both appeared in the three second re-run builds. A standalone `/refine-trd` readout opens with the TRD and the source file's path.
+
 The only measure that improved is the one the step improves by design; these runs do not show
 better software. One control run is left out: `/plan` sized it small, so it had no audit.
 

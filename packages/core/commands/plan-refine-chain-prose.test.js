@@ -100,6 +100,13 @@ describe('contracts/plan-refine.md', () => {
     expect(contract).toMatch(/`--command \/plan` record does not replace it/);
   });
 
+  test('after the record, code prints refine\'s result; the readout\'s OWNER-CALL lines too', () => {
+    const printed = at(/trd-parser\.js docs\/TRD\/<slug>\.md --refine-return/);
+    expect(printed).toBeGreaterThan(at(/artifacts\.js record --state-dir/));
+    expect(at(/Then count with/)).toBeGreaterThan(printed);
+    expect(contract).toContain('trd-parser.js docs/TRD/<slug>.md --owner-calls');
+  });
+
   // AMEND-005: live runs printed no return line, so nothing may depend on a typed one.
   test('the recount alone decides: no return line and no printed line is required', () => {
     expect(contract).not.toContain('RETURN');

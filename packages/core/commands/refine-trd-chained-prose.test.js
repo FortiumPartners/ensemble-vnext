@@ -109,6 +109,25 @@ test('--chained prints both RETURN forms and the caller carries on in the same t
   expect(text).toContain("continue the caller's next step in the same turn");
 });
 
+// Live runs dropped the lines when they were to be typed, so a command prints them.
+test('under --chained the hand-back is printed by a command, not typed', () => {
+  const chained = text.slice(text.indexOf('### Under `--chained`'));
+  expect(chained).toContain('node .claude/lib/trd-parser.js docs/TRD/<feature>.md --refine-return');
+  expect(chained).toContain('do not type the lines yourself');
+});
+
+test('under --chained both agents go out together and the audit is not repeated', () => {
+  const chained = text.slice(text.indexOf('### Under `--chained`'));
+  expect(chained).toContain('Dispatch both agents in one message');
+  expect(chained).toContain('makes every other Phase 1 check by reading the TRD and its source once');
+});
+
+test('every closing readout opens STATE with the SOURCE line and the file path', () => {
+  const readout = text.slice(text.indexOf('## Readout'), text.indexOf('## Expected Output'));
+  expect(readout).toMatch(/STATE opens with the `TRD: … SOURCE: …` line below, in every closing readout, even when nothing changed/);
+  expect(readout).toContain("Write the source file's path (`docs/plan/<slug>.investigation.md`)");
+});
+
 test('under --chained the record names /refine-trd', () => {
   const chained = text.slice(text.indexOf('### Under `--chained`'));
   expect(chained).toContain("Record with `--command /refine-trd`; the caller's own record does not replace it");

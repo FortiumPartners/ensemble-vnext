@@ -242,7 +242,10 @@ ISSUES, NEXT, in that order, one screen, written for someone who was not in the 
 Any section may be "none". The command-specific content below fills those sections; it does
 not replace them.
 
-**Every line names the action, not the classification.**
+**STATE opens with the `TRD: … SOURCE: …` line below, in every closing readout, even when nothing
+changed.** Write the source file's path (`docs/plan/<slug>.investigation.md`), never "the
+investigation record". With no source file resolved, write `SOURCE: none, judged from the TRD and
+its changelog`. **Every line after it names the action, not the classification.**
 
 ```
 TRD: docs/TRD/<feature>.md    SOURCE: <resolved source file> + changelog rulings
@@ -360,17 +363,29 @@ involves. Give the row a cell for every column the table already has, or the par
 the section and an `| ID | Question |` table where there is none. Do it before the
 artifact section. `/plan` counts that table and builds nothing while that table has a row.
 
-**Print these lines as reply text, then continue the caller's next step in the same turn.** They
-never end the turn. They are a report: a `Skill` call runs this command inline, so no tool result
-carries them back. One `OWNER-CALL` line per such decision, then the return line:
+**Hand back by running this last, in the same call as the artifact record, then continue the
+caller's next step in the same turn:**
+
+```bash
+node .claude/lib/trd-parser.js docs/TRD/<feature>.md --refine-return
+```
+
+Its output, read from the TRD, is the hand-back; do not type the lines yourself (typed ones were
+dropped in most live runs). One `OWNER-CALL` line per such decision, then the return line:
 
 ```
 OWNER-CALL <what was decided, in plain words> (<id>): <decision>. Why: <reason>
 [STATUS: /refine-trd] RETURN → complete, <n> questions closed, <k> OWNER-CALL
 ```
 
-Every exit that would end `COMMAND STUCK` prints this instead:
+Every exit that would end `COMMAND STUCK` prints this instead, from the open row:
 
 ```
 [STATUS: /refine-trd] RETURN → STUCK: <the contradiction in plain words, with both ids, or what failed>
 ```
+
+**Keep the added cost down.** Each turn of yours re-reads the whole session. Dispatch both agents
+in one message, wait for both, then make every TRD edit in one script. The audit has just checked
+grounding, citations and buildability: the challenge agent checks those only where an answer
+changes a task, makes every other Phase 1 check by reading the TRD and its source once, and runs
+no code.

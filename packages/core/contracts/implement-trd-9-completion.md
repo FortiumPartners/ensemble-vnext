@@ -173,7 +173,10 @@ STATE
 DECISIONS
   {first, for each `OWNER-CALL` row of the `## Decided Questions` table, read from the TRD file on
    disk, not from memory: "Taken for you ({id}): {the decision in plain words}. Why: {reason}." On
-   any build of such a TRD; a TRD with no such table or row adds nothing.}
+   any build of such a TRD; a TRD with no such table or row adds nothing. Run
+   `node .claude/lib/trd-parser.js <trd> --owner-calls` just before writing the readout: it prints
+   these lines. Shorten the wording, but keep each line's opening exactly, id included:
+   "Taken for you (OQ-1):", never "Taken for you (error code):".}
   {choices the run made that the owner did not — a default applied where the TRD was silent,
    an approach taken over an alternative, a documented decision overridden. One line each,
    with the reason. If a task was reopened by --reconcile because its files did not exist,

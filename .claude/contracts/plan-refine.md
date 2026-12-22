@@ -22,11 +22,20 @@ in `plan.md`. In order.
    Append ` --publish` to `args` only when this run carried it. `Skill()` runs in this session, so
    control returns here in the same turn.
 
-4. **Record refine's document, then count again.** When refine's last step is done (turns later, if its
-   agents ran in the background), run its artifact section before counting (publish where on, record
-   always): `node .claude/lib/artifacts.js record --state-dir .trd-state/<slug> --kind trd --path docs/TRD/<slug>.md --command /refine-trd`,
-   with `--url` as that section says. A later `--command /plan` record does not replace it. Then count
-   with `plan.md`'s command and zero rule. Zero: continue where `plan.md` left off.
+4. **Record refine's document, print its result, then count again.** When refine's last step is done
+   (turns later, if its agents ran in the background), run its artifact section before counting (publish
+   where on, record always, `--url` as that section says). Run all of this in one call, leaving out only
+   what refine's own steps already ran:
+
+   ```bash
+   node .claude/lib/artifacts.js record --state-dir .trd-state/<slug> --kind trd --path docs/TRD/<slug>.md --command /refine-trd --url "<published URL or empty>"
+   node .claude/lib/trd-parser.js docs/TRD/<slug>.md --refine-return
+   node .claude/lib/trd-parser.js docs/TRD/<slug>.md
+   ```
+
+   The second command prints refine's result and the decisions it took for the owner. A later
+   `--command /plan` record does not replace it. Then count with `plan.md`'s zero rule, on the
+   third command's output. Zero: continue where `plan.md` left off.
 
 5. **Otherwise end `COMMAND STUCK: /plan`**: the count is not zero, or cannot be read. End through
    `plan.md`'s "Output discipline" section. `Reason:` gives the contradiction or failure an open row
@@ -48,4 +57,6 @@ in `plan.md`. In order.
 
 7. **When `/plan` prints its own readout after a refine,** DECISIONS opens with one line per
    `OWNER-CALL` row of the TRD's `## Decided Questions` table, on a `COMMAND STUCK` ending too:
-   "Taken for you ({id}): {the decision in plain words}. Why: {reason}."
+   "Taken for you ({id}): {the decision in plain words}. Why: {reason}." Run
+   `node .claude/lib/trd-parser.js docs/TRD/<slug>.md --owner-calls` just before writing it: it prints
+   those lines. Shorten the wording, never the `Taken for you ({id}):` opening.
