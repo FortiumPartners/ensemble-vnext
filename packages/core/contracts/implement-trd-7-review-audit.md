@@ -95,9 +95,8 @@ printed line does not replace it.
 While that line is `re-audit needed`, make the same call again: **at most three calls in
 all** (1 + `MAX_REAUDITS`, which `audit-rounds.js` sets to 2 and does not export, so it is stated
 here). A third `re-audit needed` is read as `cap reached`, and `audit.return` below records it as
-`cap reached`. Then go to Step 8 whatever the last
-RETURN says: Step 8: read `.claude/contracts/implement-trd-8-verify-intro.md` now, before anything else in
-this step, and, unless `--no-verify` or `--chained`, `.claude/contracts/implement-trd-8-verify.md` with it.
+`cap reached`. What the last RETURN
+says does not decide whether verification runs; the hand-off to it ends this section.
 
 When the last RETURN is `passed, close deferred`, read the pending round's run id:
 `node .claude/lib/audit-rounds.js pending-close '{"stateDir":".trd-state/<feature>"}'`. A
@@ -112,6 +111,10 @@ RETURN line, so a long verification or a `--resume` run still closes against the
 A skill that is unavailable or errors writes `"return": "error: <why>"`, adds one ISSUES line,
 and Step 8 still runs. The audit's report link and caveats are printed above its RETURN line;
 carry them into Step 9's STATE.
+
+**Only once that field is written, go to Step 8:** read `.claude/contracts/implement-trd-8-verify-intro.md`
+now, before anything else in that step, and, unless `--no-verify` or `--chained`,
+`.claude/contracts/implement-trd-8-verify.md` with it.
 
 ---
 

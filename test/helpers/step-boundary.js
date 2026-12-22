@@ -27,7 +27,7 @@ const path = require('path');
 const { commandFiles, stepIndex } = require('./command-text');
 
 const BOUNDARY_PHRASE =
-  'Every step begins with its Read: before anything else in this step, Read its file(s)';
+  'Every step begins with its Read: before anything else in this step, Read its file(s), even if familiar';
 
 function readSection(corePath) {
   const text = fs.readFileSync(corePath, 'utf8');
@@ -41,7 +41,7 @@ function readSection(corePath) {
 function boundaryRuleProblems(name, options) {
   const [corePath] = commandFiles(name, options);
   const section = readSection(corePath);
-  if (section === null) return [];
+  if (section === null) return [`${corePath}: no "## Step files" section, so no boundary rule`];
   return section.replace(/\s+/g, ' ').includes(BOUNDARY_PHRASE)
     ? []
     : [`${corePath}: "## Step files" lacks the boundary rule ("${BOUNDARY_PHRASE}")`];

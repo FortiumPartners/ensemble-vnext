@@ -28,23 +28,30 @@ const STEP_FILE = /contracts\/(implement-trd-[\w-]+)\.md/g;
 /** The lead's tool calls and banner text, in order: [{i, kind, tool, ...}]. */
 function events(jsonlText) {
   const out = [];
+  const failed = new Set(); // tool_use ids whose result is an error: that call read nothing
   let i = 0;
   for (const line of jsonlText.split('\n')) {
     if (!line.startsWith('{')) continue;
     let rec;
     try { rec = JSON.parse(line); } catch { continue; }
-    if (rec.isSidechain || rec.type !== 'assistant') continue;
+    if (rec.isSidechain) continue;
     const content = rec.message && rec.message.content;
     if (!Array.isArray(content)) continue;
+    if (rec.type === 'user') {
+      for (const block of content) {
+        if (block.type === 'tool_result' && block.is_error) failed.add(block.tool_use_id);
+      }
+    }
+    if (rec.type !== 'assistant') continue;
     for (const block of content) {
       if (block.type === 'text' && /COMMAND (COMPLETE|STUCK): \/implement-trd/.test(block.text || '')) {
         out.push({ i: i++, kind: 'banner' });
       } else if (block.type === 'tool_use') {
-        out.push({ i: i++, kind: 'tool', tool: block.name, input: block.input || {} });
+        out.push({ i: i++, kind: 'tool', tool: block.name, input: block.input || {}, id: block.id });
       }
     }
   }
-  return out;
+  return out.filter((e) => !(e.kind === 'tool' && failed.has(e.id)));
 }
 
 /** [{file, tool: 'Read'|'cat', i}] for every step file the lead opened, in order. */

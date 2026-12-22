@@ -60,6 +60,32 @@ describe('step-boundary rule and hand-offs', () => {
     });
   });
 
+  describe.each(TREES)('%s tree hand-off placement', (tree) => {
+    const base = tree === 'claude' ? '.claude' : path.join('packages', 'core');
+    const read = (rel) => fs.readFileSync(path.join(REPO, base, rel), 'utf8');
+
+    // A hand-off ahead of the audit write would leave Step 9 without the `audit` field.
+    test('the audit step hands off to verification only after it has written its result', () => {
+      const text = read('contracts/implement-trd-7-review-audit.md');
+      // §7.3 only: the file's preamble lists the running order, ahead of any step's work.
+      const step = text.slice(text.indexOf('### 7.3'));
+      const written = step.indexOf('**Write the result into `implement.json`');
+      expect(written).toBeGreaterThan(-1);
+      expect(step.indexOf('implement-trd-8-verify-intro.md')).toBeGreaterThan(written);
+    });
+
+    // A pointer in the core is read by every run, so it must not order an early or unwanted read.
+    test.each(['verify-build-chained.md', 'verify-build-3-derive.md'])(
+      'the verify-build core defers %s to its Read when',
+      (target) => {
+        const core = read('commands/verify-build.md').replace(/\s+/g, ' ');
+        const outside = core.slice(0, core.indexOf('## Step files'));
+        expect(outside).toContain(`.claude/contracts/${target}\`, opened only as its Read when says`);
+        expect(outside).not.toContain(`(read \`.claude/contracts/${target}`);
+      }
+    );
+  });
+
   describe('a failure shows on a temporary copy', () => {
     let root;
     beforeEach(() => { root = copyTree('packages'); });
@@ -79,6 +105,19 @@ describe('step-boundary rule and hand-offs', () => {
       expect(bad).not.toBe(text);
       fs.writeFileSync(p, bad);
       expect(boundaryRuleProblems('create-trd', { root })).toHaveLength(1);
+    });
+
+    test.each([
+      ['"even if familiar" dropped from the rule', ', even if familiar', ''],
+      ['the "## Step files" heading renamed', /^## Step files\s*$/m, '## Files'],
+    ])('%s fails', (_, from, to) => {
+      expect(boundaryRuleProblems('create-prd', { root })).toEqual([]);
+      const p = file('commands/create-prd.md');
+      const text = fs.readFileSync(p, 'utf8');
+      const bad = text.replace(from, to);
+      expect(bad).not.toBe(text);
+      fs.writeFileSync(p, bad);
+      expect(boundaryRuleProblems('create-prd', { root })).toHaveLength(1);
     });
 
     const only = (name, sentence) => {
