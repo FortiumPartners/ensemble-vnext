@@ -78,6 +78,16 @@ test('an interactive answer is recorded with owner and date, and rows are append
   expect(text).toContain('### Closing a question (both modes)');
 });
 
+test('provenance and omission are judged against the resolved source', () => {
+  expect(text).toContain('Provenance and Omission are checked against that source');
+});
+
+test('closing a question writes the answer into the work, and an OWNER-CALL into the table', () => {
+  expect(text).toContain('Write the answer into the task or criterion it affects');
+  // The final readout reads OWNER-CALLs from this table and nowhere else.
+  expect(text).toContain('Record, in its `Decided Questions` row:');
+});
+
 test('with no source file to resolve, the TRD is judged as before', () => {
   expect(text).toContain('When none resolves, judge as before, from what the TRD and its changelog cite');
 });
@@ -111,6 +121,8 @@ test('under --chained a STUCK stands as an open-question row before the exit', (
   expect(row).toBeGreaterThan(-1);
   expect(chained.indexOf('RETURN → STUCK: <')).toBeGreaterThan(row);
   expect(chained).toContain('builds nothing while that table has a row');
+  // A short row in a wider table is dropped by the parser.
+  expect(chained).toContain('a cell for every column the table already has');
 });
 
 test('under --chained there is no banner or notify, and the artifact is still recorded', () => {

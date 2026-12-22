@@ -13,8 +13,8 @@
  * /plan builds on its open-question recount alone, so a missing [STATUS: /refine-trd] RETURN line or
  * OWNER-CALL line is a note, not a problem. The OWNER-CALLs are judged from the TRD's Decided
  * Questions table and the final readout.
- * --keep names text of a sourced requirement that must survive in the TRD, outside its Changelog
- * and Non-Goals (a struck requirement is named in both).
+ * --keep names text of a sourced requirement that must survive in the TRD's Master Task List (with
+ * no task list: outside its Changelog and Non-Goals). Prose elsewhere can still name a struck one.
  * --control judges a run of the plugin without the change: it must make no refine-trd call, and
  * questions left open at build start are reported, not failed.
  * --stuck judges a request refine cannot resolve: a question still open in the TRD, no build, no
@@ -49,10 +49,16 @@ function countIn(command, output) {
   return n === 0 && /Malformed Open Questions row/.test(output) ? 1 : n;
 }
 
-/** The TRD without the sections that name what is NOT in it. */
-const standing = (trd) => trd.split(/^(?=##\s)/m)
-  .filter((s) => !/^##\s+(?:[\d.]+\s+)?(Changelog|Non-Goals)\b/.test(s))
-  .join('');
+/**
+ * Where a kept requirement must stand: the task list, which is what gets built. A TRD with none is
+ * read whole, less the sections that name what is NOT in it.
+ */
+function standing(trd) {
+  const sections = trd.split(/^(?=##\s)/m);
+  const titled = (names) => (s) => new RegExp(`^##\\s+(?:[\\d.]+\\s+)?(${names})\\b`).test(s);
+  const tasks = sections.filter(titled('Master Task List'));
+  return (tasks.length ? tasks : sections.filter((s) => !titled('Changelog|Non-Goals')(s))).join('');
+}
 
 /** Rows of the `## Decided Questions` table, header and rule excluded. */
 function decidedRows(trd) {

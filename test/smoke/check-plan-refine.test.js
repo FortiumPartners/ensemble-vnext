@@ -48,8 +48,33 @@ describe('check-plan-refine', () => {
     const v = run(good());
     expect(v.problems).toEqual([]);
     expect(v).toMatchObject({ ok: true, exercised: true, openAfterAudit: 2, openAtBuildStart: 0, missingObjectives: [], ownerCalls: ['OQ-1'], banners: 1 });
-    expect(v.wallSeconds).toBeGreaterThan(0);
-    expect(v.refine.seconds).toBeGreaterThan(0);
+  });
+
+  it("times the run, and refine from its call to the recount rather than to the build", () => {
+    const records = good();
+    const uses = records.filter((r) => r.message.content[0].type === 'tool_use');
+    const call = uses.findIndex((r) => r.message.content[0].input.skill === 'refine-trd');
+    // After the call: the artifact record, then the recount.
+    const recount = uses[call + 2];
+    const secs = (a, b) => (Date.parse(b.timestamp) - Date.parse(a.timestamp)) / 1000;
+    const v = run(records);
+    expect(v.refine).toEqual({ from: uses[call].timestamp, to: recount.timestamp, seconds: secs(uses[call], recount) });
+    expect(v.wallSeconds).toBe(secs(records[0], records[records.length - 1]));
+  });
+
+  it('reports a run with nothing open after the audit as not exercising the change', () => {
+    const records = [...audit(), ...count(0), ...build(), ...readout(['  none'])];
+    const v = run(records, { control: true, trd: '# TRD\n\n' + OBJECTIVES(['O1', 'O2']) });
+    expect(v).toMatchObject({ ok: true, exercised: false, openAfterAudit: 0 });
+  });
+
+  it('fails a record it can read no objective id from, rather than finding none missing', () => {
+    expect(run(good(), { record: '# Record\n' }).problems).toContain('no objective ids read from the investigation record');
+  });
+
+  it('fails a kept requirement struck from the task list but still named in the prose', () => {
+    const trd = `${TRD}\n## Intended Change\n\nset X-Retry\n\n## 4. Master Task List\n\n- [ ] **SMP-B001**: do the thing\n`;
+    expect(run(good(), { trd, keep: ['X-Retry'] }).problems.join()).toMatch(/requirement text missing from the TRD: X-Retry/);
   });
 
   it.each([

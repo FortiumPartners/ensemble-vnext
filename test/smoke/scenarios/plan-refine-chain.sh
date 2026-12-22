@@ -160,7 +160,9 @@ fi
 CHECK_ARGS=("$SESSION_FILE" "$TRD_FILE" "$RECORD_FILE")
 if [[ "${PLANREFINE_STUCK:-0}" == "1" ]]; then
     CHECK_ARGS+=(--stuck --reason sessions)
-    git -C "$PROJECT_DIR" diff --quiet "$FIXTURE_HEAD" -- src
+    # status as well as diff: diff does not see a new, untracked file.
+    [[ -z "$(git -C "$PROJECT_DIR" status --porcelain -- src)" ]] &&
+        git -C "$PROJECT_DIR" diff --quiet "$FIXTURE_HEAD" -- src
     assert_exit_code 0 $? "no implementation committed or left in src/"
     git -C "$PROJECT_DIR" rev-parse HEAD | grep -qx "$FIXTURE_HEAD"
     assert_exit_code 0 $? "no commit made"

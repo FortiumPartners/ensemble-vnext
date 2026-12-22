@@ -171,8 +171,8 @@ refactor needs before-run, after-run and public-surface check **only at `medium`
 When questions still stand in the TRD after `audit-trd`, for any kind, `/plan` reads
 `.claude/contracts/plan-refine.md`. Without `--implement`, NEXT names `/refine-trd`. With it,
 `/plan` calls `Skill(refine-trd <trd> --auto --chained --source <investigation record>)`, at most
-once per audit, then counts again. It builds only when refine returned complete and nothing is
-open; otherwise it ends `COMMAND STUCK` and builds nothing. On the sweep chain's fold-back the
+once per audit, then counts again. It builds only when that count finds nothing open (a printed
+return line is not needed); otherwise it ends `COMMAND STUCK` and builds nothing. On the sweep chain's fold-back the
 same rule applies to the re-audited TRD. The decisions refine took for you lead DECISIONS in the
 final readout.
 

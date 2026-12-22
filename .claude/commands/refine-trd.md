@@ -356,7 +356,8 @@ failed publish is one line above them, never STUCK. Record with `--command /refi
 
 **Before any exit that would end `COMMAND STUCK`,** write the contradiction or failure as a row in the
 TRD's `## Open Questions` table: a new `OQ-` id, and the matter in plain words with the ids it
-involves. Make the section and an `| ID | Question |` table where there is none. Do it before the
+involves. Give the row a cell for every column the table already has, or the parser drops it. Make
+the section and an `| ID | Question |` table where there is none. Do it before the
 artifact section. `/plan` counts that table and builds nothing while that table has a row.
 
 **Print these lines as reply text, then continue the caller's next step in the same turn.** They

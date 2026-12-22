@@ -42,6 +42,8 @@ describe('plan.md: count and pointer', () => {
     expect(block).toMatch(/Zero only if `openQuestionCount` is 0/);
     expect(block).toMatch(/no "Malformed Open Questions row" warning/);
     expect(block).toMatch(/`## Open Questions` is absent, empty or `none`/);
+    // The contract is for the other case; "when zero, follow" would pass the lines above.
+    expect(block).toMatch(/Otherwise follow `\.claude\/contracts\/plan-refine\.md`/);
   });
 
   test('the four statements refine made untrue are reworded', () => {
@@ -149,8 +151,16 @@ describe('contracts/plan-refine.md', () => {
 describe('docs: /plan runs /refine-trd', () => {
   const doc = (p) => flat(read(p));
 
+  const pages = (dir) => fs.readdirSync(path.join(REPO, dir), { recursive: true })
+    .filter((f) => f.endsWith('.md'))
+    .map((f) => path.join(dir, f));
+
   test('no page still says refine is only named', () => {
-    expect(doc('docs/reference/other-commands.md')).not.toMatch(/named, never invoked/);
+    const all = [...pages('docs/reference'), ...pages('docs/guides')];
+    expect(all).toContain(path.join('docs', 'reference', 'other-commands.md'));
+    expect(all.filter((p) => /named, never invoked/.test(doc(p)))).toEqual([]);
+    // The recount alone decides (AMEND-005): no page may make the build wait on refine's line.
+    expect(all.filter((p) => /only when refine returned/.test(doc(p)))).toEqual([]);
     expect(doc('docs/reference/other-commands.md')).toMatch(/Skill\(refine-trd <trd> --auto --chained/);
   });
 
