@@ -95,7 +95,7 @@ task not `status: "success"`). There is no per-task TaskTools re-expansion step 
 the graph from the TRD on every invocation (parsing is cheap and deterministic), and Step 4
 re-dispatches whichever phase `phase_cursor` names. A task already `status: "success"` is
 excluded from that phase's wave partition before the `Workflow` call is made, so a resumed
-phase does not re-implement finished work — see Step 4.2.
+phase does not re-implement finished work — see Step 4.2 (`.claude/contracts/implement-trd-4-phase-loop.md`).
 
 A task's `cycle_position` (`implement | checks | debug | complete`, per `implement-state.js`
 `CYCLE_ORDER`) is a **diagnostic** field on resume, not a re-entry point: because dispatch is

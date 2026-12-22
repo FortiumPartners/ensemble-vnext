@@ -36,7 +36,8 @@ Not at a fix round's step 4 (a round belongs to the run already started), not at
 retry, and not at all under `--criteria` or for a sweep file. Copy the printed `runs` into
 `state.functional_verification.runs` right away, so a later in-memory save cannot shorten it.
 `continued: true` is a resumed interrupted run: nothing was written, carry on. `allowed: false`
-is the step 1b refusal (the library refuses in code too), handled exactly as there.
+is the step 1b refusal (the library refuses in code too), handled exactly as there
+(`.claude/contracts/verify-build-1-resolve.md`).
 
 ```javascript
 Workflow({ name: "verify-functional", args: {

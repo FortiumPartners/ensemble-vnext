@@ -94,7 +94,8 @@ stopping at the first hit:**
    listed is the cheaper answer and is preferred.
 
 **Validation:** Must contain a "Master Task List" section, parsed by `trd-parser.js` (Step 3) —
-see that step's Error Handling for what a missing or unparseable section does.
+see Step 3's Error Handling (`.claude/contracts/implement-trd-3-parse.md`, opened when Step 3
+starts) for what a missing or unparseable section does.
 
 **Closed-feature guard (D13, §3.5).** Whichever of steps 1–3 above resolved the TRD, and in
 every mode this command runs in — plain, `--resume`, `--reconcile`, `--reset-state`,

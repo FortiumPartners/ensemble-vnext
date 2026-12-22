@@ -269,7 +269,7 @@ command). Increment a phase-level retry counter (stored per failed task's `retry
 already incremented by `recordResult`). If every failed task's `retry_count < 3`: re-dispatch
 the **whole phase** (back through Step 4.1, so `markDispatched` runs again, and rewriting each brief as Step 3.5 does, `.claude/contracts/implement-trd-3-delegation.md`) (AC-F16.6 — "a retried phase re-runs its whole task set", including tasks
 that succeeded on the prior attempt, since `implement-phase.js` has no partial-retry input).
-If any failed task's `retry_count >= 3`: STUCK (Step 10.1), naming the task, the phase, and
+If any failed task's `retry_count >= 3`: STUCK (Step 10.1, `.claude/contracts/implement-trd-10-stuck-errors.md`), naming the task, the phase, and
 whether the failure matches a documented risk (Step 1.6).
 
 **Beads (only in beads mode; with `ensemble.beads` off, none of this runs and Step 4.4 is

@@ -9,7 +9,7 @@ the TRD basename. No branch derivation — you are verifying what is on disk now
 written by `/plan` from a spec). Then the feature is `<slug>-sweep` (so its state directory is
 never the core feature's, and a stale `success-definition.md` there cannot be reused), `cap` is
 `1`, `prd_path` is the sweep file's path, and the fix loop is skipped (see "A sweep file" in
-step 3a and the Readout). `<slug>` is the file's name before `.sweep.md`.
+step 3a in `.claude/contracts/verify-build-3-derive.md` and the Readout in `.claude/contracts/verify-build-readout.md`). `<slug>` is the file's name before `.sweep.md`.
 
 **`--chained` on a sweep file, or on a TRD with `--criteria`, turns the run into one step of
 its caller's run** (see "`--chained`", `.claude/contracts/verify-build-chained.md`); those are the only inputs it changes anything for.

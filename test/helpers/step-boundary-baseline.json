@@ -1,0 +1,334 @@
+{
+  "implement-trd": {
+    "implement-trd-1-preflight.md": {
+      "Step 2.1": 1,
+      "Step 3": 2,
+      "Step 3.5": 2,
+      "Step 4": 1,
+      "Step 7": 1,
+      "Step 7.3": 1,
+      "Step 8": 1,
+      "Step 9": 1,
+      "step 2": 1,
+      "step 3": 2,
+      "§3.2": 1,
+      "§3.5": 1,
+      "§3.7": 3
+    },
+    "implement-trd-10-stuck-errors.md": {
+      "Step 3.1": 3,
+      "Step 4.4": 2,
+      "§3.7": 1
+    },
+    "implement-trd-2-resume-flags.md": {
+      "Step 1.0": 1,
+      "Step 3": 1,
+      "Step 4": 1
+    },
+    "implement-trd-2-state-check.md": {
+      "Step 1.0": 1,
+      "Step 3": 1
+    },
+    "implement-trd-3-beads.md": {
+      "Step 1.0": 1,
+      "Step 3.1": 1,
+      "Step 3.6": 1,
+      "Step 7": 1,
+      "Step 9": 2,
+      "§3.7": 1,
+      "§9.1": 1
+    },
+    "implement-trd-3-chained.md": {
+      "/verify-build step 2": 1,
+      "Step 10.1": 2,
+      "Step 3.6": 2,
+      "Step 7.3": 3,
+      "Step 8": 2,
+      "Step 9": 2,
+      "§1.2": 1,
+      "§1.3": 2,
+      "§1.3a": 1,
+      "§2.1a": 1,
+      "§3.3": 1,
+      "§3.6": 1,
+      "§3.6a": 1,
+      "§7.2": 4,
+      "§8.1a": 1,
+      "§8.2": 1,
+      "§9.0": 1,
+      "§9.0a": 2
+    },
+    "implement-trd-3-delegation.md": {
+      "Step 1": 1,
+      "Step 1.1": 1,
+      "Step 1.4": 1,
+      "Step 1.6": 1,
+      "Step 3.1b": 1,
+      "Step 8": 1,
+      "§4.4": 1,
+      "§5.2": 1
+    },
+    "implement-trd-3-derive.md": {
+      "Step 1": 1,
+      "Step 1.0": 2,
+      "Step 1.3a": 1,
+      "Step 4": 1,
+      "Step 4.1": 2,
+      "Step 6": 2,
+      "Step 7": 1,
+      "Step 8": 10,
+      "Step 9": 1,
+      "phase loop": 6,
+      "step 1": 3,
+      "step 1b": 1,
+      "step 2": 3,
+      "step 2a": 4,
+      "§3.1": 1,
+      "§3.6a": 3,
+      "§3.7": 4,
+      "§8.1": 1,
+      "§8.1a": 1,
+      "§8.2": 1,
+      "§8.3": 1
+    },
+    "implement-trd-3-environment.md": {
+      "Step 8.1a": 1,
+      "Step 9": 2,
+      "step 2": 1,
+      "§3.6": 3,
+      "§3.7": 1,
+      "§8.1a": 6,
+      "§8.2": 1,
+      "§8.3": 1
+    },
+    "implement-trd-4-phase-loop.md": {
+      "Step 1.4": 1,
+      "Step 1.6": 1,
+      "Step 3.1": 1,
+      "Step 3.5": 4,
+      "Step 5.3": 1,
+      "§3.4": 1
+    },
+    "implement-trd-5-checkpoint.md": {
+      "Step 1.1": 3,
+      "Step 4": 1,
+      "Step 4.4": 1,
+      "Step 7.2": 1,
+      "Step 9": 1,
+      "§1.4": 1
+    },
+    "implement-trd-6-state.md": {
+      "Step 3.6": 2,
+      "Step 4.1": 2,
+      "Step 5.3": 1,
+      "Step 7.3": 1,
+      "Step 8": 3,
+      "§1.3": 1,
+      "§3.1": 1,
+      "§3.6a": 3,
+      "§8.1a": 1,
+      "§8.2": 1,
+      "§9.1": 1
+    },
+    "implement-trd-7-review-audit.md": {
+      "Step 5": 1,
+      "Step 8": 4,
+      "Step 9": 3,
+      "step 1": 2,
+      "§1.3": 1,
+      "§3.6": 1,
+      "§3.7": 1
+    },
+    "implement-trd-8-verify-intro.md": {
+      "Step 7.3": 1,
+      "Step 9": 3,
+      "§3.6": 3,
+      "§3.7": 1,
+      "§8.1": 4,
+      "§8.1a": 2,
+      "§8.1b": 1,
+      "§8.4": 1
+    },
+    "implement-trd-8-verify.md": {
+      "Step 3.6": 6,
+      "Step 3.6a": 1,
+      "Step 6": 1,
+      "Step 7": 1,
+      "Step 9": 13,
+      "phase loop": 3,
+      "step 1": 4,
+      "step 2": 2,
+      "step 2a": 1,
+      "step 3": 1,
+      "step 4": 2,
+      "step 5": 1,
+      "step 7": 2,
+      "§3.1": 2,
+      "§3.2": 2,
+      "§3.3": 5,
+      "§3.4": 1,
+      "§3.5": 4,
+      "§3.6": 4,
+      "§3.6a": 11,
+      "§3.7": 4,
+      "§9.0a": 1
+    },
+    "implement-trd-9-completion.md": {
+      "Step 3.1b": 2,
+      "Step 4": 1,
+      "Step 5.1": 1,
+      "Step 5.3": 1,
+      "Step 7.2": 1,
+      "Step 7.3": 4,
+      "Step 8": 10,
+      "step 5": 1,
+      "step 7": 1,
+      "§3.1": 2,
+      "§3.6a": 3,
+      "§3.7": 1,
+      "§7.2": 1,
+      "§8.1": 1,
+      "§8.1a": 5,
+      "§8.1b": 2,
+      "§8.2": 1,
+      "§8.4": 1
+    },
+    "implement-trd.md": {
+      "\"stuck\"": 1,
+      "Step 1.2": 1,
+      "Step 7": 1,
+      "Step 7.3": 2,
+      "Step 8": 4,
+      "Step 9": 4,
+      "next phase": 1,
+      "phase loop": 2,
+      "§1.2": 1,
+      "§1.3": 1,
+      "§1.3a": 1,
+      "§3.3": 1,
+      "§3.6": 4,
+      "§3.6a": 1,
+      "§3.7": 4,
+      "§4.1a": 1,
+      "§4.2": 1,
+      "§9.0": 1,
+      "§9.0a": 1
+    }
+  },
+  "verify-build": {
+    "verify-build-1-resolve.md": {
+      "\"stuck\"": 1,
+      "step 2": 1
+    },
+    "verify-build-2-preflight-inputs.md": {
+      "\"stuck\"": 1,
+      "/implement-trd §8.1": 1,
+      "step 0": 1,
+      "step 2": 1,
+      "step 3": 1,
+      "§3.3": 1,
+      "§8.3": 1
+    },
+    "verify-build-3-checks-lanes.md": {
+      "step 2": 2,
+      "step 3": 3
+    },
+    "verify-build-3-derive.md": {
+      "Step 3": 1,
+      "§3.6": 1,
+      "§8.1": 1,
+      "§8.3": 1
+    },
+    "verify-build-4-dispatch.md": {
+      "/implement-trd §8.3": 3,
+      "Step 1": 2,
+      "Step 3": 3,
+      "Step 3a": 1,
+      "Step 3b": 1,
+      "Step 3c": 1,
+      "step 1a": 1,
+      "step 3b": 3,
+      "step 3c": 13,
+      "step 4": 2,
+      "§3.3": 1,
+      "§8.1a": 7,
+      "§8.1b": 3,
+      "§8.3": 1
+    },
+    "verify-build-5-report.md": {
+      "step 4": 3
+    },
+    "verify-build-chained.md": {
+      "\"After a satisfied sweep run, carry the evidence to the core\"": 1,
+      "/implement-trd §3.7": 1,
+      "Step 1": 2,
+      "Step 5": 1,
+      "step 2": 1
+    },
+    "verify-build-criteria.md": {
+      "\"`--chained`\"": 1,
+      "Step 1": 1,
+      "step 3b": 1
+    },
+    "verify-build-fix-flags.md": {
+      "Step 1": 1,
+      "Step 5": 1,
+      "step 1": 1,
+      "step 1b": 1
+    },
+    "verify-build-fix-loop.md": {
+      "Step 3c": 1,
+      "step 3b": 2,
+      "§3.2": 2,
+      "§3.5": 1,
+      "§3.6": 1
+    },
+    "verify-build-no-fix.md": {
+      "Step 1": 1,
+      "Step 5": 1
+    },
+    "verify-build-readout.md": {
+      "Step 1": 3,
+      "step 2": 3,
+      "step 5": 2,
+      "step 6": 1,
+      "§3.1": 1
+    },
+    "verify-build.md": {
+      "\"`--chained`\"": 1,
+      "/implement-trd §3.7": 1,
+      "Step 1": 1,
+      "Step 2": 1,
+      "step 1b": 1,
+      "step 2": 2,
+      "step 3": 1
+    }
+  },
+  "audit-build": {
+    "audit-build-4-close.md": {
+      "step 0": 3,
+      "step 3": 2
+    },
+    "audit-build-audit.md": {
+      "/implement-trd §4.1a": 1
+    },
+    "audit-build-close-deferred.md": {
+      "\"Write the records, once, last\"": 1,
+      "step 0": 1
+    },
+    "audit-build-defer-close.md": {
+      "step 0": 1,
+      "step 2": 1,
+      "step 4": 1
+    },
+    "audit-build-rounds.md": {
+      "\"deferred\"": 4
+    }
+  },
+  "create-trd": {
+    "create-trd.md": {
+      "\"Design input\"": 1
+    }
+  },
+  "create-prd": {}
+}

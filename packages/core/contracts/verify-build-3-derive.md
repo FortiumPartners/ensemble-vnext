@@ -12,7 +12,8 @@ node .claude/lib/spec-scope.js criteria --spec <spec> --section <section> --ids 
      --feature <feature> [--trd <TRD>] --out .trd-state/<feature>/success-definition.md
 ```
 
-Once `criteria` has written the file, record it (see "Record the success definition", below).
+Once `criteria` has written the file, record it (see "Record the success definition" in
+`.claude/contracts/verify-build-3-checks-lanes.md`).
 
 Pass `--trd <TRD>` for a TRD only (it copies each must-pass objective's id into its criterion's
 `Must pass` cell, exactly as `/implement-trd` §3.6 step 1 (`.claude/contracts/implement-trd-3-derive.md`) does); never for a sweep file, which

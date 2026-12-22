@@ -13,7 +13,7 @@ runs and there is no workflow run id, so first record this run's round through `
 `verdict`, `auditedCommit` and `trdHash`, every count 0): the deferred-close line must have a round of
 its run id to fold into, or `pending-close` reads it as a round with no verdict and reports an `error`.
 
-Where step 4's `close` is true, the run skips the waived-defect gate, the close step, the
+Where step 4's (`.claude/contracts/audit-build-4-close.md`) `close` is true, the run skips the waived-defect gate, the close step, the
 unsynced-boards check and the pull request. Instead, run `audit-rounds.js trd-hash` after the fix
 run's RETURN line and the `anchorCommit` wait (the fix run may have promoted rows into the TRD, so
 the round's earlier hash would read stale), and append the deferred-close line through `record`:

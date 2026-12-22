@@ -116,7 +116,7 @@ gate all computed against a task set that no longer exists.
 Then continue into the next phase, at Step 4 again (`.claude/contracts/implement-trd-4-phase-loop.md`,
 already read in this run). After the last phase, go to Step 7: read
 `.claude/contracts/implement-trd-7-review-audit.md` now, before anything else in that step. Pause ONLY on the explicit conditions enumerated in
-Step 10 (STUCK with retry exhaustion, unrecoverable error, user `Ctrl+C`). Routine phase
+Step 10 (`.claude/contracts/implement-trd-10-stuck-errors.md`) (STUCK with retry exhaustion, unrecoverable error, user `Ctrl+C`). Routine phase
 transitions are NOT pause conditions.
 
 **Compaction is automatic, not user-driven.** `/compact` will auto-fire at ~95% context;

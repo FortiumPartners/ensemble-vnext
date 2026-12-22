@@ -89,7 +89,7 @@ If a dispatched `Workflow(implement-phase, …)` call has not returned within 30
 ## Compatibility
 
 - Works with/without `.claude/rules/constitution.md`
-- Standard TRD task format supported (table-based Master Task List; see Step 3.1)
+- Standard TRD task format supported (table-based Master Task List; see Step 3.1, `.claude/contracts/implement-trd-3-parse.md`)
 - State files git-tracked for coordination
 - Local CLI and Claude Code web supported
 

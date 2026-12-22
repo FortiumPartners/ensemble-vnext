@@ -7,7 +7,8 @@ flag is ignored and none of this section applies. Under it:
 
 - **Asks nothing, as in every mode.** Each environment needing one thing from the owner takes
   the default (its criteria resolve `not_verifiable`) and the need is recorded as a
-  `verification.md` discovery exactly as the fix loop's step 2 records one. No
+  `verification.md` discovery exactly as the fix loop's step 2 records one (in
+  `.claude/contracts/verify-build-fix-loop.md`; read only that step and run none of the rest). No
   `AskUserQuestion` reaches the owner (compare `/implement-trd` §3.7).
 - **Still does the work.** Steps 1–5 run in full: the loop is dispatched, the report is
   written to `.trd-state/<slug>-sweep/verification-report.md` (a `--criteria` run: the

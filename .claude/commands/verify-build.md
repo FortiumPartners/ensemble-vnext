@@ -25,7 +25,7 @@ the fix loop makes when this run carried it.
 re-verification, each of which runs this command as one step of its own run). Strip it from the
 arguments before reading the path, so it is never taken for one. It is honoured **for a sweep
 file, or for a TRD run with `--criteria`** (Step 1); on any other input it is stripped and
-ignored, and the run is an ordinary one — banner, notification and all. See "`--chained`" below.
+ignored, and the run is an ordinary one — banner, notification and all. See "`--chained`" below (read `.claude/contracts/verify-build-chained.md`).
 
 `--criteria <ids>` (also for callers; D13) re-verifies only the named criteria of a TRD. Strip
 the flag **and its value** (a comma- or space-separated list of criterion ids) before reading
@@ -39,7 +39,7 @@ the path, so neither is taken for one. See "`--criteria`" below.
 state, and makes no commit beyond the loop's own artifacts — its fix loop (below) chains
 `/implement-trd`, which is the implementer; this command still never dispatches one directly.
 
-**It DOES derive the success definition when one is absent** — see step 3. That is the whole
+**It DOES derive the success definition when one is absent** — see step 3 (read `.claude/contracts/verify-build-3-derive.md`). That is the whole
 point of the command: the case it exists for is a run that used `--no-verify`, or one whose
 loop crashed out, and in both the definition was never produced. A `/verify-build` that
 refuses to derive can only ever run second, after a verification pass that already did the

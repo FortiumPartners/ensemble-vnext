@@ -530,7 +530,7 @@ Workflow({ name: "verify-functional", args: {
 } })
 ```
 
-Same call shape as Step 4.2's `Workflow({ name: "implement-phase", args: {…} })` — one
+Same call shape as Step 4.2's (`.claude/contracts/implement-trd-4-phase-loop.md`) `Workflow({ name: "implement-phase", args: {…} })` — one
 dispatch, one return, no fan-out helper. Notably absent from the arg list: `gate`, `prefix`,
 `phaseNumber`, `existingIds` — those exist only to feed `implement-phase.js`'s task-graph
 machinery (D8), which this loop has none of; carrying them here would be assembling args

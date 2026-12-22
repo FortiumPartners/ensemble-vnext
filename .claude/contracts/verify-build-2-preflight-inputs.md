@@ -5,21 +5,22 @@
 
 **Identical to `/implement-trd` §3.6a — read that section and follow it: open `.claude/contracts/implement-trd-3-environment.md` now.** No criteria exist
 yet at this point (that only changes at step 3/3a, below), so this step classifies
-ENVIRONMENTS only, by policy (D17): run `node .claude/lib/owner-rules.js resolve` first, as §3.6a does (this step runs it itself, including under `--chained` on a sweep file, which runs its own step 2), then read §1 of the copy `node .claude/lib/owner-rules.js path verification.md` prints and mark each
+ENVIRONMENTS only, by policy (D17): run `node .claude/lib/owner-rules.js resolve` first, as §3.6a does (`.claude/contracts/implement-trd-3-environment.md`) (this step runs it itself, including under `--chained` on a sweep file, which runs its own step 2), then read §1 of the copy `node .claude/lib/owner-rules.js path verification.md` prints and mark each
 declared environment `usable`, `unusable` or `needs-owner`, as §3.6a defines those. It never
 asks whether anything is up; the loop's setup check decides that before every attempt. Persist
-the per-environment result and the `target` exactly as §3.6a documents
+the per-environment result and the `target` exactly as §3.6a documents in `.claude/contracts/implement-trd-3-environment.md`
 (`state.functional_verification.environments`, set in memory then saved). Report the file's
-shape too, exactly as §3.6a's `missingSections`-derived reporting does — naming
+shape too, exactly as §3.6a's `missingSections`-derived reporting does (`.claude/contracts/implement-trd-3-environment.md`) — naming
 `/verification-setup` and whichever sections are missing (D10, D11) — not a fixed sentence.
 Partial verification with stated gaps beats none.
 
 **Nothing is asked in any mode (D1).** An environment that needs the owner takes the default —
 its criteria resolve `not_verifiable` — and ISSUES names it and the one thing the owner must
 supply. Each owner-rules notice `resolve` printed is also an ISSUES line in the readout (the owner acts: push or merge the rule change, or rebase the branch); a notice never stops the run. **Under the fix loop (the default whenever a plan is present, unless `--no-fix` was
-passed) and under `--chained` (a sweep file; see "`--chained`" below),** the need is also recorded as a
-`verification.md` discovery exactly as the fix loop's step 2 records one (D13: `kind: 'gap',
-blocksFeature: false, file: '.claude/rules/verification.md'`), named in ISSUES for "the owner,
+passed) and under `--chained` (a sweep file; see "`--chained`" below in `.claude/contracts/verify-build-chained.md`),** the need is also recorded as a
+`verification.md` discovery exactly as the fix loop's step 2 records one (in
+`.claude/contracts/verify-build-fix-loop.md`; under `--chained` read only that step and run none of
+the rest; D13: `kind: 'gap', blocksFeature: false, file: '.claude/rules/verification.md'`), named in ISSUES for "the owner,
 at the next bridge". The owner answers it in `/refine-verification`, not mid-run.
 
 ### 3. Read the inputs from disk
@@ -44,10 +45,10 @@ that silently omits a field (a dropped `statePath`) shows only when the workflow
   then proceed.** See 3a.
 - `contractDir`, `notesPath`, `stackHintPaths`: paths, as /implement-trd §8.3 (`.claude/contracts/implement-trd-8-verify.md`) gives them; `rulingsPath`: `""`, or the `owner-rulings.md` the fix loop (step 0) or `--criteria` writes
 - `.trd-state/<feature>/verification-state.json` — for `--resume`
-- `since` — resolved per §8.3
-- `checks`, `checkComments`, `pagesDir` — resolved at step 3b, below (identical to
+- `since` — resolved per §8.3 (`.claude/contracts/implement-trd-8-verify.md`)
+- `checks`, `checkComments`, `pagesDir` — resolved at step 3b (`.claude/contracts/verify-build-3-checks-lanes.md`), below (identical to
   `/implement-trd` §8.1b, `.claude/contracts/implement-trd-8-verify.md`), once `criteria` exists
-- `exerciseLanes`, `refreshCommand`, `fullRunCommand` — resolved at step 3c, below (identical to
+- `exerciseLanes`, `refreshCommand`, `fullRunCommand` — resolved at step 3c (`.claude/contracts/verify-build-3-checks-lanes.md`), below (identical to
   `/implement-trd` §8.1a, `.claude/contracts/implement-trd-8-verify.md`), once `criteria` exists
 - **`prd_path`** — bind it HERE, because §4's dispatch passes it and 3a runs on only one
   branch. Read `.trd-state/<feature>/implement.json`'s `functional_verification.prd_path` when

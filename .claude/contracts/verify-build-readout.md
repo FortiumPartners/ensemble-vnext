@@ -43,7 +43,7 @@ A missing `audit.runId`, or a `pending` of null, is no pending close; an `error`
 close, plus one ISSUES line naming the ledger and the error. With a pending close, call
 `Skill({ skill: "audit-build", args: "<trd> --chained --close-deferred --verified" })`
 (`--verified` only when this run walked every criterion afresh, so it just proved every commit up to the head; a `--resume` or targeted run carried `met` verdicts forward from an earlier loop whose evidence may predate later commits, so it calls without `--verified` and `/ship-build`'s custody check re-proves what it did not see), then NEXT follows its one
-`[STATUS: /audit-build] RETURN →` line. Print its one RETURN line as text, as at implement-trd §7.3, then branch on it:
+`[STATUS: /audit-build] RETURN →` line. Print its one RETURN line as text, as at implement-trd §7.3, then branch on it: (§7.3 is in `.claude/contracts/implement-trd-7-review-audit.md`)
 
 - `closed; PR …`: the feature is closed. NEXT is shipping: `/ship-build`, the PR in words and
   the unsynced-board steps printed above the RETURN line.
@@ -53,7 +53,7 @@ close, plus one ISSUES line naming the ledger and the error. With a pending clos
   built nothing.
 - `nothing to close`: NEXT is shipping when `closed.json` exists, else `/audit-build <trd>`.
 - `STUCK: close refused: <rows>`: end the run `COMMAND STUCK` with the `Reason:` and `Next:`
-  wording `/audit-build` step 4 gives a refused close (both ways out, then
+  wording `/audit-build` step 4 (`.claude/contracts/audit-build-4-close.md`) gives a refused close (both ways out, then
   `/audit-build <trd>`). Any other `STUCK: <why>`: `COMMAND STUCK` naming it, `Next:`
   `/audit-build <trd>`. The one records write (Output discipline) still runs first, before the
   banner, on this path too.

@@ -9,8 +9,8 @@ sweep file (chained or not) the feature is `<slug>-sweep`.
 **Identical to `/implement-trd` §8.1b — read that section and follow it: open `.claude/contracts/implement-trd-8-verify.md` now.** `criteria` now
 exists (step 3 or 3a); select the checks the TRD's `## Verification Artifacts` section names
 (or the same defaults §8.1b applies when it is absent or silent), append their rows, and
-resolve `checks`, `checkComments` and `pagesDir` exactly as §8.1b documents. **Stop before
-§8.1b's last two steps** (the must-pass-coverage read and the class cross-check): they run at step
+resolve `checks`, `checkComments` and `pagesDir` exactly as §8.1b documents (`.claude/contracts/implement-trd-8-verify.md`). **Stop before
+§8.1b's last two steps (`.claude/contracts/implement-trd-8-verify.md`)** (the must-pass-coverage read and the class cross-check): they run at step
 3c, once, so they are not run twice.
 
 **Under `--criteria`, skip this step entirely** (no check-skill rows; `checks` is `{}`,
@@ -29,9 +29,9 @@ includes the check rows appended at step 3b, and step 2's per-environment result
 criterion exercisable / not-verifiable against those results (nothing is asked here
 either; step 2 asked nothing), then derive `exerciseLanes`, `refreshCommand`,
 `fullRunCommand` and `coverageFloor` from `verification.md` §1a/§2/§5a exactly as §8.1a
-documents — `coverageFloor` via `read-coverage-floor`, `null` on an `invalid` line, named in
+documents (`.claude/contracts/implement-trd-8-verify.md`) — `coverageFloor` via `read-coverage-floor`, `null` on an `invalid` line, named in
 ISSUES with the same D9 wording. Also `verificationDigest` and `preclassified`, via the two CLI
-calls §8.1a step 8 documents (the design-map paths come from step 3b here, as §8.1b step 3
+calls §8.1a step 8 documents in `.claude/contracts/implement-trd-8-verify.md` (the design-map paths come from step 3b here, as §8.1b step 3
 records them).
 
 **Blocking policy — read as `/implement-trd` §8.1a (`.claude/contracts/implement-trd-8-verify.md`) reads it, except that an invalid line ends
@@ -49,7 +49,7 @@ must-pass criteria.
 --definition .trd-state/<feature>/success-definition.md` and hold its `criteria` as `mustPassIds`,
 its `uncovered` as `mustPassUncovered`, its `evidenceOnly` as `evidenceOnly` (sent as
 `evidenceOnlyIds`) and its `coreCriteria` as `coreCriteria` (sent as `coreMustPassIds`), unchanged
-— never read the `Must pass` or `Board class` column yourself — then run §8.1b's class cross-check
+— never read the `Must pass` or `Board class` column yourself — then run §8.1b's class cross-check (`.claude/contracts/implement-trd-8-verify.md`)
 against step 3b's `comparisonRows`. A sweep file has no TRD and declares no must-pass (D19): skip
 the call and use `[]` for all four.
 

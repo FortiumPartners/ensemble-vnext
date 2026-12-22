@@ -5,7 +5,7 @@ by chaining `/implement-trd`, never by dispatching an implementer itself (see "W
 separately", above). The plan path defaults to `.trd-state/<feature>/verification-plan.md`
 when that file exists; `--fix <plan-path>` names a different one explicitly.
 
-0. **Steps 1–3c run exactly as above, with three additions when a plan is present.** Write its
+0. **Steps 1–3c run exactly as above (`.claude/contracts/verify-build-1-resolve.md`, `.claude/contracts/verify-build-2-preflight-inputs.md`, `.claude/contracts/verify-build-3-derive.md`, `.claude/contracts/verify-build-3-checks-lanes.md`), with three additions when a plan is present.** Write its
    `## Owner rulings` table, verbatim under a `## Owner rulings (verification-plan.md)` heading, to
    `owner-rulings.md` beside the state file and pass it as `rulingsPath` (`""` when the plan has no
    rows), so Exercise and Debug apply them; the Judge never receives them. Union its `## Extra checks` table into step 3b's
@@ -88,7 +88,7 @@ when that file exists; `--fix <plan-path>` names a different one explicitly.
    selected check's page as the resolver answers (`artifacts.js publish --kind verification-report`, and per skill
    `--kind <skill>`; on `publish: off` make no call) to their stored URLs (read with `artifacts.js get`; the "Artifact link" section,
    below — the same mechanism, run again each round, not a second one), then read comments on
-   each published check page (§8.1b step 5) so the next round's step 3b selection carries them
+   each published check page (§8.1b step 5, `.claude/contracts/implement-trd-8-verify.md`) so the next round's step 3b selection carries them
    and this step's filter un-settles any criterion they comment on.
 
 5. **Close the round.** Append `{ round, tasksPromoted, criteriaClosed, criteriaOpen, buildable }` to
