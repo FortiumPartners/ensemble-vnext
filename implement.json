@@ -206,7 +206,17 @@
     "source_kind": "prd",
     "prd_path": "docs/plan/split-verify-build-and-audit-build.investigation.md",
     "derive_dispatched": true,
-    "runs": [],
+    "runs": [
+      {
+        "n": 1,
+        "command": "/implement-trd",
+        "started_at": "2026-12-22T01:21:28.525Z",
+        "scope": "full",
+        "outcome": "satisfied",
+        "finished_at": "2026-12-22T02:35:22.898Z",
+        "open": []
+      }
+    ],
     "target": {
       "environment": "local",
       "source": "trd"
@@ -232,6 +242,12 @@
         "status": "unusable",
         "reason": "must not be touched per verification.md"
       }
+    },
+    "outcome": "satisfied",
+    "report": ".trd-state/split-verify-build-and-audit-build/verification-report.md",
+    "coverage": {
+      "proven": 28,
+      "total": 28
     }
   },
   "run_started_at": "2026-12-21T21:41:47.139Z",
@@ -240,5 +256,10 @@
     "last_checkpoint_timestamp": "2026-12-22T01:17:08.105Z",
     "interrupted": false,
     "interrupt_reason": null
+  },
+  "audit": {
+    "return": "passed, close deferred",
+    "runId": "wf_04a58851-f4a",
+    "calls": 1
   }
 }

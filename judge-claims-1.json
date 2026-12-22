@@ -1,0 +1,198 @@
+[
+ {
+  "criterion": "FS-1",
+  "artifact": ".trd-state/split-verify-build-and-audit-build/evidence/fv1/FS-1.txt",
+  "locator": "16020 packages/core/commands/verify-build.md",
+  "reason": "wc -c of both trees at HEAD",
+  "judgeOnly": false
+ },
+ {
+  "criterion": "FS-2",
+  "artifact": ".trd-state/split-verify-build-and-audit-build/evidence/fv1/FS-2.txt",
+  "locator": "14569 packages/core/commands/audit-build.md",
+  "reason": "wc -c of both trees at HEAD",
+  "judgeOnly": false
+ },
+ {
+  "criterion": "FS-3",
+  "artifact": ".trd-state/split-verify-build-and-audit-build/evidence/fv1/FS-3.txt",
+  "locator": "Tests:       32 passed, 32 total",
+  "reason": "CEILINGS block printed (no verify-build/audit-build entry) plus passing command-size test",
+  "judgeOnly": false
+ },
+ {
+  "criterion": "FS-4",
+  "artifact": ".trd-state/split-verify-build-and-audit-build/evidence/fv1/FS-4.txt",
+  "locator": "| Step 4 | `.claude/contracts/verify-build-4-dispatch.md` | always |",
+  "reason": "Both Step files tables printed, every named file checked to exist in packages/core/contracts",
+  "judgeOnly": false
+ },
+ {
+  "criterion": "FS-5",
+  "artifact": ".trd-state/split-verify-build-and-audit-build/evidence/fv1/FS-5.txt",
+  "locator": "55:1. Open a step file only with the Read tool, never `cat` or another shell command, one file at a",
+  "reason": "Reading rules 1 to 4 and re-read-after-compaction lines from both cores",
+  "judgeOnly": false
+ },
+ {
+  "criterion": "FS-6",
+  "artifact": ".trd-state/split-verify-build-and-audit-build/evidence/fv1/FS-6.txt",
+  "locator": "94:### Finding the current step after a compaction",
+  "reason": "Resume sections of both cores with the state files they name",
+  "judgeOnly": false
+ },
+ {
+  "criterion": "FS-7",
+  "artifact": ".trd-state/split-verify-build-and-audit-build/evidence/fv1/FS-7.txt",
+  "locator": "verify-build-fix-flags has it:",
+  "reason": "Observation for the judge: the --no-fix body (\"makes the run report-only\") is only in verify-build-fix-flags.md, whose Read when is \"always, before Step 1\" and covers --fix, --no-fix and --resume together. The other modes (--criteria, --chained, --defer-close, --close-deferred, fix loop) each have a step file with a mode-specific Read when and their bodies are absent from the cores.",
+  "judgeOnly": false
+ },
+ {
+  "criterion": "FS-8",
+  "artifact": ".trd-state/split-verify-build-and-audit-build/evidence/live/SVA-T001/assertions.log",
+  "locator": "SVA-3.8.5 no Bash call names an audit-build or verify-build step file",
+  "reason": "Captured live headless run (implement-one-task scenario, 62 assertions passed) showing Read-tool reads of each audit-build step file at its step; reused from the live manifest (covers hashes still match)",
+  "judgeOnly": false
+ },
+ {
+  "criterion": "FS-9",
+  "artifact": ".trd-state/split-verify-build-and-audit-build/evidence/fv1/FS-9.txt",
+  "locator": "FRONTMATTER IDENTICAL",
+  "reason": "verify-build frontmatter block is identical. audit-build: name, description and argument-hint are identical (per-key comparison in the file), but a 7-line YAML comment (the MODEL-INVOCABLE history note) was removed from its frontmatter.",
+  "judgeOnly": false
+ },
+ {
+  "criterion": "FS-10",
+  "artifact": ".trd-state/split-verify-build-and-audit-build/evidence/fv1/FS-10-11-12-extract.txt",
+  "locator": "### RETURN lines (old count -> new count)",
+  "reason": "Extraction shows every flag, RETURN line, banner and node lib call from 35444848 present in HEAD commandText, with these lower counts: verify-build --no-verify 7 to 5, --verify 1 to 0, Workflow(verify-functional, ...) 1 to 0. Those fall in the removed history lines 38-56 (listed in FS-13.txt).",
+  "judgeOnly": false
+ },
+ {
+  "criterion": "FS-11",
+  "artifact": ".trd-state/split-verify-build-and-audit-build/evidence/fv1/FS-11.txt",
+  "locator": "ARGUMENT BLOCK IDENTICAL (same offsets)",
+  "reason": "verify-functional argument block and the audit-build Workflow call line compared old vs HEAD",
+  "judgeOnly": false
+ },
+ {
+  "criterion": "FS-12",
+  "artifact": ".trd-state/split-verify-build-and-audit-build/evidence/fv1/FS-12.txt",
+  "locator": "in old, not in new:",
+  "reason": "Nothing from the old path set is missing. HEAD adds .trd-state/<slug>-sweep/verification-state.json (verify-build) and trd-before-audit.md (audit-build), which come from the new compaction-resume sections.",
+  "judgeOnly": false
+ },
+ {
+  "criterion": "FS-13",
+  "artifact": ".trd-state/split-verify-build-and-audit-build/evidence/fv1/FS-13.txt",
+  "locator": "`999c1081` | 999 |",
+  "reason": "Every diff hunk matches an inventory row. Non-history changed rows are anchor rewordings (above/below to named sections) and the command-status to command-completion pointers carried from #288, each with a stated reason in the inventories.",
+  "judgeOnly": false
+ },
+ {
+  "criterion": "FS-14",
+  "artifact": ".trd-state/split-verify-build-and-audit-build/evidence/fv1/FS-14.txt",
+  "locator": "audit-build-defer-close: non-blank lines 28, not found verbatim in old audit-build: 0",
+  "reason": "Chained-mode Read when rows, caller flags and RETURN lines; chained step-file lines are verbatim from the old files except one anchor line each",
+  "judgeOnly": false
+ },
+ {
+  "criterion": "FS-15",
+  "artifact": ".trd-state/split-verify-build-and-audit-build/evidence/fv1/FS-15.txt",
+  "locator": "14:$ARGUMENTS",
+  "reason": "$ARGUMENTS in each core; no step file contains it",
+  "judgeOnly": false
+ },
+ {
+  "criterion": "FS-16",
+  "artifact": ".trd-state/split-verify-build-and-audit-build/evidence/fv1/FS-16.txt",
+  "locator": "Tests:       70 skipped, 26 passed, 96 total",
+  "reason": "Each /implement-trd section cited by verify-build (7.3, 8.1a, 8.1b, 8.3) paired with its heading in implement-trd step files, plus the passing citation guard",
+  "judgeOnly": false
+ },
+ {
+  "criterion": "FS-17",
+  "artifact": ".trd-state/split-verify-build-and-audit-build/evidence/fv1/FS-17.txt",
+  "locator": "suites 2 tests 190 passed 190 failed 0",
+  "reason": "Citations from elsewhere listed, and the citation-resolution guard tests for both commands pass",
+  "judgeOnly": false
+ },
+ {
+  "criterion": "FS-18",
+  "artifact": ".trd-state/split-verify-build-and-audit-build/evidence/fv1/FS-18.txt",
+  "locator": "suites 3 tests 328 passed 328 failed 0",
+  "reason": "Coverage is spread over two new per-command files (verify-build-split.test.js, audit-build-split.test.js) plus SPLIT_COMMANDS in implement-trd-split.test.js (both trees, index vs files), rather than one extended file. All 328 tests pass.",
+  "judgeOnly": false
+ },
+ {
+  "criterion": "FS-19",
+  "artifact": ".trd-state/split-verify-build-and-audit-build/evidence/fv1/FS-19.txt",
+  "locator": "## new files under test/helpers or *size* since base:",
+  "reason": "No new helper or size test since base; only the two split guard test files were added",
+  "judgeOnly": false
+ },
+ {
+  "criterion": "FS-20",
+  "artifact": ".trd-state/split-verify-build-and-audit-build/evidence/fv1/FS-20.txt",
+  "locator": "## deleted test files since 35444848",
+  "reason": "Per-file removed vs added assertion counts are in the file; no test file was deleted and no raw readFileSync of the two command files remains in tests.",
+  "judgeOnly": false
+ },
+ {
+  "criterion": "FS-21",
+  "artifact": ".trd-state/split-verify-build-and-audit-build/evidence/fv1/FS-21.txt",
+  "locator": "Tests:       2 skipped, 7488 passed, 7490 total",
+  "reason": "Full npx jest --runInBand at HEAD: 182 suites passed; no test file deleted",
+  "judgeOnly": false
+ },
+ {
+  "criterion": "FS-22",
+  "artifact": ".trd-state/split-verify-build-and-audit-build/evidence/fv1/FS-22.txt",
+  "locator": "175 passed in 11.92s",
+  "reason": "pytest packages/router/tests at HEAD",
+  "judgeOnly": false
+ },
+ {
+  "criterion": "FS-23",
+  "artifact": ".trd-state/split-verify-build-and-audit-build/evidence/fv1/FS-23.txt",
+  "locator": "all suites gather and pass",
+  "reason": "check-test-suites.sh with SKIP_HEADLESS=true under umask 022, rebase-engine 68 ok 0 fail",
+  "judgeOnly": false
+ },
+ {
+  "criterion": "FS-24",
+  "artifact": ".trd-state/split-verify-build-and-audit-build/evidence/fv1/FS-24.txt",
+  "locator": "68   ok  0    fail  packages/core/scripts/rebase-engine.test.sh",
+  "reason": "shipped-hashes.json tags list ends at v4.17.19, generate-shipped-hashes.sh --check ok, rebase-engine bats passing",
+  "judgeOnly": false
+ },
+ {
+  "criterion": "FS-25",
+  "artifact": ".trd-state/split-verify-build-and-audit-build/evidence/fv1/FS-25.txt",
+  "locator": "25   ok  0    fail  test/integration/tests/runtime-integrity.test.sh",
+  "reason": "cmp of both commands and all 20 step files between packages/core and .claude: identical; runtime-integrity bats passing",
+  "judgeOnly": false
+ },
+ {
+  "criterion": "FS-26",
+  "artifact": ".trd-state/split-verify-build-and-audit-build/evidence/fv1/FS-26.txt",
+  "locator": "verify-build: old file lines 1037, inventory rows 36, old lines covered by a row 1037, uncovered line ranges: none",
+  "reason": "Both inventories cover every old line by line range. The verify-build inventory records why duplicate blocks stay in both places; the audit-build inventory row for the shared Output discipline and Autonomous-execution blocks (lines 650-713) carries an empty reason cell.",
+  "judgeOnly": false
+ },
+ {
+  "criterion": "FS-27",
+  "artifact": ".trd-state/split-verify-build-and-audit-build/evidence/fv1/FS-27.txt",
+  "locator": "Result, as D10 expected: **no block qualifies for a",
+  "reason": "Inventory sharing section with each candidate block and why it stayed in both places",
+  "judgeOnly": false
+ },
+ {
+  "criterion": "FS-28",
+  "artifact": ".trd-state/split-verify-build-and-audit-build/evidence/fv1/FS-28.txt",
+  "locator": "history/audit-build.md contains 'sanitize_error_detail' (1)",
+  "reason": "The \"How traceability decides\" section named in the criterion was not moved: it still sits in audit-build-audit.md (instruction text), and neither command links to the history pages.",
+  "judgeOnly": false
+ }
+]

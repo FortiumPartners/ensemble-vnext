@@ -1,0 +1,13 @@
+{
+  "feature": "split-verify-build-and-audit-build",
+  "trd": "docs/TRD/split-verify-build-and-audit-build.md",
+  "closedAt": "2026-12-22T02:44:42Z",
+  "closedBy": "audit",
+  "note": null,
+  "audit": {
+    "verdict": "proceed with these caveats",
+    "report": ".trd-state/split-verify-build-and-audit-build/audit-build-report.md",
+    "auditedCommit": "9d6ef5cb83e298e2afd11e66fde8163472f9e3e8",
+    "anchorCommit": "5ef18314b5513975136c2eaf7a1da283f1a84ed8"
+  }
+}
