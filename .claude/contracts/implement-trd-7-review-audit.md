@@ -15,8 +15,9 @@ review and before Step 8's verification, by calling `/audit-build` with its call
 ```
 
 After the final phase's checkpoint (Step 5), then Step 7.3's audit (§7.3, between §7.2 and
-Step 8), then Step 8's functional verification (unless `--no-verify` was set) and Step 9's
-completion report:
+Step 8), then Step 8's functional verification (unless `--no-verify` was set; Step 8 starts by reading
+`.claude/contracts/implement-trd-8-verify-intro.md`) and Step 9's completion report (Step 9 starts by
+reading `.claude/contracts/implement-trd-9-completion.md`):
 
 ### 7.2 End-of-run full-branch code review
 
@@ -75,7 +76,7 @@ present tense and end the turn: the review's completion re-invokes the session, 
 runs then. Do not claim to wait.
 
 Call, with the TRD path and the PRD path §3.6 step 1 resolved (under `--no-verify` §3.6 is skipped,
-so resolve the PRD here by its step 1 order without dispatching anything; omit `--prd <prd>` when
+so resolve the PRD here by its step 1 order, in `.claude/contracts/implement-trd-3-derive.md`, without dispatching anything; omit `--prd <prd>` when
 there is none):
 
 ```
@@ -94,8 +95,8 @@ printed line does not replace it.
 While that line is `re-audit needed`, make the same call again: **at most three calls in
 all** (1 + `MAX_REAUDITS`, which `audit-rounds.js` sets to 2 and does not export, so it is stated
 here). A third `re-audit needed` is read as `cap reached`, and `audit.return` below records it as
-`cap reached`. Then go to Step 8 whatever the last
-RETURN says.
+`cap reached`. What the last RETURN
+says does not decide whether verification runs; the hand-off to it ends this section.
 
 When the last RETURN is `passed, close deferred`, read the pending round's run id:
 `node .claude/lib/audit-rounds.js pending-close '{"stateDir":".trd-state/<feature>"}'`. A
@@ -110,6 +111,10 @@ RETURN line, so a long verification or a `--resume` run still closes against the
 A skill that is unavailable or errors writes `"return": "error: <why>"`, adds one ISSUES line,
 and Step 8 still runs. The audit's report link and caveats are printed above its RETURN line;
 carry them into Step 9's STATE.
+
+**In an `/implement-trd` run, only once that field is written, go to Step 8:** read `.claude/contracts/implement-trd-8-verify-intro.md`
+now, before anything else in that step, and, unless `--no-verify` or `--chained`,
+`.claude/contracts/implement-trd-8-verify.md` with it.
 
 ---
 

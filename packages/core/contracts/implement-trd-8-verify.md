@@ -16,7 +16,7 @@
    ```
 
    Skip the rest of this step — no `Workflow` call. Record the outcome as `not-run-no-source`
-   for Step 9's banner and continue to Step 9.
+   for Step 9's banner and continue to Step 9: read `.claude/contracts/implement-trd-9-completion.md` now, before anything else in that step.
 
 2. Otherwise (`prd_resolved` is `true` — a source of some kind resolved; or, defensively, the
    whole `functional_verification` field is missing even though the flag was set — Step 3.6 writes it on both branches, so
@@ -26,11 +26,11 @@
    inline** — an inline derivation would be a second, undisciplined production path for
    `success-definition.md` outside FV-P001's mandatory-citation contract.
 
-   **Absent → re-derive ONCE, in the foreground, exactly as `/verify-build` 3a does.** Step 8 runs at
+   **Absent → re-derive ONCE, in the foreground, exactly as `/verify-build` 3a (`.claude/contracts/verify-build-3-derive.md`) does.** Step 8 runs at
    the tail of the run, hundreds of tool calls after the §3.6 dispatch, and a background agent
    that was never dispatched, or died, leaves no file. Waiting for the background agent is not
    possible (no attested primitive blocks on one), but dispatching the same agent again and
-   waiting for it is: re-resolve the source in §3.6 step 1's order (the dispatch may never have
+   waiting for it is: re-resolve the source in §3.6 step 1's order (`.claude/contracts/implement-trd-3-derive.md`; the dispatch may never have
    happened, so `derive-source.md` and `prd_path` may not exist), write a section source to
    `.trd-state/<feature>/derive-source.md` and bind `prd_path` as §3.6 does, then run the same
    `Agent(subagent_type="product-manager", …)` call with the same contract file paths, the source by path,
@@ -51,7 +51,7 @@
 
    `prd_path` for a section source is the TRD path plus section name, a display string only.
    Skip the rest of this step — no `Workflow` call. Record `not-run-no-definition`
-   for Step 9 and continue.
+   for Step 9 and continue to Step 9: read `.claude/contracts/implement-trd-9-completion.md` now, before anything else in that step.
 
    Present → first record the file in the manifest, whether or not publishing is on:
    `node .claude/lib/artifacts.js record --state-dir .trd-state/<feature> --kind success-definition --path .trd-state/<feature>/success-definition.md --command /implement-trd`
@@ -77,7 +77,7 @@
 Runs after §8.1's "Present" branch and before §8.2 — on the fresh path and on §8.2's
 `--resume` path, both before §8.1a, because lanes need every criterion. **It does not run on
 either of §8.1's two `not run` exits** — no source, no definition, no checks; both continue
-straight to Step 9 exactly as §8.1 already sends them.
+straight to Step 9 (`.claude/contracts/implement-trd-9-completion.md`) exactly as §8.1 already sends them.
 
 1. **Read the section.** The TRD's last `## Verification Artifacts` heading outside a code
    fence (§3.3) — table rows, `Omitted:` lines, or a `None apply —` line; absent is legitimate
@@ -217,12 +217,13 @@ file, or a terminal one), `resume` is `null`.
 resumed run's state file holds no must-pass set, and the TRD and definition are on disk), **and
 runs §8.1a exactly like a fresh run does** — it
 is not exempt from lane resolution merely because it skipped the phase loop. First run §3.6a's
-opening `node .claude/lib/owner-rules.js resolve` and keep its notices for Step 9 — always on this
+opening `node .claude/lib/owner-rules.js resolve` (read `.claude/contracts/implement-trd-3-environment.md`
+now, before running any of it) and keep its notices for Step 9 — always on this
 path, whether or not §3.6a's environment checks also run below. Then read
 `.trd-state/<feature>/implement.json`'s `functional_verification.environments` (§3.6a);
 a resumed run that also skipped Step 3.6a (this composition can only be reached via §3.6
 step 0, which fires before §3.6a ever runs) will find that key absent. In that case, run
-§3.6a's environment checks now, once, before proceeding into §8.1a — there is no other point
+§3.6a's environment checks (`.claude/contracts/implement-trd-3-environment.md`) now, once, before proceeding into §8.1a — there is no other point
 left in this path where they can run, and criteria still need lanes and a refresh command to
 resume correctly.
 
@@ -529,7 +530,7 @@ Workflow({ name: "verify-functional", args: {
 } })
 ```
 
-Same call shape as Step 4.2's `Workflow({ name: "implement-phase", args: {…} })` — one
+Same call shape as Step 4.2's (`.claude/contracts/implement-trd-4-phase-loop.md`) `Workflow({ name: "implement-phase", args: {…} })` — one
 dispatch, one return, no fan-out helper. Notably absent from the arg list: `gate`, `prefix`,
 `phaseNumber`, `existingIds` — those exist only to feed `implement-phase.js`'s task-graph
 machinery (D8), which this loop has none of; carrying them here would be assembling args
@@ -543,7 +544,8 @@ the two `not run` short-circuits in §8.1, which never reach the workflow at all
 
 The `Workflow` call returns `{ outcome, reason, iterations, reportPath, criteria, gaps,
 unbuilt, exercised, debugAttempts, notesUpdated, coverage, finalRun, mustPass, pages, setup, nonBlocking }` (§3.3). Carry
-`outcome` and `reportPath` into Step 9's FUNCTIONAL VERIFICATION block, along with `criteria` —
+`outcome` and `reportPath` into Step 9's FUNCTIONAL VERIFICATION block (Step 9 is
+`.claude/contracts/implement-trd-9-completion.md`, read when it starts), along with `criteria` —
 the banner's met/not-met/not-verifiable/unbuilt counts are a tally of that array's `status`
 values, so dropping it here leaves those four counts with nothing to come from.
 
@@ -584,7 +586,7 @@ limit is reached and the outcome is anything but a clean `satisfied`), `finish` 
 pointed the report's `**Next**:` line at the ruling request; now render it with
 `node .claude/lib/verification-runs.js request --state-dir <state-dir> --command /implement-trd`
 and carry `rulingDue` and the request path (`.trd-state/<feature>/ruling-request.md`) into
-Step 9. A failed `finish` or `request` is one ISSUES line, never STUCK.
+Step 9 (`.claude/contracts/implement-trd-9-completion.md`). A failed `finish` or `request` is one ISSUES line, never STUCK.
 
 **Record what each proven criterion covers, once, after the workflow returns.** Custody
 (`ship-custody-gate.md`) re-proves, after a later change, only the criteria whose files the change
@@ -601,7 +603,7 @@ ISSUES, never STUCK. A failure is one ISSUES line, never STUCK: the verification
 without it.
 
 **Carry `nonBlocking`** (`Array<{ id, reason }>`; present only when the blocking policy converted
-a stall into `satisfied`, else absent or `[]`) into Step 9's block, and when it is non-empty
+a stall into `satisfied`, else absent or `[]`) into Step 9's block (`.claude/contracts/implement-trd-9-completion.md`), and when it is non-empty
 record each entry as a follow-up beside `record-criteria`, once, after the workflow returns:
 
 Write the `nonBlocking` array as JSON to `/tmp/fv-nonblocking-<feature>.json` first (a file, not
@@ -615,6 +617,8 @@ It writes one non-blocking discovery row per entry (skipping one already recorde
 writes no duplicate) and never promotes it to a task. Written only when `outcome` is
 `satisfied`. A failure (the command exits non-zero, or its printed `failed` list is non-empty) is
 one ISSUES line naming the ids, never STUCK.
+
+**Then, in an `/implement-trd` run, continue to Step 9:** read `.claude/contracts/implement-trd-9-completion.md` now, before anything else in that step.
 
 ---
 

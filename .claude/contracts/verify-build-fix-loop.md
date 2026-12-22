@@ -5,7 +5,7 @@ by chaining `/implement-trd`, never by dispatching an implementer itself (see "W
 separately", above). The plan path defaults to `.trd-state/<feature>/verification-plan.md`
 when that file exists; `--fix <plan-path>` names a different one explicitly.
 
-0. **Steps 1–3c run exactly as above, with three additions when a plan is present.** Write its
+0. **Steps 1–3c run exactly as above (`.claude/contracts/verify-build-1-resolve.md`, `.claude/contracts/verify-build-2-preflight-inputs.md`, `.claude/contracts/verify-build-3-derive.md`, `.claude/contracts/verify-build-3-checks-lanes.md`), with three additions when a plan is present.** Write its
    `## Owner rulings` table, verbatim under a `## Owner rulings (verification-plan.md)` heading, to
    `owner-rulings.md` beside the state file and pass it as `rulingsPath` (`""` when the plan has no
    rows), so Exercise and Debug apply them; the Judge never receives them. Union its `## Extra checks` table into step 3b's
@@ -18,7 +18,8 @@ when that file exists; `--fix <plan-path>` names a different one explicitly.
    default, `max-rounds: 1` (one round)", and STATE's round count reads against that `1`.
    The owner's fix is a `## Stop rule` section, written at the next bridge. Initialise
    `implement.json`'s `functional_verification.fix = { plan, stopRule, rounds: [], stopped:
-   false }` (D9).
+   false }` (D9). Then go on to Step 2: read `.claude/contracts/verify-build-2-preflight-inputs.md` now,
+   before anything else in that step; item 1 follows Step 3c.
 
 1. **Round 0.** With a plan: record each `## Blockers` row as a discovery
    (`kind: 'gap', foundBy: 'verify-build --fix', blocksFeature: true, ref: 'plan:<id>'`,
@@ -74,10 +75,10 @@ when that file exists; `--fix <plan-path>` names a different one explicitly.
    STUCK: /verify-build ═══` — under `--chained` the caller owns the run's only terminator, and
    a build that cannot proceed leaves nothing for another round to verify.
 
-4. **Verify.** Step 4's dispatch (above), unchanged, with `resume` synthesised instead of read
+4. **Verify.** Step 4's dispatch (`.claude/contracts/verify-build-4-dispatch.md`), unchanged, with `resume` synthesised instead of read
    from disk (D8): `{ iteration: 0, criteria: <the latest state file's entries with status
    'met', plus those whose `kind` is `not-checkable-here`>, gapsClosed: [] }`, dropping any criterion carrying an owner comment first — the same
-   filter `/implement-trd` §8.2 already applies on its own `--resume` path. The
+   filter `/implement-trd` §8.2 (`.claude/contracts/implement-trd-8-verify.md`) already applies on its own `--resume` path. The
    `not-checkable-here` entries are passed unfiltered: the workflow alone applies the digest, so
    one whose recorded `verificationDigest` no longer matches `verification.md` is walked again. `iteration: 0`
    gives this round its own inner cap; passing the real state file as `resume` instead would
@@ -87,7 +88,7 @@ when that file exists; `--fix <plan-path>` names a different one explicitly.
    selected check's page as the resolver answers (`artifacts.js publish --kind verification-report`, and per skill
    `--kind <skill>`; on `publish: off` make no call) to their stored URLs (read with `artifacts.js get`; the "Artifact link" section,
    below — the same mechanism, run again each round, not a second one), then read comments on
-   each published check page (§8.1b step 5) so the next round's step 3b selection carries them
+   each published check page (§8.1b step 5, `.claude/contracts/implement-trd-8-verify.md`) so the next round's step 3b selection carries them
    and this step's filter un-settles any criterion they comment on.
 
 5. **Close the round.** Append `{ round, tasksPromoted, criteriaClosed, criteriaOpen, buildable }` to
@@ -101,7 +102,8 @@ when that file exists; `--fix <plan-path>` names a different one explicitly.
    to build" — falls through to step 6, and sets `functional_verification.fix.stopped = true`.
 
 6. **Render and close.** Before the readout, run `node .claude/lib/verification-runs.js finish
-   --state-dir .trd-state/<feature> --outcome <the final outcome>` (step 5's "Finish the counted run");
+   --state-dir .trd-state/<feature> --outcome <the final outcome>` (Step 5's "Finish the counted run",
+   `.claude/contracts/verify-build-5-report.md`);
    when it prints `rulingDue`, NEXT below names the ruling request in place of `/refine-verification`.
    Build the `## Fix run` section with `node
    .claude/lib/functional-verification.js render-fix-summary` (D10) and append it to
@@ -121,7 +123,8 @@ when that file exists; `--fix <plan-path>` names a different one explicitly.
    by cause: <cause in words> — re-verified each round, never built` (a cause other than
    `judged-failed`/`not-built`, the fallback for a state without `kind`); `outside the active slice`; `stop rule reached: <decide-fix-round's
    reason>`. The renderer prints `no stop reason recorded` for a blank one so an omission is
-   visible, but a blank one is a defect in this step, never an acceptable row. Emit the readout: STATE
+   visible, but a blank one is a defect in this step, never an acceptable row. Emit the readout: read
+   `.claude/contracts/verify-build-readout.md` now, before anything else in the Readout. STATE
    carries the Diagnosis counts (in the Readout, unchanged); ISSUES names each `verification.md` need
    recorded at step 2, "the owner, at the next bridge" (D13); NEXT follows O4, in the Readout
    (and the Readout's `rulingDue` branch replaces it at the run limit):

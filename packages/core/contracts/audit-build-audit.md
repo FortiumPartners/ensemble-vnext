@@ -33,7 +33,8 @@ its own findings is manufacturing requirements — the failure `/create-prd` and
 spend most of their length preventing.
 
 For chainable gaps, the command records each as a discovery and runs the fix as part of this
-run (steps in "After the workflow returns", below):
+run (steps in "After the workflow returns", `.claude/contracts/audit-build-rounds.md`: read it when the
+workflow returns, before anything else in that step):
 
 ```
 Skill({ skill: "implement-trd", args: "<trd-path> --reconcile --chained [--publish]" })

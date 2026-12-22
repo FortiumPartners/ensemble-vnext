@@ -20,6 +20,12 @@ Step 3 decides what a bad TRD means. Call it again, with the resolved path, afte
 switch (so the file carries the branch the work is on) and, with `--reset`, after `--reset-state`
 (Step 2.1).
 
+**In this step, never print, read or load the resolved feature's `implement.json`.** The script
+writes it and its JSON object says all this step needs: do not `cat` the file to check on it, alone
+or at the end of another command. Its contents belong to the state check, which starts by reading its
+own step files (the hand-off at the end of this file). The one thing here that looks inside
+such files is 1.2's search for a TRD, and only when the argument names none.
+
 **1.0a Refuse an installed workflow that predates contracts by path.**
 
 Right after 1.0, before 1.1, check that the installed workflows take their contracts, notes and
@@ -94,7 +100,8 @@ stopping at the first hit:**
    listed is the cheaper answer and is preferred.
 
 **Validation:** Must contain a "Master Task List" section, parsed by `trd-parser.js` (Step 3) —
-see that step's Error Handling for what a missing or unparseable section does.
+see Step 3's Error Handling (`.claude/contracts/implement-trd-3-parse.md`, opened when Step 3
+starts) for what a missing or unparseable section does.
 
 **Closed-feature guard (D13, §3.5).** Whichever of steps 1–3 above resolved the TRD, and in
 every mode this command runs in — plain, `--resume`, `--reconcile`, `--reset-state`,
@@ -141,7 +148,7 @@ correctly on the next invocation with no argument.
 2. Switch to feature branch (create if missing)
 3. Ensure working directory is clean (suggest `git stash` if dirty)
 4. Run `node .claude/lib/implement-start.js --trd <resolved TRD path>` again, so `implement.json`
-   carries the branch the work is on (Step 1.0).
+   carries the branch the work is on (Step 1.0). Do not open the file to confirm it.
 
 ### 1.3a Write the feature pointer — `.trd-state/current.json`
 
@@ -212,6 +219,12 @@ Check for `.trd-state/<trd-name>/implement.lock`:
 **Non-Goals (TRD Section 8):** Extract as hard boundaries. Agents MUST reject work in non-goal categories.
 
 **Risks (TRD Section 7):** Extract PRD risks, technical risks, implementation risks, contingency plans. Used during self-debug (Step 3.5's check battery instruction) for risk matching.
+
+**Preflight ends here.** Next is Step 2, and its first action is a Read, not a command: Read
+`.claude/contracts/implement-trd-2-state-check.md` and then
+`.claude/contracts/implement-trd-6-state.md` (with --reset-state, --reconcile, --resume or
+--continue, Read `.claude/contracts/implement-trd-2-resume-flags.md` before both). Only after those
+Reads open `implement.json`.
 
 ---
 

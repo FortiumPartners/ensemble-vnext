@@ -56,7 +56,7 @@ non-empty) is one ISSUES line naming the ids, never STUCK.
 
 **Finish the counted run, on every ending that followed `start`** (D4, D13): here when there is no
 plan to fix (or under `--no-fix`), otherwise after the fix loop's step 6, and in the fix loop's
-build-STUCK path (step 3) before its banner. Never under `--criteria` or for a sweep file:
+build-STUCK path (step 3) before its banner (both in `.claude/contracts/verify-build-fix-loop.md`). Never under `--criteria` or for a sweep file:
 
 ```bash
 node .claude/lib/verification-runs.js finish --state-dir .trd-state/<feature> --outcome <the outcome>
@@ -64,8 +64,8 @@ node .claude/lib/verification-runs.js finish --state-dir .trd-state/<feature> --
 
 Copy the printed `runs` into `state.functional_verification.runs`. It prints `rulingDue`; when
 `true` the count has reached the limit and the run did not end clean, so run `request` (as in step
-1b), record and publish `ruling-request.md` per the "Artifact link" section, and let the readout's
-NEXT name it (Readout, `rulingDue: true`). `finish` has already rewritten the report's `**Next**:`
+1b, `.claude/contracts/verify-build-1-resolve.md`), record and publish `ruling-request.md` per the "Artifact link" section, and let the readout's
+NEXT name it (Readout, `.claude/contracts/verify-build-readout.md`, `rulingDue: true`). `finish` has already rewritten the report's `**Next**:`
 line to name it, so the published report agrees.
 
 **Commit the verification notes** on the same line, with that call's exemptions plus `--chained` (never under
@@ -75,7 +75,7 @@ With no recorded `branch`, do not call it and say so in one STATE line. It print
 `{ ok, outcome, reason, commit }`; `refused` is one ISSUES line; `skipped` and `unchanged` are silent;
 never STUCK, never a gate on the push or the PR.
 
-**§8.5 applies here in full: while the loop is in flight, its gaps are not yours to fix.**
+**`/implement-trd` §8.5 (`.claude/contracts/implement-trd-8-verify.md`) applies here in full: while the loop is in flight, its gaps are not yours to fix.**
 Record them and let it finish.
 
 ---

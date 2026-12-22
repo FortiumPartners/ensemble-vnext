@@ -2095,3 +2095,47 @@ Reuse them; do not delete and recreate them. To pick up framework changes, re-ru
 - [ran] Regression-pass driver: `.trd-state/plan-runs-refine-trd/evidence/regression-1/drive.sh` (a direct chained refine on a `**Source spec**:` TRD, 47 s, then three `/plan --implement` runs of 17-21 min each, one fixture slot); `fs17.py <repo>` beside it writes the per-run summary, reading open-question counts with `parseTrd` from TRD snapshots.
 - [ran] `check-plan-refine.js` reported "the open-question count at build start cannot be read" on 2 of the 3 runs: the lead printed the count as `4 []` through a python one-liner (`print(d.get("openQuestionCount"),d.get("warnings"))`), which `countIn` does not match. Read the TRD snapshot with `parseTrd` before calling such a run a failure.
 
+## Exercising step-boundary rule and hand-off test (2026-12-21 run, step-file-read-before-step, iteration 1)
+
+- [ran] Mutation runs need no edit to the worktree: git archive HEAD into a mktemp dir, symlink node_modules into it, then npx jest --no-watchman --rootDir <dir> packages/core/commands/step-boundary.test.js. 29 tests pass unmodified.
+- [ran] step-boundary.test.js's own temporary-copy case mutates the Step 8 hand-off itself, so a second mutated hand-off shows as "2 failed", not 1.
+- [ran] test/helpers/step-boundary.js matches transition verbs (with "on"/"straight" fillers) before "Step N", "Step N.M", "§N.M" or, in /implement-trd, "phase loop"/"next phase", plus "Running order" sections. A hand-off that gives only a section title ("Open the pull request", below) is not matched: check those by reading. (Corrected 2026-12-21: before the iteration-1 fix "go on to step 2" and "continue straight to Step 9" were missed.)
+
+## Exercising the live step-file reads (step-file-read-before-step, 2026-12-21 run, step-file-read-before-step, iteration 1)
+
+- [ran] Plain `/implement-trd` headless on the smoke-fv fixture (Sonnet 5.6 lead) took about 5-6 min per run, rc=0, no trust step needed. Driver: `.trd-state/step-file-read-before-step/evidence/live/slot1-driver.sh <slot> <out.jsonl>` (refuses an existing slot or output, aborts unless the slot is its own git repo); remove the slot by itself between runs. Check with `node test/smoke/step-reads.js <out.jsonl>`.
+- [ran] The `run-*.jsonl` files left in that evidence folder by the build predate commit 275a23eb and the loop start, so they are not fresh evidence; recapture.
+- [ran] `step-reads.js` gives steps 1-3 one shared marker (first read of 4-phase-loop) and none for 6-state or 10-stuck-errors as their own action; `evidence/live/slot1-tables.js` writes a 14-row table plus the lead's full numbered tool-call list.
+
+## Exercising step-file-read-before-step text criteria (2026-12-21 run, step-file-read-before-step, iteration 2)
+
+- [ran] The Debug fix is uncommitted, so mutation copies must come from the working tree (`git ls-files -co --exclude-standard ... | tar`), not `git archive HEAD`; step-boundary.test.js had 44 tests passing. A mutation regex ending in `[^.]*\.` stops at `.claude` and mangles the sentence: print the diff before trusting a "not caught".
+- [ran] handoffProblems does not see cross-command hand-offs that name only a section (verify-build's "read that section and follow it" for /implement-trd sections): find them with `grep -rn 'read that section'`.
+
+## Exercising step-file-read-before-step text criteria (2026-12-21 run, step-file-read-before-step, iteration 3)
+
+- [ran] step-boundary.test.js has 58 tests passing with the uncommitted iteration-2 Debug fix. For a mutation run use `-t 'packages tree|claude tree' --rootDir <copy>` so only the real-tree checks run on the mutated copy.
+- [ran] handoffProblems still passes sentences that name a step and no file when the wording is "handled exactly as there" or "as the fix loop's step 2 records one" (verify-build-4-dispatch.md:39, verify-build-chained.md:10), and section titles held in another file ('see "Record the success definition", below', verify-build-3-derive.md:15). Find these by reading, not by the test.
+
+## Exercising the live step-file reads, regression pass 1 (2026-12-21 run, step-file-read-before-step, iteration 3)
+
+- [ran] Three sequential runs of `evidence/regression-1/driver.sh <slot-1> <out.jsonl>` (a copy of the live/slot1-driver.sh) all ended rc=0 in under 9 min each, 14 of 14 default-path files read, none out of order; `evidence/regression-1/tables.js` writes the FS-1/FS-2 tables from `slot1-run-<n>.jsonl` beside it. Its steps 1-3 marker is coarse, so the FS-2 file also got the lead's calls around each Read appended by hand.
+
+## Exercising step-file-read-before-step text criteria, at 7459a508 (2026-12-22 run, step-file-read-before-step, iteration 1)
+
+- [ran] step-boundary.test.js has 60 tests passing at 7459a508. handoffProblems is now a per-(file, reference) count ratchet against test/helpers/step-boundary-baseline.json; reducing six real hand-offs to the step number failed it (or a pointer test) each time.
+- [ran] A sweep that replaces every step-file path in a sentence with "there" (72 sentences) left 14 uncaught: conditional section pointers with no step number, plus verify-build.md:42 "see step 3", which only the jest pointer-placement test catches, not handoffProblems.
+
+## Exercising the live step-file reads at 7459a508 (2026-12-22 run, step-file-read-before-step, iteration 1)
+
+- [ran] Three sequential headless runs via .trd-state/step-file-read-before-step/evidence/live/fv1/driver.sh <slot-1> <out.jsonl> all ended rc=0 in about 9 min each; fv1/tables.js 1 2 3 writes per-run and combined FS-1/FS-2 tables (markers per step, not the coarse step-reads.js bound). 14 of 14 files read in every run.
+- [ran] Per-step markers show what step-reads.js passes over: the lead cats implement.json in the Step 1 batch before reading implement-trd-2-state-check.md (3 of 3 runs), and in 2 of 3 runs the Step 8 run-limit check ran between the reads of 8-verify-intro.md and 8-verify.md.
+- [read] A fixture slot inside the worktree also loads the worktree's own CLAUDE.md and rules as parent context.
+
+## Exercising the live step-file reads with the state-load fix (2026-12-22 run, step-file-read-before-step, iteration 2)
+
+- [ran] Three sequential runs of .trd-state/step-file-read-before-step/evidence/live/fv2/driver.sh <slot-1> <out.jsonl> (7459a508 plus the uncommitted preflight/state-check fix) all ended rc=0 in about 7 min each; fv2/tables.js 1 2 3 gave 14 of 14 step files read earlier than their marker in every run, and implement.json was first loaded after the reads of 2-state-check and 6-state.
+
+## Exercising the live step-file reads, regression pass at the end of iteration 2 (2026-12-22 run, step-file-read-before-step, iteration 2)
+
+- [ran] Three sequential runs of evidence/regression-1/fr/driver.sh <slot-1> <run-n.jsonl> all ended rc=0 in 5 to 8 min each; node tables.js 1 2 3 gave 14 of 14 step files read in every run. evidence/regression-1/ already held files from an earlier pass, so this capture is in its fr/ subfolder.

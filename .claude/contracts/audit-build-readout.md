@@ -18,7 +18,7 @@ VERDICT: do not proceed until <named>
 ```
 
 The printed VERDICT line is the report's first line, character for character (see "One text,
-written once, printed as written", above) — the `safe to proceed` form is printed exactly as
+written once, printed as written", above in `.claude/contracts/audit-build-audit.md`) — the `safe to proceed` form is printed exactly as
 shown, em dash included, never re-worded into a sentence of your own.
 
 Every line names the ACTION, not the classification — and, for a gap, WHERE IT GOES NEXT.

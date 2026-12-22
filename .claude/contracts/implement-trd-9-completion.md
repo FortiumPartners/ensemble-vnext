@@ -10,7 +10,7 @@
 The records are not pushed here: every `record-ref.js write` (Step 5.3 and the final write below)
 pushes the feature's records ref itself. This push is the branch's product code only.
 
-Under `--shipping` (§3.7) skip this push entirely and go on to the readout (or the RETURN line). The RETURN line still waits for §7.2's review result and its pathspec commit.
+Under `--shipping` (§3.7) skip this push entirely and go on to the readout (or the RETURN line, `.claude/contracts/implement-trd-3-chained.md`). The RETURN line still waits for §7.2's review result and its pathspec commit.
 
 **Sunstone completion reports (only with `ensemble.sunstoneMetrics` on, not under `--chained`).**
 Before the push, and only when the held-back close below will be attempted (`audit.return` is
@@ -48,7 +48,7 @@ The one push of the run — everything committed at each phase checkpoint (Step 
 Step 7.2's review-edit commit, when the review's result arrived before this point, goes up
 together. A review result that arrives after this push makes its commit then; push that commit
 too (`git push origin {branch_name}`, not under `--shipping`), or it stays local. A network
-failure here follows the same retry-then-pause handling as any other git push (Step 10).
+failure here follows the same retry-then-pause handling as any other git push (Step 10, `.claude/contracts/implement-trd-10-stuck-errors.md`).
 
 **The held-back close.** After the push and before the readout, decide whether this run closes
 the feature (not under `--chained`, which has no Step 9 readout). Read `.trd-state/<feature>/implement.json`'s
@@ -70,7 +70,7 @@ definition produced`), any outcome other than `satisfied`, and a `satisfied` tha
 does not confirm as fresh, close nothing. The call reads the
 ledger itself, runs the waived-defect gate, writes `closed.json` with `closedBy: "audit"`, and
 opens the PR when `ensemble.openPullRequest` is `auto`; it writes no records, because §9.1's one
-write below carries `closed.json`. Print its one RETURN line as text, as at §7.3, then branch on it:
+write below carries `closed.json`. Print its one RETURN line as text, as at §7.3, then branch on it: (§7.3 is in `.claude/contracts/implement-trd-7-review-audit.md`)
 
 - `closed; PR <opened|updated|skipped|failed>: …`: the feature is closed. Carry the lines printed
   above the RETURN (the close record, PR URL or reason, unsynced-board steps, caveats) into STATE.
@@ -85,7 +85,7 @@ write below carries `closed.json`. Print its one RETURN line as text, as at §7.
   When an `error` was printed above a `nothing to close` RETURN, add one ISSUES line naming the
   ledger and that error instead of saying no close is on record.
 - `STUCK: close refused: <rows>`: end the run `COMMAND STUCK`, with the same `Reason:` and `Next:`
-  wording `/audit-build` step 4 gives a refused close (both ways out, then `/audit-build <trd>`);
+  wording `/audit-build` step 4 (`.claude/contracts/audit-build-4-close.md`) gives a refused close (both ways out, then `/audit-build <trd>`);
   §9.1's records write still runs first.
 - any other `STUCK: <why>`: `COMMAND STUCK` naming it; `Next:` is `/audit-build <trd> --prd <prd>`.
 

@@ -1,6 +1,17 @@
 ### 2.3 State Validation
 
-On every start, validate state file:
+On every start, once this file and the schema (`.claude/contracts/implement-trd-6-state.md`) have
+both been Read, load the state file, then validate what it holds. This load is the check's own first
+action: a copy printed earlier in the run does not stand in for it.
+
+```bash
+node -e '
+  const { load } = require("./.claude/lib/implement-state");
+  console.log(JSON.stringify(load(process.argv[1]), null, 2));
+' ".trd-state/<feature>/implement.json"
+```
+
+Validate:
 
 1. **JSON Structure:** `implement-state.load()` throws on unreadable/malformed JSON — catch
    and treat as corrupted.
@@ -9,7 +20,9 @@ On every start, validate state file:
 4. **Commit Verification:** Check task commits exist in git history.
 
 **A file with every task `pending` and no checkpoint is a fresh run.** It is the start file
-Step 1.0 wrote, not progress: treat the run as fresh and let Step 3.6 and Step 4.1 carry on from it.
+Step 1.0 wrote, not progress: treat the run as fresh and let Step 3.6 and Step 4.1 carry on from it
+(`.claude/contracts/implement-trd-3-derive.md` and `.claude/contracts/implement-trd-4-phase-loop.md`,
+each read when its step starts).
 
 **A stub is not corruption.** `verification-runs.js` (the per-feature run limit) writes
 `implement.json` holding only `functional_verification` when `/verify-build` counted a run on a
