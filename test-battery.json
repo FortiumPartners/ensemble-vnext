@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "baseline": {
+    "base": "f6a784e19f15304939cfa035601ab6030b1afd8a",
+    "capturedAt": "2026-12-22T08:47:43.769Z",
+    "suites": {
+      "integration": {
+        "command": "bats rebase-engine.test.sh -f 'generate --check'",
+        "durationSeconds": 60,
+        "failures": [
+          "packages/core/scripts/rebase-engine.test.sh::generate --check: a retired entry covers a listed path no render ships",
+          "packages/core/scripts/rebase-engine.test.sh::generate --check: exits 0 on the committed files"
+        ]
+      }
+    }
+  },
+  "runs": {
+    "unit": {
+      "tree": "cc887ecfc619a19c6709750b870dfaf3f22b239a+f757a9f03ad5",
+      "status": "pass",
+      "command": "npx jest && pytest packages/router/tests",
+      "durationSeconds": 176,
+      "failures": [],
+      "at": "2026-12-22T08:45:28.274Z"
+    },
+    "integration": {
+      "tree": "cc887ecfc619a19c6709750b870dfaf3f22b239a+f757a9f03ad5",
+      "status": "fail",
+      "command": "bats packages/core/hooks/notify.test.sh packages/core/hooks/formatter.test.sh packages/core/hooks/runtime-refresh.test.sh packages/core/scripts/validate-init.test.sh packages/core/scripts/rebase-engine.test.sh packages/core/scripts/scaffold-project.test.sh test/integration/tests/audit-docs.test.sh test/integration/tests/notify-on-complete.test.sh test/integration/tests/parallel-feature-merge.test.sh test/integration/tests/plan-command.test.sh test/integration/tests/runtime-integrity.test.sh test/integration/tests/scaffold-delivery.test.sh",
+      "durationSeconds": 748,
+      "failures": [
+        "packages/core/scripts/rebase-engine.test.sh::generate --check: a retired entry covers a listed path no render ships",
+        "packages/core/scripts/rebase-engine.test.sh::generate --check: exits 0 on the committed files"
+      ],
+      "at": "2026-12-22T08:45:28.620Z"
+    }
+  }
+}
