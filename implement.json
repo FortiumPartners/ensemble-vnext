@@ -138,6 +138,108 @@
       "phase": 1,
       "dispatched_at": "2026-12-22T07:59:48.662Z",
       "last_advanced": "2026-12-22T07:59:30.771Z"
+    },
+    "AMEND-003": {
+      "description": "AMEND-003",
+      "phase": 1,
+      "status": "success",
+      "cycle_position": "complete",
+      "retry_count": 0,
+      "files_changed": [
+        "packages/core/contracts/verify-build-2-preflight-inputs.md",
+        ".claude/contracts/verify-build-2-preflight-inputs.md",
+        "packages/core/contracts/verify-build-chained.md",
+        ".claude/contracts/verify-build-chained.md",
+        "packages/core/commands/step-boundary.test.js",
+        "test/helpers/step-boundary-baseline.json"
+      ],
+      "commit": null,
+      "dispatched_at": "2026-12-22T09:58:45.241Z",
+      "started_at": "2026-12-22T09:58:50.512Z",
+      "completed_at": "2026-12-22T09:59:38.226Z",
+      "last_advanced": "2026-12-22T10:00:02.623Z",
+      "current_problem": null
+    },
+    "AMEND-004": {
+      "description": "AMEND-004",
+      "phase": 1,
+      "status": "success",
+      "cycle_position": "complete",
+      "retry_count": 0,
+      "files_changed": [
+        "packages/core/contracts/implement-trd-8-verify-intro.md",
+        ".claude/contracts/implement-trd-8-verify-intro.md",
+        "packages/core/contracts/implement-trd-8-verify.md",
+        ".claude/contracts/implement-trd-8-verify.md",
+        "packages/core/contracts/implement-trd-9-completion.md",
+        ".claude/contracts/implement-trd-9-completion.md",
+        "packages/core/contracts/verify-build-5-report.md",
+        ".claude/contracts/verify-build-5-report.md",
+        "packages/core/contracts/verify-build-fix-flags.md",
+        ".claude/contracts/verify-build-fix-flags.md",
+        "packages/core/contracts/verify-build-fix-loop.md",
+        ".claude/contracts/verify-build-fix-loop.md",
+        "packages/core/commands/step-boundary.test.js",
+        "test/helpers/step-boundary-baseline.json"
+      ],
+      "commit": null,
+      "dispatched_at": "2026-12-22T09:58:45.241Z",
+      "started_at": "2026-12-22T09:58:50.512Z",
+      "completed_at": "2026-12-22T10:00:02.624Z",
+      "last_advanced": "2026-12-22T10:00:02.624Z",
+      "current_problem": null
+    },
+    "AMEND-005": {
+      "description": "AMEND-005",
+      "phase": 1,
+      "status": "success",
+      "cycle_position": "complete",
+      "retry_count": 0,
+      "files_changed": [
+        "test/helpers/step-boundary.js",
+        "test/helpers/step-boundary-baseline.json",
+        "packages/core/commands/step-boundary.test.js"
+      ],
+      "commit": null,
+      "dispatched_at": "2026-12-22T09:58:45.241Z",
+      "started_at": "2026-12-22T10:01:13.157Z",
+      "completed_at": "2026-12-22T10:02:25.701Z",
+      "last_advanced": "2026-12-22T10:00:02.624Z",
+      "current_problem": null
+    },
+    "AMEND-006": {
+      "description": "AMEND-006",
+      "phase": 1,
+      "status": "success",
+      "cycle_position": "complete",
+      "retry_count": 0,
+      "files_changed": [
+        "test/smoke/step-reads.js",
+        "test/smoke/step-reads.test.js"
+      ],
+      "commit": null,
+      "dispatched_at": "2026-12-22T09:58:45.241Z",
+      "started_at": "2026-12-22T09:58:51.436Z",
+      "completed_at": "2026-12-22T09:59:13.404Z",
+      "last_advanced": "2026-12-22T10:00:02.624Z",
+      "current_problem": null
+    },
+    "AMEND-007": {
+      "description": "AMEND-007",
+      "phase": 1,
+      "status": "success",
+      "cycle_position": "complete",
+      "retry_count": 0,
+      "files_changed": [
+        "test/smoke/step-reads.js",
+        "test/smoke/step-reads.test.js"
+      ],
+      "commit": null,
+      "dispatched_at": "2026-12-22T09:58:45.241Z",
+      "started_at": "2026-12-22T10:00:02.694Z",
+      "completed_at": "2026-12-22T10:01:13.082Z",
+      "last_advanced": "2026-12-22T10:00:02.624Z",
+      "current_problem": null
     }
   },
   "checkpoints": [
@@ -152,6 +254,17 @@
       },
       "quality_gate": "Quality gate result: PASS | unit: n/a | integration: n/a | strategy: bug-fix",
       "timestamp": "2026-12-22T08:05:58.534Z"
+    },
+    {
+      "phase": 1,
+      "commit": "4b933d09d1e36dcb8582b44498aea30ce705839f",
+      "review": null,
+      "coverage": {
+        "unit": null,
+        "integration": null,
+        "reason": "The unit command (npx jest && pytest packages/router/tests) ran without coverage instrumentation, so no percentage was reported. No integration suite was run."
+      },
+      "timestamp": "2026-12-22T10:05:23.130Z"
     }
   ],
   "functional_verification": {
@@ -228,8 +341,8 @@
   },
   "run_started_at": "2026-12-22T07:51:00Z",
   "recovery": {
-    "last_healthy_checkpoint": "46089d36b07adbaf89a7371bcafb3ac286d0d9ca",
-    "last_checkpoint_timestamp": "2026-12-22T08:05:58.534Z",
+    "last_healthy_checkpoint": "4b933d09d1e36dcb8582b44498aea30ce705839f",
+    "last_checkpoint_timestamp": "2026-12-22T10:05:23.130Z",
     "interrupted": false,
     "interrupt_reason": null
   }
