@@ -1999,3 +1999,25 @@ Reuse them; do not delete and recreate them. To pick up framework changes, re-ru
 ## Exercising split implement-trd static criteria (FS-1..17, 2026-12-21)
 
 - [ran] All 17 are provable with no model session: compare `git show c21a99d9:packages/core/commands/implement-trd.md` with `require('./test/helpers/command-text').commandText('implement-trd')`; run the inventory's `diff` command under bash to pair hunks (inventory: `docs/plans/prompt-size-reduction/implement-trd-inventory.md`; a `diff` of two temp files can group hunks differently). Evidence in `.trd-state/split-implement-trd-core-and-steps/evidence/fv1/`. `npx jest --no-watchman < /dev/null` 180 suites / 7257 passed took under 10 min; the two BATS files (198) about 13 min on a loaded machine.
+
+## Exercising split-create-trd-and-create-prd (2026-12-21, iteration 1, FS-9/10/11/12/17/18/20)
+
+- [ran] `git show 35444848:<path>` works with a plain `$(cmd)` string; inside the tagged `$\`...\`` form, `git show ${B}:path` printed HEAD's commit instead. A split command's whole text is `commandText('create-trd')` from `test/helpers/command-text.js` (writes core plus step files in index order; 34,603 and 28,548 bytes for create-trd and create-prd), so flag and banner comparisons against 35444848 are line-set diffs of old file versus that assembled text. Evidence: `.trd-state/split-create-trd-and-create-prd/evidence/FS-*.txt`.
+- [ran] `implement-trd-split.test.js` is extended in place (168 tests, 28 name create-trd or create-prd, all pass), as are the prose tests; two were changed in meaning, not only re-anchored: `waived-defect-wording` skips the "defect issue" expectation for create-trd.md, and `verify-command-surface` now asserts create-trd.md does NOT hold the Must pass HEADER (the contract does). Left for the Judge.
+- [ran] Both new cores add one banner line the old files lacked ("A step file that cannot be read is a STUCK condition", item 5 of "## Step files"); the old "took in the COMMAND COMPLETE summary" line was reworded to "Say which path you took...". plan.md is 80,416 bytes, was 80,418 at 35444848 (three `command-status.md` cites became `command-completion.md`, from the merged fix-always-loaded-context).
+
+## Exercising the 6-check battery (split-create-trd-and-create-prd FS-19, 2026-12-21)
+
+- [ran] Plain `npx jest` from the repo root also collects leftover fixture folders under `.trd-state/<feature>/evidence/live/work/` (their `skill-md.test.js` copies fail); pass `--testPathIgnorePatterns '/node_modules/' '/\.trd-state/' '/\.claude/worktrees/'`. With `--runInBand --no-watchman` it took 1438s here (180 suites, 7346 passed, 2 skipped). Use `/opt/homebrew/bin/pytest` (187 passed); `python3 -m pytest` has no pytest. `SKIP_HEADLESS=true check-test-suites.sh` took about 35 min (19 suites, 694 assertions). Run all in one nohup script and poll.
+
+## Exercising split-create-trd-and-create-prd (regression-1)
+
+- [ran] All six criteria are static: `wc -c`, `npx jest --no-watchman packages/core/commands/command-size.test.js` (32 pass), and greps over the two command cores, the step files in `.claude/contracts/`, and `docs/plans/prompt-size-reduction/create-{trd,prd}-inventory.md`. Old-heading coverage is checked by listing `git show 35444848:<cmd>` headings and matching them to inventory row ranges (create-prd's last row reads `795-end`, so a numeric-only parse misses it).
+- [read] create-trd's step table has no standalone plan-mode row: plan mode's timing-and-install paragraph sits in the fallback row; the core keeps Plan Mode's first sentence.
+
+## Exercising split-create-trd-and-create-prd (regression-1, FS-9/10/11/12/18/20)
+
+- [ran] All six are provable with no model session: `require('./test/helpers/command-text')` gives `commandText(name)` (core plus step files) and `commandFiles(name,{tree:'claude'})`; compare against `git show 35444848:packages/core/commands/<name>.md`. A naive `git diff` or `cmp` over every changed file reports `*.test.js` as unmirrored: skip them (not mirrored by design). `npx jest --no-watchman <8 command test files> --json --outputFile=<f>` ran 785 tests in about 3s.
+- [ran] `plan.md` is 80416 bytes now against 80418 at 35444848 (it shrank by 2 bytes); the "Grounding report" heading is still at create-trd.md line 210 in both trees. Several changed expectations in `verify-command-surface.test.js` (command-status.md moved to command-completion.md) belong to the fix-always-loaded-context feature, not this split. The `create-trd.md` row of `waived-defect-wording.test.js` lost its positive "defect issue" test on purpose (the claim lives in trd-authoring.md).
+
+- [ran] split-create-trd-and-create-prd regression-1 (FS-19): full `npx jest --runInBand --no-watchman` took about 21 min on a loaded machine (180 suites, 7346 passed, 2 skipped) with the default reporter writing nothing to a redirected file until suites finish; `python3 -m pytest` fails here ("No module named pytest"), use `pytest packages/router/tests -q` (187 passed); `SKIP_HEADLESS=true check-test-suites.sh` finished in about 8 min (19 suites, 694 assertions).
