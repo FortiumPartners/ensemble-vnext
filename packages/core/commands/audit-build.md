@@ -86,7 +86,7 @@ Every step number and section name this command cites is found through this tabl
 
 | Sections | File | Read when |
 |---|---|---|
-| What it checks, How traceability decides, What it may NOT do, But it DOES close the loop, Rejecting a bad finding, Could Not Verify, Execution, Guarding the TRD edit, Writing the audit report | `.claude/contracts/audit-build-audit.md` | when the run starts, after User Input; under `--chained --close-deferred`, only at that mode's step 2, for the argument form of `trd-hash` that Execution gives (`trd-hash '{"trd":"<trd-path>"}'`), which that step names without it |
+| What it checks, What it may NOT do, But it DOES close the loop, Rejecting a bad finding, Could Not Verify, Execution, Guarding the TRD edit, Writing the audit report | `.claude/contracts/audit-build-audit.md` | when the run starts, after User Input; under `--chained --close-deferred`, only at that mode's step 2, for the argument form of `trd-hash` that Execution gives (`trd-hash '{"trd":"<trd-path>"}'`), which that step names without it |
 | After the workflow returns: step 0, step 1, step 2, step 3 | `.claude/contracts/audit-build-rounds.md` | unless `--chained --close-deferred`; when the workflow returns, or when a re-audit's scope is `none` (no workflow runs) |
 | After the workflow returns: step 4 | `.claude/contracts/audit-build-4-close.md` | unless `--report-only`: after step 2's `decide`; under `--chained --close-deferred`, at that mode's step 3, which runs step 4's close branch |
 | Before a re-audit, choose its scope; On a re-audit | `.claude/contracts/audit-build-reaudit.md` | only on a re-audit (the ledger already has a round), after Execution's snapshot and before its workflow call; never under `--chained --close-deferred` |

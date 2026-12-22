@@ -8,28 +8,6 @@
 | `test-quality-audit` | Samples the tests the traceability check relies on. Distinguishes a test that asserts a specific outcome from one that only proves a call did not throw — "has a test" is gameable, and this catches the gaming. |
 | `deterministic` | Citations resolve; nothing violates `stack.md` or `constitution.md`. |
 
-## How traceability decides a requirement is proven — not just claimed
-
-The easy way to fake this check is to report "has a test" whenever a test file merely imports
-or exercises the same module. The verifier is instructed against that explicitly:
-
-- It must find the **implementation** by reading the code's behavior, not by matching a
-  function name that sounds right.
-- It must find a test that asserts the requirement's **outcome** — the return value, the
-  error path, the specific rejected input the requirement names — not a test that runs the
-  code and checks nothing beyond "did not throw."
-- A requirement documented in a design doc and referenced across two review passes is
-  **still zero implementation** if grepping `src/` returns zero hits. The verifier is told to
-  grep the tree directly and never assume presence from document mentions.
-- `test-quality-audit` runs as a second, independent pass over a sample of the tests the
-  traceability check would have accepted, specifically hunting for tautological assertions
-  (mocking the exact thing under test, asserting the mock was called) and happy-path-only
-  coverage that would pass the literal "a test exists" bar while proving little.
-
-Together these mean the check that matters — implemented AND proven — cannot be satisfied by
-a decoy test, and cannot be defeated by a document that insists something exists when the tree
-says otherwise.
-
 ## What it may NOT do
 
 **Findable only**, same discipline as `/audit-trd`. Every finding names a requirement or task

@@ -63,6 +63,7 @@ const READ_WHEN = {
   'chained': /^only when `--chained` is honoured /,
   'criteria': /^only with `--criteria` on a TRD; /,
   'fix-flags': /^always, before Step 1 /,
+  'no-fix': /^only when `--no-fix` is passed; /,
   'fix-loop': /^only when the fix loop runs: a plan in force /,
 };
 
@@ -368,7 +369,7 @@ describe(`${NAME}: the core tells the session how to read the step files`, () =>
   ],
   [
     're-read list: the files this run\'s flags pulled in',
-    '(2) re-read every file this run\'s flags and inputs pulled in: `fix-flags` always; `chained`, `criteria` and `fix-loop` when their Read when holds; `3-derive` when the input is a sweep file, for the sweep\'s dispatch values in Step 4 and its evidence copy after Step 5;',
+    '(2) re-read every file this run\'s flags and inputs pulled in: `fix-flags` always; `chained`, `criteria`, `no-fix` and `fix-loop` when their Read when holds; `3-derive` when the input is a sweep file, for the sweep\'s dispatch values in Step 4 and its evidence copy after Step 5;',
   ],
   [
     'a run start never counts falls to Step 1',

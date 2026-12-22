@@ -72,3 +72,31 @@ several turns of confusion, with "completion" and "most of the work wasn't done"
 neither reconcilable without a human in the middle. Turning a gap into a task is a mechanical
 transform and nothing performed it.
 
+---
+
+## How traceability decides a requirement is proven (lines 100-121)
+
+The section `## How traceability decides a requirement is proven — not just claimed`. It describes
+what the `traceability-audit` and `test-quality-audit` verifiers are instructed to do; those
+instructions live in the workflow's verifier prompts (`packages/core/workflows/audit-build.js`), and
+the one-line summary of each verifier stays in `audit-build-audit.md` under "What it checks".
+
+The easy way to fake this check is to report "has a test" whenever a test file merely imports
+or exercises the same module. The verifier is instructed against that explicitly:
+
+- It must find the **implementation** by reading the code's behavior, not by matching a
+  function name that sounds right.
+- It must find a test that asserts the requirement's **outcome** — the return value, the
+  error path, the specific rejected input the requirement names — not a test that runs the
+  code and checks nothing beyond "did not throw."
+- A requirement documented in a design doc and referenced across two review passes is
+  **still zero implementation** if grepping `src/` returns zero hits. The verifier is told to
+  grep the tree directly and never assume presence from document mentions.
+- `test-quality-audit` runs as a second, independent pass over a sample of the tests the
+  traceability check would have accepted, specifically hunting for tautological assertions
+  (mocking the exact thing under test, asserting the mock was called) and happy-path-only
+  coverage that would pass the literal "a test exists" bar while proving little.
+
+Together these mean the check that matters — implemented AND proven — cannot be satisfied by
+a decoy test, and cannot be defeated by a document that insists something exists when the tree
+says otherwise.

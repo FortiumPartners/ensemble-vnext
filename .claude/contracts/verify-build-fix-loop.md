@@ -28,7 +28,7 @@ when that file exists; `--fix <plan-path>` names a different one explicitly.
    `Skill({ skill: "implement-trd", args: "<trd> --reconcile --chained [--publish]" })` to build them, then
    verify (step 4, below, with its synthesised `resume`). (There is no "no plan" case inside
    this loop any more — a run with no plan, and no `--fix`, never enters it; see the no-plan
-   branch under the `--fix`, `--no-fix` and `--resume` section.)
+   branch under the `--fix [plan-path]` and `--resume` section.)
 
 2. **Round k ≥ 1 — record.** From the latest `verification-state.json`: for each criterion now
    `met` that carries an earlier ref'd discovery row, record a `met` row for that same `ref`

@@ -79,16 +79,17 @@ Every `Step` number and section name this command cites is found through this ta
 | Readout | `.claude/contracts/verify-build-readout.md` | at the end of the run, unless `--chained` is honoured |
 | `--chained` | `.claude/contracts/verify-build-chained.md` | only when `--chained` is honoured (a sweep file, or a TRD with `--criteria`); read once Step 1 has resolved the input |
 | `--criteria <ids>` | `.claude/contracts/verify-build-criteria.md` | only with `--criteria` on a TRD; read once Step 1 has resolved the input |
-| `--fix [plan-path]`, `--no-fix`, `--resume` | `.claude/contracts/verify-build-fix-flags.md` | always, before Step 1 (it refuses `--fix` with `--resume` before step 1, and step 1a.1 sends a restarted run to its `--resume` section) |
+| `--fix [plan-path]`, `--resume` | `.claude/contracts/verify-build-fix-flags.md` | always, before Step 1 (it refuses `--fix` with `--resume` before step 1, and step 1a.1 sends a restarted run to its `--resume` section) |
+| `--no-fix` | `.claude/contracts/verify-build-no-fix.md` | only when `--no-fix` is passed; read before Step 1, after `fix-flags` |
 | The fix loop: step 0, step 1, step 2, step 3, step 4, step 5, step 6 | `.claude/contracts/verify-build-fix-loop.md` | only when the fix loop runs: a plan in force (`fix-flags` decides), and none of `--no-fix`, `--resume` (step 1a.1's automatic resume included), `--criteria` or a sweep file. Read after step 1a and before step 2, because its step 0 changes steps 2 to 3c |
 
 ### Re-reading after a compaction
 
 Before acting: (1) find the current step with the rule below; (2) re-read every file this run's
-flags and inputs pulled in: `fix-flags` always; `chained`, `criteria` and `fix-loop` when their
-Read when holds; `3-derive` when the input is a sweep file, for the sweep's dispatch values in
-Step 4 and its evidence copy after Step 5; (3) re-read the current step's files and the files it
-takes inputs from, as the table after the rule gives them. A step file that cannot be read is
+flags and inputs pulled in: `fix-flags` always; `chained`, `criteria`, `no-fix` and `fix-loop`
+when their Read when holds; `3-derive` when the input is a sweep file, for the sweep's dispatch
+values in Step 4 and its evidence copy after Step 5; (3) re-read the current step's files and the
+files it takes inputs from, as the table after the rule gives them. A step file that cannot be read is
 STUCK (rule 4); never carry on from memory.
 
 ### Finding the current step after a compaction

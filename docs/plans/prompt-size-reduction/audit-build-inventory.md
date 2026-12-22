@@ -1,7 +1,7 @@
 # Inventory: /audit-build split into a core and step files
 
 TRD: `docs/TRD/split-verify-build-and-audit-build.md` (D9). Old file:
-`packages/core/commands/audit-build.md` at 35444848 (713 lines, 49,160 bytes). New core: 14569
+`packages/core/commands/audit-build.md` at 35444848 (713 lines, 49,160 bytes). New core: 14543
 bytes. Written by SVA-B004; no code checks it.
 
 ## The one-time diff
@@ -27,11 +27,12 @@ removals and that addition.
 | `82c69,70` | 82-89 (history); `none` (added) |
 | `84,88c72,85` | 82-89 (history); `none` (added) |
 | `89a87,152` | `none` (added) |
-| `135,139d197` | 135-139 (history) |
-| `223c281` | 223 |
-| `388c446` | 388 |
-| `443c501` | 443 |
-| `570c628` | 570 |
+| `100,121d162` | 100-121 (history) |
+| `135,139d175` | 135-139 (history) |
+| `223c259` | 223 |
+| `388c424` | 388 |
+| `443c479` | 443 |
+| `570c606` | 570 |
 
 ## Rows
 
@@ -51,7 +52,9 @@ or overlap.
 | none | `## Step files`: the four read rules, the index table, **Re-reading after a compaction**, **Finding the current step after a compaction**, the per-step file table and a closing `---` | core | added | New text (TRD 3.2 to 3.4, D6, D7) |
 | 76-81 | "This command **replaces the per-task acceptance-criteria job** ..." | docs/rules-history/audit-build.md | history | Retired (TRD 3.5) |
 | 82-89 | `## The measured case this exists to catch` (the `sanitize_error_detail()` case) | docs/rules-history/audit-build.md | history | Retired (TRD 3.5) |
-| 90-134 | `## What it checks`, `## How traceability decides ...`, `## What it may NOT do`, `### But it DOES close the loop` (heading and its opening line) | audit-build-audit.md | moved |  |
+| 90-99 | `## What it checks` | audit-build-audit.md | moved |  |
+| 100-121 | `## How traceability decides a requirement is proven — not just claimed` | docs/rules-history/audit-build.md | history | Retired (TRD 3.5, FS-28): it describes what the verifiers are instructed to do; the instructions themselves are in the workflow's verifier prompts, and "What it checks" keeps each verifier's summary |
+| 122-134 | `## What it may NOT do`, `### But it DOES close the loop` (heading and its opening line) | audit-build-audit.md | moved |  |
 | 135-139 | "Reporting a gap and leaving the owner to carry it into the TRD by hand was measured costing ..." | docs/rules-history/audit-build.md | history | Retired (TRD 3.5): the measurement behind the chaining default; the rule it argued for (the gap table) stays |
 | 140-167 | Split the gaps; the gap table; the chain `Skill` call; `--report-only` suppresses the chain | audit-build-audit.md | moved |  |
 | 168-174 | "**Why this does not violate the command-scope rule.**" | audit-build-audit.md | moved | Kept, not history (TRD 3.5): it reads as history but is the only text that squares the automatic chain to `/implement-trd --reconcile` with `autonomy.md`'s rule that a command's authorization does not reach a successor command. `autonomy.md` is loaded in every session, so a session without this passage may refuse to chain |
@@ -77,17 +80,17 @@ or overlap.
 Sizes after the split (bytes):
 
 ```text
- 14569 packages/core/commands/audit-build.md
-  5015 packages/core/contracts/audit-build-4-close.md
- 12185 packages/core/contracts/audit-build-audit.md
-  1650 packages/core/contracts/audit-build-chained.md
-  2245 packages/core/contracts/audit-build-close-deferred.md
-  2481 packages/core/contracts/audit-build-defer-close.md
-  4948 packages/core/contracts/audit-build-finish.md
-  5264 packages/core/contracts/audit-build-readout.md
-  1463 packages/core/contracts/audit-build-reaudit.md
-  5043 packages/core/contracts/audit-build-rounds.md
- 54863 total
+   14543 packages/core/commands/audit-build.md
+    5015 packages/core/contracts/audit-build-4-close.md
+   10761 packages/core/contracts/audit-build-audit.md
+    1650 packages/core/contracts/audit-build-chained.md
+    2245 packages/core/contracts/audit-build-close-deferred.md
+    2481 packages/core/contracts/audit-build-defer-close.md
+    4948 packages/core/contracts/audit-build-finish.md
+    5264 packages/core/contracts/audit-build-readout.md
+    1463 packages/core/contracts/audit-build-reaudit.md
+    5043 packages/core/contracts/audit-build-rounds.md
+   53413 total
 ```
 
 ### Embedded mode-specific sentences (D18)
@@ -105,11 +108,11 @@ column names the sections its files carry.
 
 | Path | Reads | Sections reached |
 |------|-------|------------------|
-| standalone | `audit`, `readout`, `rounds`, `4-close`, `finish` | What it checks; How traceability decides; What it may NOT do, But it DOES close the loop; Rejecting a bad finding; Could Not Verify; Execution; Guarding the TRD edit; Writing the audit report; Readout (incl. Unsynced boards); After the workflow returns: steps 0 to 3; After the workflow returns: step 4; Notes and deferrals; Out-of-scope items; Test findings; Commit the TRD; Publish; record the report; Write the records; Open the pull request |
-| standalone re-audit | `audit`, `reaudit`, `readout`, `rounds`, `4-close`, `finish` | What it checks; How traceability decides; What it may NOT do, But it DOES close the loop; Rejecting a bad finding; Could Not Verify; Execution; Guarding the TRD edit; Writing the audit report; Before a re-audit, choose its scope; On a re-audit; Readout (incl. Unsynced boards); After the workflow returns: steps 0 to 3; After the workflow returns: step 4; Notes and deferrals; Out-of-scope items; Test findings; Commit the TRD; Publish; record the report; Write the records; Open the pull request |
-| `--report-only` | `audit`, `readout`, `rounds`, `finish` (and `reaudit` on a re-audit) | What it checks; How traceability decides; What it may NOT do, But it DOES close the loop; Rejecting a bad finding; Could Not Verify; Execution; Guarding the TRD edit; Writing the audit report; Readout (incl. Unsynced boards); After the workflow returns: steps 0 to 3; Notes and deferrals; Out-of-scope items; Test findings; Commit the TRD; Publish; record the report; Write the records; Open the pull request; Before a re-audit, choose its scope; On a re-audit |
-| `--chained --defer-close` (`/implement-trd` §7.3) | `chained`, `defer-close`, `audit`, (`reaudit`), `readout`, `rounds`, `4-close`, `finish` | Caller-only modes (the RETURN lines); `--chained --defer-close`; What it checks; How traceability decides; What it may NOT do, But it DOES close the loop; Rejecting a bad finding; Could Not Verify; Execution; Guarding the TRD edit; Writing the audit report; Before a re-audit, choose its scope; On a re-audit; Readout (incl. Unsynced boards); After the workflow returns: steps 0 to 3; After the workflow returns: step 4; Notes and deferrals; Out-of-scope items; Test findings; Commit the TRD; Publish; record the report; Write the records; Open the pull request |
-| `--chained --close-deferred [--verified]` (`/implement-trd` Step 9, `/verify-build`'s held-back close) | `chained`, `close-deferred`, `audit` (at its step 2, for the `trd-hash` form), `4-close`, `finish`, `readout` | Caller-only modes (the RETURN lines); `--chained --close-deferred`, steps 1 to 4; What it checks; How traceability decides; What it may NOT do, But it DOES close the loop; Rejecting a bad finding; Could Not Verify; Execution; Guarding the TRD edit; Writing the audit report; After the workflow returns: step 4; Notes and deferrals; Out-of-scope items; Test findings; Commit the TRD; Publish; record the report; Write the records; Open the pull request; Readout (incl. Unsynced boards) |
+| standalone | `audit`, `readout`, `rounds`, `4-close`, `finish` | What it checks; What it may NOT do, But it DOES close the loop; Rejecting a bad finding; Could Not Verify; Execution; Guarding the TRD edit; Writing the audit report; Readout (incl. Unsynced boards); After the workflow returns: steps 0 to 3; After the workflow returns: step 4; Notes and deferrals; Out-of-scope items; Test findings; Commit the TRD; Publish; record the report; Write the records; Open the pull request |
+| standalone re-audit | `audit`, `reaudit`, `readout`, `rounds`, `4-close`, `finish` | What it checks; What it may NOT do, But it DOES close the loop; Rejecting a bad finding; Could Not Verify; Execution; Guarding the TRD edit; Writing the audit report; Before a re-audit, choose its scope; On a re-audit; Readout (incl. Unsynced boards); After the workflow returns: steps 0 to 3; After the workflow returns: step 4; Notes and deferrals; Out-of-scope items; Test findings; Commit the TRD; Publish; record the report; Write the records; Open the pull request |
+| `--report-only` | `audit`, `readout`, `rounds`, `finish` (and `reaudit` on a re-audit) | What it checks; What it may NOT do, But it DOES close the loop; Rejecting a bad finding; Could Not Verify; Execution; Guarding the TRD edit; Writing the audit report; Readout (incl. Unsynced boards); After the workflow returns: steps 0 to 3; Notes and deferrals; Out-of-scope items; Test findings; Commit the TRD; Publish; record the report; Write the records; Open the pull request; Before a re-audit, choose its scope; On a re-audit |
+| `--chained --defer-close` (`/implement-trd` §7.3) | `chained`, `defer-close`, `audit`, (`reaudit`), `readout`, `rounds`, `4-close`, `finish` | Caller-only modes (the RETURN lines); `--chained --defer-close`; What it checks; What it may NOT do, But it DOES close the loop; Rejecting a bad finding; Could Not Verify; Execution; Guarding the TRD edit; Writing the audit report; Before a re-audit, choose its scope; On a re-audit; Readout (incl. Unsynced boards); After the workflow returns: steps 0 to 3; After the workflow returns: step 4; Notes and deferrals; Out-of-scope items; Test findings; Commit the TRD; Publish; record the report; Write the records; Open the pull request |
+| `--chained --close-deferred [--verified]` (`/implement-trd` Step 9, `/verify-build`'s held-back close) | `chained`, `close-deferred`, `audit` (at its step 2, for the `trd-hash` form), `4-close`, `finish`, `readout` | Caller-only modes (the RETURN lines); `--chained --close-deferred`, steps 1 to 4; What it checks; What it may NOT do, But it DOES close the loop; Rejecting a bad finding; Could Not Verify; Execution; Guarding the TRD edit; Writing the audit report; After the workflow returns: step 4; Notes and deferrals; Out-of-scope items; Test findings; Commit the TRD; Publish; record the report; Write the records; Open the pull request; Readout (incl. Unsynced boards) |
 | No TRD exit | core only | the core: User Input, the No TRD exit |
 
 ## Departures from the TRD's text

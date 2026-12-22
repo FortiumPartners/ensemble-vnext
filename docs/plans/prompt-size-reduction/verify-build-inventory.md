@@ -1,7 +1,7 @@
 # Inventory: /verify-build split into a core and step files
 
 TRD: `docs/TRD/split-verify-build-and-audit-build.md` (D9). Old file:
-`packages/core/commands/verify-build.md` at 35444848 (1,037 lines, 77,496 bytes). New core: 16020
+`packages/core/commands/verify-build.md` at 35444848 (1,037 lines, 77,496 bytes). New core: 16150
 bytes. Written by SVA-B003; no code checks it.
 
 ## The one-time diff
@@ -15,22 +15,27 @@ diff <(git show 35444848:packages/core/commands/verify-build.md) \
 ```
 
 Every hunk of its output, matched to the rows below (rows are named by their old lines). No text
-moved out of order, so no hunk is an arrival:
+moved out of order except the `--no-fix` paragraph (old lines 788-790), which moved to its own file
+(`verify-build-no-fix.md`, read only with `--no-fix`, so the mode's text is not in an always-read
+file; O3, FS-7); it shows as one removal and one arrival:
 
 | Hunk | Row |
 |------|-----|
 | `22c22` | 22 |
 | `38,56d37` | 38-56 (history) |
-| `68a50,155` | `none` (added) |
-| `173c260` | 173 |
-| `336,340d422` | 336-340 (history) |
-| `729c811` | 729 |
-| `792c874` | 792 |
-| `855c937` | 855 |
-| `948,949c1030,1031` | 948; 949 |
-| `961c1043` | 961 |
-| `972c1054` | 972 |
-| `999c1081` | 999 |
+| `68a50,156` | `none` (added) |
+| `173c261` | 173 |
+| `336,340d423` | 336-340 (history) |
+| `729c812` | 729 |
+| `782c865` | 782 |
+| `788,790d870` | 788-790 (out of order: leaves here) |
+| `792c872` | 792 |
+| `824a905,909` | 788-790 (out of order: arrives here); `none` (added: the `--no-fix` heading) |
+| `855c940` | 855 |
+| `948,949c1033,1034` | 948; 949 |
+| `961c1046` | 961 |
+| `972c1057` | 972 |
+| `999c1084` | 999 |
 
 ## Rows
 
@@ -62,11 +67,14 @@ or overlap.
 | 729 | `--chained`: "Writes the records first" | verify-build-chained.md | changed | Carried from #288 on origin/main (D17): the records-ref rule now lives in `command-completion.md` |
 | 730-734 | `## `--chained`` | verify-build-chained.md | moved |  |
 | 735-781 | `## `--criteria <ids>`` | verify-build-criteria.md | moved |  |
-| 782-791 | `--fix`, `--no-fix`, `--resume` section | verify-build-fix-flags.md | moved |  |
-| 792 | `--fix`, `--no-fix`, `--resume`: the no-plan case | verify-build-fix-flags.md | changed | Anchor (D1): "NEXT follows O4, above" pointed at a decision id defined in the Readout, which no index row lists; now "O4, in the Readout" |
-| 793-824 | `--fix`, `--no-fix`, `--resume` section; `### --resume` | verify-build-fix-flags.md | moved |  |
+| 782 | `## --fix [plan-path], --no-fix, and --resume` heading | verify-build-fix-flags.md | changed | `--no-fix` moved to its own file (O3, FS-7); the heading now reads `## --fix [plan-path] and --resume` |
+| 783-787 | `--fix`, `--resume` section: the default | verify-build-fix-flags.md | moved |  |
+| 788-790 | "**`--no-fix` makes the run report-only** ..." | verify-build-no-fix.md | changed | Moved out of the always-read `fix-flags` into a file read only with `--no-fix` (O3, FS-7), under a new `## --no-fix` heading. Anchors (D1): "Steps 1–5 above" is now "Steps 1–5", and "the no-plan case below" names the `--fix [plan-path]` and `--resume` section; one sentence added saying the fix loop's file is not read |
+| 791 | `--fix`, `--resume` section: the no-plan case | verify-build-fix-flags.md | moved |  |
+| 792 | `--fix`, `--resume`: the no-plan case | verify-build-fix-flags.md | changed | Anchor (D1): "NEXT follows O4, above" pointed at a decision id defined in the Readout, which no index row lists; now "O4, in the Readout" |
+| 793-824 | `--fix`, `--resume` section; `### --resume` | verify-build-fix-flags.md | moved |  |
 | 825-854 | The fix loop, steps 0 to 3 | verify-build-fix-loop.md | moved |  |
-| 855 | The fix loop, step 3: the no-plan case | verify-build-fix-loop.md | changed | Anchor (D1): "the section above" moved to another file and named no section; now names the `--fix`, `--no-fix` and `--resume` section |
+| 855 | The fix loop, step 3: the no-plan case | verify-build-fix-loop.md | changed | Anchor (D1): "the section above" moved to another file and named no section; now names the `--fix [plan-path]` and `--resume` section (renamed when `--no-fix` left it) |
 | 856-947 | The fix loop, steps 3 to 6 | verify-build-fix-loop.md | moved |  |
 | 948 | The fix loop, step 6: the readout | verify-build-fix-loop.md | changed | Anchor (D1): "the Diagnosis counts (above, unchanged)" pointed at the Readout; now "(in the Readout, unchanged)" |
 | 949 | The fix loop, step 6: the readout | verify-build-fix-loop.md | changed | Anchor (D1): "NEXT follows O4, above" as at line 792; now "O4, in the Readout" |
@@ -82,7 +90,7 @@ or overlap.
 Sizes after the split (bytes):
 
 ```text
-16020 packages/core/commands/verify-build.md
+   16150 packages/core/commands/verify-build.md
     5350 packages/core/contracts/verify-build-1-resolve.md
     4731 packages/core/contracts/verify-build-2-preflight-inputs.md
     4826 packages/core/contracts/verify-build-3-checks-lanes.md
@@ -91,10 +99,11 @@ Sizes after the split (bytes):
     5294 packages/core/contracts/verify-build-5-report.md
     2739 packages/core/contracts/verify-build-chained.md
     3999 packages/core/contracts/verify-build-criteria.md
-    2966 packages/core/contracts/verify-build-fix-flags.md
+    2799 packages/core/contracts/verify-build-fix-flags.md
    12335 packages/core/contracts/verify-build-fix-loop.md
+     263 packages/core/contracts/verify-build-no-fix.md
     9327 packages/core/contracts/verify-build-readout.md
-   84062 total
+   84288 total
 ```
 
 ### Embedded mode-specific sentences (D18)
@@ -112,16 +121,16 @@ column names the sections its files carry.
 
 | Path | Reads | Sections reached |
 |------|-------|------------------|
-| TRD, no plan in force (incl. `--chained` on a TRD alone, which is ignored; `--publish`, `--cap`) | `fix-flags`, `1-resolve`, `2-preflight-inputs`, `(3-derive)`, `3-checks-lanes`, `4-dispatch`, `5-report`, `readout` | `--fix`, `--no-fix`, `--resume` (incl. `### --resume`); Steps 1, 1a, 1b; Steps 2, 3; Step 3a; Record the success definition, Steps 3b, 3c; Step 4; Step 5; Readout |
-| TRD, plan in force, or `--fix <plan>` | `fix-flags`, `1-resolve`, `fix-loop`, `2-preflight-inputs`, `(3-derive)`, `3-checks-lanes`, `4-dispatch`, `5-report`, `readout` | `--fix`, `--no-fix`, `--resume` (incl. `### --resume`); Steps 1, 1a, 1b; The fix loop, steps 0 to 6; Steps 2, 3; Step 3a; Record the success definition, Steps 3b, 3c; Step 4; Step 5; Readout |
-| `--no-fix` | `fix-flags`, `1-resolve`, `2-preflight-inputs`, `(3-derive)`, `3-checks-lanes`, `4-dispatch`, `5-report`, `readout` | `--fix`, `--no-fix`, `--resume` (incl. `### --resume`); Steps 1, 1a, 1b; Steps 2, 3; Step 3a; Record the success definition, Steps 3b, 3c; Step 4; Step 5; Readout |
-| `--resume`, or step 1a.1's automatic resume | `fix-flags`, `1-resolve`, `2-preflight-inputs`, `(3-derive)`, `3-checks-lanes`, `4-dispatch`, `5-report`, `readout` | `--fix`, `--no-fix`, `--resume` (incl. `### --resume`); Steps 1, 1a, 1b; Steps 2, 3; Step 3a; Record the success definition, Steps 3b, 3c; Step 4; Step 5; Readout |
-| `--fix` with `--resume` | `fix-flags` (refused before step 1) | `--fix`, `--no-fix`, `--resume` (incl. `### --resume`) |
-| run limit refused at step 1b | `fix-flags`, `1-resolve` (the Artifact link section is in the core) | `--fix`, `--no-fix`, `--resume` (incl. `### --resume`); Steps 1, 1a, 1b |
-| sweep file | `fix-flags`, `1-resolve`, `2-preflight-inputs`, `3-derive`, `3-checks-lanes`, `4-dispatch`, `5-report`, `readout` | `--fix`, `--no-fix`, `--resume` (incl. `### --resume`); Steps 1, 1a, 1b; Steps 2, 3; Step 3a; Record the success definition, Steps 3b, 3c; Step 4; Step 5; Readout |
-| sweep file `--chained` (`/plan --implement`) | `fix-flags`, `1-resolve`, `chained`, `2-preflight-inputs`, `3-derive`, `3-checks-lanes`, `4-dispatch`, `5-report` | `--fix`, `--no-fix`, `--resume` (incl. `### --resume`); Steps 1, 1a, 1b; `--chained`; Steps 2, 3; Step 3a; Record the success definition, Steps 3b, 3c; Step 4; Step 5 |
-| `--criteria <ids> --no-fix --chained` (`/ship-build`) | `fix-flags`, `1-resolve`, `chained`, `criteria`, `2-preflight-inputs`, `(3-derive)`, `3-checks-lanes`, `4-dispatch`, `5-report` | `--fix`, `--no-fix`, `--resume` (incl. `### --resume`); Steps 1, 1a, 1b; `--chained`; `--criteria <ids>`; Steps 2, 3; Step 3a; Record the success definition, Steps 3b, 3c; Step 4; Step 5 |
-| `--criteria` naming an unknown id | `fix-flags`, `1-resolve`, `chained`, `criteria` (ends `RETURN → not run: unknown criterion <id>`) | `--fix`, `--no-fix`, `--resume` (incl. `### --resume`); Steps 1, 1a, 1b; `--chained`; `--criteria <ids>` |
+| TRD, no plan in force (incl. `--chained` on a TRD alone, which is ignored; `--publish`, `--cap`) | `fix-flags`, `1-resolve`, `2-preflight-inputs`, `(3-derive)`, `3-checks-lanes`, `4-dispatch`, `5-report`, `readout` | `--fix`, `--resume` (incl. `### --resume`); Steps 1, 1a, 1b; Steps 2, 3; Step 3a; Record the success definition, Steps 3b, 3c; Step 4; Step 5; Readout |
+| TRD, plan in force, or `--fix <plan>` | `fix-flags`, `1-resolve`, `fix-loop`, `2-preflight-inputs`, `(3-derive)`, `3-checks-lanes`, `4-dispatch`, `5-report`, `readout` | `--fix`, `--resume` (incl. `### --resume`); Steps 1, 1a, 1b; The fix loop, steps 0 to 6; Steps 2, 3; Step 3a; Record the success definition, Steps 3b, 3c; Step 4; Step 5; Readout |
+| `--no-fix` | `fix-flags`, `no-fix`, `1-resolve`, `2-preflight-inputs`, `(3-derive)`, `3-checks-lanes`, `4-dispatch`, `5-report`, `readout` | `--fix`, `--resume` (incl. `### --resume`); `--no-fix`; Steps 1, 1a, 1b; Steps 2, 3; Step 3a; Record the success definition, Steps 3b, 3c; Step 4; Step 5; Readout |
+| `--resume`, or step 1a.1's automatic resume | `fix-flags`, `1-resolve`, `2-preflight-inputs`, `(3-derive)`, `3-checks-lanes`, `4-dispatch`, `5-report`, `readout` | `--fix`, `--resume` (incl. `### --resume`); Steps 1, 1a, 1b; Steps 2, 3; Step 3a; Record the success definition, Steps 3b, 3c; Step 4; Step 5; Readout |
+| `--fix` with `--resume` | `fix-flags` (refused before step 1) | `--fix`, `--resume` (incl. `### --resume`) |
+| run limit refused at step 1b | `fix-flags`, `1-resolve` (the Artifact link section is in the core) | `--fix`, `--resume` (incl. `### --resume`); Steps 1, 1a, 1b |
+| sweep file | `fix-flags`, `1-resolve`, `2-preflight-inputs`, `3-derive`, `3-checks-lanes`, `4-dispatch`, `5-report`, `readout` | `--fix`, `--resume` (incl. `### --resume`); Steps 1, 1a, 1b; Steps 2, 3; Step 3a; Record the success definition, Steps 3b, 3c; Step 4; Step 5; Readout |
+| sweep file `--chained` (`/plan --implement`) | `fix-flags`, `1-resolve`, `chained`, `2-preflight-inputs`, `3-derive`, `3-checks-lanes`, `4-dispatch`, `5-report` | `--fix`, `--resume` (incl. `### --resume`); Steps 1, 1a, 1b; `--chained`; Steps 2, 3; Step 3a; Record the success definition, Steps 3b, 3c; Step 4; Step 5 |
+| `--criteria <ids> --no-fix --chained` (`/ship-build`) | `fix-flags`, `no-fix`, `1-resolve`, `chained`, `criteria`, `2-preflight-inputs`, `(3-derive)`, `3-checks-lanes`, `4-dispatch`, `5-report` | `--fix`, `--resume` (incl. `### --resume`); `--no-fix`; Steps 1, 1a, 1b; `--chained`; `--criteria <ids>`; Steps 2, 3; Step 3a; Record the success definition, Steps 3b, 3c; Step 4; Step 5 |
+| `--criteria` naming an unknown id | `fix-flags`, `1-resolve`, `chained`, `criteria` (ends `RETURN → not run: unknown criterion <id>`) | `--fix`, `--resume` (incl. `### --resume`); Steps 1, 1a, 1b; `--chained`; `--criteria <ids>` |
 
 ## Sharing with /implement-trd's verification step (D10)
 

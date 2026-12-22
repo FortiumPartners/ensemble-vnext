@@ -500,6 +500,8 @@ describe(`${NAME}: retired passages left the command for the rules history`, () 
   'Acceptance-criteria checking now happens once, over the whole delivered surface',
   '`sanitize_error_detail()` was documented in a design doc, inherited as fact through two',
   'several turns of confusion, with "completion" and "most of the work wasn\'t done" both true',
+  'The easy way to fake this check is to report "has a test" whenever a test file merely imports',
+  'a decoy test, and cannot be defeated by a document that insists something exists when the tree',
 ])('%s', (passage) => {
     expect(command).not.toContain(squash(passage));
     expect(history).toContain(squash(passage));

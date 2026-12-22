@@ -1,11 +1,8 @@
-## `--fix [plan-path]`, `--no-fix`, and `--resume`
+## `--fix [plan-path]` and `--resume`
 
 **The build-and-reverify loop below runs by default whenever a plan is present** —
 `.trd-state/<feature>/verification-plan.md`, or a different path named explicitly with
 `--fix <plan-path>`. `--fix` with no path never disables anything; it only ever names a plan.
-
-**`--no-fix` makes the run report-only**, even with a plan on disk: it runs Steps 1–5 above
-once and stops there, exactly like the no-plan case below.
 
 **With no plan present** (and nothing to opt out of): the run is a single verify pass — Steps
 1–5 above — and NEXT follows O4, in the Readout: `/refine-verification`, then `/verify-build`.
