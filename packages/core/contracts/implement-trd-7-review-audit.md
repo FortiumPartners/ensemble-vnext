@@ -76,7 +76,7 @@ present tense and end the turn: the review's completion re-invokes the session, 
 runs then. Do not claim to wait.
 
 Call, with the TRD path and the PRD path §3.6 step 1 resolved (under `--no-verify` §3.6 is skipped,
-so resolve the PRD here by its step 1 order without dispatching anything; omit `--prd <prd>` when
+so resolve the PRD here by its step 1 order, in `.claude/contracts/implement-trd-3-derive.md`, without dispatching anything; omit `--prd <prd>` when
 there is none):
 
 ```

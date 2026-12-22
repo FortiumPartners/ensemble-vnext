@@ -12,9 +12,9 @@ never the core feature's, and a stale `success-definition.md` there cannot be re
 step 3a and the Readout). `<slug>` is the file's name before `.sweep.md`.
 
 **`--chained` on a sweep file, or on a TRD with `--criteria`, turns the run into one step of
-its caller's run** (see "`--chained`" below); those are the only inputs it changes anything for.
+its caller's run** (see "`--chained`", `.claude/contracts/verify-build-chained.md`); those are the only inputs it changes anything for.
 
-**`--criteria <ids>` on a TRD runs a subset** (see "`--criteria`" below). It is meaningless on a
+**`--criteria <ids>` on a TRD runs a subset** (see "`--criteria`", `.claude/contracts/verify-build-criteria.md`). It is meaningless on a
 sweep file (a sweep has no criteria to name, so nothing re-runs): ignore it there.
 
 ### 1a. Choose the rerun scope, and continue a restarted run
@@ -25,7 +25,7 @@ a first run on a feature with neither has nothing to scope and skips this step.
 
 1. **A restarted session continues, it does not start over.** A plain `/verify-build` that finds
    a state file whose `outcome` is `null` is the run that stopped mid-loop: treat it as
-   `--resume` (the `--resume` section below), so the `met` entries carry forward and only the
+   `--resume` (the `--resume` section of `.claude/contracts/verify-build-fix-flags.md`), so the `met` entries carry forward and only the
    open criteria are walked. Say so in DECISIONS. Only a state file with an outcome (or none)
    starts a fresh loop.
 2. **Otherwise read the change and choose.** Anchor and "related" are the contract's row for
@@ -64,7 +64,8 @@ true`, `allowed: true`. A `--resume` of a state file that has an outcome starts 
 alone is ignored (the run is ordinary), so that run is counted too.
 
 `allowed: true`: copy the printed `runs` into `state.functional_verification.runs` and go on to
-step 2. Exit code 2 means `ensemble.verificationRunLimit` is invalid: end `COMMAND STUCK:
+Step 2: read `.claude/contracts/verify-build-2-preflight-inputs.md` now, before anything else in that step
+(when the fix loop runs, `.claude/contracts/verify-build-fix-loop.md` first, for its step 0). Exit code 2 means `ensemble.verificationRunLimit` is invalid: end `COMMAND STUCK:
 /verify-build` with the printed `error` as the Reason. `allowed: false` is a refusal (D8): the
 feature has already had `limit` runs, and nothing is dispatched. Then, in order:
 

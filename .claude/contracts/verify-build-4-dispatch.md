@@ -6,7 +6,7 @@ command's own resolution (Steps 1–3c), not copied from `/implement-trd`:
 `criterionCovers` is derived first, from the definition as it now stands (after Step 3 or 3a
 and the check rows Step 3b appends), by
 `node .claude/lib/live-evidence.js derive-criteria --state-dir <state-dir> --trd <trd> --definition <state-dir>/success-definition.md`
-(the same command and flags as `/implement-trd` §8.3). A sweep file has no TRD: pass `{}`. A
+(the same command and flags as `/implement-trd` §8.3, `.claude/contracts/implement-trd-8-verify.md`). A sweep file has no TRD: pass `{}`. A
 non-zero exit passes `{}` and is one ISSUES line, never STUCK. Under `--criteria` derive over the
 whole definition (the workflow ignores ids outside the subset) and pass the same value on the retry.
 

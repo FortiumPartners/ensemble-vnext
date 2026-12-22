@@ -54,9 +54,12 @@ something to watch, not something to build. Everything else stays a reported fin
 filter is the whole defence against a feature absorbing every bug anyone noticed while
 working on it.
 
-Then proceed as a normal run: Step 3 rebuilds the graph from the TRD — so tasks **added since
+Then proceed as a normal run: Step 3 (after §2.3's state check in
+`.claude/contracts/implement-trd-2-state-check.md`; Step 3 starts by reading
+`.claude/contracts/implement-trd-3-parse.md`) rebuilds the graph from the TRD — so tasks **added since
 the last run** (an `/audit-build` gap written in, a promoted discovery) enter through the
-normal parse→graph→dispatch path with no special handling — and the phase loop dispatches
+normal parse→graph→dispatch path with no special handling — and the phase loop (Step 4,
+`.claude/contracts/implement-trd-4-phase-loop.md`) dispatches
 everything outstanding, including whatever `reconcile` just reopened.
 
 **Report what it reopened, in the DISPATCHED banner and the completion report.** A task moving

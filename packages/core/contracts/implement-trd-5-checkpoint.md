@@ -90,7 +90,7 @@ as one ISSUES line, never STUCK.
 
 **Phase boundaries are NOT user-pause points.** After a phase checkpoint, emit the PHASE
 banner (per `.claude/rules/command-status.md`) and **immediately spawn the next phase in
-the same orchestration loop** — no "Run /compact" prompt, no waiting for user input.
+the same orchestration loop** (Step 4, `.claude/contracts/implement-trd-4-phase-loop.md`) — no "Run /compact" prompt, no waiting for user input.
 
 ```
 [STATUS: /implement-trd] PHASE {N}/{M} COMPLETE → {completed-task-count} tasks success, battery {green|skipped}, commit {sha}
@@ -113,7 +113,9 @@ parse → graph → dispatch path — never by injecting a task into a dispatch 
 flight, which would leave the wave partition, the file-conflict serialization and the phase
 gate all computed against a task set that no longer exists.
 
-Then continue into the next phase. Pause ONLY on the explicit conditions enumerated in
+Then continue into the next phase, at Step 4 again (`.claude/contracts/implement-trd-4-phase-loop.md`,
+already read in this run). After the last phase, go to Step 7: read
+`.claude/contracts/implement-trd-7-review-audit.md` now, before anything else in that step. Pause ONLY on the explicit conditions enumerated in
 Step 10 (STUCK with retry exhaustion, unrecoverable error, user `Ctrl+C`). Routine phase
 transitions are NOT pause conditions.
 

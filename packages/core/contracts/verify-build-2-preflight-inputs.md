@@ -3,7 +3,7 @@
 **First check the installed workflow:** `node .claude/lib/workflow-inputs.js check verify-functional`. A non-zero exit (it prints one line per stale workflow; a missing library also exits non-zero) ends the run STUCK, quoting that line and naming /rebase-project: `═══ COMMAND STUCK: /verify-build ═══`, `Reason:` the line, `Next:` run /rebase-project, then `notify-complete.sh "verify-build" "stuck" ...`. Under `--chained` (a sweep file or `--criteria`) emit only `[STATUS: /verify-build] RETURN → STUCK: <the line>` and no banner.
 
 
-**Identical to `/implement-trd` §3.6a — read that section and follow it.** No criteria exist
+**Identical to `/implement-trd` §3.6a — read that section and follow it: open `.claude/contracts/implement-trd-3-environment.md` now.** No criteria exist
 yet at this point (that only changes at step 3/3a, below), so this step classifies
 ENVIRONMENTS only, by policy (D17): run `node .claude/lib/owner-rules.js resolve` first, as §3.6a does (this step runs it itself, including under `--chained` on a sweep file, which runs its own step 2), then read §1 of the copy `node .claude/lib/owner-rules.js path verification.md` prints and mark each
 declared environment `usable`, `unusable` or `needs-owner`, as §3.6a defines those. It never
@@ -33,7 +33,7 @@ node .claude/lib/record-ref.js ensure --state-dir .trd-state/<feature>
 
 Any outcome but `present` or `restored` means no record: carry on as today. A `failed` outcome is one ISSUES line, "records ref could not be fetched".
 
-Exactly the inputs §8.1–§8.3 assemble. Read those sections for how each is derived rather than
+Exactly the inputs `/implement-trd` §8.1–§8.3 assemble. Read those sections (`.claude/contracts/implement-trd-8-verify.md`) for how each is derived rather than
 restating the derivations here.
 
 **The argument LIST is restated at §4, deliberately:** a drifted list shows in a diff, while a reconstruction
@@ -42,13 +42,13 @@ that silently omits a field (a dropped `statePath`) shows only when the workflow
 
 - `.trd-state/<feature>/success-definition.md` — **present → use it. Absent → DERIVE it,
   then proceed.** See 3a.
-- `contractDir`, `notesPath`, `stackHintPaths`: paths, as /implement-trd §8.3 gives them; `rulingsPath`: `""`, or the `owner-rulings.md` the fix loop (step 0) or `--criteria` writes
+- `contractDir`, `notesPath`, `stackHintPaths`: paths, as /implement-trd §8.3 (`.claude/contracts/implement-trd-8-verify.md`) gives them; `rulingsPath`: `""`, or the `owner-rulings.md` the fix loop (step 0) or `--criteria` writes
 - `.trd-state/<feature>/verification-state.json` — for `--resume`
 - `since` — resolved per §8.3
 - `checks`, `checkComments`, `pagesDir` — resolved at step 3b, below (identical to
-  `/implement-trd` §8.1b), once `criteria` exists
+  `/implement-trd` §8.1b, `.claude/contracts/implement-trd-8-verify.md`), once `criteria` exists
 - `exerciseLanes`, `refreshCommand`, `fullRunCommand` — resolved at step 3c, below (identical to
-  `/implement-trd` §8.1a), once `criteria` exists
+  `/implement-trd` §8.1a, `.claude/contracts/implement-trd-8-verify.md`), once `criteria` exists
 - **`prd_path`** — bind it HERE, because §4's dispatch passes it and 3a runs on only one
   branch. Read `.trd-state/<feature>/implement.json`'s `functional_verification.prd_path` when
   that file and key exist and the value is non-null; otherwise `""`. Note the key is written

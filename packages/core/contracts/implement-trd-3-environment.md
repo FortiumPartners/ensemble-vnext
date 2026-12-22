@@ -122,7 +122,8 @@ including an owner who filled the file in against an OLD shape, which a digest a
 never tell them (a digest only recognises an unmodified template; `missingSections` is
 derived from the file's actual headings and tables, filled or not).
 
-**Then continue straight into the phase loop.** This step never blocks on the derive agent
+**Then continue straight into the phase loop, Step 4: read
+`.claude/contracts/implement-trd-4-phase-loop.md` now, before anything else in that step.** This step never blocks on the derive agent
 and never produces `exerciseLanes`/`refreshCommand`/`fullRunCommand` itself — those are
 derived once criteria actually exist, at §8.1a, from the environment results recorded here.
 

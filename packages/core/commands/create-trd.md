@@ -41,7 +41,7 @@ This file is the core. The rest of the command is in the step files below.
    another command for a named section reads it in this file when this file holds it; when the
    section has moved, it opens the file of the row whose Sections cell lists it, whatever that
    row's Read when says.
-3. Do not act on a step file's rules from memory: when a path starts, Read its file(s) before anything else in this step, even if it seems familiar.
+3. Do not act on a step from memory of its file. Every step begins with its Read: before anything else in this step, Read its file(s), even if familiar.
 4. After a compaction, re-read every step file this run's flags and path pulled in before acting.
 5. A step file that cannot be read is a STUCK condition: `═══ COMMAND STUCK: /create-trd ═══` with a
    `Reason:` naming the file and a `Next:` saying to restore it with `/rebase-project`.

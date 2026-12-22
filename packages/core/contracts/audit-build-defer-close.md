@@ -23,7 +23,8 @@ node .claude/lib/audit-rounds.js record '{"stateDir":".trd-state/<feature>","rou
 ```
 
 The round line from step 2 already carries `verdict` and `auditedCommit`, so this line does not
-repeat them. Then the TRD commit, the publish and `artifacts.js record` as today, then "Write the
+repeat them. Then, as `.claude/contracts/audit-build-finish.md` says (read it now, before anything else in that
+step), the TRD commit, the publish and `artifacts.js record` as today, then "Write the
 records, once, last", then end:
 
 - `close` true: `RETURN → passed, close deferred`.

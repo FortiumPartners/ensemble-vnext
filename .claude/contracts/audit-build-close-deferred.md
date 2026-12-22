@@ -12,7 +12,8 @@ node .claude/lib/audit-rounds.js pending-close '{"stateDir":".trd-state/<feature
    `error` (and a `mismatch` run id) on the line above the RETURN, so the caller can name it.
 2. Run `audit-rounds.js trd-hash`; when it differs from the line's `close.trdHash`, close nothing,
    write nothing and end `RETURN → stale: the TRD changed since the audit`.
-3. Otherwise run step 4's `close` true branch from the round's `verdict` and `auditedCommit` and
+3. Otherwise run step 4's `close` true branch (read `.claude/contracts/audit-build-4-close.md` now, before
+   anything else in this step) from the round's `verdict` and `auditedCommit` and
    the line's `close.report` and `close.caveats`: the waived-defect gate with `--closed-by audit`
    (a refusal writes no close record, opens no PR, appends nothing to the ledger, consumes nothing and ends
    `RETURN → STUCK: close refused: <each failed row's criterion and error>`), then the close step with
@@ -22,7 +23,7 @@ node .claude/lib/audit-rounds.js pending-close '{"stateDir":".trd-state/<feature
    consume the deferred round so the close stays spent even if `closed.json` is later deleted to reopen the feature:
    `node .claude/lib/audit-rounds.js consume-close '{"stateDir":".trd-state/<feature>","runId":"<audit.runId>"}'`
    (it appends a fold line to the ledger, adds no round). Then the unsynced-boards
-   check and the PR with `pull-request.js ensure`, as in "Open the pull request".
+   check (`.claude/contracts/audit-build-readout.md`) and the PR with `pull-request.js ensure`, as in "Open the pull request" (`.claude/contracts/audit-build-finish.md`).
 4. Skip the TRD commit and the publish (the `--defer-close` run made them) and "Write the records,
    once, last": the caller makes the one records write, and it carries `closed.json`. End
    `RETURN → closed; PR <opened|updated|skipped|failed>: <url or reason>`, printing the close

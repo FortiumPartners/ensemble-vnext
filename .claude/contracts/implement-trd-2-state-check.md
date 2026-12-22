@@ -9,7 +9,9 @@ On every start, validate state file:
 4. **Commit Verification:** Check task commits exist in git history.
 
 **A file with every task `pending` and no checkpoint is a fresh run.** It is the start file
-Step 1.0 wrote, not progress: treat the run as fresh and let Step 3.6 and Step 4.1 carry on from it.
+Step 1.0 wrote, not progress: treat the run as fresh and let Step 3.6 and Step 4.1 carry on from it
+(`.claude/contracts/implement-trd-3-derive.md` and `.claude/contracts/implement-trd-4-phase-loop.md`,
+each read when its step starts).
 
 **A stub is not corruption.** `verification-runs.js` (the per-feature run limit) writes
 `implement.json` holding only `functional_verification` when `/verify-build` counted a run on a

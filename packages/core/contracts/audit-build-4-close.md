@@ -20,7 +20,7 @@
   `"audit": { "verdict": "<the VERDICT line>", "report": ".trd-state/<feature>/audit-build-report.md", "auditedCommit": "<the header's value>", "anchorCommit": <below> }`
   (`anchorCommit` goes inside `audit`, never at the top level: `custody.js` reads only
   `audit.anchorCommit`), except that its step 0 (the gate, which already ran above with `--closed-by audit`) and its step 4 (the records write) are skipped here: the one write below carries it. Then commit the TRD (if needed), publish, write the records and open the PR as
-  below, and print the run's single banner. Add every caveat `decide` returned, and anything
+  `.claude/contracts/audit-build-finish.md` says (read it now, before anything else in that step), and print the run's single banner. Add every caveat `decide` returned, and anything
   the fix run did not finish, to the readout. A feature that is already closed (a re-audit)
   gets its `closed.json` rewritten with this run's audit fields.
   `anchorCommit` is the commit a later `/ship-build` starts its custody check from, so work this
@@ -40,12 +40,14 @@
   the close step, the unsynced-boards check and the PR do not run. Once the fix run is completely
   done (the `anchorCommit` wait above), run `trd-hash`, append the deferred-close line
   (`closeDeferred: true`, with a `close` object) through `record`, and carry on to the TRD commit,
-  the publish and the one records write. "Caller-only modes", below, gives the line and the RETURN.
+  the publish and the one records write (`.claude/contracts/audit-build-finish.md`: read it now, before
+  anything else in that step). "Caller-only modes" (`.claude/contracts/audit-build-chained.md` and
+  `.claude/contracts/audit-build-defer-close.md`) gives the line and the RETURN.
 - `reaudit` true: the feature stays open and NEXT is `/audit-build` (the next round passes
-  `previous` and `trdHash`, as "On a re-audit" says). The report is written to the records ref below; no close record, no PR.
+  `previous` and `trdHash`, as "On a re-audit" in `.claude/contracts/audit-build-reaudit.md` says). The report is written to the records ref (`.claude/contracts/audit-build-finish.md`); no close record, no PR.
 - `capReached` true: **the feature stays open. It never closes with a caveat while a defect is
   open.** The defects still went to the fix run (step 3), but they are not re-audited. The report goes to
-  the records ref below; no close record, no PR. The readout names each open defect, and NEXT is the owner's
+  the records ref (`.claude/contracts/audit-build-finish.md`); no close record, no PR. The readout names each open defect, and NEXT is the owner's
   call, not another audit: `/close-feature docs/TRD/<feature>.md` once satisfied. Never NEXT
   `/audit-build` here.
 - Neither (uncovered items, or `do not proceed` with no defects — any test gaps are still

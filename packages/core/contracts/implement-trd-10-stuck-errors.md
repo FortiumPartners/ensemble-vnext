@@ -1,7 +1,8 @@
 ## Step 10: Pause Conditions (NOT phase boundaries)
 
 The command runs **uninterrupted** through every phase from start to completion — phase
-checkpoints emit the PHASE banner and immediately spawn the next phase. The ONLY
+checkpoints emit the PHASE banner and immediately spawn the next phase
+(Step 4, `.claude/contracts/implement-trd-4-phase-loop.md`). The ONLY
 conditions under which the command pauses for user input are below. Routine phase
 transitions, /compact recommendations, and successful checkpoint commits are NOT pause
 conditions.

@@ -26,11 +26,11 @@
    inline** — an inline derivation would be a second, undisciplined production path for
    `success-definition.md` outside FV-P001's mandatory-citation contract.
 
-   **Absent → re-derive ONCE, in the foreground, exactly as `/verify-build` 3a does.** Step 8 runs at
+   **Absent → re-derive ONCE, in the foreground, exactly as `/verify-build` 3a (`.claude/contracts/verify-build-3-derive.md`) does.** Step 8 runs at
    the tail of the run, hundreds of tool calls after the §3.6 dispatch, and a background agent
    that was never dispatched, or died, leaves no file. Waiting for the background agent is not
    possible (no attested primitive blocks on one), but dispatching the same agent again and
-   waiting for it is: re-resolve the source in §3.6 step 1's order (the dispatch may never have
+   waiting for it is: re-resolve the source in §3.6 step 1's order (`.claude/contracts/implement-trd-3-derive.md`; the dispatch may never have
    happened, so `derive-source.md` and `prd_path` may not exist), write a section source to
    `.trd-state/<feature>/derive-source.md` and bind `prd_path` as §3.6 does, then run the same
    `Agent(subagent_type="product-manager", …)` call with the same contract file paths, the source by path,
@@ -51,7 +51,7 @@
 
    `prd_path` for a section source is the TRD path plus section name, a display string only.
    Skip the rest of this step — no `Workflow` call. Record `not-run-no-definition`
-   for Step 9 and continue.
+   for Step 9 and continue to Step 9: read `.claude/contracts/implement-trd-9-completion.md` now, before anything else in this step.
 
    Present → first record the file in the manifest, whether or not publishing is on:
    `node .claude/lib/artifacts.js record --state-dir .trd-state/<feature> --kind success-definition --path .trd-state/<feature>/success-definition.md --command /implement-trd`
@@ -77,7 +77,7 @@
 Runs after §8.1's "Present" branch and before §8.2 — on the fresh path and on §8.2's
 `--resume` path, both before §8.1a, because lanes need every criterion. **It does not run on
 either of §8.1's two `not run` exits** — no source, no definition, no checks; both continue
-straight to Step 9 exactly as §8.1 already sends them.
+straight to Step 9 (`.claude/contracts/implement-trd-9-completion.md`) exactly as §8.1 already sends them.
 
 1. **Read the section.** The TRD's last `## Verification Artifacts` heading outside a code
    fence (§3.3) — table rows, `Omitted:` lines, or a `None apply —` line; absent is legitimate
@@ -217,12 +217,13 @@ file, or a terminal one), `resume` is `null`.
 resumed run's state file holds no must-pass set, and the TRD and definition are on disk), **and
 runs §8.1a exactly like a fresh run does** — it
 is not exempt from lane resolution merely because it skipped the phase loop. First run §3.6a's
-opening `node .claude/lib/owner-rules.js resolve` and keep its notices for Step 9 — always on this
+opening `node .claude/lib/owner-rules.js resolve` (read `.claude/contracts/implement-trd-3-environment.md`
+now, before running any of it) and keep its notices for Step 9 — always on this
 path, whether or not §3.6a's environment checks also run below. Then read
 `.trd-state/<feature>/implement.json`'s `functional_verification.environments` (§3.6a);
 a resumed run that also skipped Step 3.6a (this composition can only be reached via §3.6
 step 0, which fires before §3.6a ever runs) will find that key absent. In that case, run
-§3.6a's environment checks now, once, before proceeding into §8.1a — there is no other point
+§3.6a's environment checks (`.claude/contracts/implement-trd-3-environment.md`) now, once, before proceeding into §8.1a — there is no other point
 left in this path where they can run, and criteria still need lanes and a refresh command to
 resume correctly.
 

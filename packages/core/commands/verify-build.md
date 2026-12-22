@@ -163,12 +163,12 @@ applies:** the run ends with the one `RETURN` line from "`--chained`", above —
 
 Ask first: `node .claude/lib/artifacts.js publish --kind verification-report` (add `--requested`
 when this run's arguments carry `--publish`). On `publish: on`, publish the verification report (identical to
-`/implement-trd` §9.0a — read that section and follow it, including its fresh listing and the
+`/implement-trd` §9.0a — read that section and follow it (open `.claude/contracts/implement-trd-9-completion.md`), including its fresh listing and the
 images the report embeds; the `--no-verify` clause there does not apply here) — the markdown
 FILE, never a rendering of it — passing the stored URL (`node .claude/lib/artifacts.js get --state-dir .trd-state/<feature> --kind verification-report`; empty output means none) as `url:` when there is one.
 
 **Then, per skill, not once for all: `node .claude/lib/artifacts.js publish --kind <skill>` (add `--requested` when this run carried `--publish`). On `publish: on`, publish each selected check's page** (identical to
-`/implement-trd` §9.0a — read that section and follow it): one call per skill with a `files`
+`/implement-trd` §9.0a — read that section and follow it, in `.claude/contracts/implement-trd-9-completion.md`): one call per skill with a `files`
 map for its images, passing its stored URL (`node .claude/lib/artifacts.js get --state-dir .trd-state/<feature> --kind <skill>`) as `url:` when there is one. A page over 255 files goes up in several calls to the same
 URL (TR4). On `publish: off (…)`, make no publish call and name the local path instead. A resolver error (a non-zero exit, or output with no `publish:` line) reads as `publish: off`, never as on, plus one ISSUES line: "publish setting could not be read: <stderr>".
 

@@ -4,7 +4,8 @@
   DERIVE (Step 3.6, D5): right after the graph is built, before the phase
   loop, dispatch the success-definition derive pass in the background —
   Agent({subagent_type: "product-manager", run_in_background: true, ...}) — and continue
-  straight into the phase loop with no wait. Only when `--no-verify` is set is no
+  with no wait to §3.6a (.claude/contracts/implement-trd-3-environment.md), then the phase loop
+  (Step 4, .claude/contracts/implement-trd-4-phase-loop.md). Only when `--no-verify` is set is no
   derive agent dispatched and no .trd-state/<feature>/success-definition.md produced.
 ```
 
@@ -34,7 +35,9 @@ command line AND `--resume`/`--continue` is also set AND
 is, its top-level `outcome` key is `null` (the run stopped mid-loop). When it fires, this run
 re-enters the verification loop and nothing else: **skip this step entirely — dispatch no
 derive agent — and skip §3.6a's environment preflight, the phase loop (Steps 4–6) and the
-end-of-run review (Step 7)**, going straight to Step 8, which reads that state file as its
+end-of-run review (Step 7)**, going straight to Step 8 (read
+`.claude/contracts/implement-trd-8-verify-intro.md` and then `.claude/contracts/implement-trd-8-verify.md`
+now, before anything else in that step), which reads that state file as its
 `resume` argument. A definition already exists from the run that wrote the state file;
 deriving a second one would overwrite it mid-loop. §3.6a never having run on this path is not
 a gap left unaddressed: §8.2 checks for its recorded environment results and, finding none,
@@ -181,7 +184,9 @@ node .claude/lib/verification-runs.js check --state-dir .trd-state/<feature>
 It prints `{"count","limit","allowed","continuing","runs"}`. Copy the printed `runs` into
 `state.functional_verification.runs` before the next `save()` (the merge in `save()` is only the
 backstop). `allowed: false` means this feature has already had `limit` verification runs: a
-refused run spends no derive agent, so skip steps 2 and 2a below and go on to the phase loop;
+refused run spends no derive agent, so skip steps 2 and 2a below and go on to §3.6a (read
+`.claude/contracts/implement-trd-3-environment.md` now, before anything else in that step) and then the
+phase loop (Step 4, `.claude/contracts/implement-trd-4-phase-loop.md`);
 Step 8 re-runs this check and ends the verification as `not run: verification run limit
 reached`. Exit code 2 means `ensemble.verificationRunLimit` is invalid: end `COMMAND STUCK`
 with the printed `error` as the Reason.
@@ -240,8 +245,9 @@ already on `constitution.md`'s 13-agent roster and its frontmatter already decla
 `background: true`; this step adds no agent, no roster edit, and no change to
 `product-manager.md` — the contract files the prompt names are the entire instruction set.
 
-**3. Do not wait.** This is a fire-and-forget dispatch: the command continues straight into
-the phase loop in the same turn. Nothing here blocks on the derive agent, and nothing here
+**3. Do not wait.** This is a fire-and-forget dispatch: the command continues straight to
+§3.6a (read `.claude/contracts/implement-trd-3-environment.md` now, before anything else in that step) and
+then the phase loop (Step 4, `.claude/contracts/implement-trd-4-phase-loop.md`) in the same turn. Nothing here blocks on the derive agent, and nothing here
 reads its output — that happens at Step 8, hundreds of tool calls later, which reads
 whatever `success-definition.md` contains (or reports `not run: no definition produced` if
 the agent never wrote one).
