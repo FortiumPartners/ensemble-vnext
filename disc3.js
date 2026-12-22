@@ -1,0 +1,2 @@
+const d=require(process.cwd()+"/.claude/lib/discovered");const h=JSON.parse(require("fs").readFileSync(".trd-state/plan-runs-refine-trd/handoff.json","utf8"));
+for(const i of h) if(i.action==="untested") d.record(".trd-state/plan-runs-refine-trd",{kind:"gap",foundBy:"audit-build",blocksFeature:true,phase:1,summary:"[test-gap] "+i.summary,evidence:i.evidence});

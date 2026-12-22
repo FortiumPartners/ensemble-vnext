@@ -252,6 +252,22 @@
       "last_advanced": "2026-12-22T12:19:56.307Z",
       "status": "success",
       "description": "audit gap AMEND-003"
+    },
+    "AMEND-006": {
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [
+        "CHANGELOG.md"
+      ],
+      "commit": null,
+      "started_at": "2026-12-22T13:05:18.044Z",
+      "completed_at": "2026-12-22T13:27:29.347Z",
+      "phase": 3,
+      "dispatched_at": "2026-12-22T12:19:56.307Z",
+      "last_advanced": "2026-12-22T13:29:14.566Z",
+      "status": "success",
+      "description": "two missing live proofs and a CHANGELOG correction"
     }
   },
   "checkpoints": [
@@ -304,6 +320,17 @@
         "reason": "coverage not measured; prose and checker change"
       },
       "timestamp": "2026-12-22T12:53:03.460Z"
+    },
+    {
+      "phase": 3,
+      "commit": "c645d0a731ff733cf244c8838bd480f810a12171",
+      "review": null,
+      "coverage": {
+        "unit": null,
+        "integration": null,
+        "reason": "docs and one shell guard"
+      },
+      "timestamp": "2026-12-22T13:29:37.082Z"
     }
   ],
   "run_started_at": "2026-12-22T08:21:13.535Z",
@@ -340,8 +367,8 @@
     }
   },
   "recovery": {
-    "last_healthy_checkpoint": "0bd5517f89c1d3d2f4174cd25358ac1577357dea",
-    "last_checkpoint_timestamp": "2026-12-22T12:53:03.460Z",
+    "last_healthy_checkpoint": "c645d0a731ff733cf244c8838bd480f810a12171",
+    "last_checkpoint_timestamp": "2026-12-22T13:29:37.082Z",
     "interrupted": false,
     "interrupt_reason": null
   }

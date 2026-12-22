@@ -1,1 +1,58 @@
-[{"id":"O3","action":"mismatch","check":"traceability","summary":"Chained /refine-trd must print one OWNER-CALL line per decision taken for the owner, then one [STATUS: /refine-trd] RETURN line. In all three live /plan --implement runs it printed neither, and in new-2 it also skipped its own artifact record step. Rework the instruction in refine-trd.md and plan-refine.md so the lines are printed when refine runs inside /plan (tasks REFCH-B002, REFCH-B004; TRD decision D7 says to revisit if the line is dropped).","evidence":".trd-state/plan-runs-refine-trd/evidence/live/REFCH-T002/{new-1,new-2,new-3}/session.jsonl: no lead text block contains '/refine-trd] RETURN' or a line starting 'OWNER-CALL', while each trd.md has two OWNER-CALL rows. In new-2 the only TRD record call carries --command /plan. The same logs do contain '[STATUS: /audit-build] RETURN' lines. Rule: packages/core/commands/refine-trd.md 'Under --chained'.","covered":true},{"id":"O4","action":"mismatch","check":"verification","summary":"plan-refine.md step 5 (TRD decision D8) says /plan must end COMMAND STUCK and build nothing when refine gives no return line. All three live runs had no return line and all three built. The recount did read 0 each time, so no build started over open questions. Fix together with O3: enforcing the stop alone would end good runs STUCK (task REFCH-B004).","evidence":"packages/core/contracts/plan-refine.md steps 4-5; new-1, new-2 and new-3 session.jsonl each show Skill(refine-trd) followed by Skill(implement-trd) with no RETURN line in between; verdict-rejudged.json in each shows openAtBuildStart 0.","covered":true},{"id":"O3","action":"gap-untested","check":"test-quality","summary":"The live-run checker never looks for the refine return line or the OWNER-CALL lines, so it passed all three runs that dropped them. Add the assertion and a failing sample to its test (task REFCH-T001), and record the drop in comparison.md and the CHANGELOG entry.","evidence":"test/smoke/check-plan-refine.js has no check on RETURN; verdict-rejudged.json for new-1, new-2 and new-3 all report ok:true.","covered":true},{"id":"O4","action":"untested","check":"test-quality","summary":"No live run shows /plan --implement receiving RETURN -> STUCK from refine and stopping with nothing built. /plan's half of this must-pass objective rests on wording tests. Needs a contradiction run through /plan (task REFCH-T002, whose current criteria ask only for a direct /refine-trd run).","evidence":"REFCH-T002/comparison.md 'Contradiction run' is a direct /refine-trd --auto --chained --source call; test/smoke/scenarios/plan-refine-chain.sh has no contradiction arm; packages/core/commands/plan-refine-chain-prose.test.js only matches strings in plan-refine.md.","covered":true}]
+[
+ {
+  "id": "AMEND-005",
+  "action": "untested",
+  "check": "test-quality",
+  "summary": "No live run shows refine writing an open-question row for a contradiction it finds itself, which is what makes /plan stop (objective O4, must-pass). Needs a /plan --implement run whose contradiction is not already an open question when refine starts.",
+  "evidence": "test/smoke/scenarios/plan-refine-chain.sh PLANREFINE_STUCK prompt tells /plan to 'write the conflict into the TRD as an open question'; .trd-state/plan-runs-refine-trd/evidence/live/AMEND-004/retry/stuck/trd.md Open Questions holds only that row (OQ-1); packages/core/commands/refine-trd-chained-prose.test.js checks wording only.",
+  "covered": true
+ },
+ {
+  "id": "REFCH-B004",
+  "action": "untested",
+  "check": "test-quality",
+  "summary": "/plan's own readout on a STUCK ending must open DECISIONS with each OWNER-CALL and its id (plan-refine.md step 7, decision D9). The only live run put both decisions first but without their ids. The wording was changed afterwards and has not been run live.",
+  "evidence": ".trd-state/plan-runs-refine-trd/evidence/live/AMEND-004/retry/stuck/verdict.json: \"the readout's DECISIONS does not open with the OWNER-CALLs: OQ-2, OQ-3\"; the contract text that session read lacks the 'Taken for you ({id})' form now in packages/core/contracts/plan-refine.md step 7.",
+  "covered": true
+ },
+ {
+  "id": "REFCH-T002",
+  "action": "mismatch",
+  "check": "consistency",
+  "summary": "Correct two CHANGELOG statements. 'Still wrong' says the two OWNER-CALL decisions are only in the TRD, but they were the first two DECISIONS bullets and only their ids were missing. 'Proven live' also covers refine recording a contradiction itself, which no run has shown. comparison.md repeats the first error.",
+  "evidence": "CHANGELOG.md [Unreleased], 'Still wrong' and 'Dropped report lines' bullets; final readout in .trd-state/plan-runs-refine-trd/evidence/live/AMEND-004/retry/stuck/session.jsonl, DECISIONS bullets 'Handler order' and '`message`', both marked 'taken on your behalf', against rows OQ-2 and OQ-3 in retry/stuck/trd.md.",
+  "covered": true
+ },
+ {
+  "id": "O3",
+  "action": "confirm-wanted",
+  "check": "verification",
+  "summary": "Owner to accept O3 without the printed lines, or ask for another mechanism. Chained /refine-trd printed neither its return line nor its OWNER-CALL lines in any live /plan run that reached refine, even after a rewording. /plan no longer depends on them, and the decisions are in the TRD's Decided Questions table. AMEND-001 is marked success although the lines still do not appear.",
+  "evidence": ".trd-state/plan-runs-refine-trd/evidence/live/AMEND-004/retry/{normal,stuck}/verdict.json notes: 'no [STATUS: /refine-trd] RETURN line', 'OWNER-CALL lines after refine: 0 of 2'; docs/TRD/plan-runs-refine-trd.md O3 row unchanged, D7 and D8 amended by a pipeline OWNER-CALL.",
+  "covered": true
+ },
+ {
+  "id": "O7",
+  "action": "confirm-wanted",
+  "check": "validation",
+  "summary": "Owner to say whether fewer open questions at build start counts as better quality (TRD open question OQ-2). It is the only measure that improved, and the step improves it by design. If not, O7 is not met. No code change follows.",
+  "evidence": ".trd-state/plan-runs-refine-trd/evidence/live/REFCH-T002/comparison.md: 0 open questions against 2, 4 and 5; delivered code, wall time and tokens the same.",
+  "covered": true
+ },
+ {
+  "id": "REFCH-B004",
+  "action": "confirm-wanted",
+  "check": "consistency",
+  "summary": "Owner to confirm dropping 'STUCK on a missing return line' from REFCH-B004's acceptance criteria. Amended decision D8 and task AMEND-005 removed that stop, and the code and its test follow them. Do not reinstate the stop to satisfy the old criterion.",
+  "evidence": "docs/TRD/plan-runs-refine-trd.md REFCH-B004 row against its D8 AMENDED note and AMEND-005 row; packages/core/contracts/plan-refine.md step 5; packages/core/commands/plan-refine-chain-prose.test.js asserts the contract contains no RETURN.",
+  "covered": true
+ },
+ {
+  "id": "AMEND-005",
+  "action": "fix-citation",
+  "check": "consistency",
+  "summary": "Fixed in place: the TRD's section 2.1 flow diagram and section 3.3 step 4 described the old gate on refine's return line. Both now say the open-question recount alone decides.",
+  "evidence": "docs/TRD/plan-runs-refine-trd.md sections 2.1 and 3.3 step 4, against packages/core/contracts/plan-refine.md steps 4-5.",
+  "covered": true
+ }
+]
