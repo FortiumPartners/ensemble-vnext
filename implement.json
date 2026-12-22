@@ -166,6 +166,92 @@
       "phase": 3,
       "dispatched_at": "2026-12-22T09:09:22.178Z",
       "last_advanced": "2026-12-22T10:20:23.642Z"
+    },
+    "AMEND-005": {
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [
+        "packages/core/contracts/plan-refine.md",
+        "packages/core/commands/refine-trd.md",
+        "test/smoke/check-plan-refine.js",
+        "CHANGELOG.md"
+      ],
+      "commit": null,
+      "started_at": "2026-12-22T12:19:56.427Z",
+      "completed_at": "2026-12-22T12:24:30.842Z",
+      "phase": 3,
+      "dispatched_at": "2026-12-22T12:19:56.307Z",
+      "last_advanced": "2026-12-22T12:50:55.187Z",
+      "status": "success",
+      "description": "stop rule reads the TRD, not a printed line"
+    },
+    "AMEND-004": {
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 1,
+      "files_changed": [
+        "CHANGELOG.md",
+        "test/smoke/scenarios/plan-refine-chain.sh"
+      ],
+      "commit": null,
+      "started_at": "2026-12-22T12:24:30.920Z",
+      "completed_at": "2026-12-22T12:48:25.827Z",
+      "phase": 3,
+      "dispatched_at": "2026-12-22T12:19:56.307Z",
+      "last_advanced": "2026-12-22T12:19:56.307Z",
+      "status": "success",
+      "description": "live runs through /plan (retry)"
+    },
+    "AMEND-001": {
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [
+        "packages/core/contracts/plan-refine.md"
+      ],
+      "commit": null,
+      "started_at": "2026-12-22T12:19:56.307Z",
+      "completed_at": "2026-12-22T12:19:56.307Z",
+      "phase": 3,
+      "dispatched_at": "2026-12-22T12:19:56.307Z",
+      "last_advanced": "2026-12-22T12:19:56.307Z",
+      "status": "success",
+      "description": "audit gap AMEND-001"
+    },
+    "AMEND-002": {
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [
+        "packages/core/contracts/plan-refine.md"
+      ],
+      "commit": null,
+      "started_at": "2026-12-22T12:19:56.307Z",
+      "completed_at": "2026-12-22T12:19:56.307Z",
+      "phase": 3,
+      "dispatched_at": "2026-12-22T12:19:56.307Z",
+      "last_advanced": "2026-12-22T12:19:56.307Z",
+      "status": "success",
+      "description": "audit gap AMEND-002"
+    },
+    "AMEND-003": {
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [
+        "test/smoke/check-plan-refine.js",
+        "test/smoke/check-plan-refine.test.js",
+        "CHANGELOG.md"
+      ],
+      "commit": null,
+      "started_at": "2026-12-22T12:19:56.307Z",
+      "completed_at": "2026-12-22T12:19:56.307Z",
+      "phase": 3,
+      "dispatched_at": "2026-12-22T12:19:56.307Z",
+      "last_advanced": "2026-12-22T12:19:56.307Z",
+      "status": "success",
+      "description": "audit gap AMEND-003"
     }
   },
   "checkpoints": [
@@ -207,6 +293,17 @@
         "reason": "no coverage collected"
       },
       "timestamp": "2026-12-22T10:20:31.251Z"
+    },
+    {
+      "phase": 3,
+      "commit": "0bd5517f89c1d3d2f4174cd25358ac1577357dea",
+      "review": null,
+      "coverage": {
+        "unit": null,
+        "integration": null,
+        "reason": "coverage not measured; prose and checker change"
+      },
+      "timestamp": "2026-12-22T12:53:03.460Z"
     }
   ],
   "run_started_at": "2026-12-22T08:21:13.535Z",
@@ -243,8 +340,8 @@
     }
   },
   "recovery": {
-    "last_healthy_checkpoint": "fec48a018982e40e02287c6492c75066e6513008",
-    "last_checkpoint_timestamp": "2026-12-22T10:20:31.251Z",
+    "last_healthy_checkpoint": "0bd5517f89c1d3d2f4174cd25358ac1577357dea",
+    "last_checkpoint_timestamp": "2026-12-22T12:53:03.460Z",
     "interrupted": false,
     "interrupt_reason": null
   }
