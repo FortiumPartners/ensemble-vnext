@@ -196,5 +196,4 @@ A TRD with none marked is valid, and verification then behaves as it
 does today.
 
 **Do NOT read a `skills:` key from the agent
-frontmatter: no agent has one.** Hardcoded `skills:` preloads were removed from all
-13 agents in 4.1.1 (`c4962d0`) in favour of deterministic per-project assignment
+frontmatter: no agent has one.** Skills are assigned to each project deterministically.

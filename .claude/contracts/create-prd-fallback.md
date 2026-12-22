@@ -125,10 +125,8 @@ the owner's head — a URL, a credential's location, an external commitment.
 
 **What does not:** a technical choice with a conventional answer, anything the source
 already settles, a preference you could infer and record, or a detail whose wrong guess is
-cheap to correct later via `/refine-prd`. Reported from a live run 2026-08-20: a PRD raised
-"a number of items as blockers that were not important or relevant at all" — the failure is
-not that the questions were unanswerable, it is that they were **askable** and got asked
-instead of decided.
+cheap to correct later via `/refine-prd`. A question you could answer by deciding is not an
+open question: decide it and record the decision, rather than ask it.
 
 **Every row states its own consequence**, so the owner can triage without reading the whole
 PRD — which is the actual ask. A question with no stated consequence is unrankable:

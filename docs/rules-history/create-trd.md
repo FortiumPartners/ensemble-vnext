@@ -82,3 +82,13 @@ were cut and which files each one touches — both settled in this command. By t
 `/implement-trd` runs, the only remaining option is to pay for it. A real 17-task TRD came
 out at 1.70 tasks per wave and ran below serial speed; printing that here is the owner's
 chance to send it back to `/refine-trd` for a nine-minute fix instead of a six-hour run.
+
+---
+
+## Skills column: why no agent has a `skills:` key
+
+The rule stays in `create-trd-fallback.md` ("Do NOT read a `skills:` key from the agent
+frontmatter: no agent has one"). The history behind it, as the command carried it:
+
+> Hardcoded `skills:` preloads were removed from all 13 agents in 4.1.1 (`c4962d0`) in favour
+> of deterministic per-project assignment

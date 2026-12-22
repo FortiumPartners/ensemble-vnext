@@ -218,9 +218,11 @@ const HISTORY = {
     'Three things the script gives you',
     'Read it before changing any stage description',
     'Buildability is the cheapest check',
+    'removed from all 13 agents in 4.1.1',
   ],
   'create-prd': [
     'Scope note, 2026-09-20',
+    'Reported from a live run 2026-08-20',
     'Three things the script gives you',
     'Read it before changing any stage description',
   ],

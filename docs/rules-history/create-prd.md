@@ -46,3 +46,15 @@ claims certainty it does not have is the failure this whole pipeline exists to s
 > a fidelity check must hold the CONVERSATION, which only a fork does. The pass lives here and
 > NOT in `/audit-prd`, which routinely runs in a fresh session that never saw the design —
 > see that command's "Session fidelity is `/create-prd`'s job".
+
+---
+
+## Appendix C guidance: the live run behind "decide, don't ask"
+
+The rule stays in `create-prd-fallback.md` ("decide it and record the decision, rather than ask
+it"). The report that prompted it, as the command carried it:
+
+> Reported from a live run 2026-08-20: a PRD raised "a number of items
+> as blockers that were not important or relevant at all" — the failure is
+> not that the questions were unanswerable, it is that they were **askable** and got asked
+> instead of decided.
