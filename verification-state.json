@@ -11,7 +11,12 @@
       "provenAt": 1,
       "image": null,
       "ui": false,
-      "imageExcluded": null
+      "imageExcluded": null,
+      "kind": null,
+      "settled": null,
+      "verificationDigest": null,
+      "causeKey": null,
+      "awaiting": null
     },
     {
       "id": "FS-2",
@@ -23,7 +28,12 @@
       "provenAt": 1,
       "image": null,
       "ui": false,
-      "imageExcluded": null
+      "imageExcluded": null,
+      "kind": null,
+      "settled": null,
+      "verificationDigest": null,
+      "causeKey": null,
+      "awaiting": null
     },
     {
       "id": "FS-3",
@@ -35,21 +45,29 @@
       "provenAt": 1,
       "image": null,
       "ui": false,
-      "imageExcluded": null
+      "imageExcluded": null,
+      "kind": null,
+      "settled": null,
+      "verificationDigest": null,
+      "causeKey": null,
+      "awaiting": null
     },
     {
       "id": "FS-4",
-      "status": "not_met",
-      "tier1": "fail",
-      "artifact": null,
-      "reason": "No completion report under .trd-state/pass-briefs-and-contracts-by-path/ records the before figures (396,514 and 396,408 characters) and the after figures. Tier 1 failed with no artifact. This was its one re-capture and it is still an evidence gap: the build does not produce this report in the named place. The only file with after-figures is docs/plans/prompt-size-reduction/pass-briefs-by-path-measurements.md, which is outside that directory.",
-      "cause": "evidence-missing",
+      "status": "met",
+      "tier1": "pass",
+      "artifact": ".trd-state/pass-briefs-and-contracts-by-path/evidence/exercise/prompt-length-measurements-iter2.txt",
+      "reason": "Fresh harness capture at HEAD 74a12f6c gives the after lengths, Exercise 4,650 and 3,873 characters and Debug 4,848, equal to those in docs/plans/prompt-size-reduction/pass-briefs-by-path-measurements.md. I read that file: beside them it records the before figures 396,514 (Exercise) and 396,408 (Debug), plus a same-harness reproduction (396,060 / 395,283 / 396,375), which is what ruling R1 asks for. Caveat: the fresh re-run's own before figures (367,425 / 366,648 / 367,740) used today's 21,998-character contract files, not the 52,269-character base contract, so they do not independently reproduce the documented before figures.",
+      "cause": null,
       "provenAt": 2,
       "image": null,
       "ui": false,
       "imageExcluded": null,
-      "kind": "evidence-gap",
-      "settled": "definition-problem"
+      "kind": null,
+      "settled": null,
+      "verificationDigest": null,
+      "causeKey": null,
+      "awaiting": null
     },
     {
       "id": "FS-5",
@@ -61,7 +79,12 @@
       "provenAt": 1,
       "image": null,
       "ui": false,
-      "imageExcluded": null
+      "imageExcluded": null,
+      "kind": null,
+      "settled": null,
+      "verificationDigest": null,
+      "causeKey": null,
+      "awaiting": null
     },
     {
       "id": "FS-6",
@@ -73,7 +96,12 @@
       "provenAt": 1,
       "image": null,
       "ui": false,
-      "imageExcluded": null
+      "imageExcluded": null,
+      "kind": null,
+      "settled": null,
+      "verificationDigest": null,
+      "causeKey": null,
+      "awaiting": null
     },
     {
       "id": "FS-7",
@@ -85,7 +113,12 @@
       "provenAt": 1,
       "image": null,
       "ui": false,
-      "imageExcluded": null
+      "imageExcluded": null,
+      "kind": null,
+      "settled": null,
+      "verificationDigest": null,
+      "causeKey": null,
+      "awaiting": null
     },
     {
       "id": "FS-8",
@@ -97,7 +130,12 @@
       "provenAt": 1,
       "image": null,
       "ui": false,
-      "imageExcluded": null
+      "imageExcluded": null,
+      "kind": null,
+      "settled": null,
+      "verificationDigest": null,
+      "causeKey": null,
+      "awaiting": null
     },
     {
       "id": "FS-9",
@@ -109,7 +147,12 @@
       "provenAt": 1,
       "image": null,
       "ui": false,
-      "imageExcluded": null
+      "imageExcluded": null,
+      "kind": null,
+      "settled": null,
+      "verificationDigest": null,
+      "causeKey": null,
+      "awaiting": null
     },
     {
       "id": "FS-10",
@@ -121,7 +164,12 @@
       "provenAt": 2,
       "image": null,
       "ui": false,
-      "imageExcluded": null
+      "imageExcluded": null,
+      "kind": null,
+      "settled": null,
+      "verificationDigest": null,
+      "causeKey": null,
+      "awaiting": null
     },
     {
       "id": "FS-11",
@@ -133,7 +181,12 @@
       "provenAt": 1,
       "image": null,
       "ui": false,
-      "imageExcluded": null
+      "imageExcluded": null,
+      "kind": null,
+      "settled": null,
+      "verificationDigest": null,
+      "causeKey": null,
+      "awaiting": null
     },
     {
       "id": "FS-12",
@@ -145,7 +198,12 @@
       "provenAt": 1,
       "image": null,
       "ui": false,
-      "imageExcluded": null
+      "imageExcluded": null,
+      "kind": null,
+      "settled": null,
+      "verificationDigest": null,
+      "causeKey": null,
+      "awaiting": null
     },
     {
       "id": "FS-13",
@@ -157,7 +215,12 @@
       "provenAt": 1,
       "image": null,
       "ui": false,
-      "imageExcluded": null
+      "imageExcluded": null,
+      "kind": null,
+      "settled": null,
+      "verificationDigest": null,
+      "causeKey": null,
+      "awaiting": null
     },
     {
       "id": "FS-14",
@@ -169,7 +232,12 @@
       "provenAt": 1,
       "image": null,
       "ui": false,
-      "imageExcluded": null
+      "imageExcluded": null,
+      "kind": null,
+      "settled": null,
+      "verificationDigest": null,
+      "causeKey": null,
+      "awaiting": null
     },
     {
       "id": "FS-15",
@@ -181,7 +249,12 @@
       "provenAt": 1,
       "image": null,
       "ui": false,
-      "imageExcluded": null
+      "imageExcluded": null,
+      "kind": null,
+      "settled": null,
+      "verificationDigest": null,
+      "causeKey": null,
+      "awaiting": null
     },
     {
       "id": "FS-16",
@@ -193,7 +266,12 @@
       "provenAt": 1,
       "image": null,
       "ui": false,
-      "imageExcluded": null
+      "imageExcluded": null,
+      "kind": null,
+      "settled": null,
+      "verificationDigest": null,
+      "causeKey": null,
+      "awaiting": null
     },
     {
       "id": "FS-17",
@@ -205,7 +283,12 @@
       "provenAt": 1,
       "image": null,
       "ui": false,
-      "imageExcluded": null
+      "imageExcluded": null,
+      "kind": null,
+      "settled": null,
+      "verificationDigest": null,
+      "causeKey": null,
+      "awaiting": null
     },
     {
       "id": "FS-18",
@@ -217,7 +300,12 @@
       "provenAt": 2,
       "image": null,
       "ui": false,
-      "imageExcluded": null
+      "imageExcluded": null,
+      "kind": null,
+      "settled": null,
+      "verificationDigest": null,
+      "causeKey": null,
+      "awaiting": null
     },
     {
       "id": "FS-19",
@@ -229,7 +317,12 @@
       "provenAt": 2,
       "image": null,
       "ui": false,
-      "imageExcluded": null
+      "imageExcluded": null,
+      "kind": null,
+      "settled": null,
+      "verificationDigest": null,
+      "causeKey": null,
+      "awaiting": null
     },
     {
       "id": "FS-20",
@@ -241,7 +334,12 @@
       "provenAt": 2,
       "image": null,
       "ui": false,
-      "imageExcluded": null
+      "imageExcluded": null,
+      "kind": null,
+      "settled": null,
+      "verificationDigest": null,
+      "causeKey": null,
+      "awaiting": null
     },
     {
       "id": "FS-21",
@@ -253,7 +351,12 @@
       "provenAt": 1,
       "image": null,
       "ui": false,
-      "imageExcluded": null
+      "imageExcluded": null,
+      "kind": null,
+      "settled": null,
+      "verificationDigest": null,
+      "causeKey": null,
+      "awaiting": null
     },
     {
       "id": "FS-22",
@@ -265,7 +368,12 @@
       "provenAt": 1,
       "image": null,
       "ui": false,
-      "imageExcluded": null
+      "imageExcluded": null,
+      "kind": null,
+      "settled": null,
+      "verificationDigest": null,
+      "causeKey": null,
+      "awaiting": null
     },
     {
       "id": "FS-23",
@@ -277,12 +385,17 @@
       "provenAt": 1,
       "image": null,
       "ui": false,
-      "imageExcluded": null
+      "imageExcluded": null,
+      "kind": null,
+      "settled": null,
+      "verificationDigest": null,
+      "causeKey": null,
+      "awaiting": null
     }
   ],
   "gapsClosed": [
     0,
-    0
+    1
   ],
   "outcome": "satisfied",
   "causes": [],
@@ -290,39 +403,13 @@
     {
       "iteration": 1,
       "ids": [
-        "FS-1",
-        "FS-2",
-        "FS-3",
-        "FS-4",
-        "FS-5",
-        "FS-6",
-        "FS-7",
-        "FS-8",
-        "FS-9",
-        "FS-10",
-        "FS-11",
-        "FS-12",
-        "FS-13",
-        "FS-14",
-        "FS-15",
-        "FS-16",
-        "FS-17",
-        "FS-18",
-        "FS-19",
-        "FS-20",
-        "FS-21",
-        "FS-22",
-        "FS-23"
+        "FS-4"
       ]
     },
     {
       "iteration": 2,
       "ids": [
-        "FS-4",
-        "FS-10",
-        "FS-18",
-        "FS-19",
-        "FS-20"
+        "FS-4"
       ]
     }
   ]

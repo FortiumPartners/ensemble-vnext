@@ -2,12 +2,12 @@
 
 **Source PRD**: docs/plan/pass-briefs-and-contracts-by-path.investigation.md
 **Success definition**: .trd-state/pass-briefs-and-contracts-by-path/success-definition.md
-**Outcome**: Satisfied (1 evidence gap — definition problem) (no full-environment run declared)
-**Reason**: 22 of 23 criteria met, every must-pass criterion among them; the one left, the completion-report prompt-size figures (FS-4), is settled as an evidence gap the build does not produce in the named place.
-**Criteria**: 23 total — 22 met, 1 not met, 0 not verifiable, 0 unbuilt
-**Coverage**: 22 of 23 proven — uncovered: FS-4
+**Outcome**: Satisfied (no full-environment run declared)
+**Reason**: no gaps remain — every criterion is met, not verifiable here, or settled as an evidence gap
+**Criteria**: 23 total — 23 met, 0 not met, 0 not verifiable, 0 unbuilt
+**Coverage**: 23 of 23 proven — uncovered: none
 **Must pass**: 15 of 15 proven
-**Next**: refine the plan with `/refine-verification` (add `--auto` to let an agent answer), then run `/verify-build`
+**Next**: close the feature — the command that ran this check closes it when an audit has already passed (its readout says whether it did); otherwise run `/audit-build`
 
 ## Met
 
@@ -16,6 +16,7 @@
 | FS-1 | Every Exercise prompt the verify-functional workflow sends names the core functional-verification contract, the exerciser's role files, the notes path and each stack-hint path, and every Debug prompt names the debugger's role files and the notes path | .trd-state/pass-briefs-and-contracts-by-path/evidence/exercise/jest-inputs-by-path.txt | 1 |
 | FS-2 | No Exercise or Debug prompt contains any 120-character window sampled from the real contract files, `.claude/verification-notes.md`, `.claude/rules/*.md` or `CLAUDE.md` | .trd-state/pass-briefs-and-contracts-by-path/evidence/exercise/jest-inputs-by-path.txt | 1 |
 | FS-3 | Every Exercise and Debug prompt is shorter than the notes file it names, with the notes file's size read at test time | .trd-state/pass-briefs-and-contracts-by-path/evidence/exercise/jest-inputs-by-path.txt | 1 |
+| FS-4 | The completion report records Exercise and Debug prompt length before (396,514 and 396,408 characters with the real files and eight criteria) and after (the same harness with paths), measured the same way | .trd-state/pass-briefs-and-contracts-by-path/evidence/exercise/prompt-length-measurements-iter2.txt | 2 |
 | FS-5 | Each implementer prompt `implement-phase.js` sends names `<contractDir>/task-implementer.md` and the task's brief path, states the unreadable-brief return, and contains no 120-character window of `task-delegation.md` or `task-implementer.md` | .trd-state/pass-briefs-and-contracts-by-path/evidence/exercise/jest-workflows.txt | 1 |
 | FS-6 | The deriver's Agent prompt in `implement-trd-3-derive.md` §3.6 step 2 and in `verify-build.md` step 3a names `.claude/contracts/functional-verification.md` and the deriver's role files, and no longer carries the `<packages/core/contracts/functional-verification.md text>` placeholder | .trd-state/pass-briefs-and-contracts-by-path/evidence/exercise/jest-full.txt | 1 |
 | FS-7 | Each of the old functional-verification contract's 19 `## ` headings (from base 35444848) appears exactly once across the core contract and its role files, and the core contract carries a `## Role files` table of role and files to read | .trd-state/pass-briefs-and-contracts-by-path/evidence/exercise/jest-contracts.txt | 1 |
@@ -44,10 +45,3 @@ _None._
 
 _None._
 
-## Evidence gaps (definition problems)
-
-The criterion asks for evidence the build does not produce — change the criterion or the build's outputs.
-
-| ID | Statement | Reason |
-|----|-----------|--------|
-| FS-4 | The completion report records Exercise and Debug prompt length before (396,514 and 396,408 characters with the real files and eight criteria) and after (the same harness with paths), measured the same way | No completion report under .trd-state/pass-briefs-and-contracts-by-path/ records the before figures (396,514 and 396,408 characters) and the after figures. Tier 1 failed with no artifact. This was its one re-capture and it is still an evidence gap: the build does not produce this report in the named place. The only file with after-figures is docs/plans/prompt-size-reduction/pass-briefs-by-path-measurements.md, which is outside that directory. |

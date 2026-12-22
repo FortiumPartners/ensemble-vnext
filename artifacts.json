@@ -15,14 +15,14 @@
   "success-definition": {
     "path": ".trd-state/pass-briefs-and-contracts-by-path/success-definition.md",
     "url": "",
-    "updated_at": "2026-12-21T23:50:36.803Z",
-    "command": "/implement-trd"
+    "updated_at": "2026-12-22T00:33:52.792Z",
+    "command": "/verify-build"
   },
   "verification-report": {
     "path": ".trd-state/pass-briefs-and-contracts-by-path/verification-report.md",
     "url": "",
-    "updated_at": "2026-12-22T00:27:59.255Z",
-    "command": "/implement-trd"
+    "updated_at": "2026-12-22T00:33:52.736Z",
+    "command": "/verify-build"
   },
   "verification-plan": {
     "path": ".trd-state/pass-briefs-and-contracts-by-path/verification-plan.md",
