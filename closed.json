@@ -1,0 +1,13 @@
+{
+  "feature": "pass-briefs-and-contracts-by-path",
+  "trd": "docs/TRD/pass-briefs-and-contracts-by-path.md",
+  "closedAt": "2026-12-22T00:37:54Z",
+  "closedBy": "audit",
+  "note": null,
+  "audit": {
+    "verdict": "VERDICT: proceed with these caveats: peak input tokens per agent type (O15) is built, but its only source is an adversarial review recorded nowhere outside this TRD and this feature's run records, so the owner must confirm or strike it; no live session has yet run a Debug pass, so only the harness test proves the Debug prompt passes its files by path (part of O1 and O8)",
+    "report": ".trd-state/pass-briefs-and-contracts-by-path/audit-build-report.md",
+    "auditedCommit": "74a12f6c76e87b05a4c4caa9f3d7bb62755a7497",
+    "anchorCommit": null
+  }
+}
