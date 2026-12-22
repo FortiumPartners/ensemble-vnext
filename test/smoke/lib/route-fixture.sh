@@ -13,6 +13,8 @@
 # --------------------------------------------------------------------------
 # smoke_plant_route_fixture <project_dir>   (writes the files and commits them)
 smoke_plant_route_fixture() {
+    # Without its own .git the commit below would land in whatever repository encloses $1.
+    [ -e "$1/.git" ] || { echo "smoke_plant_route_fixture: $1 is not a git repository" >&2; return 1; }
     local PROJECT_DIR="$1"
     mkdir -p "${PROJECT_DIR}/src/routes"
     ROUTE_NAMES=(users orders payments inventory shipping returns coupons

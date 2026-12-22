@@ -119,7 +119,7 @@ flowchart TD
     C -->|"none"| G["Grounding report, Step 6a, Step 7"]
     C -->|"some, no --implement"| N["NEXT names /refine-trd"] --> G
     C -->|"some, --implement"| R["/refine-trd --auto --chained --source record"]
-    R --> Q{"RETURN complete<br/>and recount is zero?"}
+    R --> Q{"recount is zero?"}
     Q -->|"yes"| G
     Q -->|"no"| S["COMMAND STUCK: /plan<br/>nothing built"]
     G -->|"--implement"| I["/implement-trd: readout leads with OWNER-CALLs"]
@@ -227,7 +227,8 @@ phrases the existing tests pin:
    for every kind. Continue; run nothing.
 3. With `--implement`: make the `Skill()` call from "Intended Change" item 2, appending `--publish`
    when this run carried it. Control returns to this step.
-4. Read the RETURN line, then count again. Complete and zero: continue where `plan.md` left off.
+4. Record refine's document in the artifact store, then count again. Zero: continue where `plan.md`
+   left off. Refine's RETURN line is not read (D8, amended 2026-12-22).
 5. Otherwise end `COMMAND STUCK: /plan` (D8) through `plan.md`'s "Output discipline". `Reason:`
    gives refine's contradiction in words, or names the questions still open. `Next:` is
    `/refine-trd docs/TRD/<slug>.md` and then `/implement-trd docs/TRD/<slug>.md`. Step 7 is not
@@ -317,6 +318,7 @@ must be byte-identical.
 | AMEND-003 | [test-gap] The live-run checker never looks for the refine return line or the OWNER-CALL lines, so it passed all three runs that dropped them. Add the assertion and a failing sample to its test (task REFCH-T001), and record the drop in comparison.md and the CHANGELOG entry. — promoted from a gap discovery found by audit-build — find and fix every instance of this weakness across the feature's touched files, and list each one fixed (observed: test/smoke/check-plan-refine.js has no check on RETURN; verdict-rejudged.json for new-1, new-2 and new-3 all report ok:true.) | amendment — no objective recorded |  | None | [test-gap] The live-run checker never looks for the refine return line or the OWNER-CALL lines, so it passed all three runs that dropped them. Add the assertion and a failing sample to its test (task REFCH-T001), and record the drop in comparison.md and the CHANGELOG entry. no longer holds |
 | AMEND-004 | [test-gap] No live run shows /plan --implement receiving RETURN -> STUCK from refine and stopping with nothing built. /plan's half of this must-pass objective rests on wording tests. Needs a contradiction run through /plan (task REFCH-T002, whose current criteria ask only for a direct /refine-trd run). — promoted from a gap discovery found by audit-build — find and fix every instance of this weakness across the feature's touched files, and list each one fixed (observed: REFCH-T002/comparison.md 'Contradiction run' is a direct /refine-trd --auto --chained --source call; test/smoke/scenarios/plan-refine-chain.sh has no contradiction arm; packages/core/commands/plan-refine-chain-prose.test.js only matches strings in plan-refine.md.) | amendment — no objective recorded |  | None | [test-gap] No live run shows /plan --implement receiving RETURN -> STUCK from refine and stopping with nothing built. /plan's half of this must-pass objective rests on wording tests. Needs a contradiction run through /plan (task REFCH-T002, whose current criteria ask only for a direct /refine-trd run). no longer holds |
 | AMEND-005 | [defect] /plan must not depend on a typed line. plan-refine.md: the recount alone decides (zero: build; otherwise COMMAND STUCK); drop the print obligation and the missing-line stop. refine-trd.md under --chained: before any STUCK exit, the contradiction or failure stands as a row in the TRD Open Questions, so the recount stops the build; the RETURN line stays as a report. check-plan-refine.js: missing RETURN/OWNER-CALL lines are notes, not failures; OWNER-CALLs are judged from the Decided Questions table and the final readout; a STUCK run is judged on COMMAND STUCK naming the contradiction, no build, no commit. Find why normal-2's readout did not open with the OWNER-CALLs and fix that instruction if a cause is identifiable. OWNER-CALL (2026-12-22): `/plan` decides whether to build from the TRD's open-question count alone, not from a printed RETURN line. Live runs on the reworked wording still printed no line (AMEND-004 evidence: normal-1, normal-2, stuck-1, stuck-3). | amendment — no objective recorded |  | None | Pinned by prose tests and checker tests written first; vendored copies identical |
+| AMEND-006 | [test-gap] Two live proofs the second audit found missing, and one text correction. (1) A direct /refine-trd &lt;trd> --auto --chained --source &lt;record> run on a fixture TRD whose contradiction is NOT an open-question row (the TRD reads none there): afterwards node .claude/lib/trd-parser.js must report openQuestionCount above 0 with the contradiction as a row, which is what stops /plan. (2) One /plan --implement contradiction run (PLANREFINE_STUCK=1): the STUCK readout DECISIONS opens with each OWNER-CALL line and its id. (3) CHANGELOG.md and comparison.md: the two decisions in the earlier STUCK run were the first two DECISIONS bullets and only the ids were missing; do not claim refine recording a contradiction itself unless (1) shows it. | amendment — no objective recorded |  | None | Recorded live artifacts for (1) and (2), or an honest statement of what failed |
 
 ---
 
@@ -578,6 +580,10 @@ numbers they give refer to that tree, so text named under **Replaces** may no lo
 
 - **Touches:** `packages/core/contracts/plan-refine.md`, `.claude/contracts/plan-refine.md`, `packages/core/commands/refine-trd.md`, `.claude/commands/refine-trd.md`, `packages/core/commands/plan-refine-chain-prose.test.js`, `packages/core/commands/refine-trd-chained-prose.test.js`, `test/smoke/check-plan-refine.js`, `test/smoke/check-plan-refine.test.js`, `test/smoke/README.md`, `CHANGELOG.md`
 
+### AMEND-006
+
+- **Touches:** `CHANGELOG.md`
+
 ### AMEND-004
 
 - **Touches:** `test/smoke/scenarios/plan-refine-chain.sh`, `test/smoke/README.md`, `CHANGELOG.md`
@@ -595,4 +601,4 @@ numbers they give refer to that tree, so text named under **Replaces** may no lo
 
 | Claim | How I'd check it |
 |-------|------------------|
-| `Skill()` is refused while a command carries `disable-model-invocation: true` | Not checked by the 2026-12-22 `/audit-build`: it needs a model session on a command that still carries the flag, and the live proof only ran `/refine-trd` with the flag removed (allowed in all three runs). To check: restore the flag in a fixture slot and call `Skill("refine-trd")`. Nothing delivered depends on it; it is the reason D1 gives for removing the flag |
+| `Skill()` is refused while a command carries `disable-model-invocation: true` | Not checked by either 2026-12-22 `/audit-build`. It needs a model session on a command that still carries the flag, and every live run used `/refine-trd` with the flag removed (the call was allowed each time it was made). The second audit was limited to the first one's defects and the files changed since, so this was outside it. To check: restore the flag in a fixture slot and call `Skill("refine-trd")`. Nothing delivered depends on it; it is the reason D1 gives for removing the flag |
