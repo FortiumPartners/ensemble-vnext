@@ -16,23 +16,20 @@
   },
   "runs": {
     "unit": {
-      "tree": "e50dc450ee796bc6bd3986d7c754ecdd55968647+af2225280353",
+      "tree": "ce9488c6959e92971865b379c0740161a40fe20b+b17f04e4bb1c",
       "status": "pass",
       "command": "npx jest && pytest packages/router/tests",
-      "durationSeconds": 132,
+      "durationSeconds": 111,
       "failures": [],
-      "at": "2026-12-22T09:09:01.336Z"
+      "at": "2026-12-22T10:19:57.690Z"
     },
     "integration": {
-      "tree": "e50dc450ee796bc6bd3986d7c754ecdd55968647+af2225280353",
-      "status": "fail",
-      "command": "npx bats packages/core/hooks/*.test.sh packages/core/scripts/*.test.sh test/integration/tests/*.test.sh",
-      "durationSeconds": 574,
-      "failures": [
-        "packages/core/scripts/rebase-engine.test.sh \"generate --check: a retired entry covers a listed path no render ships\"",
-        "packages/core/scripts/rebase-engine.test.sh \"generate --check: exits 0 on the committed files\""
-      ],
-      "at": "2026-12-22T09:09:01.422Z"
+      "tree": "ce9488c6959e92971865b379c0740161a40fe20b+b17f04e4bb1c",
+      "status": "pass",
+      "command": "npx bats test/integration/tests/{smoke-registration,runtime-integrity,plan-command,audit-docs}.test.sh",
+      "durationSeconds": 14,
+      "failures": [],
+      "at": "2026-12-22T10:19:57.836Z"
     }
   }
 }

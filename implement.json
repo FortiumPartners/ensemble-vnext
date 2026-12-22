@@ -4,7 +4,7 @@
   "trd_hash": "3c6cc53968f45f425e7bb3f64a91ac6f30e1f816c9c055d8f28f900be4386937",
   "branch": "feature/29-fix-plan-runs-refine-trd",
   "strategy": "tdd",
-  "phase_cursor": 3,
+  "phase_cursor": 4,
   "tasks": {
     "REFCH-B001": {
       "status": "success",
@@ -124,28 +124,48 @@
       "last_advanced": "2026-12-22T08:58:51.707Z"
     },
     "REFCH-D001": {
-      "status": "pending",
-      "cycle_position": "implement",
+      "status": "success",
+      "cycle_position": "complete",
       "current_problem": null,
       "retry_count": 0,
-      "files_changed": [],
+      "files_changed": [
+        "CHANGELOG.md",
+        "docs/PRD/plan-weight-router.md",
+        "docs/TRD/plan-weight-router.md",
+        "docs/guides/ARCHITECTURE.md",
+        "docs/guides/PROCESS.md",
+        "docs/guides/QUICK-REFERENCE.md",
+        "docs/reference/README.md",
+        "docs/reference/agents.md",
+        "docs/reference/authoring.md",
+        "docs/reference/other-commands.md",
+        "packages/core/commands/plan-refine-chain-prose.test.js"
+      ],
       "commit": null,
-      "started_at": null,
-      "completed_at": null,
+      "started_at": "2026-12-22T09:09:22.304Z",
+      "completed_at": "2026-12-22T09:14:12.036Z",
       "description": "Bring the docs in line: docs/reference/other-commands.md (/plan at medium), authoring.md (/refine-trd flags, who can start it, chained mode), docs/reference/README.md (chaining commands), docs/guides/ARCHITECTURE.md (who can start a command; one banner per run), docs/guides/QUICK-REFERENCE.md and PROCESS.md where they describe refine; the AMENDED notes of D12; an Unreleased entry in CHANGELOG.md",
-      "phase": 3
+      "phase": 3,
+      "dispatched_at": "2026-12-22T09:09:22.178Z",
+      "last_advanced": "2026-12-22T10:20:23.641Z"
     },
     "REFCH-T002": {
-      "status": "pending",
-      "cycle_position": "implement",
+      "status": "success",
+      "cycle_position": "complete",
       "current_problem": null,
       "retry_count": 0,
-      "files_changed": [],
+      "files_changed": [
+        "CHANGELOG.md",
+        "test/smoke/check-plan-refine.js",
+        "test/smoke/check-plan-refine.test.js"
+      ],
       "commit": null,
-      "started_at": null,
-      "completed_at": null,
+      "started_at": "2026-12-22T09:14:12.094Z",
+      "completed_at": "2026-12-22T10:17:56.200Z",
       "description": "[LIVE] Run the scenario in the fixtures environment: three runs on this branch, three controls on the merge-base plugin (D11), and one direct /refine-trd <trd> --auto --chained --source <record> on a fixture TRD holding a planted contradiction. Write the comparison to .trd-state/plan-runs-refine-trd/evidence/live/REFCH-T002/, list it in the live-evidence manifest, and put the measured result in the CHANGELOG.md entry",
-      "phase": 3
+      "phase": 3,
+      "dispatched_at": "2026-12-22T09:09:22.178Z",
+      "last_advanced": "2026-12-22T10:20:23.642Z"
     }
   },
   "checkpoints": [
@@ -174,6 +194,19 @@
         "reason": "no runner reported a percentage"
       },
       "timestamp": "2026-12-22T09:09:20.026Z"
+    },
+    {
+      "phase": 3,
+      "commit": "fec48a018982e40e02287c6492c75066e6513008",
+      "review": {
+        "findings": 0
+      },
+      "coverage": {
+        "unit": null,
+        "integration": null,
+        "reason": "no coverage collected"
+      },
+      "timestamp": "2026-12-22T10:20:31.251Z"
     }
   ],
   "run_started_at": "2026-12-22T08:21:13.535Z",
@@ -210,8 +243,8 @@
     }
   },
   "recovery": {
-    "last_healthy_checkpoint": "ce9488c6959e92971865b379c0740161a40fe20b",
-    "last_checkpoint_timestamp": "2026-12-22T09:09:20.026Z",
+    "last_healthy_checkpoint": "fec48a018982e40e02287c6492c75066e6513008",
+    "last_checkpoint_timestamp": "2026-12-22T10:20:31.251Z",
     "interrupted": false,
     "interrupt_reason": null
   }
