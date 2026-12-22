@@ -1,0 +1,26 @@
+[
+ {
+  "criterion": "FS-3",
+  "artifact": ".trd-state/step-file-read-before-step/evidence/FS-3-boundary-rule-quotes-iter2.txt",
+  "locator": "Every step begins with its Read: before anything else in this step, Read its file(s), even if familiar.",
+  "reason": "Quotes the instruction with file, line and section for all five command cores, in both packages/core and .claude.",
+  "screenshot": null,
+  "judgeOnly": false
+ },
+ {
+  "criterion": "FS-4",
+  "artifact": ".trd-state/step-file-read-before-step/evidence/FS-4-handoffs-iter2.txt",
+  "locator": "=== B. Sentences that send the run to a step/section/procedure held in another file and name NO file ===",
+  "reason": "The listing includes the searches used. Group A is the lines that name a file. Group B is sentences that still name no file in the current tree, mainly verify-build's 'read that section and follow it' hand-offs to /implement-trd sections 3.6a, 8.1a, 8.1b and 9.0a. Group C is the recovery sections, which give step numbers only. The split between groups was made by reading.",
+  "screenshot": null,
+  "judgeOnly": false
+ },
+ {
+  "criterion": "FS-6",
+  "artifact": ".trd-state/step-file-read-before-step/evidence/FS-6-handoff-test-iter2.txt",
+  "locator": "hand-off to Step 8 names none of implement-trd-8-verify-intro.md",
+  "reason": "Run 1 on the unmodified worktree passes 44 of 44 tests. Cases A, B1, B2, C and D each reduce one hand-off to its step number on a throwaway copy of the working tree; each exits 1 and names the hand-off. A supplement removes file mentions one at a time and shows which removals are not reported.",
+  "screenshot": null,
+  "judgeOnly": false
+ }
+]

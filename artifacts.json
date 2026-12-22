@@ -1,0 +1,15 @@
+{
+  "version": 2,
+  "success-definition": {
+    "path": ".trd-state/step-file-read-before-step/success-definition.md",
+    "url": "",
+    "updated_at": "2026-12-22T06:46:36.776Z",
+    "command": "/verify-build"
+  },
+  "verification-report": {
+    "path": ".trd-state/step-file-read-before-step/verification-report.md",
+    "url": "",
+    "updated_at": "2026-12-22T07:49:16.962Z",
+    "command": "/verify-build"
+  }
+}

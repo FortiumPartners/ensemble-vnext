@@ -1,0 +1,92 @@
+{
+  "version": "4.0.0",
+  "trd_file": "docs/TRD/step-file-read-before-step.md",
+  "trd_hash": "4434f42aadb88188ac7a27be5d81821f8ed87d14e4e10875b89a9913a49de21e",
+  "branch": "feature/28-fix-step-file-read-before-step",
+  "strategy": null,
+  "phase_cursor": 1,
+  "tasks": {
+    "FIX-001": {
+      "status": "pending",
+      "cycle_position": "implement",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [],
+      "commit": null,
+      "started_at": null,
+      "completed_at": null,
+      "description": "Add the boundary rule to the five cores' step-file rules and name the next file in every hand-off, mirrored into .claude/",
+      "phase": 1
+    },
+    "FIX-002": {
+      "status": "pending",
+      "cycle_position": "implement",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [],
+      "commit": null,
+      "started_at": null,
+      "completed_at": null,
+      "description": "Add the step-boundary helper and Jest test; shown failing on the HEAD tree, passing now",
+      "phase": 1
+    },
+    "FIX-003": {
+      "status": "pending",
+      "cycle_position": "implement",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [],
+      "commit": null,
+      "started_at": null,
+      "completed_at": null,
+      "description": "Add the transcript extractor and its test; run plain /implement-trd three times headless",
+      "phase": 1
+    }
+  },
+  "checkpoints": [],
+  "functional_verification": {
+    "prd_path": "docs/TRD/step-file-read-before-step.md ## Reproduction",
+    "source_kind": "reproduction",
+    "prd_resolved": true,
+    "target": {
+      "environment": null,
+      "source": "none"
+    },
+    "environments": {
+      "local": {
+        "status": "usable",
+        "reason": "working tree; jest present"
+      },
+      "fixtures": {
+        "status": "usable",
+        "reason": "claude CLI logged in; scaffold script present"
+      },
+      "claude-artifacts": {
+        "status": "usable",
+        "reason": "no criterion needs it"
+      },
+      "github-live-test": {
+        "status": "usable",
+        "reason": "no criterion needs it"
+      },
+      "production": {
+        "status": "unusable",
+        "reason": "must not be touched"
+      }
+    },
+    "runs": [
+      {
+        "n": 1,
+        "command": "/verify-build",
+        "started_at": "2026-12-22T06:46:50.966Z",
+        "scope": "full",
+        "outcome": "stalled",
+        "finished_at": "2026-12-22T07:47:33.341Z",
+        "open": [
+          "FS-4",
+          "FS-6"
+        ]
+      }
+    ]
+  }
+}

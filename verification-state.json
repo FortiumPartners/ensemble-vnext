@@ -1,0 +1,230 @@
+{
+  "iteration": 3,
+  "criteria": [
+    {
+      "id": "FS-1",
+      "status": "met",
+      "tier1": "pass",
+      "artifact": ".trd-state/step-file-read-before-step/evidence/regression-1/slot1-FS-1-reads.txt",
+      "reason": "All 3 fresh transcripts show the lead opening all 14 default-path files with Read, none missing, the verification and checkpoint-commit files included. Re-extracted from the transcripts: every Read was of the whole file and returned its content, and each run ended on COMMAND COMPLETE.",
+      "cause": null,
+      "provenAt": 3,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null,
+      "regression": 1
+    },
+    {
+      "id": "FS-2",
+      "status": "met",
+      "tier1": "pass",
+      "artifact": ".trd-state/step-file-read-before-step/evidence/regression-1/slot1-FS-2-order.txt",
+      "reason": "In all 3 fresh runs each of the 14 files is read before its marker action. The seven Step 1-3 files share one coarse marker (the phase-loop file's Read), and the numbered call lists and the full commands show no step's own work starting ahead of its file's Read.",
+      "cause": null,
+      "provenAt": 3,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null,
+      "regression": 1
+    },
+    {
+      "id": "FS-3",
+      "status": "met",
+      "tier1": "pass",
+      "artifact": ".trd-state/step-file-read-before-step/evidence/regression-1/FS-3-boundary-rule-quotes.txt",
+      "reason": "All 5 commands proven: each core's '## Step files' section says 'Every step begins with its Read: before anything else in this step, Read its file(s), even if familiar', and the .claude copies are byte-identical.",
+      "cause": null,
+      "provenAt": 3,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null,
+      "regression": 1
+    },
+    {
+      "id": "FS-4",
+      "status": "not_met",
+      "tier1": "pass",
+      "artifact": ".trd-state/step-file-read-before-step/evidence/FS-4-handoffs-iter3.txt",
+      "reason": "The gaps from the last round are fixed: verify-build's hand-offs into /implement-trd now name their file. The listing still finds hand-offs with no file, confirmed in the source: 'record it (see \"Record the success definition\", below)' (verify-build-3-derive.md:15), a section now held in verify-build-3-checks-lanes.md; 'exactly as the fix loop's step 2 records one' (verify-build-chained.md:10 and verify-build-2-preflight-inputs.md:20-21), held in verify-build-fix-loop.md, which a --chained run never opens; 'the step 1b refusal, handled exactly as there' (verify-build-4-dispatch.md:38-39) and 'as in step 1b' (verify-build-5-report.md:66-67), held in verify-build-1-resolve.md; 'see that step's Error Handling' (implement-trd-1-preflight.md:97), held in implement-trd-10-stuck-errors.md.",
+      "cause": "judged-failed",
+      "causeKey": "handoffs-without-file",
+      "image": null,
+      "ui": false,
+      "imageExcluded": null,
+      "kind": "build-defect",
+      "provenAt": null
+    },
+    {
+      "id": "FS-5",
+      "status": "met",
+      "tier1": "pass",
+      "artifact": ".trd-state/step-file-read-before-step/evidence/regression-1/FS-5-boundary-rule-test.txt",
+      "reason": "The unmodified tree passes 58 of 58. On a throwaway copy, removing the rule from the /implement-trd core gives 1 failed test naming that core and the missing rule; removing it from all five cores fails all five, each naming its core.",
+      "cause": null,
+      "provenAt": 3,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null,
+      "regression": 1
+    },
+    {
+      "id": "FS-6",
+      "status": "not_met",
+      "tier1": "pass",
+      "artifact": ".trd-state/step-file-read-before-step/evidence/FS-6-handoff-test-iter3.txt",
+      "reason": "The test passes 58 of 58 on the unmodified tree and fails, naming the hand-off, in all four reduced cases, and last round's two misses are now caught. Some hand-offs that name a step but no file still pass. (1) The unmodified tree passes while 'exactly as the fix loop's step 2 records one' (verify-build-chained.md:10) and 'the step 1b refusal, handled exactly as there' (verify-build-4-dispatch.md:39) are in it. (2) Reducing 'continue with no wait to §3.6a (.claude/contracts/implement-trd-3-environment.md)' (implement-trd-3-derive.md:7) to its section number is not caught; re-run on a scratch copy with the same result. The check's fixed verb patterns in test/helpers/step-boundary.js do not match these wordings.",
+      "cause": "judged-failed",
+      "causeKey": "handoff-check-verb-list-too-narrow",
+      "image": null,
+      "ui": false,
+      "imageExcluded": null,
+      "kind": "build-defect",
+      "provenAt": null
+    }
+  ],
+  "gapsClosed": [
+    0,
+    1,
+    0
+  ],
+  "outcome": "stalled",
+  "causes": [
+    {
+      "key": "create-cores-say-path-not-step",
+      "representative": "FS-3",
+      "members": [
+        "FS-3"
+      ],
+      "status": "closed",
+      "closedAt": 2
+    },
+    {
+      "key": "handoffs-without-file",
+      "representative": "FS-4",
+      "members": [
+        "FS-4"
+      ],
+      "status": "open",
+      "closedAt": null
+    },
+    {
+      "key": "handoff-check-verb-list-too-narrow",
+      "representative": "FS-6",
+      "members": [
+        "FS-6"
+      ],
+      "status": "open",
+      "closedAt": null
+    }
+  ],
+  "exercised": [
+    {
+      "iteration": 1,
+      "ids": [
+        "FS-1",
+        "FS-2",
+        "FS-3",
+        "FS-4",
+        "FS-5",
+        "FS-6"
+      ]
+    },
+    {
+      "iteration": 2,
+      "ids": [
+        "FS-3",
+        "FS-4",
+        "FS-6"
+      ]
+    },
+    {
+      "iteration": 3,
+      "ids": [
+        "FS-4",
+        "FS-6"
+      ]
+    },
+    {
+      "iteration": 3,
+      "ids": [
+        "FS-1",
+        "FS-2",
+        "FS-3",
+        "FS-5"
+      ],
+      "regression": 1
+    }
+  ],
+  "regression": {
+    "rounds": [
+      {
+        "round": 1,
+        "iteration": 3,
+        "scope": [
+          {
+            "id": "FS-1",
+            "reason": "changes-unknown"
+          },
+          {
+            "id": "FS-2",
+            "reason": "changes-unknown"
+          },
+          {
+            "id": "FS-3",
+            "reason": "changes-unknown"
+          },
+          {
+            "id": "FS-5",
+            "reason": "covers-changed",
+            "files": [
+              "packages/core/commands/step-boundary.test.js",
+              "test/helpers/step-boundary.js"
+            ]
+          }
+        ],
+        "counts": {
+          "changes-unknown": 3,
+          "covers-changed": 1
+        },
+        "scopeWord": "full",
+        "caught": []
+      }
+    ],
+    "notRewalked": [],
+    "unclaimedChanges": [
+      ".claude/commands/create-prd.md",
+      ".claude/commands/create-trd.md",
+      ".claude/contracts/audit-build-4-close.md",
+      ".claude/contracts/audit-build-audit.md",
+      ".claude/contracts/audit-build-close-deferred.md",
+      ".claude/contracts/audit-build-defer-close.md",
+      ".claude/contracts/implement-trd-2-resume-flags.md",
+      ".claude/contracts/implement-trd-2-state-check.md",
+      ".claude/contracts/implement-trd-3-chained.md",
+      ".claude/contracts/implement-trd-3-derive.md",
+      ".claude/contracts/implement-trd-3-environment.md",
+      ".claude/contracts/implement-trd-5-checkpoint.md",
+      ".claude/contracts/implement-trd-8-verify.md",
+      ".claude/contracts/verify-build-1-resolve.md",
+      ".claude/contracts/verify-build-3-derive.md",
+      ".claude/contracts/verify-build-5-report.md",
+      ".claude/contracts/verify-build-fix-loop.md",
+      ".claude/verification-notes.md",
+      "packages/core/contracts/audit-build-4-close.md",
+      "packages/core/contracts/audit-build-audit.md",
+      "packages/core/contracts/audit-build-close-deferred.md",
+      "packages/core/contracts/audit-build-defer-close.md",
+      "packages/core/contracts/implement-trd-2-resume-flags.md",
+      "packages/core/contracts/implement-trd-2-state-check.md",
+      "packages/core/contracts/implement-trd-3-chained.md",
+      "packages/core/contracts/implement-trd-3-derive.md",
+      "packages/core/contracts/implement-trd-3-environment.md",
+      "packages/core/contracts/implement-trd-5-checkpoint.md",
+      "packages/core/contracts/verify-build-1-resolve.md",
+      "packages/core/contracts/verify-build-3-derive.md",
+      "packages/core/contracts/verify-build-5-report.md",
+      "packages/core/contracts/verify-build-fix-loop.md"
+    ],
+    "gateBeforeEdits": false
+  }
+}

@@ -1,0 +1,170 @@
+{
+  "iteration": 3,
+  "criteria": [
+    {
+      "id": "FS-1",
+      "status": "met",
+      "tier1": "pass",
+      "artifact": ".trd-state/step-file-read-before-step/evidence/live/slot1-FS-1-reads.txt",
+      "reason": "All 3 live transcripts show the lead opening all 14 default-path files with Read, none missing; re-extracted from the transcripts with the same result.",
+      "cause": null,
+      "provenAt": 1,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null,
+      "kind": null,
+      "settled": null,
+      "verificationDigest": null,
+      "causeKey": null,
+      "awaiting": null
+    },
+    {
+      "id": "FS-2",
+      "status": "met",
+      "tier1": "pass",
+      "artifact": ".trd-state/step-file-read-before-step/evidence/live/slot1-FS-2-order.txt",
+      "reason": "In all 3 runs each of the 14 files is read before its marker action. The seven Step 1-3 files share one coarse marker, but the numbered call lists show no step's own work starting ahead of its file's Read.",
+      "cause": null,
+      "provenAt": 1,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null,
+      "kind": null,
+      "settled": null,
+      "verificationDigest": null,
+      "causeKey": null,
+      "awaiting": null
+    },
+    {
+      "id": "FS-3",
+      "status": "met",
+      "tier1": "pass",
+      "artifact": ".trd-state/step-file-read-before-step/evidence/FS-3-boundary-rule-quotes-iter2.txt",
+      "reason": "All 5 commands proven: each core's '## Step files' section says 'Every step begins with its Read: before anything else in this step, Read its file(s), even if familiar', in packages/core and in .claude. create-trd and create-prd no longer limit it to when a path starts.",
+      "cause": null,
+      "provenAt": 2,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null,
+      "settled": null,
+      "verificationDigest": null,
+      "awaiting": null,
+      "kind": null,
+      "causeKey": null
+    },
+    {
+      "id": "FS-4",
+      "status": "not_met",
+      "tier1": "pass",
+      "artifact": ".trd-state/step-file-read-before-step/evidence/FS-4-handoffs-iter3.txt",
+      "reason": "The gaps from the last round are fixed: verify-build's hand-offs into /implement-trd now name their file. The listing still finds hand-offs with no file, confirmed in the source: 'record it (see \"Record the success definition\", below)' (verify-build-3-derive.md:15), a section now held in verify-build-3-checks-lanes.md; 'exactly as the fix loop's step 2 records one' (verify-build-chained.md:10 and verify-build-2-preflight-inputs.md:20-21), held in verify-build-fix-loop.md, which a --chained run never opens; 'the step 1b refusal, handled exactly as there' (verify-build-4-dispatch.md:38-39) and 'as in step 1b' (verify-build-5-report.md:66-67), held in verify-build-1-resolve.md; 'see that step's Error Handling' (implement-trd-1-preflight.md:97), held in implement-trd-10-stuck-errors.md.",
+      "cause": "judged-failed",
+      "provenAt": null,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null,
+      "kind": "build-defect",
+      "settled": null,
+      "verificationDigest": null,
+      "causeKey": "handoffs-without-file",
+      "awaiting": null
+    },
+    {
+      "id": "FS-5",
+      "status": "met",
+      "tier1": "pass",
+      "artifact": ".trd-state/step-file-read-before-step/evidence/FS-5-boundary-rule-test.txt",
+      "reason": "The unmodified copy passes 29 of 29; removing the rule phrase from each of the five cores, in packages/core and in .claude, gives 1 failed test each time, naming the core and the missing rule.",
+      "cause": null,
+      "provenAt": 1,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null,
+      "kind": null,
+      "settled": null,
+      "verificationDigest": null,
+      "causeKey": null,
+      "awaiting": null
+    },
+    {
+      "id": "FS-6",
+      "status": "not_met",
+      "tier1": "pass",
+      "artifact": ".trd-state/step-file-read-before-step/evidence/FS-6-handoff-test-iter3.txt",
+      "reason": "The test passes 58 of 58 on the unmodified tree and fails, naming the hand-off, in all four reduced cases, and last round's two misses are now caught. Some hand-offs that name a step but no file still pass. (1) The unmodified tree passes while 'exactly as the fix loop's step 2 records one' (verify-build-chained.md:10) and 'the step 1b refusal, handled exactly as there' (verify-build-4-dispatch.md:39) are in it. (2) Reducing 'continue with no wait to §3.6a (.claude/contracts/implement-trd-3-environment.md)' (implement-trd-3-derive.md:7) to its section number is not caught; re-run on a scratch copy with the same result. The check's fixed verb patterns in test/helpers/step-boundary.js do not match these wordings.",
+      "cause": "judged-failed",
+      "provenAt": null,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null,
+      "kind": "build-defect",
+      "settled": null,
+      "verificationDigest": null,
+      "causeKey": "handoff-check-verb-list-too-narrow",
+      "awaiting": null
+    }
+  ],
+  "gapsClosed": [
+    0,
+    1,
+    0
+  ],
+  "outcome": null,
+  "causes": [
+    {
+      "key": "create-cores-say-path-not-step",
+      "representative": "FS-3",
+      "members": [
+        "FS-3"
+      ],
+      "status": "closed",
+      "closedAt": 2
+    },
+    {
+      "key": "handoffs-without-file",
+      "representative": "FS-4",
+      "members": [
+        "FS-4"
+      ],
+      "status": "open",
+      "closedAt": null
+    },
+    {
+      "key": "handoff-check-verb-list-too-narrow",
+      "representative": "FS-6",
+      "members": [
+        "FS-6"
+      ],
+      "status": "open",
+      "closedAt": null
+    }
+  ],
+  "exercised": [
+    {
+      "iteration": 1,
+      "ids": [
+        "FS-1",
+        "FS-2",
+        "FS-3",
+        "FS-4",
+        "FS-5",
+        "FS-6"
+      ]
+    },
+    {
+      "iteration": 2,
+      "ids": [
+        "FS-3",
+        "FS-4",
+        "FS-6"
+      ]
+    },
+    {
+      "iteration": 3,
+      "ids": [
+        "FS-4",
+        "FS-6"
+      ]
+    }
+  ]
+}

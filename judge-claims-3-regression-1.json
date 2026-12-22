@@ -1,0 +1,32 @@
+[
+ {
+  "criterion": "FS-1",
+  "artifact": ".trd-state/step-file-read-before-step/evidence/regression-1/slot1-FS-1-reads.txt",
+  "locator": "RUN 3 default-path files read: 14 of 14; missing: none",
+  "reason": "Three new headless runs of plain /implement-trd, each rc=0 and ending on COMMAND COMPLETE. The file lists each run's step-file reads in order. The full session transcripts are beside it as slot1-run-1.jsonl, slot1-run-2.jsonl and slot1-run-3.jsonl.",
+  "screenshot": null,
+  "judgeOnly": false
+ },
+ {
+  "criterion": "FS-2",
+  "artifact": ".trd-state/step-file-read-before-step/evidence/regression-1/slot1-FS-2-order.txt",
+  "locator": "RUN 3 rows with Read earlier: 14 of 14; extractor out of order: 0",
+  "reason": "Per-run table of Read position against marker position, then every lead tool call, then a supplement showing the calls around each step-file Read with each Read's result. The markers for the steps 1-3 rows are a coarse bound (the first read of the phase-loop file), and the 10-stuck-errors marker is the start of Step 4. Check those rows' first actions against the supplement.",
+  "screenshot": null,
+  "judgeOnly": false
+ },
+ {
+  "criterion": "FS-3",
+  "artifact": ".trd-state/step-file-read-before-step/evidence/regression-1/FS-3-boundary-rule-quotes.txt",
+  "locator": "Every step begins with its Read: before anything else in this step, Read its file(s), even if familiar.",
+  "screenshot": null,
+  "judgeOnly": false
+ },
+ {
+  "criterion": "FS-5",
+  "artifact": ".trd-state/step-file-read-before-step/evidence/regression-1/FS-5-boundary-rule-test.txt",
+  "locator": "lacks the boundary rule",
+  "screenshot": null,
+  "judgeOnly": false
+ }
+]

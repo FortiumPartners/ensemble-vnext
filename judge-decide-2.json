@@ -1,0 +1,45 @@
+{
+ "iteration": 2,
+ "gaps": [
+  "FS-4",
+  "FS-6"
+ ],
+ "unbuilt": [],
+ "previousGaps": [
+  "FS-3",
+  "FS-4",
+  "FS-6"
+ ],
+ "cap": 3,
+ "coverageFloor": 0.5,
+ "settledEvidenceGaps": [],
+ "refreshFailed": false,
+ "met": [
+  "FS-1",
+  "FS-2",
+  "FS-5",
+  "FS-3"
+ ],
+ "total": 6,
+ "mustPass": [
+  "FS-1",
+  "FS-2",
+  "FS-3",
+  "FS-4",
+  "FS-5",
+  "FS-6"
+ ],
+ "evidenceOnly": [],
+ "coreMustPass": [],
+ "mustPassUncovered": [],
+ "causes": [
+  "handoffs-without-file",
+  "handoff-check-verb-list-too-narrow"
+ ],
+ "previousCauses": [
+  "create-cores-say-path-not-step",
+  "handoffs-without-file",
+  "handoff-check-verb-list-too-narrow"
+ ],
+ "awaitingRegression": []
+}

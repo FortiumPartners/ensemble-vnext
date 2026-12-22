@@ -1,0 +1,18 @@
+[
+ {
+  "criterion": "FS-4",
+  "artifact": ".trd-state/step-file-read-before-step/evidence/FS-4-handoffs-iter3.txt",
+  "locator": "=== B. Sentences that send the run to act on a step or section held in another file, with NO file named in the sentence (found by reading) ===",
+  "reason": "Listing of hand-offs; group B lists sentences naming no file.",
+  "screenshot": null,
+  "judgeOnly": false
+ },
+ {
+  "criterion": "FS-6",
+  "artifact": ".trd-state/step-file-read-before-step/evidence/FS-6-handoff-test-iter3.txt",
+  "locator": "hand-off to Step 8 names none of implement-trd-8-verify-intro.md",
+  "reason": "Run 1 passes 58 of 58; cases A to D fail naming the hand-off; supplement 52 caught, 50 not.",
+  "screenshot": null,
+  "judgeOnly": false
+ }
+]
