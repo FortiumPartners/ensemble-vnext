@@ -116,3 +116,38 @@ describe('contracts/plan-refine.md', () => {
     expect(contract).toMatch(/DECISIONS opens with[^.]*OWNER-CALL/);
   });
 });
+
+// REFCH-D001: the user-facing docs say the same thing as the commands.
+describe('docs: /plan runs /refine-trd', () => {
+  const doc = (p) => flat(read(p));
+
+  test('no page still says refine is only named', () => {
+    expect(doc('docs/reference/other-commands.md')).not.toMatch(/named, never invoked/);
+    expect(doc('docs/reference/other-commands.md')).toMatch(/Skill\(refine-trd <trd> --auto --chained/);
+  });
+
+  test('ARCHITECTURE.md does not list /refine-trd as startable only by the owner', () => {
+    const who = doc('docs/guides/ARCHITECTURE.md').match(/\*\*Who can start a command\.\*\*.*?only you can/)[0];
+    expect(who).not.toContain('/refine-trd');
+  });
+
+  test('authoring.md lists the new flags', () => {
+    const row = read('docs/reference/authoring.md').split('\n').find((l) => l.startsWith('| `/refine-trd` |'));
+    expect(row).toContain('--chained');
+    expect(row).toContain('--source');
+    expect(row).toMatch(/\| yes \|$/);
+  });
+
+  test('the three superseded plan-weight-router rows are annotated', () => {
+    const rows = [
+      ['docs/PRD/plan-weight-router.md', '- [ ] AC-F6.3:'],
+      ['docs/PRD/plan-weight-router.md', '| D5 |'],
+      ['docs/TRD/plan-weight-router.md', '| AC-F6.3 |'],
+    ];
+    for (const [file, start] of rows) {
+      const text = read(file);
+      const block = text.slice(text.indexOf('\n' + start) + 1).split(/\n\n|\n(?=\|)/)[0];
+      expect(flat(block)).toMatch(/AMENDED 2026-12-22 by docs\/TRD\/plan-runs-refine-trd\.md/);
+    }
+  });
+});

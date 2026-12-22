@@ -139,7 +139,7 @@ where the PRD states one, so `Serves` columns below resolve directly into the so
 | AC-F5.2 | The differences between weights are stage counts and review depth only | PRD AC-F5.2 |
 | AC-F6.1 | The presence of an open question does not by itself route work to `/create-prd` | PRD AC-F6.1 |
 | AC-F6.2 | Open questions written by this path parse as `openQuestions` with `ownerOnly` and reach task prompts as `<open_question>` | PRD AC-F6.2 |
-| AC-F6.3 | At `medium` with open questions, `/refine-trd` is **named in the readout and not invoked**; no stage waits for it | PRD AC-F6.3, owner decision D5 |
+| AC-F6.3 | At `medium` with open questions, `/refine-trd` is **named in the readout and not invoked**; no stage waits for it. **AMENDED 2026-12-22 by docs/TRD/plan-runs-refine-trd.md: with `--implement`, `/plan` runs `/refine-trd --auto --chained` and builds only when no question is left open.** | PRD AC-F6.3, owner decision D5 |
 | AC-F7.1 | Step one adds no new workflow script under `packages/core/workflows/` | PRD AC-F7.1 |
 | AC-F7.2 | One `COMMAND COMPLETE` banner per run, not one per chained command | PRD AC-F7.2; `.claude/rules/command-status.md` chaining exception |
 | AC-F7.3 | `/plan` exists as its own command file; `/investigate` no longer appears as a separate entry point | PRD AC-F7.3, owner decision D3 |

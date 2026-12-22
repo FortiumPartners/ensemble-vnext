@@ -118,7 +118,7 @@ disagree, the code wins, and the disagreement goes on record as a finding.
 | Command | What it does |
 |---|---|
 | [`/create-trd [prd-path] [--design docs/ui/<slug>]`](../../packages/core/commands/create-trd.md) | Writes the TRD from the PRD, then **grounds** every task against the existing code, so the plan reuses what exists and names what it replaces. Each grounding agent writes its own file and code assembles the TRD's `## 9. Task Grounding` section from them; a task no agent grounded is reported, never invented. The readout tells you how parallel the plan is. When the plan is mostly serial, it says why and shows the chain of tasks that sets its length. With `--design`, the TRD is built from that design's to-be boards and approves them once it is written ([§2a](#2a-the-design-stage-optional)). |
-| [`/refine-trd [path] [--auto] [feedback]`](../../packages/core/commands/refine-trd.md) | Same shape as `/refine-prd`, applied to the TRD's open questions. |
+| [`/refine-trd [path] [--auto] [feedback]`](../../packages/core/commands/refine-trd.md) | Same shape as `/refine-prd`, applied to the TRD's open questions. It records each answer under `## Decided Questions`, and never strikes what the TRD's source asks for (`--source <path>` names it). `/plan --implement` runs it for you when its audit leaves questions open. |
 | [`/audit-trd [path] [--source <path>]`](../../packages/core/commands/audit-trd.md) | Checks that every objective traces to a source, every task serves an objective, nothing from the PRD was dropped, and every design decision can actually be built the way it is specified. |
 
 `/create-trd`:
@@ -479,6 +479,10 @@ it, and touch no auth, data or shared contract are **swept out** to
 `docs/plan/<slug>.sweep.md` to be fixed with `/sweep`; only the coupled core gets a TRD. Every
 criterion lands in exactly one of the two.
 
+**Questions left after the audit** (medium weight). With `--implement`, `/plan` runs
+`/refine-trd` unattended and builds only once none is open; the choices it made for you lead the
+final readout. Without it, NEXT names `/refine-trd`.
+
 `/plan` then **stops**. **`--implement` is the only thing that starts building**, at any
 weight. Otherwise, run `/implement-trd` on the TRD yourself. With a sweep split,
 `--implement` runs the whole chain: `/sweep` on the sweep file, `/verify-build` on it, a commit
@@ -636,7 +640,7 @@ with the project, branch, feature and summary in `NOTIFY_*` variables
 on every turn end instead, see [stop-hook-notification.md](stop-hook-notification.md).
 
 **One banner per run.** When one command runs another as a step (`/implement-trd` running `/audit-build`, `/audit-build` running a fix,
-`/plan --implement` running its sweep chain, `/sync-design` re-syncing the design system), the
+`/plan --implement` running its sweep chain or `/refine-trd`, `/sync-design` re-syncing the design system), the
 inner command prints no banner of its own, and the run ends on one banner.
 
 **A Stop-hook block.** A model checks every turn as it ends for two things:

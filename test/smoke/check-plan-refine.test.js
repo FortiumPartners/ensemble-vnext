@@ -57,6 +57,21 @@ describe('check-plan-refine', () => {
     expect(v.problems.join('\n')).toMatch(problem);
   });
 
+  // The three shapes the live runs of 2026-12-22 printed: the count alone, or after a label.
+  it('reads a count the run printed with its own console.log', () => {
+    const pipe = (args) => `node .claude/lib/trd-parser.js docs/TRD/x.md | node -e 'const p=JSON.parse(x);console.log(${args})'`;
+    const after = tool('Bash', { command: pipe('p.openQuestionCount, JSON.stringify(p.warnings)') }, '3 [] 0 undefined');
+    const again = tool('Bash', { command: pipe('"open",p.openQuestionCount,p.warnings') }, 'publish: on\nopen 0 []\n14');
+    const v = run([...audit(), ...after, ...refine(), ...again, ...build(), ...readout(CALL_FIRST)]);
+    expect(v).toMatchObject({ ok: true, openAfterAudit: 3, openAtBuildStart: 0 });
+  });
+
+  it('never reads a labelled zero as zero beside a malformed row', () => {
+    const again = tool('Bash', { command: 'trd-parser; console.log("open",p.openQuestionCount,p.warnings)' }, "open 0 [ 'Malformed Open Questions row' ]");
+    const v = run([...audit(), ...count(2), ...refine(), ...again, ...build(), ...readout(CALL_FIRST)]);
+    expect(v.openAtBuildStart).toBe(1);
+  });
+
   it('expects no refine call in control mode, and lets questions stand', () => {
     const records = [...audit(), ...count(2), ...build(), ...readout(['  none'])];
     const v = run(records, { control: true, trd: '# TRD\n\n' + OBJECTIVES(['O1', 'O2']) });

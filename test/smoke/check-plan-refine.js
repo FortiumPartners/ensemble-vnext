@@ -27,8 +27,12 @@ const isAudit = (u) => u.name === 'Workflow' &&
 
 /** openQuestionCount from a trd-parser tool result, or null. A malformed row is never zero (D3). */
 function countIn(command, output) {
+  // A run's own `console.log(p.openQuestionCount, ...)`, or `console.log("open", p.openQuestionCount, ...)`,
+  // prints the number at the start of a line, after the label when there is one.
+  const printed = command.match(/console\.log\(\s*(?:["'](\w+)["']\s*,\s*)?\w+\.openQuestionCount\b/);
   const m = output.match(/openQuestionCount["']?\s*[:=]\s*(\d+)/) ||
-    (command.includes('openQuestionCount') && output.trim().match(/^(\d+)$/));
+    (command.includes('openQuestionCount') && output.trim().match(/^(\d+)$/)) ||
+    (printed && output.match(new RegExp(`^${printed[1] ? `${printed[1]} ` : ''}(\\d+)\\b`, 'm')));
   if (!m) return null;
   const n = Number(m[1]);
   return n === 0 && /Malformed Open Questions row/.test(output) ? 1 : n;

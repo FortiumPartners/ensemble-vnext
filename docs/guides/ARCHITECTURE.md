@@ -145,14 +145,15 @@ an agent.
 
 **Who can start a command.** You can start any of them. The authoring commands, which are
 expensive and read like a request you would type (`/create-prd`, `/refine-prd`, `/create-trd`,
-`/refine-trd`, `/create-design`, `/refine-design`, `/augment-trd-figma`), are marked so that only
-you can. An agent can start the others, including the audits, `/verify-build` and
-`/refine-verification`, but a command's authorization still ends at its own banner: nothing
+`/create-design`, `/refine-design`, `/augment-trd-figma`), are marked so that only
+you can. An agent can start the others, including the audits, `/verify-build`,
+`/refine-trd` and `/refine-verification`, but a command's authorization still ends at its own banner: nothing
 chains into the next stage unless you asked for a chain.
 
 **One banner per run.** A few commands run another as one of their steps: `/implement-trd` runs `/audit-build --chained`; `/audit-build` runs
 `/implement-trd --reconcile --chained` to fix what it found; `/verify-build` does the same for its
-fix rounds; `/plan --implement` runs `/sweep --chained` and `/verify-build --chained`;
+fix rounds; `/plan --implement` runs `/sweep --chained` and `/verify-build --chained` on a sweep
+list, and `/refine-trd --auto --chained` when a TRD still has open questions;
 `/sync-design` runs `/design-system --sync --chained`. The inner command prints no banner, and
 the run ends on the outer one.
 

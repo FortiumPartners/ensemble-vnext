@@ -160,14 +160,21 @@ From `plan-weight.js` `stages()`. The lists are strict supersets of each other.
 |---|---|---|---|
 | `trivial` | investigate, author-trd, implement | light | the lead |
 | `small` | + adversarial | light | the lead |
-| `medium` | + ground, audit | phased | `create-trd` workflow, then `audit-trd` workflow |
+| `medium` | + ground, audit | phased | `create-trd` workflow, then `audit-trd` workflow (then `/refine-trd` if questions remain and `--implement` was passed) |
 
 `verification({kind, weight})` adds the kind-specific rules: a defect must state its root cause
 with its marker; a change must not carry a "before" run (there is nothing to preserve); a
 refactor needs before-run, after-run and public-surface check **only at `medium`** — at
 `trivial`/`small` its "behaviour unchanged" claim has nothing behind it, an accepted risk.
-At `medium` with kind `change` and open questions left after the audit, NEXT names
-`/refine-trd` — named, never invoked.
+### Open questions at `medium`
+
+When questions still stand in the TRD after `audit-trd`, for any kind, `/plan` reads
+`.claude/contracts/plan-refine.md`. Without `--implement`, NEXT names `/refine-trd`. With it,
+`/plan` calls `Skill(refine-trd <trd> --auto --chained --source <investigation record>)`, at most
+once per audit, then counts again. It builds only when refine returned complete and nothing is
+open; otherwise it ends `COMMAND STUCK` and builds nothing. On the sweep chain's fold-back the
+same rule applies to the re-audited TRD. The decisions refine took for you lead DECISIONS in the
+final readout.
 
 ### What gets written
 

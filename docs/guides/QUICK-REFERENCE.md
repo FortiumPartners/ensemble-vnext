@@ -61,7 +61,7 @@ flight is an amendment to that feature's TRD; `/plan` would start a second TRD.
 | `/audit-prd`, `/audit-trd` | `--source <path>`, `--project <dir>` |
 | `/plan` | `--implement`, `--design docs/ui/<slug> --boards <ids>` |
 | `/create-trd` | `--design docs/ui/<slug>`, `--boards <ids>` (build only the named boards) |
-| `/refine-prd`, `/refine-trd` | `--auto` (unattended), feedback as text |
+| `/refine-prd`, `/refine-trd` | `--auto` (unattended), feedback as text; `/refine-trd` also `--source <path>` (what the TRD is judged against) |
 | `/refine-verification` | `--auto` (an agent answers open items instead of you) |
 | `/create-design` | `--new` (no as-is board for a screen that does not exist yet), `--auto` |
 | `/refine-design` | `--approve <ids>`, `--auto` (with `OD-<n>: <option>` to answer a decision the design took by default) |

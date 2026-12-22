@@ -12,6 +12,34 @@ the work is actually released.
 
 ## [Unreleased]
 
+### Changed
+
+- **`/plan --implement` closes open questions before it builds.** At medium weight, when the TRD
+  still has open questions after the audit, `/plan` runs `/refine-trd` unattended and starts
+  `/implement-trd` only once none is left; if refine cannot finish, the run ends STUCK with nothing
+  built. Without `--implement`, NEXT names `/refine-trd`, now for every kind. The decisions taken
+  for you lead the final readout's DECISIONS.
+- **`/refine-trd`** can be started by an agent, and takes `--chained` (for callers) and `--source`.
+  It judges a PRD-less TRD against its `/plan` investigation record, never strikes what the source
+  asks for, and records closed questions in a `## Decided Questions` table.
+
+Projects get these on `/rebase-project`.
+
+### Measured (this change against its merge base)
+
+The same 14-file change through `/plan --implement`, three counted runs with the refine step and
+three without, each with 2 to 5 questions still open after the audit.
+
+- **Open questions when the build started:** 0, was 2 to 5. Better.
+- **Delivered result:** same. All six runs passed audit and verification, and all 14 handlers did what was asked.
+- **Wall-clock time:** same, within run-to-run spread: 1132 to 1365 s, against 953 to 1294 s.
+- **Total tokens:** same, within spread: 27.4M to 32.4M, against 26.7M to 28.3M. Estimated cost leaned higher (median $17.78 against $16.74), with the ranges barely overlapping.
+- **The refine step itself:** 132 to 154 s and 1.7M to 2.0M tokens a run.
+- **Contradiction:** `/refine-trd` on a TRD with a planted contradiction ended STUCK, naming both sides.
+
+The only measure that improved is the one the step improves by design; these runs do not show
+better software. One control run is left out: `/plan` sized it small, so it had no audit.
+
 ## [4.17.20] - 2026-12-21
 
 Five changes since 4.17.19 that shrink what Ensemble loads into a session. Before release they were run side by side against 4.17.19 on the same small feature: 6 full runs and 8 implement-only runs on each version.
