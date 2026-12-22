@@ -99,6 +99,20 @@ test('--chained prints both RETURN forms and the caller carries on in the same t
   expect(text).toContain("continue the caller's next step in the same turn");
 });
 
+test('under --chained the record names /refine-trd', () => {
+  const chained = text.slice(text.indexOf('### Under `--chained`'));
+  expect(chained).toContain("Record with `--command /refine-trd`; the caller's own record does not replace it");
+});
+
+// AMEND-005: /plan reads the TRD, not the reply, so a STUCK has to be on disk.
+test('under --chained a STUCK stands as an open-question row before the exit', () => {
+  const chained = text.slice(text.indexOf('### Under `--chained`'));
+  const row = chained.indexOf('write the contradiction or failure as a row in the TRD\'s `## Open Questions` table');
+  expect(row).toBeGreaterThan(-1);
+  expect(chained.indexOf('RETURN → STUCK: <')).toBeGreaterThan(row);
+  expect(chained).toContain('builds nothing while that table has a row');
+});
+
 test('under --chained there is no banner or notify, and the artifact is still recorded', () => {
   expect(text).toContain('emit no banner, no readout and no `notify-complete.sh`');
   expect(text).toContain('publish and record) still runs, before those lines');

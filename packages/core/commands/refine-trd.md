@@ -352,11 +352,16 @@ For `COMMAND STUCK`, set `NOTIFY_STATUS="stuck"`. The bracket-guard makes this a
 
 The caller's banner ends the run: emit no banner, no readout and no `notify-complete.sh`, and skip
 the Handoff. The artifact section above (publish and record) still runs, before those lines; a
-failed publish is one line above them, never STUCK.
+failed publish is one line above them, never STUCK. Record with `--command /refine-trd`; the caller's own record does not replace it.
+
+**Before any exit that would end `COMMAND STUCK`,** write the contradiction or failure as a row in the
+TRD's `## Open Questions` table: a new `OQ-` id, and the matter in plain words with the ids it
+involves. Make the section and an `| ID | Question |` table where there is none. Do it before the
+artifact section. `/plan` counts that table and builds nothing while that table has a row.
 
 **Print these lines as reply text, then continue the caller's next step in the same turn.** They
-never end the turn. A `Skill` call runs this command inline, so no tool result carries them back:
-they exist only if you write them out. One `OWNER-CALL` line per such decision, then the return line:
+never end the turn. They are a report: a `Skill` call runs this command inline, so no tool result
+carries them back. One `OWNER-CALL` line per such decision, then the return line:
 
 ```
 OWNER-CALL <what was decided, in plain words> (<id>): <decision>. Why: <reason>

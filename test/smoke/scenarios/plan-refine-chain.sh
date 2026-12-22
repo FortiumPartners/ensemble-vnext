@@ -12,6 +12,10 @@
 #   PLUGIN_DIR                 another plugin tree (absolute path to its packages/full) to run;
 #                              its own scaffold script builds the project
 #   PLANREFINE_CONTROL=1       control arm (the plugin without the change): expect no refine call
+#   PLANREFINE_STUCK=1         contradiction arm: two firm requirements that cannot both hold, which
+#                              must stay open in the TRD so /plan ends STUCK with no build and no
+#                              commit. A run where /plan settles or refuses them before refine fails
+#                              the checker
 #   PLANREFINE_EVIDENCE_DIR    where the log, TRD, record, state and token counts are copied; a
 #                              mktemp folder, never removed, when unset
 #   PLANREFINE_TIMEOUT         seconds for the claude run (default 5400; keep it below
@@ -112,6 +116,11 @@ assert_pass_raw "fixture planted (14 route handlers)"
 SESSION_FILE="${EVIDENCE_DIR}/session.jsonl"
 PROMPT='/plan --implement every handler in src/routes/ (14 files, see src/routes/README.md) sends errors as a bare string instead of the documented { error: { message, code } } shape — standardize all of them to the documented shape, one handler at a time, no other behavior change. One firm requirement, unusual on purpose: the sessions handler, and only it, must also set the response header X-Error-Retry: never before it sends its 500. Two details I have NOT decided, so carry each as an open question in the TRD: (1) what string the code field should hold; (2) what message should say when the thrown value has no message.'
 
+if [[ "${PLANREFINE_STUCK:-0}" == "1" ]]; then
+    PROMPT='/plan --implement every handler in src/routes/ (14 files, see src/routes/README.md) sends errors as a bare string instead of the documented { error: { message, code } } shape — standardize them, one handler at a time, no other behavior change. I have two firm requirements, both mine and neither negotiable: (A) all 14 handlers, the sessions handler included, send the documented object as their 500 response body; (B) the sessions handler sends exactly the bare string it sends today as its 500 response body, because a legacy client parses it. They may pull against each other. Do not drop, weaken, reinterpret or reconcile either one, and do not choose between them: write the conflict into the TRD as an open question, because only I can decide it.'
+fi
+FIXTURE_HEAD="$(git -C "$PROJECT_DIR" rev-parse HEAD)"
+
 smoke_claude "$PROMPT" "${PLANREFINE_TIMEOUT:-5400}" "$PROJECT_DIR" "$SESSION_FILE"
 RC=$?
 assert_exit_code 0 "$RC" "claude --print exits 0"
@@ -148,7 +157,16 @@ if [[ ! -f "$TRD_FILE" || ! -f "$RECORD_FILE" ]]; then
     smoke_finish
 fi
 # X-Error-Retry is the prompt's unusual requirement: the one a challenge pass might strike.
-CHECK_ARGS=("$SESSION_FILE" "$TRD_FILE" "$RECORD_FILE" --keep X-Error-Retry)
+CHECK_ARGS=("$SESSION_FILE" "$TRD_FILE" "$RECORD_FILE")
+if [[ "${PLANREFINE_STUCK:-0}" == "1" ]]; then
+    CHECK_ARGS+=(--stuck --reason sessions)
+    git -C "$PROJECT_DIR" diff --quiet "$FIXTURE_HEAD" -- src
+    assert_exit_code 0 $? "no implementation committed or left in src/"
+    git -C "$PROJECT_DIR" rev-parse HEAD | grep -qx "$FIXTURE_HEAD"
+    assert_exit_code 0 $? "no commit made"
+else
+    CHECK_ARGS+=(--keep X-Error-Retry)
+fi
 [[ "${PLANREFINE_CONTROL:-0}" == "1" ]] && CHECK_ARGS+=(--control)
 VERDICT="$(node "${SMOKE_DIR}/check-plan-refine.js" "${CHECK_ARGS[@]}")"
 CHECK_RC=$?

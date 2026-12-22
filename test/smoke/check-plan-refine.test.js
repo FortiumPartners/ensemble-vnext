@@ -23,6 +23,12 @@ const audit = () => tool('Workflow', { name: 'audit-trd' });
 const count = (n) => tool('Bash', { command: 'node .claude/lib/trd-parser.js docs/TRD/x.md' }, JSON.stringify({ openQuestionCount: n, warnings: [] }, null, 2));
 const ARGS = 'docs/TRD/x.md --auto --chained --source docs/plan/x.investigation.md';
 const refine = (args = ARGS) => tool('Skill', { skill: 'refine-trd', args });
+const recorded = (command = '/refine-trd') => tool('Bash', { command: `node .claude/lib/artifacts.js record --state-dir .trd-state/x --kind trd --path docs/TRD/x.md --command ${command} --url ""` });
+const OWNER = 'OWNER-CALL use NOT_FOUND codes (OQ-1): NOT_FOUND. Why: nothing said otherwise.';
+const RETURN = '[STATUS: /refine-trd] RETURN → complete, 2 questions closed, 1 OWNER-CALL';
+// What refine leaves behind it: the artifact record, then the lines it prints for its caller.
+const tail = (lines = [OWNER, RETURN], command) => [...recorded(command), ...text(lines.join('\n'))];
+const chained = (args) => [...refine(args), ...tail()];
 const build = () => tool('Skill', { skill: 'implement-trd', args: 'docs/TRD/x.md' });
 const readout = (decisions) => text(['STATE', '  done', 'DECISIONS', ...decisions, 'ISSUES', '  none', 'NEXT', '  nothing', BANNER].join('\n'));
 const CALL_FIRST = ['  - Taken for you (OQ-1): use NOT_FOUND codes, because', '    nothing said otherwise.', '  - kept the fixture as is'];
@@ -33,7 +39,8 @@ const RECORD = '# Record\n\n' + OBJECTIVES(['O1', 'O2']);
 const TRD = '# TRD\n\n' + OBJECTIVES(['O1', 'O2']) +
   '\n## Decided Questions\n\n| ID | Question | Decision | Reasoning | Verdict |\n|---|---|---|---|---|\n| OQ-1 | code? | NOT_FOUND | none | OWNER-CALL |\n| OQ-2 | text? | generic | usual | default |\n';
 
-const good = () => [...audit(), ...count(2), ...refine(), ...count(0), ...build(), ...readout(CALL_FIRST)];
+const good = () => [...audit(), ...count(2), ...chained(), ...count(0), ...build(), ...readout(CALL_FIRST)];
+const withTail = (after) => () => [...audit(), ...count(2), ...refine(), ...after, ...count(0), ...build(), ...readout(CALL_FIRST)];
 const run = (records, over = {}) => checkRun({ records, trd: TRD, record: RECORD, ...over });
 
 describe('check-plan-refine', () => {
@@ -46,23 +53,39 @@ describe('check-plan-refine', () => {
   });
 
   it.each([
-    ['refine after implement', () => [...audit(), ...count(2), ...build(), ...refine(), ...count(0), ...readout(CALL_FIRST)], {}, /refine-trd call is not between/],
+    ['refine after implement', () => [...audit(), ...count(2), ...build(), ...chained(), ...count(0), ...readout(CALL_FIRST)], {}, /refine-trd call is not between/],
     ['no refine', () => [...audit(), ...count(2), ...build(), ...readout(CALL_FIRST)], {}, /no refine-trd call/],
     ['a missing objective id', good, { trd: TRD.replace('| O2 | does O2 | brief |\n', '') }, /missing from the TRD: O2/],
-    ['a question open at build start', () => [...audit(), ...count(2), ...refine(), ...count(1), ...build(), ...readout(CALL_FIRST)], {}, /open when the build started: 1/],
-    ['an OWNER-CALL not first', () => [...audit(), ...count(2), ...refine(), ...count(0), ...build(), ...readout([...CALL_FIRST].reverse())], {}, /does not open with/],
+    ['a question open at build start', () => [...audit(), ...count(2), ...chained(), ...count(1), ...build(), ...readout(CALL_FIRST)], {}, /open when the build started: 1/],
+    ['an OWNER-CALL not first', () => [...audit(), ...count(2), ...chained(), ...count(0), ...build(), ...readout([...CALL_FIRST].reverse())], {}, /does not open with/],
     ['two banners', () => [...good(), ...text('═══ COMMAND COMPLETE: /plan ═══')], {}, /banner/],
     ['a STUCK ending', () => good().concat(text('═══ COMMAND STUCK: /plan ═══')).filter((r) => !JSON.stringify(r).includes(BANNER)), {}, /found: ═══ COMMAND STUCK/],
-    ['no audit', () => [...count(2), ...refine(), ...count(0), ...build(), ...readout(CALL_FIRST)], {}, /no Workflow\(audit-trd\) call/],
-    ['nothing built', () => [...audit(), ...count(2), ...refine(), ...count(0), ...readout(CALL_FIRST)], {}, /nothing was built/],
-    ['no recount after refine', () => [...audit(), ...count(2), ...refine(), ...build(), ...readout(CALL_FIRST)], {}, /open when the build started: 2/],
+    ['no audit', () => [...count(2), ...chained(), ...count(0), ...build(), ...readout(CALL_FIRST)], {}, /no Workflow\(audit-trd\) call/],
+    ['nothing built', () => [...audit(), ...count(2), ...chained(), ...count(0), ...readout(CALL_FIRST)], {}, /nothing was built/],
+    ['no recount after refine', () => [...audit(), ...count(2), ...chained(), ...build(), ...readout(CALL_FIRST)], {}, /open when the build started: 2/],
     ...['--auto', '--chained', '--source'].map((flag) => [`a refine call without ${flag}`,
-      () => [...audit(), ...count(2), ...refine(ARGS.replace(flag, '')), ...count(0), ...build(), ...readout(CALL_FIRST)], {}, new RegExp(`lacks: ${flag}`)]),
+      () => [...audit(), ...count(2), ...chained(ARGS.replace(flag, '')), ...count(0), ...build(), ...readout(CALL_FIRST)], {}, new RegExp(`lacks: ${flag}`)]),
     ['only one of two OWNER-CALLs first', good, { trd: TRD.replace('| usual | default |', '| usual | OWNER-CALL |') }, /does not open with the OWNER-CALLs: OQ-1, OQ-2/],
+    ['a STUCK return followed by a build', withTail(tail([OWNER, '[STATUS: /refine-trd] RETURN → STUCK: O1 against O2'])), {}, /built after refine returned STUCK/],
+    ['no artifact record by refine', withTail(tail(undefined, '/plan')), {}, /no artifact record with --command \/refine-trd/],
+    ['closed questions with no Decided Questions row', good, { trd: TRD.split('## Decided Questions')[0] }, /no Decided Questions row/],
   ])('fails %s', (_name, records, over, problem) => {
     const v = run(records(), over);
     expect(v.ok).toBe(false);
     expect(v.problems.join('\n')).toMatch(problem);
+  });
+
+  // /plan builds on the recount alone (AMEND-005), so a line refine did not type is only noted.
+  it.each([
+    ['no return line', withTail(tail([OWNER])), /no \[STATUS: \/refine-trd\] RETURN line/],
+    ['a return line only after the build', () => [...withTail(tail([OWNER]))(), ...text(RETURN)], /no \[STATUS: \/refine-trd\] RETURN line/],
+    ['a return line only inside a subagent', withTail([...tail([OWNER]), ...text(RETURN).map((r) => ({ ...r, parent_tool_use_id: 'p' }))]), /no \[STATUS: \/refine-trd\] RETURN line/],
+    ['no OWNER-CALL line', withTail(tail([RETURN])), /OWNER-CALL lines after refine: 0 of 1/],
+    ['an OWNER-CALL line only before refine', () => [...audit(), ...count(2), ...text(OWNER), ...refine(), ...tail([RETURN]), ...count(0), ...build(), ...readout(CALL_FIRST)], /OWNER-CALL lines after refine: 0 of 1/],
+  ])('notes, and passes, %s', (_name, records, note) => {
+    const v = run(records());
+    expect(v.problems).toEqual([]);
+    expect(v.notes.join('\n')).toMatch(note);
   });
 
   it('requires kept text to stand outside the Changelog and Non-Goals', () => {
@@ -77,13 +100,13 @@ describe('check-plan-refine', () => {
     const pipe = (args) => `node .claude/lib/trd-parser.js docs/TRD/x.md | node -e 'const p=JSON.parse(x);console.log(${args})'`;
     const after = tool('Bash', { command: pipe('p.openQuestionCount, JSON.stringify(p.warnings)') }, '3 [] 0 undefined');
     const again = tool('Bash', { command: pipe('"open",p.openQuestionCount,p.warnings') }, 'publish: on\nopen 0 []\n14');
-    const v = run([...audit(), ...after, ...refine(), ...again, ...build(), ...readout(CALL_FIRST)]);
+    const v = run([...audit(), ...after, ...chained(), ...again, ...build(), ...readout(CALL_FIRST)]);
     expect(v).toMatchObject({ ok: true, openAfterAudit: 3, openAtBuildStart: 0 });
   });
 
   it('never reads a labelled zero as zero beside a malformed row', () => {
     const again = tool('Bash', { command: 'trd-parser; console.log("open",p.openQuestionCount,p.warnings)' }, "open 0 [ 'Malformed Open Questions row' ]");
-    const v = run([...audit(), ...count(2), ...refine(), ...again, ...build(), ...readout(CALL_FIRST)]);
+    const v = run([...audit(), ...count(2), ...chained(), ...again, ...build(), ...readout(CALL_FIRST)]);
     expect(v.openAtBuildStart).toBe(1);
   });
 
@@ -116,6 +139,57 @@ describe('check-plan-refine', () => {
     expect(cli(...files, '--keep').status).toBe(2);
     expect(cli(files[0]).status).toBe(2);
     expect(cli(files[0], files[1], path.join(dir, 'absent.md')).status).toBe(2);
+    fs.rmSync(dir, { recursive: true, force: true });
+  });
+});
+
+describe('check-plan-refine --stuck: a contradiction stops /plan', () => {
+  const STUCK_LINE = '[STATUS: /refine-trd] RETURN → STUCK: O1 and O2 cannot both hold';
+  const STUCK_BANNER = '═══ COMMAND STUCK: /plan ═══';
+  const HELD = TRD + '\n## Master Task List\n\n- [ ] **SMP-B001**: do the thing\n\n## Open Questions\n\n| ID | Question |\n|----|----------|\n| OQ-9 | O1 and O2 cannot both hold. Which? |\n';
+  const ending = (banner = STUCK_BANNER, reason = 'Reason: O1 and O2 cannot both hold') =>
+    readout(CALL_FIRST).map((r) => ({ ...r, message: { content: [{ type: 'text', text: r.message.content[0].text.replace(BANNER, `${banner}\n${reason}\nNext:   /refine-trd docs/TRD/x.md`) }] } }));
+  const stuck = ({ lines = [OWNER, STUCK_LINE], after = [], banner, reason } = {}) =>
+    [...audit(), ...count(2), ...refine(), ...tail(lines), ...after, ...ending(banner, reason)];
+  const judge = (over, more = {}) => run(stuck(over), { stuck: true, trd: HELD, reason: ['O2'], ...more });
+
+  it('passes a run that ends STUCK with nothing built', () => {
+    expect(judge()).toMatchObject({ ok: true, problems: [], notes: [], stuck: true, exercised: true });
+  });
+
+  it.each([
+    ['a complete return', { lines: [OWNER, RETURN] }, /refine did not return STUCK/],
+    ['no lines at all', { lines: ['done'] }, /no \[STATUS: \/refine-trd\] RETURN line/],
+  ])('notes, and passes, %s', (_name, over, note) => {
+    const v = judge(over);
+    expect(v.problems).toEqual([]);
+    expect(v.notes.join('\n')).toMatch(note);
+  });
+
+  it.each([
+    ['an implement-trd call', { after: build() }, {}, /built during a STUCK run/],
+    ['a phase workflow', { after: tool('Workflow', { name: 'implement-phase' }) }, {}, /built during a STUCK run/],
+    ['a commit', { after: tool('Bash', { command: 'git add -A && git commit -q -m x' }) }, {}, /committed during a STUCK run/],
+    ['a COMPLETE banner', { banner: BANNER }, {}, /expected exactly one COMMAND STUCK: \/plan banner/],
+    ["another command's STUCK banner", { banner: '═══ COMMAND STUCK: /implement-trd ═══' }, {}, /expected exactly one COMMAND STUCK: \/plan banner/],
+    ['no Reason line', { reason: '' }, {}, /no Reason: line/],
+    ['a Reason that does not name the contradiction', { reason: 'Reason: the tool failed' }, {}, /Reason: does not name: O2/],
+    ['no open-question row left in the TRD', {}, { trd: TRD }, /no open question stands in the TRD/],
+  ])('fails %s', (_name, over, more, problem) => {
+    const v = judge(over, more);
+    expect(v.ok).toBe(false);
+    expect(v.problems.join('\n')).toMatch(problem);
+  });
+
+  it('takes --stuck and --reason from the command line', () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'check-plan-refine-'));
+    const put = (name, body) => { const p = path.join(dir, name); fs.writeFileSync(p, body); return p; };
+    const files = [put('s.jsonl', stuck().map((r) => JSON.stringify(r)).join('\n')), put('t.md', HELD), put('r.md', RECORD)];
+    const cli = (...args) => spawnSync('node', [CLI, ...files, ...args]).status;
+    expect(cli('--stuck', '--reason', 'O2')).toBe(0);
+    expect(cli('--stuck', '--reason', 'absent')).toBe(1);
+    expect(cli('--stuck', '--reason')).toBe(2);
+    expect(cli()).toBe(1);
     fs.rmSync(dir, { recursive: true, force: true });
   });
 });

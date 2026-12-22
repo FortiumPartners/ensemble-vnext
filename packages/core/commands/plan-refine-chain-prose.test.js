@@ -91,12 +91,20 @@ describe('contracts/plan-refine.md', () => {
     expect(contract).toMatch(/at most once per audit/);
   });
 
-  test('STUCK on a STUCK return, a missing return line and a non-zero recount', () => {
-    expect(contract).toContain('[STATUS: /refine-trd] RETURN →');
-    expect(contract).toMatch(/RETURN → STUCK`/);
-    expect(contract).toMatch(/no return line/);
+  test('refine\'s document is recorded before the recount', () => {
+    const step = at(/artifacts\.js record --state-dir \.trd-state\/<slug> --kind trd --path docs\/TRD\/<slug>\.md --command \/refine-trd/);
+    expect(step).toBeGreaterThan(at(/Skill\(\{ skill: "refine-trd"/));
+    expect(at(/Then count with/)).toBeGreaterThan(step);
+    expect(contract).toMatch(/`--command \/plan` record does not replace it/);
+  });
+
+  // AMEND-005: live runs printed no return line, so nothing may depend on a typed one.
+  test('the recount alone decides: no return line and no printed line is required', () => {
+    expect(contract).not.toContain('RETURN');
+    expect(contract).not.toMatch(/OWNER-CALL` line per|return line/);
+    expect(contract).toMatch(/Zero: continue where `plan\.md` left off/);
+    expect(contract).toMatch(/Otherwise end `COMMAND STUCK: \/plan`/);
     expect(contract).toMatch(/count is not zero/);
-    expect(contract).toMatch(/COMMAND STUCK: \/plan/);
     expect(contract).toMatch(/"Output discipline"/);
   });
 
@@ -119,14 +127,17 @@ describe('contracts/plan-refine.md', () => {
     expect(contract).toMatch(/With no sweep file \(every criterion core\), `Next:` stays the two commands above/);
   });
 
-  test('a complete return with a zero recount carries on, and refine is never retried', () => {
-    expect(contract).toMatch(/count again\*\* with `plan\.md`'s command and zero rule/);
-    expect(contract).toMatch(/`RETURN → complete` and zero: continue where `plan\.md` left off/);
+  test('refine is never retried', () => {
     expect(contract).toMatch(/never a retry/);
   });
 
   test('a fold-back STUCK orders the commit first and still runs render-objectives and check', () => {
     expect(contract).toMatch(/names verifying and committing them ahead of `\/refine-trd` and `\/implement-trd`\. Here too `render-objectives` and `check` run first/);
+  });
+
+  test('each OWNER-CALL line leads with its id, on a STUCK ending too', () => {
+    expect(contract).toMatch(/on a `COMMAND STUCK` ending too/);
+    expect(contract).toContain('Taken for you ({id}): {the decision in plain words}');
   });
 
   test('the readout DECISIONS opens with the OWNER-CALLs', () => {

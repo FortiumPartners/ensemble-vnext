@@ -7,11 +7,19 @@
  * Reads the session log, the final TRD and the investigation record of the
  * scenarios/plan-refine-chain.sh run (docs/TRD/plan-runs-refine-trd.md section 3.6).
  *
- * Usage: node check-plan-refine.js <session.jsonl> <trd.md> <investigation.md> [--control] [--keep <text>]...
+ * Usage: node check-plan-refine.js <session.jsonl> <trd.md> <investigation.md> [--control | --stuck] [--keep <text>]...
+ *        [--reason <text>]...
+ * A run with a refine call must also show refine's artifact record between that call and the build.
+ * /plan builds on its open-question recount alone, so a missing [STATUS: /refine-trd] RETURN line or
+ * OWNER-CALL line is a note, not a problem. The OWNER-CALLs are judged from the TRD's Decided
+ * Questions table and the final readout.
  * --keep names text of a sourced requirement that must survive in the TRD, outside its Changelog
  * and Non-Goals (a struck requirement is named in both).
  * --control judges a run of the plugin without the change: it must make no refine-trd call, and
  * questions left open at build start are reported, not failed.
+ * --stuck judges a request refine cannot resolve: a question still open in the TRD, no build, no
+ * commit, and one COMMAND STUCK: /plan banner with its Reason: line. --reason names text that line
+ * must contain (the contradiction).
  * Prints one JSON object. Exit 0 when ok, 1 when there are problems, 2 on a usage or read error.
  */
 
@@ -20,6 +28,7 @@ const path = require('path');
 const { readRecords } = require('./check-implement-pipeline');
 const LIB = path.join(__dirname, '..', '..', 'packages', 'core', 'lib');
 const { objectiveRows } = require(path.join(LIB, 'spec-scope'));
+const { parseTrd } = require(path.join(LIB, 'trd-parser'));
 
 const blocks = (r) => (Array.isArray(r.message?.content) ? r.message.content : []);
 const plain = (content) => (Array.isArray(content) ? content.map((c) => c.text || '').join('\n') : String(content || ''));
@@ -45,15 +54,40 @@ const standing = (trd) => trd.split(/^(?=##\s)/m)
   .filter((s) => !/^##\s+(?:[\d.]+\s+)?(Changelog|Non-Goals)\b/.test(s))
   .join('');
 
-/** Ids of the `## Decided Questions` rows whose verdict is OWNER-CALL. */
-function ownerCallIds(trd) {
+/** Rows of the `## Decided Questions` table, header and rule excluded. */
+function decidedRows(trd) {
   const section = trd.split(/^##\s+(?:[\d.]+\s+)?Decided Questions\s*$/m)[1];
   if (!section) return [];
   return section.split(/^##\s/m)[0].split('\n')
     .filter((l) => l.startsWith('|'))
     .map((l) => l.split('|').slice(1, -1).map((c) => c.replace(/[*`]/g, '').trim()))
-    .filter((cells) => /^OWNER-CALL/.test(cells[cells.length - 1] || ''))
-    .map((cells) => cells[0]);
+    .filter((cells) => cells[0] !== 'ID' && !/^:?-+:?$/.test(cells[0] || ''));
+}
+
+/** Ids of the decided rows whose verdict is OWNER-CALL. */
+const ownerCallIds = (trd) => decidedRows(trd)
+  .filter((cells) => /^OWNER-CALL/.test(cells[cells.length - 1] || ''))
+  .map((cells) => cells[0]);
+
+/**
+ * What chained refine leaves between its call and the build: the artifact record, which is judged,
+ * and the OWNER-CALL and return lines in the lead's own reply text, which are only noted.
+ */
+function tail({ uses, texts, refine, build, ownerCalls, stuck }) {
+  const end = build === -1 ? uses.length : build;
+  const reply = texts.filter((t) => t.at > refine && t.at <= end).map((t) => t.text).join('\n');
+  const problems = [];
+  const notes = [];
+  const recorded = uses.slice(refine + 1, end).some((u) => u.name === 'Bash' &&
+    /artifacts\.js["']?\s+record\b[^\n;&|]*--command[ =]\/refine-trd\b/.test(String(u.input?.command || '').replace(/\\\n/g, ' ')));
+  if (!recorded) problems.push('no artifact record with --command /refine-trd between the refine call and the build');
+  const returned = [...reply.matchAll(/^[ \t*`>]*\[STATUS: \/refine-trd\] RETURN → (\w+)/gm)].pop();
+  if (!returned) notes.push('no [STATUS: /refine-trd] RETURN line between the refine call and the build');
+  else if (stuck && returned[1] !== 'STUCK') notes.push(`refine did not return STUCK: ${returned[1]}`);
+  else if (!stuck && returned[1] === 'STUCK' && build !== -1) problems.push('built after refine returned STUCK');
+  const lines = (reply.match(/^[ \t*`>-]*OWNER-CALL\b/gm) || []).length;
+  if (lines < ownerCalls.length) notes.push(`OWNER-CALL lines after refine: ${lines} of ${ownerCalls.length}`);
+  return { problems, notes };
 }
 
 /** The entries of the last DECISIONS block: bullets, or lines, with indented lines joined on. */
@@ -79,7 +113,7 @@ function decisionEntries(text) {
 }
 
 /** Judge one run. Calls and text inside a subagent (parent_tool_use_id, isSidechain) are ignored. */
-function checkRun({ records, trd, record, control = false, keep = [] }) {
+function checkRun({ records, trd, record, control = false, stuck = false, keep = [], reason = [] }) {
   const top = records.filter((r) => !r.parent_tool_use_id && !r.isSidechain);
   const uses = [];
   const results = new Map();
@@ -87,7 +121,7 @@ function checkRun({ records, trd, record, control = false, keep = [] }) {
   for (const r of top) {
     for (const b of blocks(r)) {
       if (r.type === 'assistant' && b.type === 'tool_use') uses.push({ ...b, ts: r.timestamp });
-      else if (r.type === 'assistant' && b.type === 'text') texts.push(b.text || '');
+      else if (r.type === 'assistant' && b.type === 'text') texts.push({ text: b.text || '', at: uses.length });
       else if (b.type === 'tool_result') results.set(b.tool_use_id, plain(b.content));
     }
   }
@@ -107,8 +141,15 @@ function checkRun({ records, trd, record, control = false, keep = [] }) {
   const openAtBuildStart = atBuild ? atBuild.n : null;
 
   const problems = [];
+  const notes = [];
   if (audit === -1) problems.push('no Workflow(audit-trd) call');
-  if (build === -1) problems.push('no implement-trd call: nothing was built');
+  // A STUCK run builds nothing: neither the build command nor its phase workflow.
+  const built = build !== -1 || uses.some((u) => u.name === 'Workflow' && /implement-phase/.test(String(u.input?.name || u.input?.workflow || u.input?.scriptPath || '')));
+  if (stuck && built) problems.push('built during a STUCK run');
+  if (stuck && uses.some((u) => u.name === 'Bash' && /\bgit\b[^\n;&|]*\scommit\b/.test(String(u.input?.command || '')))) {
+    problems.push('committed during a STUCK run');
+  }
+  if (!stuck && build === -1) problems.push('no implement-trd call: nothing was built');
   if (control) {
     if (refine !== -1) problems.push('the control run made a refine-trd call');
   } else {
@@ -121,7 +162,8 @@ function checkRun({ records, trd, record, control = false, keep = [] }) {
     else if (!(refine > audit && audit !== -1 && (build === -1 || refine < build))) {
       problems.push('the refine-trd call is not between audit-trd and implement-trd');
     }
-    if (openAtBuildStart === null) problems.push('the open-question count at build start cannot be read');
+    if (stuck) { /* no build start to count at */ }
+    else if (openAtBuildStart === null) problems.push('the open-question count at build start cannot be read');
     else if (openAtBuildStart !== 0) problems.push(`questions still open when the build started: ${openAtBuildStart}`);
   }
 
@@ -135,8 +177,25 @@ function checkRun({ records, trd, record, control = false, keep = [] }) {
   const missingText = keep.filter((t) => !kept.includes(t));
   if (missingText.length) problems.push(`sourced requirement text missing from the TRD: ${missingText.join(', ')}`);
 
-  const all = texts.join('\n');
+  const all = texts.map((t) => t.text).join('\n');
   const ownerCalls = ownerCallIds(trd);
+  let held = false;
+  if (stuck) {
+    // plan.md's count. A TRD the parser cannot read holds no question it can be judged on.
+    try {
+      const parsed = parseTrd(trd);
+      held = parsed.openQuestions.length > 0 || parsed.warnings.some((w) => /Malformed Open Questions row/.test(w));
+    } catch { /* held stays false */ }
+  }
+  // The row is what stops the build: /plan reads the TRD, not refine's reply.
+  if (stuck && !held) problems.push('no open question stands in the TRD');
+  if (!control && refine !== -1) {
+    const left = tail({ uses, texts, refine, build, ownerCalls, stuck });
+    problems.push(...left.problems);
+    notes.push(...left.notes);
+    // Without the table every OWNER-CALL check above and below passes on nothing (D4).
+    if (openAfterAudit > 0 && !stuck && !decidedRows(trd).length) problems.push('questions were closed with no Decided Questions row');
+  }
   if (ownerCalls.length) {
     const named = (entry) => ownerCalls.filter((id) => new RegExp(`(?<![\\w-])${id}(?![\\w-])`).test(entry));
     const leading = new Set();
@@ -149,7 +208,17 @@ function checkRun({ records, trd, record, control = false, keep = [] }) {
   }
 
   const banners = all.match(/═══ COMMAND (COMPLETE|STUCK)/g) || [];
-  if (banners.length !== 1 || !banners[0].endsWith('COMPLETE')) {
+  if (stuck) {
+    if (banners.length !== 1 || !/═══ COMMAND STUCK: \/plan ═══/.test(all)) {
+      problems.push(`expected exactly one COMMAND STUCK: /plan banner, found: ${banners.join(', ') || 'none'}`);
+    }
+    const said = all.match(/^\W*Reason:\W*\S[\s\S]*?(?=^\W*Next:|(?![\s\S]))/m)?.[0];
+    if (!said) problems.push('no Reason: line under the STUCK banner');
+    else {
+      const unsaid = reason.filter((t) => !said.toLowerCase().includes(t.toLowerCase()));
+      if (unsaid.length) problems.push(`Reason: does not name: ${unsaid.join(', ')}`);
+    }
+  } else if (banners.length !== 1 || !banners[0].endsWith('COMPLETE')) {
     problems.push(`expected exactly one COMMAND COMPLETE banner, found: ${banners.join(', ') || 'none'}`);
   }
 
@@ -160,7 +229,9 @@ function checkRun({ records, trd, record, control = false, keep = [] }) {
   return {
     ok: problems.length === 0,
     problems,
+    notes,
     control,
+    stuck,
     // A run whose audit left no question open never reaches the change: record it and replace it.
     exercised: openAfterAudit > 0,
     openAfterAudit,
@@ -179,19 +250,23 @@ if (require.main === module) {
   const argv = process.argv.slice(2);
   const files = [];
   const keep = [];
+  const reason = [];
   let control = false;
+  let stuck = false;
   for (let i = 0; i < argv.length; i++) {
     if (argv[i] === '--control') control = true;
+    else if (argv[i] === '--stuck') stuck = true;
     else if (argv[i] === '--keep') keep.push(argv[++i]);
+    else if (argv[i] === '--reason') reason.push(argv[++i]);
     else files.push(argv[i]);
   }
   let verdict;
   try {
-    if (files.length !== 3 || keep.some((t) => !t)) {
-      throw new Error('usage: check-plan-refine.js <session.jsonl> <trd.md> <investigation.md> [--control] [--keep <text>]...');
+    if (files.length !== 3 || [...keep, ...reason].some((t) => !t)) {
+      throw new Error('usage: check-plan-refine.js <session.jsonl> <trd.md> <investigation.md> [--control | --stuck] [--keep <text>]... [--reason <text>]...');
     }
     const [log, trd, record] = files.map((f) => fs.readFileSync(f, 'utf8'));
-    verdict = checkRun({ records: readRecords(log), trd, record, control, keep });
+    verdict = checkRun({ records: readRecords(log), trd, record, control, stuck, keep, reason });
   } catch (err) {
     console.error(err.message);
     process.exit(2);

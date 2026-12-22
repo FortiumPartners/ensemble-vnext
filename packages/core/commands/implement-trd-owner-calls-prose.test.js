@@ -20,7 +20,8 @@ describe.each(['packages', 'claude'])('implement-trd OWNER-CALL readout entry (%
   test('it reads the table from the TRD file on disk, in plain words with the id and reason', () => {
     expect(first).toMatch(/TRD file on disk/);
     expect(first).toMatch(/plain words/);
-    expect(first).toMatch(/\(\{id\}\)/);
+    // The id leads the line: trailing it, a live run dropped it (AMEND-004 normal-2).
+    expect(first).toContain('"Taken for you ({id}): {the decision in plain words}');
     expect(first).toMatch(/\{reason\}/);
     expect(first).toMatch(/taken for (you|the owner)/i);
   });
