@@ -637,4 +637,54 @@ describe(`${NAME}: the reference docs describe the step files`, () => {
     expect(otherCommands).toContain('The report and the close record are records, not commits: they go to the records ref');
     expect(otherCommands).toContain('Lead->>Disk: git commit the TRD only (when the audit fixed a citation); records go to the records ref');
   });
+
+  // Each reference page cites a step file with the section it means: `contracts/audit-build-x.md`
+  // "Quoted heading", Step 2, §3c, 3a. Only the file's existence was checked, so a heading
+  // renamed or a step renumbered in a step file left the page pointing at nothing.
+  const CITED = /contracts\/(audit-build-[\w-]+\.md)`?(?: (?:(?:[Ss]teps? |§)(\d+[a-z]?)|(\d[a-z])))?(?: "([^"]+)")?/g;
+  const citations = (root) =>
+    fs.readdirSync(path.join(root, 'docs/reference')).flatMap((f) =>
+      [...squash(read(path.join(root, 'docs/reference', f))).matchAll(CITED)]
+        .map(([, file, id1, id2, quoted]) => ({ page: f, file, id: id1 || id2, quoted }))
+        .filter((c) => c.id || c.quoted)
+    );
+  const unresolvedCitations = (root) =>
+    citations(root).flatMap(({ page: f, file, id, quoted }) => {
+      const lines = read(path.join(root, 'packages/core/contracts', file)).split('\n');
+      // A section is a `##`-`####` heading or a paragraph opening with its bold title.
+      const headings = lines.filter((l) => /^(?:#{2,4} |\*\*)/.test(l)).map((l) => l.replace(/`/g, ''));
+      const problems = [];
+      const stepLine = new RegExp(`^(?:#{2,4} |\\*\\*)${id}(?![A-Za-z0-9])`);
+      if (id && !lines.some((l) => stepLine.test(l))) problems.push(`${f} cites ${file} step ${id}, which is not there`);
+      if (quoted && !headings.some((h) => h.includes(quoted.replace(/`/g, '')))) {
+        problems.push(`${f} cites ${file} "${quoted}", which is no section there`);
+      }
+      return problems;
+    });
+
+  test('every step and heading a reference page cites in a step file is there', () => {
+    expect(citations(REPO).length).toBeGreaterThan(0);
+    expect(unresolvedCitations(REPO)).toEqual([]);
+  });
+
+  test.each([
+    ['a section the step file does not have', 'contracts/audit-build-finish.md "No such heading"'],
+    ['a step the step file does not have', 'contracts/audit-build-4-close.md step 9'],
+  ])('a page citing %s is reported', (_what, cite) => {
+    const root = scratch();
+    fs.mkdirSync(path.join(root, 'docs/reference'), { recursive: true });
+    fs.writeFileSync(path.join(root, 'docs/reference/fixture.md'), `See \`${cite}\`.\n`);
+    expect(unresolvedCitations(root)).toHaveLength(1);
+  });
+
+  test('the core holds what the page says about a compaction and a missing step file', () => {
+    const core = squash(read(commandFiles(NAME)[0]));
+    expect(read(commandFiles(NAME)[0])).toMatch(/^### Finding the current step after a compaction$/m);
+    expect(core).toMatch(/restore it with `\/rebase-project`/);
+    expect(core).toContain('COMMAND STUCK');
+  });
+
+  test('other-commands.md says only the TRD is committed, in the step 8 row too', () => {
+    expect(otherCommands).toContain('and only the TRD (when the audit fixed a citation) is committed');
+  });
 });
