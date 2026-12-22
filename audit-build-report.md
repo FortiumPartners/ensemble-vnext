@@ -46,4 +46,28 @@ NO ACTION
 
 ## NEXT
 
-1. Nothing yet: the fix run starts now.
+The fix run has now run; see below.
+
+## After the audit: the fix run (not yet re-audited)
+
+STATE
+- All 5 gaps above were fixed (rows AMEND-003 to AMEND-007 in the TRD), and the code review of the branch fixed further problems, including one important one: a resumed verification could have been told to start building.
+- Tests after the last edit: Jest 7932 passed, 2 skipped; pytest 187 passed. BATS and live model runs were not run.
+- Commits 4b933d09 and 42db4e8c, pushed to feature/28-fix-step-file-read-before-step. No PR, and the feature stays open: these fixes need the second audit (round 2 of at most 3).
+- Publishing is off for audit reports; this file is the report: .trd-state/step-file-read-before-step/audit-build-report.md
+
+DECISIONS
+- The hand-off test keeps its stored list of known file-less sentences (your recorded OWNER-CALL); it now fails on any new or swapped one.
+- Rerun scope: none for the phase gate's test battery; it had already run on the same tree.
+
+ISSUES
+- The review reworded four step files after the recorded live runs, so those runs do not cover the final wording of the preflight, environment-check, review/audit and verification steps.
+- Yours to decide, if you want more: the stored sentences carry no per-entry reason, and three pointers in two command files stay file-less because those files are within 27 and 3 bytes of the 20000-byte limit.
+- Left unfixed, small: "read every step's file" sits beside "read a file again only after compaction" in three command files; one awkwardly placed parenthesis; the tool that copies findings into TRD rows ends their acceptance text with a confusing "no longer holds". The "all 14 files read in live runs" goal has no automated test.
+
+NEXT
+1. Run the second audit; it checks these fixes and closes the feature if they pass.
+
+```
+/audit-build docs/TRD/step-file-read-before-step.md
+```
