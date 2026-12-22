@@ -3,7 +3,7 @@ export const meta = {
   description:
     'Run the bounded functional-verification loop: Exercise, Judge, and (when needed) Debug, once per iteration, until the criteria are satisfied, found unbuilt, stalled, found insufficiently covered, found with a must-pass item unproven, found unverifiable because the environment is broken (setup-failure), or the iteration cap is reached. When setupTargets are supplied, a Setup check runs before each Exercise pass.',
   whenToUse:
-    'Invoked once (not looped) by /implement-trd (unless --no-verify is set) and by /verify-build. This script owns the whole bounded loop (D1) -- the caller dispatches it a single time. Every input arrives in args: the success-definition criteria, the contract text, project notes/stack hints, evidence paths, the checker CLI path, the evidence freshness floor, the iteration cap, state/report paths, an optional resume snapshot from a prior run\'s state file (D13), and an optional setupTargets list (the environments to check before Exercise; absent or empty means no setup check).',
+    'Invoked once (not looped) by /implement-trd (unless --no-verify is set) and by /verify-build. This script owns the whole bounded loop (D1) -- the caller dispatches it a single time. Every input arrives in args: the success-definition criteria, the paths of the contract folder, the notes file, the stack-hint files and the owner rulings file, evidence paths, the checker CLI path, the evidence freshness floor, the iteration cap, state/report paths, an optional resume snapshot from a prior run\'s state file (D13), and an optional setupTargets list (the environments to check before Exercise; absent or empty means no setup check).',
   phases: [
     { title: 'Setup', detail: 'one sonnet agent per iteration gathers environment facts for the targets that hold an open criterion and runs the checker\'s decide-setup; the script dispatches the one allowed refresh itself and ends the run as setup-failure when the environment is broken (not the code)' },
     { title: 'Exercise', detail: 'verify-app agents walk the Exercise set (the whole open set until Debug has run, then the representative of each addressed cause and the owed re-captures), one per slice, fanned out per resource lane (capture only -- no edits, rebuilds or restarts)' },
@@ -57,14 +57,41 @@ const CRITERIA = a.criteria
 if (!Array.isArray(CRITERIA)) {
   throw new Error('verify-functional: args.criteria is required and must be an array (possibly empty)')
 }
-const CONTRACT = a.contract || ''
-const NOTES = a.notes || ''
-const STACK_HINTS = a.stackHints || ''
+// Inputs by path (D1, D3, D4, D6, D12, D20): the contract, the notes, the owner rulings and the
+// stack hints reach the agents as file paths, never as text. A missing field means the dispatching
+// command or step file is older than this workflow, and the message says so.
+const PREDATES = 'the command or step file that dispatched this workflow predates contracts by path; run /rebase-project'
+function pathArg(name, v, kind) {
+  if (v === undefined || v === null) {
+    throw new Error(`verify-functional: args.${name} is required -- ${PREDATES}`)
+  }
+  const ok =
+    kind === 'list'
+      ? Array.isArray(v) && v.every((p) => typeof p === 'string' && p !== '')
+      : typeof v === 'string' && (kind === 'maybe-empty' || v !== '')
+  if (!ok) {
+    const want = { list: 'an array of non-empty path strings', string: 'a non-empty string', 'maybe-empty': 'a string ("" when there is none)' }[kind]
+    throw new Error(`verify-functional: args.${name} must be ${want}, got ${JSON.stringify(v)}`)
+  }
+  return v
+}
+const CONTRACT_DIR = pathArg('contractDir', a.contractDir, 'string').replace(/\/+$/, '')
+const NOTES_PATH = pathArg('notesPath', a.notesPath, 'string')
+const STACK_HINT_PATHS = pathArg('stackHintPaths', a.stackHintPaths, 'list')
+const RULINGS_PATH = pathArg('rulingsPath', a.rulingsPath, 'maybe-empty')
+// The role-to-file map the Exercise and Debug prompts name. workflow-inputs.js reads this constant
+// as text to tell whether an installed copy of this workflow takes its contracts by path, so every
+// quoted string in it is a plain file name under the contract folder. Each list is the core
+// followed by the role files whose `## Role files` row names the role (D14).
+const ROLE_FILES = {
+  exerciser: ['functional-verification.md', 'functional-verification-evidence.md', 'functional-verification-exercise.md'],
+  debugger: ['functional-verification.md', 'functional-verification-debug.md'],
+}
 // NEW (D11, §3.3). The FAST per-iteration refresh. Two places run it, each at most once per
 // iteration: Debug, as its last act after applying fixes, and the `setup-refresh` agent the
 // script dispatches when the Setup check asks for a repair. Never Exercise, never the Judge. One
 // run-wide string serves every setup target, so at most one target may be `refreshable`. ""
-// (the default, same idiom as NOTES/STACK_HINTS above) means the declared environment cannot be
+// (the default, same idiom as FULL_RUN_COMMAND below) means the declared environment cannot be
 // refreshed by the loop, and that is not an error: Debug simply skips the step and returns.
 const REFRESH_COMMAND = a.refreshCommand || ''
 // NEW (D14, §3.3). The FULL end-of-run gate, run by the Judge once on any exit action other
@@ -550,14 +577,36 @@ const SCOPE = PROJECT
     `resolves against THAT project, not against the repository this script runs in. Bring ` +
     `THAT project up, and resolve a path there before reporting anything missing.\n` +
     `The run's OWN artifacts are the exception and do NOT move: the checker CLI, the ` +
-    `evidence directory, the state file, the report path and the verification notes are all ` +
-    `given to you as explicit paths in this prompt, and every one of them belongs to the ` +
+    `evidence directory, the state file, the report path, the verification notes ${NOTES_PATH}, ` +
+    `the contract files under ${CONTRACT_DIR}, ${RULINGS_PATH ? `the owner rulings file ${RULINGS_PATH}, ` : ''}` +
+    `and the stack-hint files ${STACK_HINT_PATHS.join(', ')} are all given to you as explicit ` +
+    `paths in this prompt, and every one of them belongs to the ` +
     `orchestrating repository that holds this run's requirements document and its ` +
     `.trd-state/ directory. Use those paths exactly as ` +
     `written -- do not re-root them under ${PROJECT}. The checker is framework machinery ` +
     `(the target project may not even be a Node project), and the loop's record belongs ` +
     `beside the rest of the run's state, not scattered into a repository this run does not own.\n`
   : ''
+
+// What the Exercise and Debug agents are told in place of the text of the contract, notes and stack
+// hints (3.6): which files to read, how to find the notes sections that matter, the rulings file.
+function inputsBlock(role) {
+  const files = ROLE_FILES[role].map((f) => `${CONTRACT_DIR}/${f}`)
+  const notesMethod =
+    `NOTES: ${NOTES_PATH} is long, so do not read it whole. Print its headings with \`grep -n '^## ' ${NOTES_PATH}\`. ` +
+    (FEATURE ? `Read every section whose heading names "${FEATURE}". ` : '') +
+    `Then grep it for each file path, command, library, check skill and environment name that your criteria or the ` +
+    `stack-hint files mention, and read the section around every hit (Read with an offset and a limit, from its heading to the next one).`
+  const rulings = RULINGS_PATH
+    ? `OWNER RULINGS: read ${RULINGS_PATH} in full before you start. These rulings are binding: a criterion the owner has ruled on is not re-opened.\n\n`
+    : ''
+  return (
+    `READ FIRST, in this order: ${files.join(', ')}.\n\n` +
+    `${notesMethod}\n\n` +
+    `STACK HINTS: read ${STACK_HINT_PATHS.join(', ')}.\n\n` +
+    rulings
+  )
+}
 
 // --------------------------------------------------------------------------- prompt builders
 
@@ -712,9 +761,7 @@ function buildExercisePrompt(iteration, slice, concurrentSlices = 1, regressionR
         `fixes and does not count, so claim only artifacts you capture now. Write each artifact path as ` +
         `${evidenceDir}/<rest>, using that folder string exactly as given.\n`
       : '') +
-    `Contract:\n${CONTRACT}\n\n` +
-    `Project notes (what prior runs learned about running this project):\n${NOTES || '(none)'}\n\n` +
-    `Stack hints:\n${STACK_HINTS}\n\n` +
+    inputsBlock('exerciser') +
     `Evidence directory: ${evidenceDir}` +
     (regressionRound
       ? ` (this pass's own folder: wherever a check skill's text below says <evidenceDir>, it means ` +
@@ -743,11 +790,12 @@ function buildExercisePrompt(iteration, slice, concurrentSlices = 1, regressionR
     `do not narrow to a subset, and do not go looking for criteria outside this list.\n\n` +
     `Criteria:\n${JSON.stringify(criteria)}\n\n` +
     checkBlock +
-    `You own .claude/verification-notes.md (D6): read it before you start, and if anything in ` +
-    `this run taught you something worth recording -- a stale hint, a corrected port or ` +
-    `command, a substituted evidence artifact -- add or correct a marked line ([ran]/[read]/` +
-    `[inferred], per the contract) before you return. ${notesConcurrency}Report whether you ` +
-    `touched that file.\n\n` +
+    `NOTES, WRITING: if this run taught you something worth recording -- a stale hint, a ` +
+    `corrected port or command, a substituted evidence artifact -- append a new section to ` +
+    `${NOTES_PATH} with a shell append, headed \`## Exercising <subject> (<date> run, ${FEATURE || '<feature>'}, ` +
+    `iteration ${iteration})\`, each line marked [ran], [read] or [inferred]. To correct a line, read ` +
+    `only that line's section, then edit it. ${notesConcurrency}Re-read right before you write. ` +
+    `Report whether you touched that file.\n\n` +
     `Return { "claims": [ { "criterion": "<id>", "artifact": "<path>" | null, "locator": ` +
     `"<string>" | null, "reason": "<string, present when artifact is null>", "screenshot": "<path>" | null }, ... ], ` +
     `"notesUpdated": <true when you added or corrected a line in .claude/verification-notes.md ` +
@@ -1278,15 +1326,13 @@ function buildDebugPrompt(causeGaps) {
     `statements and reasons of the other criteria that share the cause, and the files the members ` +
     `implicate. Fix every cause once, in place, at its root, so that the members fail no more -- do ` +
     `not walk the members one by one. This instruction wins over any "one gap at a time" wording ` +
-    `in the contract below. Do not re-verify -- the next Exercise/Judge pair is the check, seconds ` +
+    `in the contract files named below. Do not re-verify -- the next Exercise/Judge pair is the check, seconds ` +
     `later. If a cause turns out to be an absent capability rather than broken behaviour, report it ` +
     `as "unbuilt" rather than implementing it -- that is your own stated exclusion. A ` +
     `representative whose "derivation" begins with "check:" names its design input in "cites" -- ` +
     `open it with the gap's artifact before you change any code.\n\n` +
     `Causes:\n${JSON.stringify(causeGaps)}\n\n` +
-    `Project notes:\n${NOTES || '(none)'}\n\n` +
-    `Stack hints:\n${STACK_HINTS}\n\n` +
-    `Contract:\n${CONTRACT}` +
+    inputsBlock('debugger').replace(/\n+$/, '') +
     refreshStep +
     preCheckStep +
     changeStep +

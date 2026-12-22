@@ -1978,6 +1978,20 @@ Reuse them; do not delete and recreate them. To pick up framework changes, re-ru
 
 - [ran] (fix-no-prd-objectives-criteria, regression-1, 2026-12-19, at b6968481) Re-ran `evidence/live/fs11-driver.sh` into `evidence/regression-1/` (rc=0, about 9 min): the derive prompt now carries no TRD path and the definition's `**Source**` line reads `§Reproduction`; this supersedes the earlier note that the prompt passed the TRD path as the "Source header value".
 
+## Exercising fix-always-loaded-context text criteria (2026-12-21)
+
+- [ran] router.py hints print by importing the file with `importlib` (set `PYTHONDONTWRITEBYTECODE=1` so no __pycache__ lands); the plain-language bullet is upper case ("SAY IT PLAINLY"), so a case-sensitive search for "plainly" reads as absent.
+- [ran] The rule-mapping tables are the "Where each rule went (2026-12)" sections of docs/rules-history/{command-status,autonomy,async-discipline}.md; the reviewer's agent id is only in `.trd-state/<feature>/dispatch.jsonl` (label `task:ALC-T003`), not in the verdict text.
+
+- [ran] (fix-always-loaded-context, 2026-12-21) Run router tests with `pytest packages/router/tests/test_router.py` (/opt/homebrew/bin/pytest, 187 passed); `python3 -m pytest` resolves to the Xcode python and fails "No module named pytest".
+
+## Exercising fix-always-loaded-context battery (2026-12-21, FS-15..FS-18)
+
+- [ran] On this machine under load the full battery (npx jest ~6 min, pytest 15s, bats over the core and integration files ~40 min, then check-test-suites.sh ~45 min more) takes about 1.5 hours; run it in one nohup script and poll a done file.
+- [ran] rebase-engine.test.sh "generate --check" (2 tests) fails on ANY commit after the newest v* tag until shipped-hashes.json lists that tag (merged_tags() skips a tag at HEAD, generate-shipped-hashes.sh:294); v4.17.19 was tagged at 2b58ee6e and is not listed. "rebase apply: a replaced file keeps its mode" also fails on a clean clone of 2b58ee6e here. lint-command-structure.js needs file arguments (bare call exits 2 with usage); use the list in ci.yml.
+- [ran] (fix-always-loaded-context, FS-17 iteration 2) Run all 16 BATS files in one nohup script and poll a done file: 601 tests took about 40 min and ended `bats exit=0` with the uncommitted fixes to rebase-engine.test.sh and shipped-hashes.json in the tree (evidence `FS-17-bats-iter2.txt`). A tagged `$` call in the REPL backgrounds after 120s; use `$(cmd, ms)` for long waits.
+
+- [ran] `lint-command-structure.js` needs file arguments (bare it exits 2 with a usage line); use the list in the CI `structure` job (ci.yml): `packages/core/commands/*.md packages/core/contracts/*.md .claude/rules/*.md packages/core/templates/claude-directory/rules/*.md`. `check-test-suites.sh` can take over 25 minutes when other sessions run it concurrently (693 assertions, 19 suites, 2026-12-21); run it in the background, and do not wait on it with `pgrep -f check-test-suites`, which matches the waiting shell and other worktrees' runs.
 ## Exercising split implement-trd step-file reads (FS-18, 2026-12-21)
 
 - [ran] `SMOKE_KEEP=1 TMPDIR=<scratch> bash test/smoke/scenarios/implement-one-task.sh < /dev/null` took about 7 min (44 assertions passed) and keeps the project with `.session.jsonl`; it scaffolds its own project, so no fixture slot or trust prompt is needed. Delete the kept folder after copying the transcript. Evidence: `.trd-state/split-implement-trd-core-and-steps/evidence/FS-18-it1/`.
@@ -2006,3 +2020,39 @@ Reuse them; do not delete and recreate them. To pick up framework changes, re-ru
 
 - [ran] Both are provable with no model session: the mode-to-file check is a node loop over `packages/core/contracts/<cmd>-<mode>.md` body lines (>=70 chars) searched in the command core and in the other `<cmd>-*` step files; the history check searches every body line (>=60 chars) of `docs/rules-history/<cmd>.md` in `require('./test/helpers/command-text').commandText(cmd[, {tree:'claude'}])`. Evidence: `.trd-state/split-verify-build-and-audit-build/evidence/FS-7-it2.txt`, `FS-28-it2.txt`.
 - [read] `docs/rules-history/audit-build.md` holds a duplicate heading "The measured case this exists to catch" (one with a line range, one without), and `audit-build-chained.md` is a shared caller-modes file read for any caller mode; neither is one of the six mode files.
+## Exercising by-path contracts suites (2026-12-21 run, pass-briefs-and-contracts-by-path, iteration 1)
+
+- [ran] The runtime-integrity BATS file is at test/integration/tests/runtime-integrity.test.sh, not under packages/core/scripts/; rebase-engine.test.sh and scaffold-project.test.sh are under packages/core/scripts/.
+- [ran] Full `npx jest --no-watchman` takes about 220s here (185 suites, 7407 passed, 2 skipped); run it with output redirected to a file, as the REPL moves it to the background.
+- [ran] rebase-engine.test.sh test 36 (a replaced file keeps its mode ... hooks/lib/$lib 0o644) fails on this branch at line 579; packages/full/hooks/lib is a symlink to ../../core/hooks/lib.
+
+## Exercising TRD rule-to-role tables and completion report (2026-12-21 run, pass-briefs-and-contracts-by-path, iteration 2)
+
+- [ran] Old functional-verification.md at 35444848 has 19 section headings; TRD 3.1 rows 1-19 cover each, plus preamble and Role files rows.
+- [ran] No completion report existed under .trd-state/pass-briefs-and-contracts-by-path/ at iteration 2 (only audit-build-report.md, session-log.md); FS-4 claimed with no artifact.
+
+## Exercising by-path test suites (2026-12-21 run, pass-briefs-and-contracts-by-path, iteration 2)
+- [ran] The runtime-integrity BATS file lives at test/integration/tests/runtime-integrity.test.sh, not packages/core/scripts/; the three BATS files (266 tests) take about 15 min and pass under umask 022.
+- [ran] rebase-engine test 36 (file mode 0644) fails under umask 002 only; run BATS with umask 022.
+- [ran] Full npx jest --no-watchman takes about 7 min: 185 suites, 7407 passed, 2 skipped.
+## Exercising split-create-trd-and-create-prd (2026-12-21, iteration 1, FS-9/10/11/12/17/18/20)
+
+- [ran] `git show 35444848:<path>` works with a plain `$(cmd)` string; inside the tagged `$\`...\`` form, `git show ${B}:path` printed HEAD's commit instead. A split command's whole text is `commandText('create-trd')` from `test/helpers/command-text.js` (writes core plus step files in index order; 34,603 and 28,548 bytes for create-trd and create-prd), so flag and banner comparisons against 35444848 are line-set diffs of old file versus that assembled text. Evidence: `.trd-state/split-create-trd-and-create-prd/evidence/FS-*.txt`.
+- [ran] `implement-trd-split.test.js` is extended in place (168 tests, 28 name create-trd or create-prd, all pass), as are the prose tests; two were changed in meaning, not only re-anchored: `waived-defect-wording` skips the "defect issue" expectation for create-trd.md, and `verify-command-surface` now asserts create-trd.md does NOT hold the Must pass HEADER (the contract does). Left for the Judge.
+- [ran] Both new cores add one banner line the old files lacked ("A step file that cannot be read is a STUCK condition", item 5 of "## Step files"); the old "took in the COMMAND COMPLETE summary" line was reworded to "Say which path you took...". plan.md is 80,416 bytes, was 80,418 at 35444848 (three `command-status.md` cites became `command-completion.md`, from the merged fix-always-loaded-context).
+
+## Exercising the 6-check battery (split-create-trd-and-create-prd FS-19, 2026-12-21)
+
+- [ran] Plain `npx jest` from the repo root also collects leftover fixture folders under `.trd-state/<feature>/evidence/live/work/` (their `skill-md.test.js` copies fail); pass `--testPathIgnorePatterns '/node_modules/' '/\.trd-state/' '/\.claude/worktrees/'`. With `--runInBand --no-watchman` it took 1438s here (180 suites, 7346 passed, 2 skipped). Use `/opt/homebrew/bin/pytest` (187 passed); `python3 -m pytest` has no pytest. `SKIP_HEADLESS=true check-test-suites.sh` took about 35 min (19 suites, 694 assertions). Run all in one nohup script and poll.
+
+## Exercising split-create-trd-and-create-prd (regression-1)
+
+- [ran] All six criteria are static: `wc -c`, `npx jest --no-watchman packages/core/commands/command-size.test.js` (32 pass), and greps over the two command cores, the step files in `.claude/contracts/`, and `docs/plans/prompt-size-reduction/create-{trd,prd}-inventory.md`. Old-heading coverage is checked by listing `git show 35444848:<cmd>` headings and matching them to inventory row ranges (create-prd's last row reads `795-end`, so a numeric-only parse misses it).
+- [read] create-trd's step table has no standalone plan-mode row: plan mode's timing-and-install paragraph sits in the fallback row; the core keeps Plan Mode's first sentence.
+
+## Exercising split-create-trd-and-create-prd (regression-1, FS-9/10/11/12/18/20)
+
+- [ran] All six are provable with no model session: `require('./test/helpers/command-text')` gives `commandText(name)` (core plus step files) and `commandFiles(name,{tree:'claude'})`; compare against `git show 35444848:packages/core/commands/<name>.md`. A naive `git diff` or `cmp` over every changed file reports `*.test.js` as unmirrored: skip them (not mirrored by design). `npx jest --no-watchman <8 command test files> --json --outputFile=<f>` ran 785 tests in about 3s.
+- [ran] `plan.md` is 80416 bytes now against 80418 at 35444848 (it shrank by 2 bytes); the "Grounding report" heading is still at create-trd.md line 210 in both trees. Several changed expectations in `verify-command-surface.test.js` (command-status.md moved to command-completion.md) belong to the fix-always-loaded-context feature, not this split. The `create-trd.md` row of `waived-defect-wording.test.js` lost its positive "defect issue" test on purpose (the claim lives in trd-authoring.md).
+
+- [ran] split-create-trd-and-create-prd regression-1 (FS-19): full `npx jest --runInBand --no-watchman` took about 21 min on a loaded machine (180 suites, 7346 passed, 2 skipped) with the default reporter writing nothing to a redirected file until suites finish; `python3 -m pytest` fails here ("No module named pytest"), use `pytest packages/router/tests -q` (187 passed); `SKIP_HEADLESS=true check-test-suites.sh` finished in about 8 min (19 suites, 694 assertions).

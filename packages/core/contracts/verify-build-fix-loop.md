@@ -5,9 +5,10 @@ by chaining `/implement-trd`, never by dispatching an implementer itself (see "W
 separately", above). The plan path defaults to `.trd-state/<feature>/verification-plan.md`
 when that file exists; `--fix <plan-path>` names a different one explicitly.
 
-0. **Steps 1–3c run exactly as above, with three additions when a plan is present.** Fold its
-   `## Owner rulings` table into `notes` under a `## Owner rulings (verification-plan.md)`
-   heading, so the Judge applies them (D11). Union its `## Extra checks` table into step 3b's
+0. **Steps 1–3c run exactly as above, with three additions when a plan is present.** Write its
+   `## Owner rulings` table, verbatim under a `## Owner rulings (verification-plan.md)` heading, to
+   `owner-rulings.md` beside the state file and pass it as `rulingsPath` (`""` when the plan has no
+   rows), so Exercise and Debug apply them; the Judge never receives them. Union its `## Extra checks` table into step 3b's
    selection (above). Read the stop rule with `readStopRule(planText)`
    (`.claude/lib/functional-verification.js`) rather than the model re-deriving it from prose
    (D6, D7) — a plan whose stop rule is missing or unreadable runs as if there were no plan

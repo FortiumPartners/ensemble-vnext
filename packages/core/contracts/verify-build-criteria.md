@@ -12,9 +12,9 @@ belong to its full run, so a subset must never overwrite them. Under it:
 - **`cap: 1`**: one iteration, so the loop never reaches its in-place Debug stage; a Debug pass
   would edit code outside the recorded path. `--no-fix` is implied: skip the fix loop. The one
   retry below is not a second iteration of the loop.
-- **Rulings stand**: if `.trd-state/<feature>/verification-plan.md` exists, fold its
-  `## Owner rulings` and `## Accepted as not verifiable` tables into `notes` (under a
-  `## Owner rulings (verification-plan.md)` heading), whatever the plan's `**Written**`
+- **Rulings stand**: if `.trd-state/<feature>/verification-plan.md` exists, write its
+  `## Owner rulings` and `## Accepted as not verifiable` tables, verbatim under a
+  `## Owner rulings (verification-plan.md)` heading, to `owner-rulings.md` in `.trd-state/<feature>/reverify/` and pass that path as `rulingsPath` (`""` when the plan has no rows), whatever the plan's `**Written**`
   timestamp: a ruling stands until superseded. Only the rulings are read; the plan's fixes and
   stop rule are ignored and the run still builds nothing.
 - **Only the named criteria**: read the feature's `success-definition.md` (present, as for any
@@ -26,7 +26,7 @@ belong to its full run, so a subset must never overwrite them. Under it:
   `node .claude/lib/functional-verification.js reproof-retry-set .trd-state/<feature>/reverify/verification-state.json`.
   An empty `retry` list means no retry: report as today. Otherwise remove
   `.trd-state/<feature>/reverify/retry/` left by any earlier re-proof, then dispatch the
-  `verify-functional` workflow once more, with the same 34 fields except: `criteria` is the
+  `verify-functional` workflow once more, with the same 35 fields except: `criteria` is the
   retry set, `mustPassIds`, `evidenceOnlyIds` and `coreMustPassIds` are restricted to it, `offHostProofs` is recomputed with `--ids <retry set>`, `resume: null`, `preclassified: []`, `statePath`, `reportPath`,
   `evidenceDir` and `pagesDir` all sit under `.trd-state/<feature>/reverify/retry/`, and
   `since` recomputed as the later of the HEAD commit time and the retry's own start. `cap` stays

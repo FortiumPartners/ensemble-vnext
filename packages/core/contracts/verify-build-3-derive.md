@@ -59,11 +59,11 @@ nothing states what success means.
 With a source, write it to a file and pass the file's path, never the pasted text: a TRD
 section source goes to `.trd-state/<feature>/derive-source.md` (the section only, never the
 TRD), and a PRD source is passed by its own path. Then dispatch the same agent §3.6
-dispatches, with the same contract text, and **wait for it**:
+dispatches, with the same contract files, and **wait for it**:
 
 ```
 Agent(subagent_type="product-manager",
-      prompt="<packages/core/contracts/functional-verification.md text> + <source file path: .trd-state/<feature>/derive-source.md, or the PRD's path> + <objectives: id and text only, listed by source kind as below> + <output path .trd-state/<feature>/success-definition.md>")
+      prompt="Read .claude/contracts/functional-verification.md, then its role files for the deriver, .claude/contracts/functional-verification-derive.md and .claude/contracts/functional-verification-evidence.md + <source file path: .trd-state/<feature>/derive-source.md, or the PRD's path> + <objectives: id and text only, listed by source kind as below> + <output path .trd-state/<feature>/success-definition.md>")
 ```
 
 The objectives are read and passed exactly as `/implement-trd` §3.6 step 2a does it
@@ -87,9 +87,8 @@ This command has nothing else to do, so it simply waits, and both objections eva
 - *nothing to race* — no derive was dispatched earlier in this run, so an absent file here
   means "never asked for", not "the agent died".
 - *not a second production path* — it is the SAME agent with the SAME contract, invoked from a
-  different command. The objection §8.1 raises is to deriving **inline**, in the orchestrator's
-  own context without the contract's mandatory-citation discipline. Passing the contract to the
-  contract's own agent is that discipline, not a bypass of it.
+  different command. §8.1 objects to deriving **inline**, without the contract's
+  mandatory-citation discipline; the contract's own agent is that discipline.
 
 **Bind `prd_path` when you resolve the source — 3a is the branch that knows it.** Step 3's
 read yields `""` here by construction (no run's verification pass wrote the key — `--no-verify`

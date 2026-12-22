@@ -1,6 +1,6 @@
 ### 4. Dispatch
 
-All 34 fields §3.3 of `docs/TRD/functional-verification.md` declares — values from THIS
+All 35 fields §3.3 of `docs/TRD/functional-verification.md` declares — values from THIS
 command's own resolution (Steps 1–3c), not copied from `/implement-trd`:
 
 `criterionCovers` is derived first, from the definition as it now stands (after Step 3 or 3a
@@ -41,9 +41,10 @@ is the step 1b refusal (the library refuses in code too), handled exactly as the
 ```javascript
 Workflow({ name: "verify-functional", args: {
   criteria,                                                    // §3, from success-definition.md
-  contract,                                                    // packages/core/contracts/functional-verification.md text
-  notes,                                                        // .claude/verification-notes.md text, or ""
-  stackHints,                                                   // stack.md + CLAUDE.md + verification.md excerpts (see /implement-trd §8.3)
+  contractDir: ".claude/contracts",                            // /implement-trd §8.3
+  notesPath: ".claude/verification-notes.md",                  // /implement-trd §8.3
+  stackHintPaths,                                               // /implement-trd §8.3
+  rulingsPath,                                                  // owner-rulings.md beside the state file when the plan has rows, else ""
   evidenceDir: ".trd-state/<feature>/evidence",
   checker: ".claude/lib/functional-verification.js",
   since,                                                         // resolved per implement-trd.md §8.3 -- max(HEAD commit time, loop start)
@@ -55,22 +56,22 @@ Workflow({ name: "verify-functional", args: {
   feature: "<feature>",                                          // TRD basename (Step 1) -- renderReport()'s header
   prd: prd_path,                                                 // bound in Step 3 (implement.json's functional_verification.prd_path, or ""), overwritten by 3a when it runs
   definitionPath: ".trd-state/<feature>/success-definition.md",  // present (Step 3), or just-derived (Step 3a)
-  exerciseLanes,                                                 // resolved per implement-trd.md §8.1a (step 3c here) -- verification.md §1a; omitted defaults to one lane of concurrency 1
-  refreshCommand,                                                // resolved per implement-trd.md §8.1a (step 3c here) -- verification.md §2's fast refresh, or "" when none is declared
-  fullRunCommand,                                                // resolved per implement-trd.md §8.1a (step 3c here) -- verification.md §2's full deploy, or "" when none is declared
-  coverageFloor,                                                 // resolved per implement-trd.md §8.1a (step 3c here) -- verification.md §5a as a fraction, or null when none is declared
-  setupTargets,                                                  // resolved per implement-trd.md §8.1a step 7 (step 3c here) -- the environments the setup check looks at; [] when none (no setup check runs)
+  exerciseLanes,                                                 // implement-trd.md §8.1a (step 3c here); omitted: one lane
+  refreshCommand,                                                // implement-trd.md §8.1a (step 3c here); "" when none
+  fullRunCommand,                                                // implement-trd.md §8.1a (step 3c here); "" when none
+  coverageFloor,                                                 // implement-trd.md §8.1a (step 3c here); null when none
+  setupTargets,                                                  // implement-trd.md §8.1a step 7 (step 3c here); [] when none
   liveEvidence,                                                  // `node .claude/lib/live-evidence.js read --state-dir .trd-state/<feature>` -- what [LIVE] tasks recorded; [] when none
   criterionCovers,                                               // `node .claude/lib/live-evidence.js derive-criteria` (see above) -- { "<id>": ["<path>", ...] } the files each criterion covers; {} for a sweep file or when the derive fails
-  checks,                                                        // resolved per implement-trd.md §8.1b (step 3b here) -- { "<skill>": "<SKILL.md text>" }; {} when none
-  checkComments,                                                 // resolved per implement-trd.md §8.1b (step 3b here) -- open threads on each check's published page; [] when none
-  pagesDir,                                                       // resolved per implement-trd.md §8.1b (step 3b here) -- ".trd-state/<feature>/verification-artifacts"; always set
+  checks,                                                        // implement-trd.md §8.1b (step 3b here); {} when none
+  checkComments,                                                 // implement-trd.md §8.1b (step 3b here); [] when none
+  pagesDir,                                                       // implement-trd.md §8.1b (step 3b here); always set
   mustPassIds,                                                   // must-pass-coverage's `criteria`, unchanged (step 3c here); [] for a sweep file or when none is declared
   mustPassUncovered,                                             // must-pass-coverage's `uncovered` ([{id, text}]), unchanged (step 3c here); [] for a sweep file or when none
   evidenceOnlyIds,                                               // must-pass-coverage's `evidenceOnly` (step 3c here); [] for a sweep file or when none
   coreMustPassIds,                                               // must-pass-coverage's `coreCriteria` (step 3c here), a subset of mustPassIds; [] for a sweep file or when none
-  verificationDigest,                                            // resolved per implement-trd.md §8.1a step 8 (step 3c here) -- verification-digest's `digest`; "" when verification.md is absent
-  preclassified,                                                 // resolved per implement-trd.md §8.1a step 8 (step 3c here) -- preclassify's output; [] when none
+  verificationDigest,                                            // implement-trd.md §8.1a step 8 (step 3c here); "" when absent
+  preclassified,                                                 // implement-trd.md §8.1a step 8 (step 3c here); [] when none
   offHostProofs,                                                 // `node .claude/lib/functional-verification.js off-host-proofs` (see above) -- its `proofs`, fresh before every dispatch; [] for a sweep file, when none is declared or the call fails
   blocking,                                                      // resolved at step 3c (read-blocking-policy) -- 'all' (default, when none is declared) or 'must-pass'
   blockingNote,                                                  // resolved at step 3c (read-blocking-policy) -- its `waiverRefused`, else null; report-only
@@ -84,5 +85,5 @@ under `.trd-state/<feature>/reverify/`, `cap` is `1`, `criteria` is the filtered
 and `preclassified` is `[]` (a subset is not the whole definition).
 After this dispatch, the "`--criteria`" section's one retry may dispatch the workflow once more
 into `.trd-state/<feature>/reverify/retry/`.
-`criterionCovers` is the one field the regression pass added: the list is the 34 fields, `blockingNote` last.
+`criterionCovers` is the one field the regression pass added: the list is the 35 fields, `blockingNote` last.
 

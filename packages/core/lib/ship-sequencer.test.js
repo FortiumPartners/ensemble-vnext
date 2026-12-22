@@ -584,6 +584,16 @@ describe('authorization', () => {
     expect(auth(text, seq.AUTHORIZATION_SENTENCE, {})).toEqual({ sentence: 'present', refused: [] });
   });
 
+  // The tests above write the sentence from the constant; these read the autonomy.md that ships.
+  test.each(['.claude/rules/autonomy.md', 'packages/core/templates/claude-directory/rules/autonomy.md'])(
+    'the shipped %s carries the sentence', (rel) => {
+      const r = seq.authorization(text, contracts, {
+        autonomyPath: path.join(__dirname, '..', '..', '..', rel),
+        settingsPath: path.join(tmp, 'none.json'),
+      });
+      expect(r).toEqual({ sentence: 'present', refused: [] });
+    });
+
   test('CLI prints one JSON line', () => {
     const p = path.join(tmp, 'ship.md');
     fs.writeFileSync(p, text);

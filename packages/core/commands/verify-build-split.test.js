@@ -391,7 +391,7 @@ describe(`${NAME}: the core tells the session how to read the step files`, () =>
   ],
   [
     'Step 4',
-    '| Step 4 | `4-dispatch`, `3-checks-lanes`, `2-preflight-inputs` | the 34 fields come from steps 3 to 3c |',
+    '| Step 4 | `4-dispatch`, `3-checks-lanes`, `2-preflight-inputs` | the 35 fields come from steps 3 to 3c |',
   ],
   ['Step 5', '| Step 5 | `5-report` | |'],
   [

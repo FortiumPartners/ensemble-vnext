@@ -20,6 +20,36 @@ Step 3 decides what a bad TRD means. Call it again, with the resolved path, afte
 switch (so the file carries the branch the work is on) and, with `--reset`, after `--reset-state`
 (Step 2.1).
 
+**1.0a Refuse an installed workflow that predates contracts by path.**
+
+Right after 1.0, before 1.1, check that the installed workflows take their contracts, notes and
+briefs by path: `implement-phase` always, plus `verify-functional` unless `--no-verify` or
+`--chained` skips verification.
+
+```bash
+node .claude/lib/workflow-inputs.js check implement-phase verify-functional
+```
+
+With `--no-verify` or `--chained`, leave `verify-functional` off that line: verification is skipped, so
+an old `verify-functional.js` is not a reason to refuse the run.
+
+Exit 0 prints nothing: carry on. Any other exit (it prints one line per stale workflow; a missing
+`.claude/lib/workflow-inputs.js` also exits non-zero) ends the run STUCK, quoting the printed line
+(or "workflow-inputs.js missing") and naming /rebase-project, in the form the run is in:
+
+- Ordinarily:
+  ```
+  ═══ COMMAND STUCK: /implement-trd ═══
+  Reason: <the printed line>
+  Next:   run /rebase-project
+  ```
+  then `.claude/hooks/notify-complete.sh "implement-trd" "stuck" "<the printed line>"`, as every STUCK
+  ending does.
+- Under `--chained` (§3.7) emit no banner — the caller owns the run's only terminator:
+  ```
+  [STATUS: /implement-trd] RETURN → STUCK: <the printed line> — run /rebase-project
+  ```
+
 ### 1.1 Load Constitution
 
 Read `.claude/rules/constitution.md`. Extract quality gates from its `## Quality Gates`

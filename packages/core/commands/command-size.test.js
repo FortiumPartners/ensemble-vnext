@@ -19,9 +19,7 @@ const BUDGET = 20000;
 // Byte sizes (wc -c) of packages/core/commands/<name>.md at c21a99d9.
 const CEILINGS = {
   'plan.md': 80418,
-  'create-trd.md': 61773,
   'init-project.md': 47704,
-  'create-prd.md': 39052,
   'rebase-project.md': 32285,
   'refine-verification.md': 23781,
   'refine-design.md': 22175,

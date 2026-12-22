@@ -38,6 +38,10 @@
  * measured agent time: the sum, over its agents' transcripts, of first-to-last line.
  *
  *   node token-usage.js [--days N] [--by project|model|day|agent] [--root DIR] [--json]
+ *   node token-usage.js --starts [--days N] [--root DIR] [--json]
+ *
+ * `--starts` reports, per subagent type, the count and the median and maximum of starting input
+ * tokens, peak input tokens and prompt characters.
  */
 
 const fs = require('fs');
@@ -190,20 +194,18 @@ function readFile(fp, dir, agentType, since, rows) {
 }
 
 /**
- * Scans a projects directory: each project's top-level session files (agent type `main`) and the
- * subagent transcripts under <session>/subagents/. A file untouched since the window is skipped.
- * @returns {{rows: object[], durations: {agentType: string, dir: string, ms: number}[], files: number, skipped: number}}
+ * Walks a projects directory: each project's top-level session files (`sub` false, agent type
+ * `main`) and the subagent transcripts under <session>/subagents/ (`sub` true). A file untouched
+ * since the window is skipped.
+ * @returns {{files: number, skipped: number}}
  */
-function scanRoot(root, since) {
-  const rows = [];
-  const durations = [];
+function walkRoot(root, since, visit) {
   let files = 0;
   let skipped = 0;
-  const one = (fp, dir, agentType) => {
+  const one = (fp, dir, agentType, sub) => {
     try { if (fs.statSync(fp).mtimeMs < since) { skipped++; return; } } catch { return; }   // cheap pre-filter
     files++;
-    const ms = readFile(fp, dir, agentType, since, rows);
-    if (ms !== null) durations.push({ agentType, dir, ms });
+    visit(fp, dir, agentType, sub);
   };
   for (const dir of fs.existsSync(root) ? fs.readdirSync(root) : []) {
     const full = path.join(root, dir);
@@ -211,16 +213,119 @@ function scanRoot(root, since) {
     try { ents = fs.readdirSync(full, { withFileTypes: true }); } catch { continue; }
     for (const e of ents) {
       const fp = path.join(full, e.name);
-      if (e.isFile() && e.name.endsWith('.jsonl')) one(fp, dir, 'main');
+      if (e.isFile() && e.name.endsWith('.jsonl')) one(fp, dir, 'main', false);
       else if (e.isDirectory()) {
-        for (const sf of subagentFiles(path.join(fp, 'subagents'))) one(sf, dir, agentTypeOf(sf));
+        for (const sf of subagentFiles(path.join(fp, 'subagents'))) one(sf, dir, agentTypeOf(sf), true);
       }
     }
   }
-  return { rows, durations, files, skipped };
+  return { files, skipped };
 }
 
-module.exports = { aggregate, groupKey, blank, add, usdOf, priceRow, agentTypeOf, subagentFiles, scanRoot, loadPrices };
+/**
+ * Usage rows and agent time of every transcript under root (main sessions and subagents).
+ * @returns {{rows: object[], durations: {agentType: string, dir: string, ms: number}[], files: number, skipped: number}}
+ */
+function scanRoot(root, since) {
+  const rows = [];
+  const durations = [];
+  const counts = walkRoot(root, since, (fp, dir, agentType) => {
+    const ms = readFile(fp, dir, agentType, since, rows);
+    if (ms !== null) durations.push({ agentType, dir, ms });
+  });
+  return { rows, durations, ...counts };
+}
+
+/**
+ * What one transcript's parsed lines say about its start. Pure. The prompt is the first user
+ * line's content (a string, or its text parts joined). Input tokens of an assistant message are
+ * input + cache-creation + cache-read: `startingTokens` is the first such sum, `peakInputTokens`
+ * the largest. A figure with nothing to measure is null.
+ */
+function startsOf(lines) {
+  let promptChars = null;
+  let startingTokens = null;
+  let peakInputTokens = null;
+  for (const d of lines) {
+    const m = (d && d.message) || {};
+    if (d && d.type === 'user' && promptChars === null) {
+      const c = m.content;
+      promptChars = (Array.isArray(c) ? c.map((p) => (p && p.type === 'text' && p.text) || '').join('') : String(c || '')).length;
+    } else if (d && d.type === 'assistant' && m.usage) {
+      const u = m.usage;
+      const n = (u.input_tokens || 0) + (u.cache_creation_input_tokens || 0) + (u.cache_read_input_tokens || 0);
+      if (startingTokens === null) startingTokens = n;
+      if (peakInputTokens === null || n > peakInputTokens) peakInputTokens = n;
+    }
+  }
+  return { promptChars, startingTokens, peakInputTokens };
+}
+
+/** { median, max } of the non-null values, or null when there are none. */
+function spread(values) {
+  const v = values.filter((x) => x !== null).sort((a, b) => a - b);
+  if (!v.length) return null;
+  const mid = v.length >> 1;
+  return { median: v.length % 2 ? v[mid] : (v[mid - 1] + v[mid]) / 2, max: v[v.length - 1] };
+}
+
+const START_FIGURES = ['startingTokens', 'peakInputTokens', 'promptChars'];
+
+/** Folds startsOf records, each with an `agentType`, into per-agent-type count and spreads. Pure. */
+function summarizeStarts(records) {
+  const byType = new Map();
+  for (const r of records) {
+    if (!byType.has(r.agentType)) byType.set(r.agentType, []);
+    byType.get(r.agentType).push(r);
+  }
+  return Object.fromEntries([...byType].map(([type, rs]) => [type, {
+    count: rs.length,
+    ...Object.fromEntries(START_FIGURES.map((k) => [k, spread(rs.map((r) => r[k]))])),
+  }]));
+}
+
+/** startsOf for every subagent transcript under root; main sessions are not agents and are left out. */
+function scanStarts(root, since) {
+  const records = [];
+  let files = 0;
+  const { skipped } = walkRoot(root, since, (fp, dir, agentType, sub) => {
+    if (!sub) return;
+    let raw;
+    try { raw = fs.readFileSync(fp, 'utf-8'); } catch { return; }
+    const lines = [];
+    for (const line of raw.split('\n')) {
+      try { lines.push(JSON.parse(line)); } catch { /* blank or partial line */ }
+    }
+    files++;
+    records.push({ agentType, ...startsOf(lines) });
+  });
+  return { records, files, skipped };
+}
+
+function printStarts(root, days, since, asJson) {
+  const { records, files, skipped } = scanStarts(root, since);
+  const agents = summarizeStarts(records);
+  if (asJson) {
+    console.log(JSON.stringify({ days, transcripts: files, skipped, agents }, null, 2));
+    return;
+  }
+  const names = Object.keys(agents).sort();
+  const w = Math.max(12, ...names.map((n) => n.length));
+  const row = (name, cells) => console.log(`${name.padEnd(w)}  ${cells.map((c) => String(c).padStart(10)).join('  ')}`);
+  console.log(`\nSubagent start sizes — last ${days} day(s)`);
+  console.log(`${files} subagent transcript(s) in window; ${skipped} file(s) skipped as older\n`);
+  row('AGENT', ['COUNT', 'START med', 'START max', 'PEAK med', 'PEAK max', 'CHARS med', 'CHARS max']);
+  for (const name of names) {
+    const a = agents[name];
+    row(name, [a.count, ...START_FIGURES.flatMap((k) => (a[k] ? [a[k].median, a[k].max] : ['-', '-']))]);
+  }
+  console.log('\nSTART and PEAK are input tokens (input + cache write + cache read); CHARS is the prompt length.\n');
+}
+
+module.exports = {
+  aggregate, groupKey, blank, add, usdOf, priceRow, agentTypeOf, subagentFiles, scanRoot, loadPrices,
+  startsOf, summarizeStarts, scanStarts,
+};
 
 // Everything below is the CLI. Guarded so `require()` gets the pure functions only --
 // a top-level `return` here is valid in CommonJS but Babel (and therefore jest) rejects it.
@@ -238,6 +343,10 @@ const BY = arg('--by', 'project');
 const ROOT = arg('--root', path.join(os.homedir(), '.claude', 'projects'));
 const AS_JSON = argv.includes('--json');
 const since = Date.now() - DAYS * 86400_000;
+if (argv.includes('--starts')) {
+  printStarts(ROOT, DAYS, since, AS_JSON);
+  return;
+}
 
 const prices = loadPrices();
 const { rows: allRows, durations, files, skipped } = scanRoot(ROOT, since);

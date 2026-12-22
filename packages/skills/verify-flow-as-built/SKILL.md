@@ -28,7 +28,7 @@ between-screen journey.
 |-------|------------------------------|------------------------|---------|
 | Designed flow | The PRD's interaction diagram (a Mermaid graph, or equivalent), or a named list of journeys (each an ordered list of screens/steps); or the board `links` in `design-map.json`, each link a screen-to-screen edge taken as one of the designed edges (journeys are the paths through them) | Required | None — without a designed flow there is nothing to compare against |
 | Source root | `stack.md` / `CLAUDE.md` (where the app's routes, navigation calls and API handlers live) | Required | The project root |
-| How to run a journey | The project's own docs (`CLAUDE.md`, `stack.md`, existing suites) — how to start the build and drive it through a screen | Required | The stack-hint table in the verification contract (`functional-verification.md`, "The four stack hint rows"), used only when the project's own docs are silent |
+| How to run a journey | The project's own docs (`CLAUDE.md`, `stack.md`, existing suites) — how to start the build and drive it through a screen | Required | The stack-hint table in the verification contract (`functional-verification-exercise.md`, "The four stack hint rows"), used only when the project's own docs are silent |
 | Data store to read before/after each step | `verification.md` (which store, and whether reading — or writing — it is authorised) | Optional | None — a journey with no stated data store is walked for navigation only, and its statement omits the data-change clause |
 
 ## Criteria

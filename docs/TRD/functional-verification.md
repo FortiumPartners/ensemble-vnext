@@ -1,9 +1,9 @@
 # TRD: Functional Verification of Delivered Software
 
-**Version**: 2.16.0
+**Version**: 2.17.0
 **Status**: Draft
 **Created**: 2026-08-17
-**Last Updated**: 2026-11-16
+**Last Updated**: 2026-12-21
 **Author**: @technical-architect
 **Source PRD**: `docs/PRD/functional-verification.md`
 **Task ID Prefix**: FV
@@ -14,6 +14,7 @@
 
 | Version | Date | Changes | Author |
 |---------|------|---------|--------|
+| 2.17.0 | 2026-12-21 | **Synced to `docs/TRD/pass-briefs-and-contracts-by-path.md` (BYPATH-B008, its D1, D3, D4, D6, D12).** §3.3 `VerifyFunctionalArgs` replaces `contract`, `notes` and `stackHints` with `contractDir`, `notesPath`, `stackHintPaths` and `rulingsPath` (35 fields; the contract, notes, stack hints and owner rulings reach Exercise and Debug as file paths, and an old dispatch that omits them throws naming /rebase-project). The workflow declares `ROLE_FILES`, the role-to-file map its prompts name. | @agent-implementer (BYPATH-B008) |
 | 2.16.0 | 2026-11-16 | **Synced to `docs/TRD/core-boards-in-designs.md` (CBD-B004, its D13 and D14).** §3.3 `VerifyFunctionalArgs` gains `evidenceOnlyIds?: string[]` and `coreMustPassIds?: string[]` (34 fields; both absent = `[]`; both validated before any agent is dispatched: an `evidenceOnlyIds` id must be a criterion id and not in `mustPassIds`, a `coreMustPassIds` id must be in `mustPassIds`). Both are written into the Judge's decide-next payload as `"evidenceOnly"` and `"coreMustPass"`. An evidence-only `not_met` is settled `settled: 'evidence-only'` the iteration it is ruled, whatever its kind, so it is never an open gap, never sent to Debug (the loop's or the regression pass's), never filed as a non-blocking follow-up and not in the result's `gaps`. `'must-pass'` blocking is active only when some must-pass id is not Core. `VerifyFunctionalResult.coverage` is counted over the criteria that are not evidence-only and gains `evidenceOnly: <count>` when there are any | @backend-implementer (CBD-B004) |
 | 2.15.0 | 2026-11-12 | **Synced to `docs/TRD/block-only-on-material-failures.md` (FIX-004).** §3.3 `VerifyFunctionalArgs` gains `blocking?: 'all' \| 'must-pass'` (31 fields; absent = `'all'`; any other value throws before any agent is dispatched) and `VerifyFunctionalResult` gains `nonBlocking` on every return path. The workflow, never the Judge, applies the policy in `applyBlockingPolicy`, inside the regression pass after its rounds and before its one state sync: under either setting a `satisfied` exit over an open failing must-pass criterion, or any unbuilt one, becomes `exit-stuck` (an `insufficient-coverage` exit is left alone: it already blocks, and decide-next legitimately re-labels a stalled or stuck base to it); under `'must-pass'` with at least one must-pass criterion, a `stalled` or `stuck` exit whose open failures all lie outside the must-pass set (and none unbuilt) becomes `satisfied` (`insufficient-coverage` when the floor is missed). The Judge's decide-next payload does not carry `blocking`. The state file and report input gain top-level `blocking` and `nonBlocking` only when `nonBlocking` is non-empty. `verify-functional-trd-sync.test.js`'s read-field count moves from 30 to 31 | @backend-implementer (FIX-004) |
 | 2.14.0 | 2026-11-12 | **Synced to `docs/TRD/accepted-gaps-for-not-checkable-must-pass-criteria.md` (OHP-B002).** §3.3 `VerifyFunctionalArgs` gains `offHostProofs` (30 fields, its D6) with its `OffHostProofArg` shape: a green CI job can settle a not-checkable must-pass criterion `met` with a `proof` record, under that TRD's D7 rules, and lift an `exit-must-pass-unproven` exit to `exit-satisfied` (its D8). | @backend-implementer (OHP-B002) |
@@ -229,7 +230,7 @@ shape. Mirrors the `task-delegation.md` / `trd-authoring.md` pattern: a command 
 passes the text in `args`; the agents read the text, not the file.
 
 **Interfaces**: consumed as prompt text by the success-definition `product-manager` agent (via
-the command) and by the workflow's Exercise and Judge stages (via `args.contract`).
+the command) and by the workflow's Exercise and Debug stages (by path, via `args.contractDir`).
 **Dependencies**: none.
 
 #### 2.2.2 `packages/core/lib/functional-verification.js`
@@ -519,7 +520,7 @@ argument mid-command. `decide-next` and `render-report` take the same three payl
 **Interface**:
 
 ```typescript
-// args -- 28 fields; the workflow reads every one of them and nothing else
+// args -- 35 fields; the workflow reads every one of them and nothing else
 interface ExerciseLane {
   resource: string | null;  // the verification.md §1a resource this lane contends for; null = the
                             //   remainder lane (criteria whose evidence needs no environment)
@@ -556,9 +557,11 @@ interface VerifyFunctionalArgs {
     tier1?: 'locator' | 'judge-only';   // the definition's `Tier 1` column; absent reads as
                                         //   `locator` (/implement-trd §8.1, VC §3.8)
   }>;
-  contract: string;      // functional-verification.md text — the workflow cannot read files
-  notes: string;         // .claude/verification-notes.md text, or "" when it does not exist
-  stackHints: string;    // stack.md + CLAUDE.md + verification.md excerpts the command resolved
+  contractDir: string;   // ".claude/contracts"; non-empty. The agents read the contract files named by
+                         //   the workflow's ROLE_FILES under it; the workflow cannot read files
+  notesPath: string;     // ".claude/verification-notes.md"; non-empty (the file may not exist yet)
+  stackHintPaths: string[]; // the stack.md copy owner-rules.js names, "CLAUDE.md", the verification.md copy
+  rulingsPath: string;   // path of owner-rulings.md, or "" when the owner ruled on nothing
   evidenceDir: string;   // ".trd-state/<feature>/evidence"
   checker: string;       // ".claude/lib/functional-verification.js"
   since: number;         // positive integer: max(HEAD commit time, loop start time), seconds (§3.2)
@@ -1113,8 +1116,8 @@ only to feed each other.
 
 - every gap: criterion id, its functional statement, the judge's stated reason, the evidence
   artifact path, and the implicated `files`;
-- `args.notes` — what the verifier has already learned about running this project;
-- `args.stackHints` and `args.contract`.
+- `args.notesPath` — the file of what the verifier has already learned about running this project, searched by heading rather than read whole;
+- `args.stackHintPaths`, `args.rulingsPath` (read in full when non-empty; binding) and the contract files `args.contractDir` holds for the debugger role.
 
 **What it does**: fixes the code in place, one gap at a time. **Then, as its last act, it
 refreshes the running system**: it runs `args.refreshCommand` once, after every fix and never

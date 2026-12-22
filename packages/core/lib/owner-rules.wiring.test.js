@@ -2,17 +2,24 @@
 // (issue #90), and every vendored copy matches its source. Stable tokens only.
 const fs = require('fs');
 const path = require('path');
-const { commandText, commandFiles } = require('../../../test/helpers/command-text');
+const { commandText, commandFiles, contractText, contractFiles } = require('../../../test/helpers/command-text');
 
 const root = path.join(__dirname, '..', '..', '..');
 const read = (p) => fs.readFileSync(path.join(root, p), 'utf8');
 // A command's text includes its step files; its mirror is compared file by file.
-const content = (f) => (f.startsWith('commands/')
-  ? commandText(path.basename(f, '.md'))
-  : read(`packages/core/${f}`));
-const bodies = (f, tree) => (f.startsWith('commands/')
-  ? commandFiles(path.basename(f, '.md'), { tree }).map((p) => fs.readFileSync(p, 'utf8'))
-  : [read(`${tree === 'claude' ? '.claude' : 'packages/core'}/${f}`)]);
+// A contract is read the same way, through its role files.
+const content = (f) => {
+  const name = path.basename(f, '.md');
+  if (f.startsWith('commands/')) return commandText(name);
+  if (f === 'contracts/functional-verification.md') return contractText(name);
+  return read(`packages/core/${f}`);
+};
+const bodies = (f, tree) => {
+  const name = path.basename(f, '.md');
+  if (f.startsWith('commands/')) return commandFiles(name, { tree }).map((p) => fs.readFileSync(p, 'utf8'));
+  if (f === 'contracts/functional-verification.md') return contractFiles(name, { tree }).map((p) => fs.readFileSync(p, 'utf8'));
+  return [read(`${tree === 'claude' ? '.claude' : 'packages/core'}/${f}`)];
+};
 
 const WIRED = [
   'commands/implement-trd.md',

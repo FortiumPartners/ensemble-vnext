@@ -568,16 +568,22 @@ print(re.sub(r"<!-- ENSEMBLE:SKILLS:BEGIN.*?<!-- ENSEMBLE:SKILLS:END -->\n?", ""
 
 @test "rebase apply: a replaced file keeps its mode, added files take their rendered modes, none is 0600" {
     _aged_target
-    local c="$TARGET/.claude" hook lib
+    local c="$TARGET/.claude" hook lib lib_mode hook_mode
     chmod 640 "$c/commands/plan.md"
     lib="$(cd "$c/hooks/lib" && find . -maxdepth 1 -type f | head -n 1 | sed 's|^\./||')"
     hook="$(cd "$c/hooks" && find . -maxdepth 1 -type f \( -name '*.js' -o -name '*.sh' \) | head -n 1 | sed 's|^\./||')"
+    # The rendered mode is what a scaffold installs: 0644/0755 under umask 022, 0664/0775
+    # under umask 002. Read it from the scaffolded target rather than assume one umask.
+    lib_mode="$(_modes "$c" | awk -v p="hooks/lib/$lib" '$1 == p {print $2}')"
+    hook_mode="$(_modes "$c" | awk -v p="hooks/$hook" '$1 == p {print $2}')"
+    [[ "$lib_mode" =~ ^0o6[46]4$ ]]
+    [[ "$hook_mode" =~ ^0o7[57]5$ ]]
     rm "$c/hooks/lib/$lib" "$c/hooks/$hook"
     "$SCAFFOLD" --rebase --plugin-dir "$PLUGIN" "$TARGET" >/dev/null 2>&1
     [ "$(_modes "$TARGET/.claude" | grep -c ' 0o600$')" -eq 0 ]
     _modes "$c" | grep -q "^commands/plan.md 0o640$"
-    _modes "$c" | grep -q "^hooks/lib/$lib 0o644$"
-    _modes "$c" | grep -q "^hooks/$hook 0o755$"
+    _modes "$c" | grep -q "^hooks/lib/$lib $lib_mode$"
+    _modes "$c" | grep -q "^hooks/$hook $hook_mode$"
 }
 
 @test "rebase: a retired entry containing .. exits 1 naming it and leaves everything unchanged" {

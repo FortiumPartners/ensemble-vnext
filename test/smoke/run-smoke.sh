@@ -64,6 +64,9 @@ declare -A SCENARIO_TIMEOUT=(
     # 1500s internal timeout in the scenario (derive pass and Step 8's loop added: the same
     # work verify-functional's TIMEOUT_ON budgets); raise both together.
     [implement-one-task]=1600
+    # implement-by-path: one live /implement-trd run with the verification loop on a two-task
+    # TRD (BYPATH_TIMEOUT defaults to 1800s inside the scenario); this cap must exceed it.
+    [implement-by-path]=2100
     [debug-path]=900
     # verify-functional runs TWO sequential live `/implement-trd` invocations
     # (first with --no-verify, then with the default-on verification) in
@@ -201,7 +204,7 @@ ALL_SCENARIOS=(hooks-health scaffold-integrity artifact-contracts)
 # appeared") — output QUALITY is test/evals/'s job, deliberately deferred (see
 # test/smoke/README.md). Run explicitly by name, or pass --with-llm to add
 # the whole set to whatever's already selected.
-LLM_OPT_IN_SCENARIOS=(implement-one-task prd-run trd-run debug-path verify-functional rebase-old-tree judge-sees-marker plan-light-fix plan-decoy-root-cause plan-medium-weight verification-artifacts verify-fix verification-md-setup verify-triage-kinds verify-inner-loop-causes verify-regression-pass verify-blocking-policy close-feature)
+LLM_OPT_IN_SCENARIOS=(implement-one-task implement-by-path prd-run trd-run debug-path verify-functional rebase-old-tree judge-sees-marker plan-light-fix plan-decoy-root-cause plan-medium-weight verification-artifacts verify-fix verification-md-setup verify-triage-kinds verify-inner-loop-causes verify-regression-pass verify-blocking-policy close-feature)
 
 WITH_LLM=false
 EXPLICIT_NAMES=()

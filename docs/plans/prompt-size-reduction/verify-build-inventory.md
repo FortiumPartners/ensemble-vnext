@@ -167,3 +167,7 @@ stay verbatim and keep resolving through implement-trd's index.
 ## Tests re-anchored
 
 None in this task: SVA-B002 already switched every reader to `commandText`/`commandFiles`.
+
+## Merge with main (2026-12-22)
+
+After this split was built, `origin/main` changed the old `verify-build.md` in 20 places (the pass-briefs-and-contracts-by-path work, #290: the workflow argument names `contractDir`, `notesPath`, `stackHintPaths`, `rulingsPath`, the field count 34 → 35, the preflight workflow check, shorter prose; and the `command-completion.md` renames). Each edit was re-applied by hand at its new home in `verify-build-2-preflight-inputs.md`, `3-derive`, `4-dispatch`, `criteria` and `fix-loop` (the renames were already in place). The same was checked for `audit-build.md` (one citation rename, already in place). No instruction moved or changed beyond what main changed.

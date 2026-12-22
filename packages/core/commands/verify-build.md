@@ -146,7 +146,7 @@ Files to re-read, by current step (each name is `.claude/contracts/verify-build-
 | Step 1 | `1-resolve` | |
 | Step 2 or 3 | `2-preflight-inputs`, and `3-derive` when its Read when holds | |
 | Step 3b or 3c | `3-checks-lanes`, `2-preflight-inputs` | step 3's input list |
-| Step 4 | `4-dispatch`, `3-checks-lanes`, `2-preflight-inputs` | the 34 fields come from steps 3 to 3c |
+| Step 4 | `4-dispatch`, `3-checks-lanes`, `2-preflight-inputs` | the 35 fields come from steps 3 to 3c |
 | Step 5 | `5-report` | |
 | the fix loop | `fix-loop`, `2-preflight-inputs`, `3-checks-lanes`, `4-dispatch`, `5-report` | before its step 4 the session redoes steps 3 to 3c's resolution (line 2); its steps 4 and 6 run Step 4's dispatch and Step 5's report again |
 

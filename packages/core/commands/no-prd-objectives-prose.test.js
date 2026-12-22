@@ -8,7 +8,7 @@ const { spawnSync } = require('child_process');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { commandText, commandFiles } = require('../../../test/helpers/command-text');
+const { commandText, commandFiles, contractText, contractFiles } = require('../../../test/helpers/command-text');
 const { readDefinitionRows } = require('../lib/functional-verification');
 
 const REPO = path.join(__dirname, '..', '..', '..');
@@ -35,10 +35,13 @@ const MIRRORED = [
 
 describe.each(MIRRORED)('%s mirror parity', (file) => {
   test('the .claude copy is byte-identical', () => {
-    // A command is compared file by file: its core plus any step files.
-    const bodies = (tree) => (file.startsWith('commands/')
-      ? commandFiles(path.basename(file, '.md'), { tree }).map((f) => fs.readFileSync(f, 'utf8'))
-      : [read(`${tree === 'claude' ? '.claude' : 'packages/core'}/${file}`)]);
+    // A command or contract is compared file by file: its core plus any step or role files.
+    const bodies = (tree) => {
+      const name = path.basename(file, '.md');
+      if (file.startsWith('commands/')) return commandFiles(name, { tree }).map((f) => fs.readFileSync(f, 'utf8'));
+      if (file.startsWith('contracts/')) return contractFiles(name, { tree }).map((f) => fs.readFileSync(f, 'utf8'));
+      return [read(`${tree === 'claude' ? '.claude' : 'packages/core'}/${file}`)];
+    };
     expect(bodies('claude')).toEqual(bodies('packages'));
   });
 });
@@ -165,7 +168,9 @@ describe.each(['packages/core', '.claude'])('%s: verify-build.md', (root) => {
 });
 
 describe.each(['packages/core', '.claude'])('%s: functional-verification.md', (root) => {
-  const text = () => flat(`${root}/contracts/functional-verification.md`);
+  const tree = root === '.claude' ? 'claude' : 'packages';
+  const raw = () => contractText('functional-verification', { tree });
+  const text = () => raw().replace(/\s+/g, ' ');
   const prd = () => between(text(), '**PRD source: must-pass', '**Section source (');
   const section = () => between(text(), '**Section source (', '**Output:**');
 
@@ -192,7 +197,7 @@ describe.each(['packages/core', '.claude'])('%s: functional-verification.md', (r
   });
 
   test('the untestable notes in the output template are never read as criteria', () => {
-    const template = between(read(`${root}/contracts/functional-verification.md`), '**Output:**', '**The citation rule');
+    const template = between(raw(), '**Output:**', '**The citation rule');
     expect(template).toContain('## Untestable objectives\n\n- O3: <why>');
     expect(readDefinitionRows(template.replace(/```.*\n/g, '')).map((r) => r.id)).toEqual([
       'FS-1',
@@ -202,7 +207,7 @@ describe.each(['packages/core', '.claude'])('%s: functional-verification.md', (r
   });
 
   test('the Source header on a section source is the section label alone, never a TRD path', () => {
-    const template = between(read(`${root}/contracts/functional-verification.md`), '**Output:**', '**The citation rule');
+    const template = between(raw(), '**Output:**', '**The citation rule');
     expect(template).not.toContain('<trd path>');
     expect(template).toContain('§Reproduction | §Intended Change | §Behaviour Preserved (the section label alone)');
     expect(text()).toContain(

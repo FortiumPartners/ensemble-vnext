@@ -1,5 +1,8 @@
 ### 2. Preflight the environment
 
+**First check the installed workflow:** `node .claude/lib/workflow-inputs.js check verify-functional`. A non-zero exit (it prints one line per stale workflow; a missing library also exits non-zero) ends the run STUCK, quoting that line and naming /rebase-project: `═══ COMMAND STUCK: /verify-build ═══`, `Reason:` the line, `Next:` run /rebase-project, then `notify-complete.sh "verify-build" "stuck" ...`. Under `--chained` (a sweep file or `--criteria`) emit only `[STATUS: /verify-build] RETURN → STUCK: <the line>` and no banner.
+
+
 **Identical to `/implement-trd` §3.6a — read that section and follow it.** No criteria exist
 yet at this point (that only changes at step 3/3a, below), so this step classifies
 ENVIRONMENTS only, by policy (D17): run `node .claude/lib/owner-rules.js resolve` first, as §3.6a does (this step runs it itself, including under `--chained` on a sweep file, which runs its own step 2), then read §1 of the copy `node .claude/lib/owner-rules.js path verification.md` prints and mark each
@@ -33,17 +36,13 @@ Any outcome but `present` or `restored` means no record: carry on as today. A `f
 Exactly the inputs §8.1–§8.3 assemble. Read those sections for how each is derived rather than
 restating the derivations here.
 
-**The argument LIST itself is now restated deliberately, at §4.** That reverses the earlier rule
-and the reversal is the point: pointing at "every field §3.3 names" across two documents without
-naming any of them required reconstructing a 15-field object from prose on every run, and a
-dropped `statePath` is how that failed in the field. Drift is the cost, and it is the cheaper
-one — a drifted list is visible in a diff, whereas a reconstruction that silently omits a field
-is visible only when the workflow crashes. §3.3 of `docs/TRD/functional-verification.md` remains
-the authority on what the fields ARE; §4 is the dispatch, not a competing spec.
+**The argument LIST is restated at §4, deliberately:** a drifted list shows in a diff, while a reconstruction
+that silently omits a field (a dropped `statePath`) shows only when the workflow crashes. §3.3 of
+`docs/TRD/functional-verification.md` stays the authority on what the fields ARE.
 
 - `.trd-state/<feature>/success-definition.md` — **present → use it. Absent → DERIVE it,
   then proceed.** See 3a.
-- `.claude/verification-notes.md`, the stack hints, the contract text, the copy `node .claude/lib/owner-rules.js path verification.md` prints
+- `contractDir`, `notesPath`, `stackHintPaths`: paths, as /implement-trd §8.3 gives them; `rulingsPath`: `""`, or the `owner-rulings.md` the fix loop (step 0) or `--criteria` writes
 - `.trd-state/<feature>/verification-state.json` — for `--resume`
 - `since` — resolved per §8.3
 - `checks`, `checkComments`, `pagesDir` — resolved at step 3b, below (identical to

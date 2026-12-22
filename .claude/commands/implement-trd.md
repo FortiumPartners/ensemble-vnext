@@ -81,7 +81,7 @@ PREFLIGHT -> RESUME CHECK -> PARSE TRD + BUILD GRAPH -> PHASE LOOP -> END-OF-RUN
 
 Phase Loop (per phase N):
   mark this phase GROUP's tasks in_progress (state-write-before-dispatch)
-  -> Workflow(implement-phase, {trd, phase: N, tasks, gate, project})
+  -> Workflow(implement-phase, see §4.2)
        (per task, inside the workflow: IMPLEMENT -> checks -> [self-debug on fail])
        (phase gate, inside the workflow: verify-app; review runs once, at Step 7)
   -> command runs the full deterministic battery (resolved per project) at the phase gate
@@ -222,7 +222,7 @@ This command spans multiple turns. Emit these standard status lines so the user 
      kills work that may be nearly done, and this framework does not use one here.
 
    `--json` gives machine-readable output; `--session <id>` scopes to this session.
-   See `.claude/rules/async-discipline.md` § "Orchestration pattern: the scheduled nudge".
+   See `async-discipline.md` § "Orchestration pattern: dispatch, end the turn, nudge only if late".
 
 3. **PHASE N/M COMPLETE** — at each phase boundary (progress marker, NOT completion):
    ```

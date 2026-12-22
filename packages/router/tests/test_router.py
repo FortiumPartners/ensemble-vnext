@@ -10,8 +10,10 @@ decoupled from internal implementation details.
 Run with: python -m pytest tests/test_router.py -v
 """
 
+import ast
 import json
 import os
+import re
 from datetime import datetime, timedelta, timezone
 import subprocess
 import sys
@@ -1026,7 +1028,7 @@ class TestEndToEndCommandMarker:
             "ENSEMBLE_COMMAND state=active session=sess-slash01 "
             "command=/implement-trd"
         )
-        assert "ENSEMBLE — orient" not in ctx
+        assert "ENSEMBLE - orient" not in ctx
 
     def test_marker_plus_hint_on_plain_prompt(self, scaffolded_project):
         payload = json.dumps(
@@ -1226,6 +1228,16 @@ class TestInFlightCarveOut:
         text = IN_FLIGHT_HINT.format(feature="f")
         assert "objectives be satisfied with" in text
         assert "LATER" in text  # the not-blocking branch has somewhere to go
+
+    def test_in_flight_text_does_not_tell_the_agent_to_run_a_command(self):
+        # At 2b58ee6e the hint only said what picks the records up later. It is
+        # injected on ordinary prompts, so "then run ..." / "/plan it" would
+        # order a command nobody invoked.
+        text = " ".join(IN_FLIGHT_HINT.split())
+        assert "let /implement-trd --reconcile pick them up" in text
+        assert not re.search(r"\brun\s+`?/", text, re.IGNORECASE)
+        assert "or a separate /plan LATER" in text
+        assert "/plan it" not in text
 
     def test_base_hint_does_not_mention_in_flight(self):
         # The carve-out must be APPENDED conditionally, never baked into the base hint --
@@ -1462,6 +1474,37 @@ class TestFrameworkHintNamesCloseFeature:
         assert "/ship-build" in FRAMEWORK_HINT
 
 
+class TestHintKeepsWhatTheCutMustNotDrop:
+    """fix-always-loaded-context O2 / D9: the strings the shortened hint has to keep."""
+
+    @pytest.mark.parametrize(
+        "command",
+        ["/plan", "/sweep", "/amend", "/create-prd", "/create-trd", "/implement-trd"],
+    )
+    def test_flow_names_each_command(self, command):
+        flow = FRAMEWORK_HINT.split("* FLOW.", 1)[1].split("\n* ", 1)[0]
+        assert re.search(re.escape(command) + r"(?![\w-])", flow)
+
+    def test_amend_is_for_a_change_to_the_feature_not_any_work_beside_it(self):
+        assert "Change to a feature in flight -> /amend" in " ".join(FRAMEWORK_HINT.split())
+
+    def test_keeps_the_plain_language_and_close_out_bullets(self):
+        text = " ".join(FRAMEWORK_HINT.split())
+        assert "SAY IT PLAINLY" in text
+        assert "An id is a lookup key, not a description" in text
+        assert "DECIDE AND CLOSE" in text
+        # The title alone would survive losing what the three merged bullets said.
+        assert "Make obvious low-risk calls yourself" in text
+        assert "ask only for what only the user has" in text
+        assert "End with concrete next steps, or say there are none" in text
+        assert "say so if a request conflicts" in text
+        assert "subagent work or small enough to do inline" in text
+        assert "skip for chat and trivial turns" in text
+
+    def test_in_flight_text_names_amend(self):
+        assert "/amend" in IN_FLIGHT_HINT
+
+
 # === usage telemetry command line ===
 def install_usage_telemetry(root):
     """Copy usage-telemetry.js and its lib dependency into a tmp project's .claude/."""
@@ -1638,3 +1681,45 @@ class TestRecordCommandUsage:
 
         monkeypatch.setattr(subprocess, "run", boom)
         record_command_usage(str(proj), "sess-1", "/implement-trd x")  # must not raise
+
+
+# === hint size budget ===
+BASE_HINT_MAX_BYTES = 900
+IN_FLIGHT_HINT_MAX_BYTES = 1400
+
+
+def read_hint_constants(path):
+    """Read the two hint constants from the router.py at `path`.
+
+    Parsed rather than imported: `router` is already imported from
+    packages/router/hooks, so the vendored copy cannot also take that name.
+    """
+    with open(path, "r", encoding="utf-8") as f:
+        tree = ast.parse(f.read(), filename=path)
+    found = {
+        node.targets[0].id: ast.literal_eval(node.value)
+        for node in tree.body
+        if isinstance(node, ast.Assign)
+        and isinstance(node.targets[0], ast.Name)
+        and node.targets[0].id in ("FRAMEWORK_HINT", "IN_FLIGHT_HINT")
+    }
+    return found["FRAMEWORK_HINT"], found["IN_FLIGHT_HINT"]
+
+
+@pytest.mark.parametrize(
+    "relative_path",
+    ["packages/router/hooks/router.py", ".claude/hooks/router.py"],
+)
+def test_hint_stays_within_its_byte_budget(relative_path):
+    path = os.path.join(REPO_ROOT, relative_path)
+    base, in_flight = read_hint_constants(path)
+    base_bytes = len(base.encode("utf-8"))
+    total_bytes = len((base + in_flight).encode("utf-8"))
+    assert base_bytes <= BASE_HINT_MAX_BYTES, (
+        f"{path}: FRAMEWORK_HINT is {base_bytes} bytes, "
+        f"budget {BASE_HINT_MAX_BYTES}"
+    )
+    assert total_bytes <= IN_FLIGHT_HINT_MAX_BYTES, (
+        f"{path}: FRAMEWORK_HINT + IN_FLIGHT_HINT is {total_bytes} bytes, "
+        f"budget {IN_FLIGHT_HINT_MAX_BYTES}"
+    )

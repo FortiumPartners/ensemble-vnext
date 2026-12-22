@@ -123,9 +123,9 @@ describe('autonomy exemption names the design commands (D19)', () => {
     expect(a).toContain('verification-setup');
   });
 
-  test('the two rule files fit the 17000-byte ceiling or the ceiling is raised with a reason', () => {
+  test('the three rule files fit the byte ceiling runtime-integrity.test.sh states', () => {
     const size = (f) => fs.statSync(path.join(REPO, '.claude/rules', f)).size;
-    const combined = size('autonomy.md') + size('async-discipline.md');
+    const combined = size('command-status.md') + size('autonomy.md') + size('async-discipline.md');
     const sh = read('test/integration/tests/runtime-integrity.test.sh');
     const m = sh.match(/\$combined" -gt (\d+)/);
     expect(combined).toBeLessThanOrEqual(Number(m[1]));
