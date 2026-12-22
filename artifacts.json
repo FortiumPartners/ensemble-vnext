@@ -11,5 +11,11 @@
     "url": "",
     "updated_at": "2026-12-22T07:49:16.962Z",
     "command": "/verify-build"
+  },
+  "verification-plan": {
+    "path": ".trd-state/step-file-read-before-step/verification-plan.md",
+    "url": "",
+    "updated_at": "2026-12-22T07:50:25.165Z",
+    "command": "/refine-verification"
   }
 }
