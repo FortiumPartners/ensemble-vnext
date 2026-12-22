@@ -1,1 +1,129 @@
-{"requirements":[{"id":"O1","statement":"Each of the five split commands tells the run, at the start of every step, to Read that step's file(s) before anything else in the step, even if the step seems familiar. Must pass.","source":"TRD Objectives table, row O1","served_by":["FIX-001"]},{"id":"O2","statement":"Every hand-off from one step to another names the file to open next. Must pass.","source":"TRD Objectives table, row O2","served_by":["FIX-001"]},{"id":"O3","statement":"A test fails when a core lacks the boundary rule or a hand-off names a step but no file. Must pass.","source":"TRD Objectives table, row O3","served_by":["FIX-002"]},{"id":"O4","statement":"Plain /implement-trd reads all 14 default-path step files, each before its step's marker action, in 3 live headless fixture runs. Must pass.","source":"TRD Objectives table, row O4","served_by":["FIX-003"]},{"id":"FIX-001-AC","statement":"grep for \"before anything else in this step\" finds it in all five cores; the mirror tests pass.","source":"TRD Master Task List, FIX-001 acceptance criteria","served_by":["FIX-001"]},{"id":"FIX-002-AC","statement":"the test fails on a copy of the pre-change tree and passes on this one.","source":"TRD Master Task List, FIX-002 acceptance criteria","served_by":["FIX-002"]},{"id":"FIX-003-AC","statement":"extractor reports 0 missing and 0 out-of-order across 3 transcripts.","source":"TRD Master Task List, FIX-003 acceptance criteria","served_by":["FIX-003"]},{"id":"AMEND-001-AC","statement":"B1: name the file in each hand-off that lacks one (verify-build-3-derive.md:15, verify-build-chained.md:10, verify-build-2-preflight-inputs.md:20-21 (read only that step), verify-build-4-dispatch.md:38-39, verify-build-5-report.md:66-67, implement-trd-1-preflight.md:97); mirror into .claude/ no longer holds. (Acceptance cell as written in the TRD; it contains a garbled duplicate fragment.)","source":"TRD Master Task List, AMEND-001 acceptance criteria","served_by":["AMEND-001"]},{"id":"AMEND-002-AC","statement":"B2: replace verb-list match with: any sentence referring to a step/section held in another file fails unless it names that file; short explicit exception list with reasons; name the file in what it newly finds; show it fails when implement-trd-3-derive.md:7 loses its file name no longer holds. (Acceptance cell as written in the TRD; it contains a garbled duplicate fragment.)","source":"TRD Master Task List, AMEND-002 acceptance criteria","served_by":["AMEND-002"]},{"id":"DEC-1","statement":"Add one boundary rule to each core's step-file rules (\"before anything else in this step, Read its file(s)\") and make each hand-off name the next file. Rule 1's pinned wording stays; the rule is appended, not renumbered. Compaction-recovery sentences name no files (a file table beside them does).","source":"TRD Decision section","served_by":["FIX-001"]}],"tasks":[{"id":"FIX-001","description":"Add the boundary rule to the five cores' step-file rules and name the next file in every hand-off, mirrored into .claude/. Serves O1, O2. Dependencies: none. Acceptance: grep for \"before anything else in this step\" finds it in all five cores; the mirror tests pass.","touches":["packages/core/commands/implement-trd.md","packages/core/commands/verify-build.md","packages/core/commands/audit-build.md","packages/core/commands/create-trd.md","packages/core/commands/create-prd.md","packages/core/contracts/implement-trd-4-phase-loop.md","packages/core/contracts/implement-trd-7-review-audit.md","packages/core/contracts/implement-trd-8-verify-intro.md","packages/core/contracts/implement-trd-8-verify.md"]},{"id":"FIX-002","description":"Add the step-boundary helper and Jest test; shown failing on the HEAD tree, passing now. Serves O3. Dependencies: FIX-001. Acceptance: the test fails on a copy of the pre-change tree and passes on this one.","touches":["test/helpers/step-boundary.js","packages/core/commands/step-boundary.test.js"]},{"id":"FIX-003","description":"Add the transcript extractor and its test; run plain /implement-trd three times headless. Serves O4. Dependencies: FIX-001. Acceptance: extractor reports 0 missing and 0 out-of-order across 3 transcripts.","touches":["test/smoke/step-reads.js","test/smoke/step-reads.test.js"]},{"id":"AMEND-001","description":"B1 (plan blocker): name the file in each hand-off that lacks one (verify-build-3-derive.md:15, verify-build-chained.md:10, verify-build-2-preflight-inputs.md:20-21, verify-build-4-dispatch.md:38-39, verify-build-5-report.md:66-67, implement-trd-1-preflight.md:97); mirror into .claude/. Promoted from a gap found by verify-build --fix. Dependencies: none. TRD Task Grounding has no Touches line for this task (empty list; the TRD notes conflict edges are therefore not inferred).","touches":[]},{"id":"AMEND-002","description":"B2 (plan blocker): replace verb-list match with: any sentence referring to a step/section held in another file fails unless it names that file; short explicit exception list with reasons; name the file in what it newly finds; show it fails when implement-trd-3-derive.md:7 loses its file name. Promoted from a gap found by verify-build --fix. Dependencies: AMEND-001.","touches":["test/helpers/step-boundary.js","packages/core/commands/step-boundary.test.js"]}],"open_questions":["OQ-1: Does a whole-file shell cat count as a read in the live proof? Assumed: yes, listed apart, never failed. Owner-only."],"could_not_verify":["The fix ran 3 live fixture runs; the earlier failure rate was 3 of 14, so 3 clean runs lower but do not rule out the skip. (Verbatim paragraph under the \"## Could Not Verify\" heading, TRD line 84-86. It is prose, not a table; no rows.)"]}
+{
+  "requirements": [
+    {
+      "id": "O1",
+      "statement": "Each of the five split commands tells the run, at the start of every step, to Read that step's file(s) before anything else in the step, even if the step seems familiar",
+      "source": "TRD Objectives (must pass: yes), brief 2026-12-21",
+      "served_by": [
+        "FIX-001"
+      ]
+    },
+    {
+      "id": "O2",
+      "statement": "Every hand-off from one step to another names the file to open next",
+      "source": "TRD Objectives (must pass: yes), brief 2026-12-21",
+      "served_by": [
+        "FIX-001"
+      ]
+    },
+    {
+      "id": "O3",
+      "statement": "A test fails when a core lacks the boundary rule or a hand-off names a step but no file",
+      "source": "TRD Objectives (must pass: yes), brief 2026-12-21",
+      "served_by": [
+        "FIX-002",
+        "AMEND-002",
+        "AMEND-005"
+      ]
+    },
+    {
+      "id": "O4",
+      "statement": "Plain /implement-trd reads all 14 default-path step files, each before its step's marker action, in 3 live headless fixture runs",
+      "source": "TRD Objectives (must pass: yes), brief 2026-12-21",
+      "served_by": [
+        "FIX-003"
+      ]
+    }
+  ],
+  "tasks": [
+    {
+      "id": "FIX-001",
+      "description": "Add the boundary rule ('before anything else in this step, Read its file(s)') to the five cores' step-file rules and name the next file in every hand-off, mirrored into .claude/. Serves O1, O2. Depends on: none. Acceptance: grep for 'before anything else in this step' finds it in all five cores; mirror tests pass.",
+      "touches": [
+        "packages/core/commands/implement-trd.md",
+        "packages/core/commands/verify-build.md",
+        "packages/core/commands/audit-build.md",
+        "packages/core/commands/create-trd.md",
+        "packages/core/commands/create-prd.md",
+        "packages/core/contracts/implement-trd-4-phase-loop.md",
+        "packages/core/contracts/implement-trd-7-review-audit.md",
+        "packages/core/contracts/implement-trd-8-verify-intro.md",
+        "packages/core/contracts/implement-trd-8-verify.md"
+      ]
+    },
+    {
+      "id": "FIX-002",
+      "description": "Add the step-boundary helper and its Jest test; shown failing on the HEAD tree, passing now. Serves O3. Depends on: FIX-001. Acceptance: test fails on a copy of the pre-change tree and passes on this one.",
+      "touches": [
+        "test/helpers/step-boundary.js",
+        "packages/core/commands/step-boundary.test.js"
+      ]
+    },
+    {
+      "id": "FIX-003",
+      "description": "Add the transcript extractor and its test; run plain /implement-trd three times headless. Serves O4. Depends on: FIX-001. Acceptance: extractor reports 0 missing and 0 out-of-order across 3 transcripts.",
+      "touches": [
+        "test/smoke/step-reads.js",
+        "test/smoke/step-reads.test.js"
+      ]
+    },
+    {
+      "id": "AMEND-001",
+      "description": "B1: name the file in each hand-off that lacks one (verify-build-3-derive.md:15, verify-build-chained.md:10, verify-build-2-preflight-inputs.md:20-21 (read only that step), verify-build-4-dispatch.md:38-39, verify-build-5-report.md:66-67, implement-trd-1-preflight.md:97); mirror into .claude/. Serves: plan blocker B1 (no objective). Depends on: none. Acceptance: no hand-off in those locations lacks a file name.",
+      "touches": []
+    },
+    {
+      "id": "AMEND-002",
+      "description": "B2: replace verb-list match with: any sentence referring to a step/section held in another file fails unless it names that file; short explicit exception list with reasons; name the file in what it newly finds; show it fails when implement-trd-3-derive.md:7 loses its file name. Serves: plan blocker B2 (no objective). Depends on: AMEND-001.",
+      "touches": [
+        "test/helpers/step-boundary.js",
+        "packages/core/commands/step-boundary.test.js"
+      ]
+    },
+    {
+      "id": "AMEND-003",
+      "description": "[defect] /verify-build's input-reading step hands off to the derive step with only 'See 3a.' and does not name verify-build-3-derive.md; verify-build-chained.md has the same bare '3a'. Name the file in both, in packages/core and .claude. Find and fix every instance across touched files and list each fixed. Serves: amendment (no objective). Depends on: none. Careful: step-boundary.test.js compares a stored baseline; update it only for sentences this task changes.",
+      "touches": [
+        "packages/core/contracts/verify-build-2-preflight-inputs.md",
+        ".claude/contracts/verify-build-2-preflight-inputs.md",
+        "packages/core/contracts/verify-build-chained.md",
+        ".claude/contracts/verify-build-chained.md"
+      ]
+    },
+    {
+      "id": "AMEND-004",
+      "description": "[defect] /implement-trd section 8.4 carries results 'into Step 9' without naming implement-trd-9-completion.md, and the /verify-build fix loop's step 6 says to emit the readout without naming verify-build-readout.md. Find and fix every instance and list each fixed. Serves: amendment (no objective). Depends on: none (covering task FIX-001). Careful: step-boundary.test.js compares a stored baseline; update only for sentences this task changes.",
+      "touches": [
+        "packages/core/contracts/implement-trd-8-verify.md",
+        ".claude/contracts/implement-trd-8-verify.md",
+        "packages/core/contracts/verify-build-fix-loop.md",
+        ".claude/contracts/verify-build-fix-loop.md"
+      ]
+    },
+    {
+      "id": "AMEND-005",
+      "description": "[defect] The hand-off test is a per-file, per-reference count that accepts 466 existing file-less references with no reasons, instead of the 'fails unless it names the file, short exception list with reasons' rule. Replace it so probes fail: a new bare sub-step reference such as 'Now go to 3a and derive it.' and swapping one file-less reference for another (e.g. storing referring sentences, not counts). Add a test for each probe. Serves: amendment (no objective). Depends on: AMEND-003, AMEND-004. OWNER-CALL in .trd-state/step-file-read-before-step/discovered records the count approach.",
+      "touches": [
+        "test/helpers/step-boundary.js",
+        "test/helpers/step-boundary-baseline.json",
+        "packages/core/commands/step-boundary.test.js"
+      ]
+    },
+    {
+      "id": "AMEND-006",
+      "description": "[test-gap] The transcript checker has no order check for the 10-stuck-errors file, so a late read of it is not reported. Add the order check; re-run the checker on the final-wording transcripts and report the result. Covering task: FIX-003. Serves: amendment (no objective). Depends on: none.",
+      "touches": [
+        "test/smoke/step-reads.js",
+        "test/smoke/step-reads.test.js"
+      ]
+    },
+    {
+      "id": "AMEND-007",
+      "description": "[test-gap] The checker bounds 1-preflight, 3-parse, 3-delegation, 3-derive and 3-environment only by the first read of the phase-loop file, not by each step's own first action. Per-step markers exist only in an evidence script outside the test suite. Bring per-step markers into the checker; re-run on the final-wording transcripts and report. Serves: amendment (no objective). Depends on: AMEND-006.",
+      "touches": [
+        "test/smoke/step-reads.js",
+        "test/smoke/step-reads.test.js"
+      ]
+    }
+  ]
+}

@@ -240,6 +240,34 @@
       "completed_at": "2026-12-22T10:01:13.082Z",
       "last_advanced": "2026-12-22T10:00:02.624Z",
       "current_problem": null
+    },
+    "AMEND-008": {
+      "description": "AMEND-008",
+      "phase": 1,
+      "status": "success",
+      "cycle_position": "complete",
+      "retry_count": 0,
+      "files_changed": [
+        ".trd-state/step-file-read-before-step/evidence/live/AMEND-008/driver.sh",
+        ".trd-state/step-file-read-before-step/evidence/live/AMEND-008/run-1.jsonl",
+        ".trd-state/step-file-read-before-step/evidence/live/AMEND-008/run-2.jsonl",
+        ".trd-state/step-file-read-before-step/evidence/live/AMEND-008/run-3.jsonl",
+        ".trd-state/step-file-read-before-step/evidence/live/AMEND-008/run-1.driver.log",
+        ".trd-state/step-file-read-before-step/evidence/live/AMEND-008/run-2.driver.log",
+        ".trd-state/step-file-read-before-step/evidence/live/AMEND-008/run-3.driver.log",
+        ".trd-state/step-file-read-before-step/evidence/live/AMEND-008/checker-run-1.txt",
+        ".trd-state/step-file-read-before-step/evidence/live/AMEND-008/checker-run-2.txt",
+        ".trd-state/step-file-read-before-step/evidence/live/AMEND-008/checker-run-3.txt",
+        ".trd-state/step-file-read-before-step/evidence/live/AMEND-008/reads-part-1.txt",
+        ".trd-state/step-file-read-before-step/evidence/live/AMEND-008/reads-part-2.txt",
+        ".trd-state/step-file-read-before-step/evidence/live/AMEND-008/reads-part-3.txt"
+      ],
+      "commit": null,
+      "dispatched_at": "2026-12-22T10:19:56.982Z",
+      "started_at": "2026-12-22T10:20:00.436Z",
+      "completed_at": "2026-12-22T10:28:09.615Z",
+      "last_advanced": "2026-12-22T10:28:34.526Z",
+      "current_problem": null
     }
   },
   "checkpoints": [
@@ -265,6 +293,17 @@
         "reason": "The unit command (npx jest && pytest packages/router/tests) ran without coverage instrumentation, so no percentage was reported. No integration suite was run."
       },
       "timestamp": "2026-12-22T10:05:23.130Z"
+    },
+    {
+      "phase": 1,
+      "commit": "06e8cf8c32cd725460929a9053795436107fcdcf",
+      "review": null,
+      "coverage": {
+        "unit": null,
+        "integration": null,
+        "reason": "no code changed"
+      },
+      "timestamp": "2026-12-22T10:28:44.969Z"
     }
   ],
   "functional_verification": {
@@ -341,8 +380,8 @@
   },
   "run_started_at": "2026-12-22T07:51:00Z",
   "recovery": {
-    "last_healthy_checkpoint": "4b933d09d1e36dcb8582b44498aea30ce705839f",
-    "last_checkpoint_timestamp": "2026-12-22T10:05:23.130Z",
+    "last_healthy_checkpoint": "06e8cf8c32cd725460929a9053795436107fcdcf",
+    "last_checkpoint_timestamp": "2026-12-22T10:28:44.969Z",
     "interrupted": false,
     "interrupt_reason": null
   }
