@@ -613,3 +613,28 @@ describe(`${NAME}: a file name's number is a step number the row lists`, () => {
     expect(numberedNameProblems(root)).toEqual([`${to} carries 5 but its row lists no Step 5`]);
   });
 });
+
+describe(`${NAME}: the reference docs describe the step files`, () => {
+  const page = (f) => squash(read(path.join(REPO, 'docs/reference', f)));
+  const otherCommands = page('other-commands.md');
+  test.each([
+    ['the index is the only list', '**The index is the only list of the step files**'],
+    ['the re-read rule', '**The re-read rule:** after a compaction only the core comes back'],
+    ['the step to find after a compaction', 'core\'s "Finding the current step after a compaction"'],
+    ['a missing step file is STUCK', 'A missing step file stops the run as STUCK'],
+    ['where retired history went', '[`docs/rules-history/audit-build.md`](../rules-history/audit-build.md)'],
+  ])('other-commands.md says %s', (_what, text) => {
+    expect(otherCommands).toContain(text);
+  });
+
+  test('the history page it links exists', () => {
+    expect(fs.existsSync(path.join(REPO, 'docs/rules-history/audit-build.md'))).toBe(true);
+  });
+
+  test('other-commands.md corrections: full commit id, only the TRD committed, records to the ref', () => {
+    expect(otherCommands).toContain('`- Audited commit:` (`git rev-parse HEAD`, the full id)');
+    expect(otherCommands).toContain('commits the TRD alone (`git commit -- <trd-path>`)');
+    expect(otherCommands).toContain('The report and the close record are records, not commits: they go to the records ref');
+    expect(otherCommands).toContain('Lead->>Disk: git commit the TRD only (when the audit fixed a citation); records go to the records ref');
+  });
+});

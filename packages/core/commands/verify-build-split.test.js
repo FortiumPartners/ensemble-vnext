@@ -620,3 +620,21 @@ describe(`${NAME}: a file name's number is a step number the row lists`, () => {
     expect(numberedNameProblems(root)).toEqual([`${to} carries 7 but its row lists no Step 7`]);
   });
 });
+
+describe(`${NAME}: the reference docs describe the step files`, () => {
+  const page = (f) => squash(read(path.join(REPO, 'docs/reference', f)));
+  const verification = page('verification.md');
+  test.each([
+    ['the index is the only list', '**The index is the only list of the step files**'],
+    ['the re-read rule', '**The re-read rule:** after a compaction only the core comes back'],
+    ['the step to find after a compaction', 'core\'s "Finding the current step after a compaction"'],
+    ['a missing step file is STUCK', 'A missing step file stops the run as STUCK'],
+    ['where retired history went', '[`docs/rules-history/verify-build.md`](../rules-history/verify-build.md)'],
+  ])('verification.md says %s', (_what, text) => {
+    expect(verification).toContain(text);
+  });
+
+  test('the history page it links exists', () => {
+    expect(fs.existsSync(path.join(REPO, 'docs/rules-history/verify-build.md'))).toBe(true);
+  });
+});
