@@ -1,0 +1,13 @@
+{
+  "feature": "split-create-trd-and-create-prd",
+  "trd": "docs/TRD/split-create-trd-and-create-prd.md",
+  "closedAt": "2026-12-22T00:34:09Z",
+  "closedBy": "audit",
+  "note": null,
+  "audit": {
+    "verdict": "VERDICT: proceed with these caveats: planned, not built yet: CRSPLIT-T001 (the live run of both commands with their output put through /audit-trd and /audit-prd) -- [LIVE]-tagged: it needs headless model sessions in the fixtures environment and live /audit-trd and /audit-prd runs, and /implement-trd sets [LIVE] tasks aside unless run with --include-deferred. Until it runs, the must-pass objective O8 (each command's output is accepted by the TRD parser and by the existing audits) has no proof; three claims in Could Not Verify stay open (two outside this refactor's scope, one needing a live session)",
+    "report": ".trd-state/split-create-trd-and-create-prd/audit-build-report.md",
+    "auditedCommit": "0e6720bd346c0bbb73f3f5cf65ef023af6ee638d",
+    "anchorCommit": "c5bde25a6b171d1b0b8e26804b08227ba561797b"
+  }
+}

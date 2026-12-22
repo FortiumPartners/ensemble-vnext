@@ -1,0 +1,101 @@
+[
+  {
+    "criterion": "FS-13",
+    "artifact": ".trd-state/split-create-trd-and-create-prd/evidence/regression-1/FS-13-slot-contracts.txt",
+    "locator": "FOUND create-trd-design.md",
+    "reason": "Captured fresh. I ran scaffold-project.sh (exit 0) into a new fixture slot. I listed its .claude/contracts/ and compared it with the step files named in the create-trd.md and create-prd.md tables. The listing has five create-* files: create-prd-brief, create-prd-fallback, create-prd-session-fidelity, create-trd-design and create-trd-fallback. The cores name exactly those five. The slot has been removed. I did not run a separate --refresh.",
+    "judgeOnly": false
+  },
+  {
+    "criterion": "FS-19",
+    "artifact": ".trd-state/split-create-trd-and-create-prd/evidence/regression-1/FS-19-jest.txt",
+    "locator": "Test Suites: 180 passed, 180 total",
+    "reason": "The other five checks have their own transcripts in the same folder, each ending in EXIT CODE: 0. pytest: FS-19-pytest.txt (187 passed). check-test-suites with SKIP_HEADLESS=true: FS-19-test-suites.txt (19 suites, 694 assertions passing). check-version-sync: FS-19-version-sync.txt (all manifests at 4.17.19). lint-command-structure over commands, contracts and rules: FS-19-lint.txt (structure ok: 87 files). generate-hooks-artifacts --check: FS-19-hooks-check.txt. The jest run passed 7346 tests, 2 skipped, against the 7257 baseline. The first pytest attempt used python3 -m pytest, which failed because that interpreter has no pytest; it was rerun with the pytest binary.",
+    "screenshot": null,
+    "judgeOnly": false
+  },
+  {
+    "criterion": "FS-1",
+    "artifact": ".trd-state/split-create-trd-and-create-prd/evidence/regression-1/FS-1.txt",
+    "locator": "19862 packages/core/commands/create-trd.md",
+    "judgeOnly": false
+  },
+  {
+    "criterion": "FS-2",
+    "artifact": ".trd-state/split-create-trd-and-create-prd/evidence/regression-1/FS-2.txt",
+    "locator": "Tests:       32 passed, 32 total",
+    "judgeOnly": false
+  },
+  {
+    "criterion": "FS-3",
+    "artifact": ".trd-state/split-create-trd-and-create-prd/evidence/regression-1/FS-3.txt",
+    "locator": "inventory files docs/plans/prompt-size-reduction/create-trd-inventory.md",
+    "judgeOnly": false
+  },
+  {
+    "criterion": "FS-6",
+    "artifact": ".trd-state/split-create-trd-and-create-prd/evidence/regression-1/FS-6.txt",
+    "locator": "FS6 recorded differences:",
+    "judgeOnly": false
+  },
+  {
+    "criterion": "FS-7",
+    "artifact": ".trd-state/split-create-trd-and-create-prd/evidence/regression-1/FS-7.txt",
+    "locator": "FS7 create-prd step table:",
+    "judgeOnly": false
+  },
+  {
+    "criterion": "FS-8",
+    "artifact": ".trd-state/split-create-trd-and-create-prd/evidence/regression-1/FS-8.txt",
+    "locator": "FS8 template headings in trd-authoring.md:",
+    "judgeOnly": false
+  },
+  {
+    "criterion": "FS-9",
+    "artifact": ".trd-state/split-create-trd-and-create-prd/evidence/regression-1/FS-9.txt",
+    "locator": "ARGUMENT-HINT-IDENTICAL: true",
+    "reason": "Old (35444848) and new core-plus-step-file text side by side for --publish, --design, --boards; argument-hint unchanged in both commands.",
+    "screenshot": null,
+    "judgeOnly": false
+  },
+  {
+    "criterion": "FS-10",
+    "artifact": ".trd-state/split-create-trd-and-create-prd/evidence/regression-1/FS-10.txt",
+    "locator": "FRONTMATTER-IDENTICAL: true",
+    "reason": "Frontmatter, Workflow call, current.json and banner lines compared old vs new. The only old banner line absent from the new text is one reworded sentence (the 'Say which path you took in the COMMAND COMPLETE summary' line, which moved); the new text also adds the step-file STUCK rule.",
+    "screenshot": null,
+    "judgeOnly": false
+  },
+  {
+    "criterion": "FS-11",
+    "artifact": ".trd-state/split-create-trd-and-create-prd/evidence/regression-1/FS-11.txt",
+    "locator": "210:## Grounding report — run this just before the readout",
+    "reason": "plan.md line 1086 citation and the heading in both trees; plan.md is 80416 bytes now vs 80418 at 35444848 (2 bytes smaller). The section-citation tests pass (see FS-12 jest artifact).",
+    "screenshot": null,
+    "judgeOnly": false
+  },
+  {
+    "criterion": "FS-12",
+    "artifact": ".trd-state/split-create-trd-and-create-prd/evidence/regression-1/FS-12-jest.txt",
+    "locator": "passed | the split of create-trd every indexed file exists in both trees and is byte-identical",
+    "reason": "Jest run of 8 command test files: 785/785 pass, with describe.each cases for create-trd and create-prd in the extended implement-trd-split.test.js. File listing of every step file in both trees (all IDENTICAL) is in FS-12-files.txt in the same folder.",
+    "screenshot": null,
+    "judgeOnly": false
+  },
+  {
+    "criterion": "FS-18",
+    "artifact": ".trd-state/split-create-trd-and-create-prd/evidence/regression-1/FS-18.txt",
+    "locator": "DELETED test files since 35444848 (git diff --diff-filter=D --name-only):",
+    "reason": "No test file deleted or missing. Per-file removed/added lines show expectations re-anchored through commandText(). Judge items: the beads ordering assertion is now made on the core alone; verify-command-surface expectations about create-trd's template text moved to the contract plus a 'command keeps no second copy' check; waived-defect-wording lost its positive 'defect issue' test for create-trd.md on purpose (the claim lives in trd-authoring.md). Test counts equal or higher in all six named files.",
+    "screenshot": null,
+    "judgeOnly": false
+  },
+  {
+    "criterion": "FS-20",
+    "artifact": ".trd-state/split-create-trd-and-create-prd/evidence/regression-1/FS-20.txt",
+    "locator": "CHECKED=24 DIFFERENT=0",
+    "reason": "Per-file byte comparison of every changed or added file under packages/core commands/contracts/workflows against its .claude/ copy, including the working-tree edits to the two fallback contracts. Test files are skipped because they are not mirrored by design.",
+    "screenshot": null,
+    "judgeOnly": false
+  }
+]

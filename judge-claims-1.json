@@ -1,0 +1,154 @@
+[
+ {
+  "criterion": "FS-13",
+  "artifact": ".trd-state/split-create-trd-and-create-prd/evidence/FS-13-contracts.txt",
+  "locator": "create-trd-fallback.md",
+  "reason": "ls of a fresh scaffolded slot's .claude/contracts shows all five step files the two cores name",
+  "screenshot": null,
+  "judgeOnly": false
+ },
+ {
+  "criterion": "FS-14",
+  "artifact": ".trd-state/split-create-trd-and-create-prd/evidence/FS-14-trd-parser.txt",
+  "locator": "\"taskCount\": 1",
+  "reason": "headless /create-trd wrote docs/TRD/greet.md; trd-parser.js printed taskCount 1, phases, no warnings",
+  "screenshot": null,
+  "judgeOnly": false
+ },
+ {
+  "criterion": "FS-15",
+  "artifact": ".trd-state/split-create-trd-and-create-prd/evidence/fs15-audit-trd.txt",
+  "locator": "COMMAND COMPLETE: /audit-trd",
+  "reason": "headless /audit-trd over that TRD ran to its banner; 5 of 5 verifiers reported, no malformed finding",
+  "screenshot": null,
+  "judgeOnly": false
+ },
+ {
+  "criterion": "FS-16",
+  "artifact": ".trd-state/split-create-trd-and-create-prd/evidence/fs16-audit-prd.txt",
+  "locator": "COMMAND COMPLETE: /audit-prd",
+  "reason": "headless /create-prd wrote the PRD (fs16-create-prd-session.txt); /audit-prd ran to its banner with one content caveat, none about structure",
+  "screenshot": null,
+  "judgeOnly": false
+ },
+ {
+  "criterion": "FS-19",
+  "artifact": ".trd-state/split-create-trd-and-create-prd/evidence/fs19-jest.txt",
+  "locator": "Tests:       2 skipped, 7346 passed, 7348 total",
+  "reason": "Six transcripts saved, each ending in an EXIT CODE line. jest: 180 suites passed, 7346 tests passed (baseline 7257), exit 0, run with --testPathIgnorePatterns to exclude leftover fixture folders under .trd-state. Other transcripts in the same folder: fs19-pytest.txt (187 passed, exit 0), fs19-suites.txt (19 suites, 694 assertions, 'all suites gather and pass', exit 0, run with SKIP_HEADLESS=true), fs19-version.txt ('OK — all manifests at 4.17.19', exit 0), fs19-lint.txt ('structure ok: 87 file(s)', exit 0), fs19-hooks.txt (generate-hooks-artifacts.sh --check, exit 0, prints no pass line, only EXIT CODE: 0).",
+  "screenshot": null,
+  "judgeOnly": false
+ },
+ {
+  "criterion": "FS-1",
+  "artifact": ".trd-state/split-create-trd-and-create-prd/evidence/fs1-sizes.txt",
+  "locator": "19862 packages/core/commands/create-trd.md",
+  "reason": "wc -c shows create-trd.md 19862 and create-prd.md 15335 bytes, both at or below 20000.",
+  "judgeOnly": false
+ },
+ {
+  "criterion": "FS-2",
+  "artifact": ".trd-state/split-create-trd-and-create-prd/evidence/fs2-ceilings.txt",
+  "locator": "Tests:       32 passed",
+  "reason": "CEILINGS lists only the 8 other commands; the grep count for create-trd/create-prd in command-size.test.js is 0; jest passes.",
+  "judgeOnly": false
+ },
+ {
+  "criterion": "FS-3",
+  "artifact": ".trd-state/split-create-trd-and-create-prd/evidence/fs3-inventory.txt",
+  "locator": "# Inventory: /create-trd split into a core and step files",
+  "reason": "Two inventories (211 and 149 lines) map old line ranges to destinations. Paired with the old headings list. Whether every old section is covered is for the Judge; hunk-to-row tables are in the inventories themselves.",
+  "judgeOnly": false
+ },
+ {
+  "criterion": "FS-4",
+  "artifact": ".trd-state/split-create-trd-and-create-prd/evidence/fs4-5-contract-workflow-diff.txt",
+  "locator": "DIFF-EMPTY: no lines deleted from the four files",
+  "reason": "git diff 35444848..HEAD --stat on trd-authoring.md and workflows/create-trd.js is empty, so nothing was removed. Command-only rules moved to create-trd-fallback.md, whose header tells the reader to read trd-authoring.md first. Caveat: the inventory records that the command and the contract contradict on the skills: key rule, and the contract is unchanged.",
+  "judgeOnly": false
+ },
+ {
+  "criterion": "FS-5",
+  "artifact": ".trd-state/split-create-trd-and-create-prd/evidence/fs4-5-contract-workflow-diff.txt",
+  "locator": "DIFF-EMPTY: no lines deleted from the four files",
+  "reason": "git diff on prd-authoring.md and workflows/create-prd.js is empty. create-prd-fallback.md also begins by directing the reader to prd-authoring.md.",
+  "judgeOnly": false
+ },
+ {
+  "criterion": "FS-6",
+  "artifact": ".trd-state/split-create-trd-and-create-prd/evidence/fs6-differences.txt",
+  "locator": "Cross-seam integration",
+  "reason": "The inventory rows for 5.1 Phase Overview, 9a and 9b record the differences, and create-trd-fallback.md has a 'Where the command's wording differed from the authoring contract' section. The core has no document-template headings (count 0 in the capture).",
+  "judgeOnly": false
+ },
+ {
+  "criterion": "FS-7",
+  "artifact": ".trd-state/split-create-trd-and-create-prd/evidence/fs7-8-steps.txt",
+  "locator": "| Design input (`--design docs/ui/<slug>`) | `.claude/contracts/create-trd-design.md` |",
+  "reason": "The design input row is in create-trd's table, the fallback row in both tables, and the session-fidelity row in create-prd's table. Each has a core line that reads it on that path. Plan Mode is not its own step file: it stays in the core and only its timing-and-install paragraph moved into the fallback row of create-trd-fallback.md. This is a possible mismatch with the criterion's list of four separate one-path concerns.",
+  "judgeOnly": false
+ },
+ {
+  "criterion": "FS-8",
+  "artifact": ".trd-state/split-create-trd-and-create-prd/evidence/fs7-8-steps.txt",
+  "locator": "If the workflow is unavailable, run the stages as `.claude/contracts/create-trd-fallback.md` describes them.",
+  "reason": "The fallback branch points at the fallback step file, listed in the table. That file starts by saying to read trd-authoring.md first, which holds the document template. The template headings were not restated in the fallback file.",
+  "judgeOnly": false
+ },
+ {
+  "criterion": "FS-9",
+  "artifact": ".trd-state/split-create-trd-and-create-prd/evidence/FS-9.txt",
+  "locator": "FS9 create-trd argument-hint identical: true",
+  "reason": "Old file versus the assembled new text (core plus step files). The argument-hint line is identical for both commands. --publish has the same line count (4 for create-prd, 5 for create-trd), and the --design/--boards text moved to create-trd-design.md. --design and --boards appear only in create-trd, in the old file too. create-prd has none, before or after.",
+  "screenshot": null,
+  "judgeOnly": false
+ },
+ {
+  "criterion": "FS-10",
+  "artifact": ".trd-state/split-create-trd-and-create-prd/evidence/FS-10.txt",
+  "locator": "FS10 create-trd frontmatter identical: true",
+  "reason": "Frontmatter is identical for both commands, including disable-model-invocation. The Workflow call lines and the current.json lines are unchanged. Differences in banner lines: each new core adds one STUCK line for a step file that cannot be read (item 5 of Step files), and one old line is reworded to 'Say which path you took in the COMMAND COMPLETE summary'. Both are listed in the artifact for the judge.",
+  "screenshot": null,
+  "judgeOnly": false
+ },
+ {
+  "criterion": "FS-11",
+  "artifact": ".trd-state/split-create-trd-and-create-prd/evidence/FS-11.txt",
+  "locator": "packages/core/commands/create-trd.md:210:## Grounding report — run this just before the readout",
+  "reason": "The 'Grounding report' heading is still in the create-trd core, which is where plan.md line 1086 cites it. plan.md is 80,416 bytes, was 80,418 at 35444848, so it did not grow. Its only changes are three command-status.md cites pointing at command-completion.md, which came in with the merged fix-always-loaded-context. The section-citation test (implement-trd-split.test.js) passes.",
+  "screenshot": null,
+  "judgeOnly": false
+ },
+ {
+  "criterion": "FS-12",
+  "artifact": ".trd-state/split-create-trd-and-create-prd/evidence/FS-12.txt",
+  "locator": "FS12 create-trd -> create-trd-fallback.md: packages/core/contracts=yes .claude/contracts=yes identical",
+  "reason": "All 6 step files named by the two cores exist in both contracts directories, byte-identical (design-commands.md is a contract that already existed). The check is implement-trd-split.test.js extended in place, not a copy: 168 tests, 0 failed, 28 of them named for create-trd or create-prd (see FS-12-jest.txt and split-jest.json).",
+  "screenshot": null,
+  "judgeOnly": false
+ },
+ {
+  "criterion": "FS-17",
+  "artifact": ".trd-state/split-create-trd-and-create-prd/evidence/FS-17.txt",
+  "locator": "# Retired passages of /create-trd",
+  "reason": "docs/rules-history/create-trd.md (84 lines) and create-prd.md (48 lines) are new in this change. They hold the retired passages, e.g. the 'Copy, not map' note and the PERSISTENCE note. Those passages are absent from both cores and every step file. The only date or history marker left in the cores is the word 'retired' in a PRD-status sentence. The test 'retired passages are in the rules history, not in the command' passes for both. One minor point: the phrase 'Reported from a live run 2026-08-20' from the old create-prd was not found in the history file.",
+  "screenshot": null,
+  "judgeOnly": false
+ },
+ {
+  "criterion": "FS-18",
+  "artifact": ".trd-state/split-create-trd-and-create-prd/evidence/FS-18-jest.txt",
+  "locator": "FS18 jest: suites=7 passedSuites=7 tests=617 passed=617 failed=0",
+  "reason": "No test file was deleted or renamed since 35444848 (FS-18.txt). The named prose tests pass (617 of 617) and now read through commandText(). Two tests changed in meaning, not only in anchoring; this is for the judge (FS-18-diffs.txt). (1) waived-defect-wording no longer expects 'defect issue' in create-trd.md, and the trd-authoring.md row still carries that expectation. (2) verify-command-surface now asserts create-trd.md does NOT contain the Must pass HEADER, while the contract does. The beads test's ordering assertion was re-anchored to the core. create-prd has no prose test file of its own.",
+  "screenshot": null,
+  "judgeOnly": false
+ },
+ {
+  "criterion": "FS-20",
+  "artifact": ".trd-state/split-create-trd-and-create-prd/evidence/FS-20.txt",
+  "locator": "FS20 count=25",
+  "reason": "All 25 non-test files changed under packages/core commands, contracts, workflows and lib since 35444848 are byte-identical to their .claude/ copies (cmp). The directory-level diff shows only test files, .gitkeep and __fixtures__ present in packages/core alone.",
+  "screenshot": null,
+  "judgeOnly": false
+ }
+]

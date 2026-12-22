@@ -225,12 +225,28 @@
     "target": {
       "environment": "local",
       "source": "trd"
-    }
+    },
+    "runs": [
+      {
+        "n": 1,
+        "command": "/implement-trd",
+        "started_at": "2026-12-21T22:44:23.675Z",
+        "scope": "full",
+        "outcome": "satisfied",
+        "finished_at": "2026-12-22T00:33:24.939Z",
+        "open": []
+      }
+    ]
   },
   "recovery": {
     "last_healthy_checkpoint": "54a56a6c80a1fad100fd998fe2ea5314da0d66ed",
     "last_checkpoint_timestamp": "2026-12-21T22:20:42.795Z",
     "interrupted": false,
     "interrupt_reason": null
+  },
+  "audit": {
+    "return": "passed, close deferred",
+    "runId": "wf_df912037-903",
+    "calls": 1
   }
 }

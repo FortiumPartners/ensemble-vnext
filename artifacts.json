@@ -11,5 +11,17 @@
     "url": "",
     "updated_at": "2026-12-21T22:43:22.754Z",
     "command": "/audit-build"
+  },
+  "success-definition": {
+    "path": ".trd-state/split-create-trd-and-create-prd/success-definition.md",
+    "url": "",
+    "updated_at": "2026-12-21T22:44:13.196Z",
+    "command": "/implement-trd"
+  },
+  "verification-report": {
+    "path": ".trd-state/split-create-trd-and-create-prd/verification-report.md",
+    "url": "",
+    "updated_at": "2026-12-22T00:34:14.603Z",
+    "command": "/implement-trd"
   }
 }
