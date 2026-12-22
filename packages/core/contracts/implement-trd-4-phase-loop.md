@@ -254,7 +254,7 @@ returned `red: false`) is not red, and neither is a gate whose `notes` blame onl
 failures: do not retry the phase for them.
 
 **On phase success** (`status === "complete"` and the resolved battery green, or skipped, or
-failing only on tests already failing on the base branch): proceed to Step 5, and list the
+failing only on tests already failing on the base branch): proceed to Step 5 (read `.claude/contracts/implement-trd-5-checkpoint.md` now, before anything else in this step), and list the
 baseline-only failures once in the checkpoint's notes as "already failing on <base branch>".
 
 **A stale workflow is not a failed phase.** If every task of the phase failed with "no record with

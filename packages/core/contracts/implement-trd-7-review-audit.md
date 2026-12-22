@@ -15,8 +15,9 @@ review and before Step 8's verification, by calling `/audit-build` with its call
 ```
 
 After the final phase's checkpoint (Step 5), then Step 7.3's audit (§7.3, between §7.2 and
-Step 8), then Step 8's functional verification (unless `--no-verify` was set) and Step 9's
-completion report:
+Step 8), then Step 8's functional verification (unless `--no-verify` was set; Step 8 starts by reading
+`.claude/contracts/implement-trd-8-verify-intro.md`) and Step 9's completion report (Step 9 starts by
+reading `.claude/contracts/implement-trd-9-completion.md`):
 
 ### 7.2 End-of-run full-branch code review
 
@@ -95,7 +96,8 @@ While that line is `re-audit needed`, make the same call again: **at most three 
 all** (1 + `MAX_REAUDITS`, which `audit-rounds.js` sets to 2 and does not export, so it is stated
 here). A third `re-audit needed` is read as `cap reached`, and `audit.return` below records it as
 `cap reached`. Then go to Step 8 whatever the last
-RETURN says.
+RETURN says: Step 8: read `.claude/contracts/implement-trd-8-verify-intro.md` now, before anything else in
+this step, and, unless `--no-verify` or `--chained`, `.claude/contracts/implement-trd-8-verify.md` with it.
 
 When the last RETURN is `passed, close deferred`, read the pending round's run id:
 `node .claude/lib/audit-rounds.js pending-close '{"stateDir":".trd-state/<feature>"}'`. A

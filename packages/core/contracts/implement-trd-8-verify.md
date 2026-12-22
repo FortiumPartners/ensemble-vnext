@@ -16,7 +16,7 @@
    ```
 
    Skip the rest of this step — no `Workflow` call. Record the outcome as `not-run-no-source`
-   for Step 9's banner and continue to Step 9.
+   for Step 9's banner and continue to Step 9: read `.claude/contracts/implement-trd-9-completion.md` now, before anything else in this step.
 
 2. Otherwise (`prd_resolved` is `true` — a source of some kind resolved; or, defensively, the
    whole `functional_verification` field is missing even though the flag was set — Step 3.6 writes it on both branches, so

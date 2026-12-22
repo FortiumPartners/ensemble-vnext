@@ -51,10 +51,9 @@ work, which is precisely when you would not need it.
 
 This file is the core. The rest of the command is in the step files below, in the order they run.
 Every `Step` number and section name this command cites is found through this table.
-
 1. Open a step file only with the Read tool, never `cat` or another shell command, one file at a
    time, and only when its step first starts in this run: never ahead of that step or its Read when.
-   Do not act on a step from memory of its file. A file already read is read again only after a
+   Do not act on a step from memory of its file. Every step begins with its Read: before anything else in this step, Read its file(s), even if familiar. A file already read is read again only after a
    compaction (rule 3).
 2. **Read when** governs only this command's own run, with its own flags and settings. A session
    sent to a section of this command, by another command citing one of its steps by number, or by

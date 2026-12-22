@@ -74,10 +74,9 @@ one thing that passes it — and its text is carried to Step 9's ISSUES unchange
 ```
 PREFLIGHT -> RESUME CHECK -> PARSE TRD + BUILD GRAPH -> PHASE LOOP -> END-OF-RUN REVIEW -> AUDIT -> FUNCTIONAL VERIFICATION -> CLOSE (when verification allows) -> COMPLETE
 
-  Functional verification RUNS BY DEFAULT (VCON O6, supersedes D11's opt-in default).
+  Functional verification RUNS BY DEFAULT (VCON O6).
   `--no-verify` opts out of both stages (§3.6 and Step 8). `--verify` is still accepted explicitly
-  and is redundant on its own -- the one place it still changes behaviour is paired
-  with `--resume` (composition note, §3.6 step 0).
+  and is redundant on its own, except paired with `--resume` (§3.6 step 0).
 
 Phase Loop (per phase N):
   mark this phase GROUP's tasks in_progress (state-write-before-dispatch)
@@ -95,10 +94,9 @@ Phase Loop (per phase N):
 
 This file is the core. The rest of the command is in the step files below, in the order they run.
 Every `§` and `Step` number is found through this table.
-
 1. Open a step file only with the Read tool, never `cat` or another shell command, one file at a
    time, and only when its step first starts in this run: never ahead of that step or its Read when.
-   Do not act on a step from memory of its file. A file already read is read again only after a
+   Do not act on a step from memory of its file. Every step begins with its Read: before anything else in this step, Read its file(s), even if familiar. A file already read is read again only after a
    compaction (rule 3).
 2. **Read when** governs only this command's own run, with its own flags and settings. A session
    sent here by another command, such as `/verify-build` or `/audit-build` saying "read

@@ -26,8 +26,8 @@ A TRD may be built from a design. The design is `--design docs/ui/<slug>`, or a
 `docs/ui/<slug>` path the PRD names. The flags and their values (`--design <dir>`, `--boards <ids>`) are not part of the PRD path: remove each flag **and its value**, or the path ends up wrong.
 `--design` alone is not a source: the PRD (or transcript) is still required.
 
-With `--design`, or a `docs/ui/<slug>` path the PRD names, follow
-`.claude/contracts/create-trd-design.md` before running the workflow.
+With `--design`, or a `docs/ui/<slug>` path the PRD names, Read
+`.claude/contracts/create-trd-design.md` first, then follow it before running the workflow.
 
 ---
 
@@ -41,7 +41,7 @@ This file is the core. The rest of the command is in the step files below.
    another command for a named section reads it in this file when this file holds it; when the
    section has moved, it opens the file of the row whose Sections cell lists it, whatever that
    row's Read when says.
-3. Do not act on a step file's rules from memory.
+3. Do not act on a step file's rules from memory: when a path starts, Read its file(s) before anything else in this step, even if it seems familiar.
 4. After a compaction, re-read every step file this run's flags and path pulled in before acting.
 5. A step file that cannot be read is a STUCK condition: `═══ COMMAND STUCK: /create-trd ═══` with a
    `Reason:` naming the file and a `Next:` saying to restore it with `/rebase-project`.
@@ -138,7 +138,7 @@ the authoritative count.
 the wave against any TRD — this one, or one written by hand years ago. Create writes; audit
 checks. See "Verification is a separate command" below.
 
-If the workflow is unavailable, run the stages as `.claude/contracts/create-trd-fallback.md` describes them.
+If the workflow is unavailable, Read `.claude/contracts/create-trd-fallback.md` first, then run the stages it describes.
 Say which path you took in the COMMAND COMPLETE summary, so a surprising result can be attributed.
 
 ---
