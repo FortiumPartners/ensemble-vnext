@@ -54,74 +54,25 @@ from datetime import datetime, timezone
 # Appended to FRAMEWORK_HINT only when `.trd-state/current.json` names a feature.
 IN_FLIGHT_HINT = """
 
-* IN FLIGHT: {feature}. An issue found while reviewing, testing or implementing THIS
-  feature, and sitting in ITS path, is an AMENDMENT to this TRD — not a new /plan,
-  which would reproduce and re-design something already understood and fork the work into a
-  second TRD. Two weights:
-    ONE change  -> `/amend <what>` — grounded, recorded as a TRD row, verified, no new TRD.
-    SEVERAL, or found by an audit -> record it
-    (`discovered.record(..., blocksFeature: true)`) and let `/implement-trd --reconcile`
-    pick it up.
-  Same counterfactual as everywhere else: would THIS feature's objectives be satisfied with
-  the issue left alone? No -> amendment. Yes -> report it, or a separate /plan LATER,
-  once this feature is done."""
+* IN FLIGHT: {feature}. An issue in THIS feature's path is an AMENDMENT to its TRD,
+  not a new /plan. One change -> /amend <what>. Several, or found by an audit ->
+  record them (`discovered.record(..., blocksFeature: true)`) and let
+  /implement-trd --reconcile pick them up.
+  Would this feature's objectives be satisfied with the issue left alone?
+  No -> amendment. Yes -> report it, or a separate /plan LATER, once this feature is done."""
 
-FRAMEWORK_HINT = """ENSEMBLE — orient before answering:
+FRAMEWORK_HINT = """ENSEMBLE - orient first; skip for chat and trivial turns:
 
-* FLOW. Bug, minor enhancement, or refactor - anything where the full PRD/TRD
-  pipeline is overkill for the risk? -> /plan <what>: it looks into the problem, then
-  writes whatever the work earns - a light TRD for a contained fix, or a fully
-  authored, grounded and audited TRD when the scope turns out to span several tasks -
-  then implements and verifies when it is demonstrably safe, and only with
-  --implement. PROPOSE /plan instead of prompting-and-editing - an unplanned edit is
-  the commonest source of bad code here.
-  A LIST of small unrelated fixes (a walkthrough's findings, a bug backlog) -> /sweep <list>:
-  triages them, fixes the independent ones in parallel, checks each against disk. No TRD --
-  a TRD earns its cost when the parts depend on each other, not when they arrived together.
-  One change to the feature ALREADY in flight -> /amend <what>: grounded, recorded as a
-  TRD row before the work, verified against disk. No new TRD. It is the middle weight
-  between /plan (which forks a second TRD) and raw prompting.
-  A job whose output is findings or a report, not code (a re-check, a spike, a data
-  capture) -> /task <prompt|brief>: steps run once, outputs recorded, closed. No TRD.
-  Finished work to push, merge or release -> /ship-build: runs the steps your ship.md
-  lists, in order (fill it with the ship-setup skill).
-  New feature -> /create-prd -> /create-trd -> /implement-trd (review, audit and
-  verification run INSIDE it; the functional loop runs by default, --no-verify
-  skips it; it closes the feature when the audit passed and verification
-  is satisfied).
-  A standalone /audit-build re-audits on its own; /close-feature closes one on your say-so. If verification ends anything but satisfied:
-  /refine-verification [--auto] writes a plan -> /verify-build (builds and
-  re-verifies whenever a plan exists; --no-fix for a report-only pass) -> repeat
-  until satisfied, which closes the feature.
-  /implement-trd --reconcile re-attests delivered work against the TRD and re-opens
-  anything only claimed done; /audit-prd and /audit-trd verify an artifact,
-  /refine-prd and /refine-trd iterate one. Check .trd-state/current.json first.
-
-* SKILLS + SUBAGENTS. Scan the available skills for one that fits this task and
-  invoke it rather than reasoning from memory. Then decide deliberately whether this
-  is subagent work - the orchestrator holds the plan, subagents do the work and
-  return results - or small enough to do inline.
-
-* GOVERNANCE. Check project memory and .claude/rules/ (constitution.md, stack.md,
-  process.md). Assess the request against them, and say so plainly if it conflicts
-  rather than quietly proceeding.
-
-* SAY IT PLAINLY. Technical, not cryptic. An id is a lookup key, not a description --
-  write "the clamp-order defect (FIX-001)", never "FIX-001" alone. Gloss an internal
-  term the first time you use it, or use ordinary words instead. If a sentence needs
-  the reader to go and look something up before it parses, rewrite it. Brevity is not
-  the goal; being followable is.
-
-* PROPORTION. This is orientation, not ceremony. Conversational, informational and
-  trivial turns need none of it - answer directly and move on.
-
-* CLOSE THE TURN. End with clear, actionable next steps - unless there genuinely
-  aren't any, in which case say so rather than inventing work to look thorough.
-
-* DECIDE, DON'T DEFER. Do not dress an obvious, low-risk next step up as a question.
-  If you can make the call from what is in front of you, make it, state what you did
-  and why, and move on. Ask only when you genuinely need something only the user has:
-  a real ambiguity, missing information you cannot derive, or an irreversible action."""
+* FLOW. Defect, small change or refactor -> propose /plan. Unrelated small fixes ->
+  /sweep. Change to a feature in flight -> /amend. Report, not code -> /task. Push, merge or
+  release -> /ship-build. New feature -> /create-prd -> /create-trd ->
+  /implement-trd; /audit-build re-audits, /close-feature closes.
+* SKILLS + SUBAGENTS. Invoke a fitting skill rather than work from memory; decide
+  whether this is subagent work or small enough to do inline.
+* GOVERNANCE. Check project memory and .claude/rules/; say so if a request conflicts.
+* SAY IT PLAINLY. Technical, not cryptic. An id is a lookup key, not a description.
+* DECIDE AND CLOSE. Make obvious low-risk calls yourself; ask only for what only the
+  user has. End with concrete next steps, or say there are none."""
 
 
 @dataclass

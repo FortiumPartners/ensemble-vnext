@@ -476,23 +476,23 @@ describe('verify-build.md 3b points at §8.1b, 3c at §8.1a', () => {
   });
 });
 
-describe("command-status.md's artifacts.json keys sentence names the check-skill keys", () => {
-  test('packages/core template names one key per verification-check skill', () => {
-    expect(read(path.join(REPO, 'packages/core/templates/claude-directory/rules/command-status.md')))
+describe("command-completion.md's artifacts.json keys sentence names the check-skill keys", () => {
+  test('packages/core contract names one key per verification-check skill', () => {
+    expect(read(path.join(REPO, 'packages/core/contracts/command-completion.md')))
       .toMatch(/one key per verification-check skill/);
   });
 
-  test('.claude/rules/command-status.md matches it identically', () => {
-    expect(read(path.join(REPO, '.claude/rules/command-status.md'))).toMatch(
-      /one key per verification-check skill/
+  test('.claude/contracts/command-completion.md matches it identically', () => {
+    expect(read(path.join(REPO, '.claude/contracts/command-completion.md'))).toBe(
+      read(path.join(REPO, 'packages/core/contracts/command-completion.md'))
     );
   });
 });
 
-describe('command-status.md Artifact links rule names the manifest helper (FIX-005)', () => {
+describe('command-completion.md Artifact links rule names the manifest helper (FIX-005)', () => {
   const copies = {
-    'packages/core template': 'packages/core/templates/claude-directory/rules/command-status.md',
-    '.claude/rules': '.claude/rules/command-status.md',
+    'packages/core contract': 'packages/core/contracts/command-completion.md',
+    '.claude/contracts': '.claude/contracts/command-completion.md',
   };
   describe.each(Object.entries(copies))('%s', (_label, rel) => {
     const text = () => flat(read(path.join(REPO, rel)));
@@ -1000,6 +1000,7 @@ describe('implement-trd section 2.1a: audit-promoted tasks fix the class', () =>
 describe('[LIVE] tasks feed the verification loop (verification-reuses-evidence)', () => {
   const CORE_TRD_AUTHORING = path.join(REPO, 'packages/core/contracts/trd-authoring.md');
   const CORE_CREATE_TRD = path.join(REPO, 'packages/core/commands/create-trd.md');
+  const CORE_CONTRACT = path.join(REPO, 'packages/core/contracts/functional-verification.md');
   const impl = flat(implementText());
   const sec35 = flat(implementText().split('### 3.5 ')[1].split('\n### 3.6')[0]);
 
@@ -1026,13 +1027,14 @@ describe('[LIVE] tasks feed the verification loop (verification-reuses-evidence)
     expect(c).toMatch(/\| `evidence-stale` \| `evidence-gap` \|[^|]*reuse[^|]*\|/);
   });
 
+  // /create-trd's template text is held only by trd-authoring.md; the stale claim must stay out of
+  // the command's core and step files as well.
   test.each([
-    ['trd-authoring.md', CORE_TRD_AUTHORING],
-    ['create-trd.md', CORE_CREATE_TRD],
-  ])('%s says [LIVE] tasks record evidence in the live-evidence manifest', (_n, file) => {
-    const t = flat(read(file));
-    expect(t).toMatch(/live-manifest\.jsonl/);
-    expect(t).not.toMatch(/already sets `\[LIVE\]` tasks aside by default/);
+    ['trd-authoring.md', () => read(CORE_TRD_AUTHORING)],
+    ['create-trd.md', () => commandText('create-trd')],
+  ])('%s says [LIVE] tasks record evidence in the live-evidence manifest', (_n, text) => {
+    expect(flat(read(CORE_TRD_AUTHORING))).toMatch(/live-manifest\.jsonl/);
+    expect(flat(text())).not.toMatch(/already sets `\[LIVE\]` tasks aside by default/);
   });
 
   test('trd-authoring.md drops the false set-aside claim in §4.1.1', () => {
@@ -1126,9 +1128,10 @@ describe('Must pass column on the TRD authoring surfaces (verification-must-pass
   });
 
   test('every authoring surface carries the test for marking must-pass (block-only-on-material-failures FIX-007)', () => {
+    // /create-trd's Objectives template is held only by the contract (see the next test), so the
+    // contract is the one authoring surface to check here besides plan.md's three.
     const surfaces = {
       contract: contract.split('### Section 1a: Objectives')[1].split('### Section 2:')[0],
-      createTrd: read(path.join(REPO, 'packages/core/commands/create-trd.md')),
     };
     const planMarks = plan.split('**Must pass** marks the objectives');
     expect(planMarks.length - 1).toBe(3);
@@ -1159,8 +1162,13 @@ describe('Must pass column on the TRD authoring surfaces (verification-must-pass
     expect(flat(plan)).toMatch(/keeps any `Must pass` mark/);
   });
 
-  test('create-trd.md carries the same section', () => {
-    expect(read(path.join(REPO, 'packages/core/commands/create-trd.md'))).toContain(HEADER);
+  test('the contract /create-trd authors from carries the same section, and the command keeps no second copy', () => {
+    expect(contract).toContain(HEADER);
+    // O4 of split-create-trd-and-create-prd: a rule kept once, in the contract. A copy put back in
+    // the command or a step file would drift from the contract, and the author never reads it.
+    const command = commandText('create-trd');
+    expect(command).not.toContain(HEADER);
+    expect(command).not.toContain('**Must pass** marks the objectives');
   });
 
   test.each([
@@ -1181,8 +1189,14 @@ describe('Verification Environment on the TRD authoring surfaces (verification-p
   const surfaces = {
     contract: read(path.join(REPO, 'packages/core/contracts/trd-authoring.md')),
     plan: read(CORE_PLAN),
-    createTrd: read(path.join(REPO, 'packages/core/commands/create-trd.md')),
   };
+
+  // /create-trd's Verification Environment template is held only by the contract.
+  test('the /create-trd command and its step files keep no second copy of the section', () => {
+    const command = commandText('create-trd');
+    expect(command).not.toContain('## Verification Environment');
+    for (const line of LINES) expect(command).not.toContain(line);
+  });
 
   test.each(Object.entries(surfaces))('%s has the heading and the same three lines', (_name, text) => {
     expect(text).toContain('## Verification Environment');
@@ -1221,6 +1235,161 @@ describe('Verification Environment on the TRD authoring surfaces (verification-p
 // ---------------------------------------------------------------------------
 // next-in-order: NEXT is the few steps to take now, in order, never shell.
 // ---------------------------------------------------------------------------
+
+describe('the trimmed rules keep their obligations and pointers (fix-always-loaded-context)', () => {
+  const COPIES = {
+    'packages/core template': 'packages/core/templates/claude-directory/rules',
+    '.claude/rules': '.claude/rules',
+  };
+
+  describe.each(Object.entries(COPIES))('%s', (_label, dir) => {
+    const rule = (name) => read(path.join(REPO, dir, name));
+
+    test('command-status.md states each moved obligation and names the contract', () => {
+      const t = rule('command-status.md');
+      const from = t.indexOf('## Every command also');
+      expect(from).toBeGreaterThan(-1);
+      const s = flat(t.slice(from, t.indexOf('## Enforcement')));
+      expect(s).toContain('.claude/contracts/command-completion.md');
+      expect(s).toMatch(/go to the records ref, never into a commit/);
+      expect(s).toMatch(/read the contract before the first write/);
+      expect(s).toContain('.claude/lib/artifacts.js');
+      expect(s).toContain('Never publish a document holding a credential');
+      expect(s).toMatch(/every command runs `\.claude\/hooks\/notify-complete\.sh/);
+      expect(s).toMatch(/long-running ones also push-notify/);
+      // AMEND-001: only a --chained run skips the notify call. The /implement-trd that
+      // /plan --implement chains to has no flag and must fire it.
+      expect(s).toContain('a `--chained` run leaves it to its caller');
+    });
+
+    test('command-status.md keeps the three banners, the four readout sections and the PHASE line', () => {
+      const t = rule('command-status.md');
+      for (const literal of [
+        '[STATUS: /<command-name>] DISPATCHED →',
+        '[STATUS: /<command-name>] RESUMED →',
+        '═══ COMMAND COMPLETE: /<command-name> ═══',
+        '═══ COMMAND STUCK: /<command-name> ═══',
+        'PHASE <N>/<M> COMPLETE →',
+      ]) {
+        expect(t).toContain(literal);
+      }
+      for (const section of ['STATE', 'DECISIONS', 'ISSUES', 'NEXT']) {
+        expect(t).toMatch(new RegExp(`^- \\*\\*${section}\\*\\*`, 'm'));
+      }
+    });
+
+    test('autonomy.md keeps the four cases under the numbers commands cite them by', () => {
+      const t = rule('autonomy.md');
+      expect(t).toContain("## What's legitimate to ask (the FOUR cases)");
+      expect(t).toContain('## Enforcement');
+      const s = flat(t);
+      expect(s).toMatch(/\*\*\(1\)\*\* a decision [^*]*no reasonable default/);
+      expect(s).toMatch(/\*\*\(2\)\*\* a needed value not in the codebase/);
+      expect(s).toMatch(/\*\*\(3\)\*\* a truly irreversible destructive operation/);
+      expect(s).toMatch(/\*\*\(4\)\*\* STUCK/);
+    });
+
+    test('command-status.md keeps the writing heading CLAUDE.md cites', () => {
+      expect(rule('command-status.md')).toContain('### Write for someone who was not in the session');
+    });
+
+    test('async-discipline.md keeps the heading implement-trd and the hooks reference cite', () => {
+      expect(rule('async-discipline.md'))
+        .toContain('## Orchestration pattern: dispatch, end the turn, nudge only if late');
+      // docs/reference/hooks.md cites this one.
+      expect(rule('async-discipline.md')).toContain('\n## Override\n');
+    });
+
+    test.each(['command-status', 'autonomy', 'async-discipline'])('%s.md links its history file', (name) => {
+      expect(rule(`${name}.md`)).toContain(`docs/rules-history/${name}.md`);
+      expect(fs.existsSync(path.join(REPO, 'docs/rules-history', `${name}.md`))).toBe(true);
+      const history = read(path.join(REPO, 'docs/rules-history', `${name}.md`));
+      expect(history).toMatch(/^## Where each rule went \(2026-12\)$/m);
+      expect(history).toMatch(/^### Reviewer verdict \(ALC-T003/m);
+    });
+  });
+
+  describe('command-completion.md', () => {
+    const contract = () => read(path.join(REPO, 'packages/core/contracts/command-completion.md'));
+
+    test.each([
+      '## Notification on completion',
+      '### Path A',
+      '### Path B',
+      '### Path C',
+      '## Run records go to the records ref',
+      '## Artifact links',
+    ])('keeps the heading commands cite: %s', (heading) => {
+      expect(contract().split('\n').some((line) => line.startsWith(heading))).toBe(true);
+    });
+
+    test('says to read it before the first record write, before a publish and when notifying', () => {
+      expect(flat(contract())).toMatch(
+        /\*\*Read by:\*\* every workflow command: before its first write into `\.trd-state\/`, before any publish call, and on the turn it notifies\./
+      );
+    });
+
+    // The heading test above passes over an emptied section.
+    test.each([
+      ['### Path A', ['PushNotification({', 'COMMAND STUCK', 'short one-shot commands']],
+      ['### Path B', ['.claude/hooks/notify-complete.sh', 'NOTIFY_ON_COMPLETE', 'EXACTLY ONCE']],
+      ['### Path C', ['notify.sh', 'NOTIFY_ON_STOP']],
+      ['## Run records go to the records ref', ['record-ref.js ensure', 'record-ref.js write', 'Never `git add`', 'never STUCK']],
+    ])('keeps the body of %s', (heading, needles) => {
+      const text = contract();
+      const from = text.indexOf(`\n${heading}`);
+      expect(from).toBeGreaterThan(-1);
+      const rest = text.slice(from + 1);
+      const to = rest.slice(1).search(/\n##+ /);
+      const body = flat(to === -1 ? rest : rest.slice(0, to + 1));
+      for (const needle of needles) expect(body.toLowerCase()).toContain(needle.toLowerCase());
+    });
+  });
+});
+
+describe('no citation sends a reader to command-status.md for a moved section (fix-always-loaded-context D2)', () => {
+  // A negative check only: it does not require any command to cite anything (D10).
+  const MOVED = [
+    /command-status\.md`?\)?(?:'s)?,? ?"?(?:Artifact links?|Run records|Path [ABC]|Notification on completion)/g,
+    /(?:Artifact links?|Run records[^`"]{0,40}|records-ref rule|failure is never fatal)"?\)? (?:\(?see |in |rule in )`?(?:\.claude\/rules\/)?command-status\.md/g,
+    // "under \"Run records\"" after the file name, and "\"Artifact links\" section of command-status.md"
+    /command-status\.md`?\)?,? (?:under|in|at|section) "?(?:Artifact links?|Run records|Path [ABC]|Notification on completion)/g,
+    /(?:Artifact links?|Run records[^"]{0,40}|Path [ABC]|Notification on completion)"? section (?:of|in) `?(?:\.claude\/rules\/)?command-status\.md/g,
+  ];
+  const staleIn = (text) => MOVED.flatMap((re) => text.match(re) || []);
+  const DIRS = [
+    'packages/core/commands',
+    'packages/core/contracts',
+    'packages/full/commands/plugin-only',
+    'docs/reference',
+    'docs/guides',
+  ];
+  const files = DIRS.flatMap((dir) =>
+    fs.readdirSync(path.join(REPO, dir)).filter((f) => f.endsWith('.md')).map((f) => `${dir}/${f}`)
+  ).concat('packages/core/hooks/hooks.manifest.json');
+
+  test('no stale citation in commands, contracts, the hook manifest or the guides', () => {
+    expect(files.length).toBeGreaterThan(30);
+    const stale = files.flatMap((rel) => {
+      const text = flat(read(path.join(REPO, rel))).replace(/\\"/g, '"');
+      return staleIn(text).map((hit) => `${rel}: ${hit}`);
+    });
+    expect(stale).toEqual([]);
+  });
+
+  // A citation check that matches nothing passes whatever the files say.
+  test.each([
+    'See `.claude/rules/command-status.md` "Artifact links" for more',
+    'Artifact link (see `.claude/rules/command-status.md`)',
+    'see command-status.md Path B',
+    'the rule in command-status.md "Run records go to the records ref"',
+    'per command-status.md under "Run records"',
+    'see the "Artifact links" section of .claude/rules/command-status.md',
+    'Run records go to the records ref (see `.claude/rules/command-status.md`)',
+  ])('the patterns catch a stale citation: %s', (sample) => {
+    expect(staleIn(sample)).not.toEqual([]);
+  });
+});
 
 describe("command-status.md defines NEXT as ordered steps, one block per slash command", () => {
   const copies = [
@@ -1973,7 +2142,7 @@ describe('prd/trd/audit-build commands record through artifacts.js', () => {
     ['audit-build', 'audit-build', '/audit-build'],
   ];
   test.each(cases)('%s names record, --kind %s and --command %s', (cmd, kind, command) => {
-    const text = flat(read(path.join(REPO, 'packages/core/commands', `${cmd}.md`)));
+    const text = flat(commandText(cmd));
     expect(text).toContain('artifacts.js record');
     expect(text).toContain('artifacts.js get');
     expect(text).toContain(`--kind ${kind}`);

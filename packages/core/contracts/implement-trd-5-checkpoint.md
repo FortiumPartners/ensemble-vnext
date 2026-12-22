@@ -83,7 +83,7 @@ node .claude/lib/record-ref.js write --state-dir .trd-state/<feature> --command 
 ```
 
 Under `--shipping` the same write happens (records are not product code). Outcome handling is
-in `.claude/rules/command-status.md`, "Run records go to the records ref": report a bad outcome
+in `.claude/contracts/command-completion.md`, "Run records go to the records ref": report a bad outcome
 as one ISSUES line, never STUCK.
 
 ### 5.4 Context Management at Phase Boundary — DO NOT PAUSE

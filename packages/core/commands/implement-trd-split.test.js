@@ -4,6 +4,10 @@
 // packages/core/contracts and .claude/contracts; (b) a citation of a section of
 // /implement-trd, from anywhere under packages/core, that no longer lands.
 // Each check takes a root so its failure can be shown on a temporary copy.
+//
+// CRSPLIT-B003 (docs/TRD/split-create-trd-and-create-prd.md, D12, 3.4): the same checks,
+// and the ones generalised from implement-trd's, also run over every command whose core
+// has a "## Step files" section (last part of this file).
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
@@ -15,12 +19,12 @@ const COMMAND = 'implement-trd';
 const read = (p) => fs.readFileSync(p, 'utf8');
 
 /** (a) Every indexed file exists in both trees and is byte-identical. */
-function mirrorProblems(root) {
+function mirrorProblems(root, name = COMMAND) {
   let source;
   let mirror;
   try {
-    source = commandFiles(COMMAND, { root });
-    mirror = commandFiles(COMMAND, { root, tree: 'claude' });
+    source = commandFiles(name, { root });
+    mirror = commandFiles(name, { root, tree: 'claude' });
   } catch (err) {
     return [err.message];
   }
@@ -57,8 +61,8 @@ function citations(root) {
 }
 
 /** The core's step index, one { sections, file } per table row. */
-function indexRows(root) {
-  const [core] = commandFiles(COMMAND, { root });
+function indexRows(root, name = COMMAND) {
+  const [core] = commandFiles(name, { root });
   return read(core)
     .split('\n')
     .map((line) => line.match(/^\|([^|]*)\|\s*`\.claude\/contracts\/([\w-]+\.md)`\s*\|/))
@@ -96,26 +100,133 @@ function citationProblems(root) {
     .map(({ file, number }) => `${file} cites §${number}, which does not resolve`);
 }
 
-/** A temporary root holding the command and its step files in both trees. */
-function copyOfSplitCommand() {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'implement-trd-split-'));
-  for (const tree of ['packages', 'claude']) {
-    for (const file of commandFiles(COMMAND, { tree })) {
-      const target = path.join(root, path.relative(REPO, file));
-      fs.mkdirSync(path.dirname(target), { recursive: true });
-      fs.copyFileSync(file, target);
-    }
+const historyFile = (root, name) => path.join(root, 'docs/rules-history', `${name}.md`);
+
+/** A temporary root holding a command and its step files in both trees, and its history. */
+function copyOfSplitCommand(name = COMMAND) {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), `${name}-split-`));
+  const files = ['packages', 'claude'].flatMap((tree) => commandFiles(name, { tree }));
+  if (fs.existsSync(historyFile(REPO, name))) files.push(historyFile(REPO, name));
+  for (const file of files) {
+    const target = path.join(root, path.relative(REPO, file));
+    fs.mkdirSync(path.dirname(target), { recursive: true });
+    fs.copyFileSync(file, target);
   }
   return root;
 }
 
 const copies = [];
-const scratch = () => {
-  const root = copyOfSplitCommand();
+const scratch = (name) => {
+  const root = copyOfSplitCommand(name);
   copies.push(root);
   return root;
 };
 afterAll(() => copies.forEach((root) => fs.rmSync(root, { recursive: true, force: true })));
+
+const IMPLEMENT_READ_WHEN = {
+  '1-preflight': /^always$/,
+  '2-resume-flags': /^only with --reset-state, --reconcile, --resume or --continue$/,
+  '2-state-check': /^always$/,
+  '3-parse': /^always$/,
+  '3-beads': /^only with ensemble\.beads on /,
+  '3-delegation': /^always$/,
+  '3-derive': /^unless --chained\. Under --no-verify, read it /,
+  '3-environment': /^unless --chained \(--no-verify does not skip §3\.6a/,
+  '3-chained': /^only with --chained /,
+  '4-phase-loop': /^always$/,
+  '5-checkpoint': /^always, when Step 4 starts$/,
+  '6-state': /^always \(read at §2\.3/,
+  '7-review-audit': /^always$/,
+  '8-verify-intro': /^always$/,
+  '8-verify': /^unless --no-verify or --chained$/,
+  '9-completion': /^always$/,
+  '10-stuck-errors': /^always: when Step 4 starts, or at the first failure or STUCK condition/,
+};
+
+const UNAVAILABLE = /^only when the Workflow tool is unavailable$/;
+
+/** Each step file's expected Read when cell, keyed by command, then by file-name suffix. */
+const READ_WHEN_BY_COMMAND = {
+  [COMMAND]: IMPLEMENT_READ_WHEN,
+  'create-trd': {
+    design: /^with --design, or when the PRD names a docs\/ui\/<slug> path \(--boards is valid only with --design\)$/,
+    fallback: UNAVAILABLE,
+  },
+  'create-prd': {
+    brief: /^only when a brief is written: the source includes this session's conversation$/,
+    'session-fidelity': /^at the final step, only when the PRD was sourced from this session \(no verbatim source document\)$/,
+    fallback: UNAVAILABLE,
+  },
+};
+
+/** The core's [suffix, Read when] per step file row. */
+function readWhenRows(root, name = COMMAND) {
+  const row = new RegExp(`\`\\.claude/contracts/${name}-([\\w-]+)\\.md\`\\s*\\|\\s*(.*?)\\s*\\|$`);
+  return read(commandFiles(name, { root })[0])
+    .split('\n')
+    .map((l) => l.match(row))
+    .filter(Boolean)
+    .map(([, suffix, when]) => [suffix, when]);
+}
+
+/** Each command's frontmatter, `---` to `---`: public surface the splits do not move. */
+const FRONTMATTER = {
+  [COMMAND]: [
+    '---',
+    'name: implement-trd',
+    'description: Execute TRD implementation with staged specialist delegation, dependency-tracked tasks, risk-aware debugging, and quality gates',
+    'argument-hint: "[trd-path] [--resume] [--reconcile] [--include-deferred] [--reset-state] [--verify] [--no-verify] [--chained] [--publish] [--shipping] [--sweep-flag <text>]"',
+    'version: 4.0.0',
+    'category: implementation',
+    '---',
+  ],
+  'create-trd': [
+    '---',
+    'name: create-trd',
+    'description: Take an existing PRD and create Technical Requirements Document with architecture, task breakdown, and execution plan',
+    'version: 2.0.0',
+    'argument-hint: "[path-to-prd] [--publish] [--design docs/ui/<slug> [--boards <ids>]]"',
+    '# Expensive, and its description matches how a user would phrase the task —',
+    '# so it must not be picked up by description match. Scope authorization is autonomy.md\'s job, not this flag\'s.',
+    'disable-model-invocation: true',
+    '---',
+  ],
+  'create-prd': [
+    '---',
+    'name: create-prd',
+    'description: Create comprehensive Product Requirements Document from product description',
+    'version: 2.0.0',
+    'argument-hint: "[product-description-or-issue-ref] [--publish]"',
+    '# Expensive, and its description matches how a user would phrase the task —',
+    '# so it must not be picked up by description match. Scope authorization is autonomy.md\'s job, not this flag\'s.',
+    'disable-model-invocation: true',
+    '---',
+  ],
+};
+
+/** Passages that left each command for docs/rules-history/<command>.md. */
+const HISTORY = {
+  [COMMAND]: [
+    '7.1 Feature-scale hardening pass',
+    '**`reviewPrompt` — REMOVED',
+    'kept for the reasoning',
+    'On the retired session-coordination map',
+  ],
+  'create-trd': [
+    'this verb was the defect',
+    'PERSISTENCE applies to BOTH paths as of 2026-09-20',
+    'Three things the script gives you',
+    'Read it before changing any stage description',
+    'Buildability is the cheapest check',
+    'removed from all 13 agents in 4.1.1',
+  ],
+  'create-prd': [
+    'Scope note, 2026-09-20',
+    'Reported from a live run 2026-08-20',
+    'Three things the script gives you',
+    'Read it before changing any stage description',
+  ],
+};
 
 describe('implement-trd step files are in both trees', () => {
   test('every indexed file exists in both trees and is byte-identical', () => {
@@ -295,30 +406,8 @@ describe('the core tells the session how to read the step files', () => {
     expect(core).toContain(`| ${step} | ${files} |`);
   });
 
-  const READ_WHEN = {
-    '1-preflight': /^always$/,
-    '2-resume-flags': /^only with --reset-state, --reconcile, --resume or --continue$/,
-    '2-state-check': /^always$/,
-    '3-parse': /^always$/,
-    '3-beads': /^only with ensemble\.beads on /,
-    '3-delegation': /^always$/,
-    '3-derive': /^unless --chained\. Under --no-verify, read it /,
-    '3-environment': /^unless --chained \(--no-verify does not skip §3\.6a/,
-    '3-chained': /^only with --chained /,
-    '4-phase-loop': /^always$/,
-    '5-checkpoint': /^always, when Step 4 starts$/,
-    '6-state': /^always \(read at §2\.3/,
-    '7-review-audit': /^always$/,
-    '8-verify-intro': /^always$/,
-    '8-verify': /^unless --no-verify or --chained$/,
-    '9-completion': /^always$/,
-    '10-stuck-errors': /^always: when Step 4 starts, or at the first failure or STUCK condition/,
-  };
-  const readWhen = read(commandFiles(COMMAND)[0])
-    .split('\n')
-    .map((l) => l.match(/`\.claude\/contracts\/implement-trd-([\w-]+)\.md`\s*\|\s*(.*?)\s*\|$/))
-    .filter(Boolean)
-    .map(([, name, when]) => [name, when]);
+  const readWhen = readWhenRows(REPO);
+  const READ_WHEN = READ_WHEN_BY_COMMAND[COMMAND];
 
   test('every step file has an expected Read when', () => {
     expect(readWhen.map(([name]) => name)).toEqual(Object.keys(READ_WHEN));
@@ -337,15 +426,7 @@ describe('the core tells the session how to read the step files', () => {
 
 // O7 and SPLIT-B004: the frontmatter is public surface and did not move in the split.
 test('the frontmatter is the one the command had before the split', () => {
-  expect(read(commandFiles(COMMAND)[0]).split('\n').slice(0, 7)).toEqual([
-    '---',
-    'name: implement-trd',
-    'description: Execute TRD implementation with staged specialist delegation, dependency-tracked tasks, risk-aware debugging, and quality gates',
-    'argument-hint: "[trd-path] [--resume] [--reconcile] [--include-deferred] [--reset-state] [--verify] [--no-verify] [--chained] [--publish] [--shipping] [--sweep-flag <text>]"',
-    'version: 4.0.0',
-    'category: implementation',
-    '---',
-  ]);
+  expect(read(commandFiles(COMMAND)[0]).split('\n').slice(0, 7)).toEqual(FRONTMATTER[COMMAND]);
 });
 
 // What the split keeps in the core (D4): the core is what comes back after a compaction, and
@@ -420,6 +501,93 @@ const CORE_KEEPS = {
   ]],
 };
 
+const OUTPUT = '## Output discipline (see `.claude/rules/command-status.md`)';
+const AUTONOMY = '## Autonomous-execution discipline (see `.claude/rules/autonomy.md`)';
+const EXECUTION = '## Execution: the workflow is the orchestrator';
+const FOUR_CASES = [
+  '`AskUserQuestion` is permitted ONLY in these four cases:',
+  '1. **Genuine requirement ambiguity**',
+  '2. **Missing information that cannot be derived**',
+  '3. **Truly irreversible destructive operations**',
+  '4. **STUCK conditions**',
+];
+const headingOnly = (heading) => [heading, [heading]];
+
+const CORE_KEEPS_BY_COMMAND = {
+  [COMMAND]: CORE_KEEPS,
+  'create-trd': {
+    'the design trigger': ['## User Input', ['The design is `--design docs/ui/<slug>`, or a']],
+    // O9: the argument forms, the output path, the state update and the artifact steps are public
+    // surface that runs on every path. The prose tests read commandText(), so they would pass if
+    // any of it moved into a step file or was deleted.
+    'the argument parsing': ['## User Input', [
+      '```text\n$ARGUMENTS\n```',
+      'Remove a standalone `--publish` token first',
+      'resolve from `.trd-state/current.json` field `prd`',
+      '`--design` alone is not a source',
+    ]],
+    'Output Management': ['## Output Management', [
+      'Save to `docs/TRD/<feature-name>.md`', '"trd": "docs/TRD/<feature-name>.md"', '"status": "trd-created"',
+    ]],
+    Usage: ['## Usage', ['/create-trd [path-to-prd] [--publish]', '`--publish` — publish this run\'s document']],
+    'the artifact link and record': [OUTPUT, [
+      'artifacts.js get --state-dir .trd-state/<feature> --kind trd',
+      'artifacts.js publish --kind trd',
+      'artifacts.js record --state-dir .trd-state/<feature> --kind trd --path docs/TRD/<feature>.md --command /create-trd',
+    ]],
+    'the workflow call, assemble and the which-path sentence': [EXECUTION, [
+      'Workflow({ name: "create-trd"', 'trd-grounding.js assemble', 'Say which path you',
+    ]],
+    'Wave profile': headingOnly('## Wave profile — run this before the readout'),
+    'Grounding report': ['## Grounding report — run this just before the readout', [
+      '## Grounding report — run this just before the readout', 'trd-grounding.js report',
+    ]],
+    Readout: headingOnly('## Readout'),
+    'Output discipline': [OUTPUT, [
+    '═══ COMMAND COMPLETE: /create-trd ═══',
+    '═══ COMMAND STUCK: /create-trd ═══',
+    '.claude/hooks/notify-complete.sh "create-trd" "complete"',
+  ]],
+    'Autonomous-execution discipline': [AUTONOMY, FOUR_CASES],
+  },
+  'create-prd': {
+    // O9, as for create-trd: public surface that runs on every path stays in the core.
+    'the argument parsing': ['## User Input', [
+      '```text\n$ARGUMENTS\n```',
+      'If no arguments provided, conduct a user interview',
+    ]],
+    'Output Management': ['## Output Management', [
+      'Save to `docs/PRD/<feature-name>.md`', '"trd": null', '"status": "prd-created"',
+    ]],
+    Usage: ['## Usage', [
+      '/create-prd <product description or feature idea> [--publish]',
+      'Strip the flag from the description before using it.',
+    ]],
+    'the artifact link and record': [OUTPUT, [
+      'artifacts.js get --state-dir .trd-state/<feature> --kind prd',
+      'artifacts.js publish --kind prd',
+      'artifacts.js record --state-dir .trd-state/<feature> --kind prd --path docs/PRD/<feature>.md --command /create-prd',
+    ]],
+    'the workflow call and the which-path sentence': [EXECUTION, [
+      'Workflow({ name: "create-prd"', 'Say which path you',
+    ]],
+    'its first steps': ['## Workflow: source, author, verify', [
+      '### 0. Resolve the source', '### 1. Build the source package',
+    ]],
+    'session fidelity': ['## Final step: session fidelity — did the PRD keep what you told it?', [
+      '## Final step: session fidelity — did the PRD keep what you told it?',
+      '.claude/contracts/create-prd-session-fidelity.md',
+    ]],
+    Readout: headingOnly('## Readout'),
+    'Output discipline': [OUTPUT, [
+    '═══ COMMAND COMPLETE: /create-prd ═══',
+    '═══ COMMAND STUCK: /create-prd ═══',
+    '.claude/hooks/notify-complete.sh "create-prd" "complete"',
+  ]],
+    'Autonomous-execution discipline': [AUTONOMY, FOUR_CASES],
+  },
+};
+
 /** [start, end) of a level-2 section in the raw text; fenced blocks are masked while looking. */
 function sectionRange(text, heading) {
   const raw = text.split('\n');
@@ -433,15 +601,16 @@ function sectionRange(text, heading) {
 }
 
 /** The names of the CORE_KEEPS entries the core file, read alone, no longer holds. */
-function coreProblems(root) {
-  const core = read(commandFiles(COMMAND, { root })[0]);
-  return Object.entries(CORE_KEEPS)
+function coreProblems(root, name = COMMAND) {
+  if (!CORE_KEEPS_BY_COMMAND[name]) return [`${name} has no CORE_KEEPS entry`];
+  const core = read(commandFiles(name, { root })[0]);
+  return Object.entries(CORE_KEEPS_BY_COMMAND[name])
     .filter(([, [heading, texts]]) => {
       const range = sectionRange(core, heading);
       const section = range ? core.slice(...range) : '';
       return !texts.every((text) => section.includes(text));
     })
-    .map(([name]) => name);
+    .map(([entry]) => entry);
 }
 
 describe('the every-step rules and argument parsing stay in the core file', () => {
@@ -483,12 +652,7 @@ describe('retired passages left the command for the rules history (O10)', () => 
   const command = commandText(COMMAND);
   const history = read(path.join(REPO, 'docs/rules-history/implement-trd.md'));
 
-  test.each([
-    '7.1 Feature-scale hardening pass',
-    '**`reviewPrompt` — REMOVED',
-    'kept for the reasoning',
-    'On the retired session-coordination map',
-  ])('%s', (passage) => {
+  test.each(HISTORY[COMMAND])('%s', (passage) => {
     expect(command).not.toContain(passage);
     expect(history).toContain(passage);
   });
@@ -532,5 +696,365 @@ describe('the reference docs describe the step files', () => {
     const indexed = indexRows(REPO).map((r) => r.file);
     expect(named.length).toBeGreaterThan(0);
     expect(named.filter((f) => !indexed.includes(f))).toEqual([]);
+  });
+});
+
+// --- CRSPLIT-B003: the checks above, for every split command ---------------------------
+
+/** Every packages/core/commands/<name>.md whose core has a level-2 "Step files" heading. */
+function splitCommands(root) {
+  const dir = path.join(root, 'packages/core/commands');
+  return fs
+    .readdirSync(dir)
+    .filter((f) => f.endsWith('.md'))
+    .filter((f) => maskFencedLines(read(path.join(dir, f)).split(/\r?\n/)).includes('## Step files'))
+    .map((f) => f.slice(0, -'.md'.length))
+    .sort();
+}
+
+/** `<name>-*.md` files in either contracts folder that the index does not list. */
+function unindexedStepFiles(root, name) {
+  const indexed = indexRows(root, name).map((r) => r.file);
+  return ['packages/core', '.claude'].flatMap((tree) =>
+    fs
+      .readdirSync(path.join(root, tree, 'contracts'))
+      .filter((f) => f.startsWith(`${name}-`) && f.endsWith('.md') && !indexed.includes(f))
+      .map((f) => `${tree}/contracts/${f} is not in the index`)
+  );
+}
+
+/** Step files carrying $ARGUMENTS, which Claude Code substitutes only in the command file. */
+const argumentsProblems = (root, name) =>
+  commandFiles(name, { root })
+    .slice(1)
+    .filter((f) => read(f).includes('$ARGUMENTS'))
+    .map((f) => path.basename(f));
+
+// A command file name, optional closing backtick and possessive, a quoted heading, then
+// the word "section". \s+ also catches a citation wrapped across two lines.
+const NAME_CITATION = /\b([a-z][a-z0-9-]*)\.md`?(?:'s)?\s+"([^"\n]+)"\s+section/g;
+
+/** Citations of a command's section by name, anywhere under packages/core. */
+function nameCitations(root) {
+  return markdownAndJs(path.join(root, 'packages', 'core')).flatMap((file) =>
+    [...read(file).matchAll(NAME_CITATION)]
+      .filter(([, name]) =>
+        fs.existsSync(path.join(root, 'packages/core/commands', `${name}.md`)))
+      .map(([, name, heading]) => ({ file: path.relative(root, file), name, heading }))
+  );
+}
+
+/** Each name citation is a heading (or its opening words) in the command or a step file. */
+function nameCitationProblems(root) {
+  const resolves = ({ name, heading }) =>
+    commandFiles(name, { root }).some((file) =>
+      maskFencedLines(read(file).split(/\r?\n/)).some((line) => {
+        const title = line.match(/^#{1,6} (.*)$/)?.[1];
+        return title === heading || Boolean(title?.startsWith(`${heading} `));
+      })
+    );
+  return nameCitations(root)
+    .filter((c) => !resolves(c))
+    .map((c) => `${c.file} cites ${c.name} "${c.heading}", which does not resolve`);
+}
+
+/** Step files whose Read when is missing from the table, or differs from it. */
+function readWhenProblems(root, name) {
+  const expected = READ_WHEN_BY_COMMAND[name];
+  if (!expected) return [`${name} has no READ_WHEN entry`];
+  const rows = readWhenRows(root, name);
+  const suffixes = (list) => [...list].sort().join();
+  if (suffixes(rows.map(([suffix]) => suffix)) !== suffixes(Object.keys(expected))) {
+    return [`${name}: the index rows and READ_WHEN name different step files`];
+  }
+  return rows
+    .filter(([suffix, when]) => !expected[suffix].test(when))
+    .map(([suffix, when]) => `${name}-${suffix}: unexpected Read when "${when}"`);
+}
+
+function frontmatterProblems(root, name) {
+  if (!FRONTMATTER[name]) return [`${name} has no FRONTMATTER entry`];
+  const lines = read(commandFiles(name, { root })[0]).split('\n');
+  const actual = lines.slice(0, lines.indexOf('---', 1) + 1);
+  return actual.join('\n') === FRONTMATTER[name].join('\n')
+    ? []
+    : [`${name}: the frontmatter changed`];
+}
+
+/** Each retired passage is gone from the command and its step files, and is in history. */
+function historyProblems(root, name) {
+  if (!HISTORY[name]) return [`${name} has no HISTORY entry`];
+  // Whitespace is collapsed so that re-wrapping a passage does not hide it.
+  const flat = (text) => text.replace(/\s+/g, ' ');
+  const command = flat(commandText(name, { root }));
+  const file = historyFile(root, name);
+  const history = fs.existsSync(file) ? flat(read(file)) : '';
+  return HISTORY[name].flatMap((passage) => [
+    ...(command.includes(passage) ? [`${name} still says "${passage}"`] : []),
+    ...(history.includes(passage) ? [] : [`docs/rules-history/${name}.md lacks "${passage}"`]),
+  ]);
+}
+
+describe('split commands are discovered', () => {
+  test('implement-trd is among them', () => {
+    expect(splitCommands(REPO)).toContain(COMMAND);
+  });
+
+  // A command nobody gave table entries to: every keyed check names what is missing.
+  test('a discovered command with no entries fails each keyed check', () => {
+    const root = scratch();
+    const name = 'fixture-split';
+    for (const tree of ['packages/core', '.claude']) {
+      fs.mkdirSync(path.join(root, tree, 'commands'), { recursive: true });
+      fs.writeFileSync(
+        path.join(root, tree, 'commands', `${name}.md`),
+        `## Step files\n\n| Sections | File | Read when |\n|---|---|---|\n| A | \`.claude/contracts/${name}-a.md\` | always |\n`
+      );
+      fs.writeFileSync(path.join(root, tree, 'contracts', `${name}-a.md`), 'a\n');
+    }
+    expect(splitCommands(root)).toEqual([name, COMMAND]);
+    expect(coreProblems(root, name)).toEqual([`${name} has no CORE_KEEPS entry`]);
+    expect(readWhenProblems(root, name)).toEqual([`${name} has no READ_WHEN entry`]);
+    expect(frontmatterProblems(root, name)).toEqual([`${name} has no FRONTMATTER entry`]);
+    expect(historyProblems(root, name)).toEqual([`${name} has no HISTORY entry`]);
+  });
+});
+
+describe.each(splitCommands(REPO))('the split of %s', (name) => {
+  test('every indexed file exists in both trees and is byte-identical', () => {
+    expect(commandFiles(name).length).toBeGreaterThan(1);
+    expect(mirrorProblems(REPO, name)).toEqual([]);
+  });
+
+  test('every step file on disk is in the index', () => {
+    expect(unindexedStepFiles(REPO, name)).toEqual([]);
+  });
+
+  test('no step file relies on $ARGUMENTS', () => {
+    expect(argumentsProblems(REPO, name)).toEqual([]);
+  });
+
+  test('the core, read alone, holds its CORE_KEEPS texts', () => {
+    expect(coreProblems(REPO, name)).toEqual([]);
+  });
+
+  test('each step file is read when its path is taken', () => {
+    expect(readWhenProblems(REPO, name)).toEqual([]);
+  });
+
+  test('the frontmatter is the one the command had before its split', () => {
+    expect(frontmatterProblems(REPO, name)).toEqual([]);
+  });
+
+  test('retired passages are in the rules history, not in the command', () => {
+    expect(historyProblems(REPO, name)).toEqual([]);
+  });
+});
+
+describe('citations of a command section by name resolve', () => {
+  // Built by concatenation: a literal one would be picked up by the real-tree scan.
+  const cite = (heading) => `See \`${COMMAND}` + `.md\`'s "${heading}" section.\n`;
+  const citing = (heading) => {
+    const root = scratch();
+    fs.writeFileSync(path.join(root, 'packages/core/commands/fixture.md'), cite(heading));
+    return root;
+  };
+
+  test('every one under packages/core resolves', () => {
+    expect(nameCitations(REPO).length).toBeGreaterThan(0);
+    expect(nameCitationProblems(REPO)).toEqual([]);
+  });
+
+  test('a heading in the core resolves', () => {
+    const root = citing('Output discipline');
+    expect(nameCitations(root)).toHaveLength(1);
+    expect(nameCitationProblems(root)).toEqual([]);
+  });
+
+  test('fails on a citation of a missing heading', () => {
+    expect(nameCitationProblems(citing('No such heading'))).toEqual([
+      `packages/core/commands/fixture.md cites ${COMMAND} "No such heading", which does not resolve`,
+    ]);
+  });
+});
+
+// The mirror check's failing copies are the two cases at the top of this file.
+describe('each per-command check fails on a temporary copy', () => {
+  /** Rewrite a file of a scratch copy, insisting that the text to replace was there. */
+  const replace = (file, from, to) => {
+    const before = read(file);
+    expect(before).toContain(from);
+    fs.writeFileSync(file, before.replace(from, () => to));
+  };
+
+  test.each(['packages/core', '.claude'])('an unindexed step file in %s', (tree) => {
+    const root = scratch();
+    fs.writeFileSync(path.join(root, tree, 'contracts', `${COMMAND}-99-stray.md`), 'stray\n');
+    expect(unindexedStepFiles(root, COMMAND)).toEqual([
+      `${tree}/contracts/${COMMAND}-99-stray.md is not in the index`,
+    ]);
+  });
+
+  test('$ARGUMENTS in a step file', () => {
+    const root = scratch();
+    const step = commandFiles(COMMAND, { root })[1];
+    fs.appendFileSync(step, '$ARGUMENTS\n');
+    expect(argumentsProblems(root, COMMAND)).toEqual([path.basename(step)]);
+  });
+
+  test('a changed Read when', () => {
+    const root = scratch();
+    const [core] = commandFiles(COMMAND, { root });
+    replace(core, '| only with --chained ', '| always, or with --chained ');
+    expect(readWhenProblems(root, COMMAND)).toEqual([
+      expect.stringContaining(`${COMMAND}-3-chained: unexpected Read when`),
+    ]);
+  });
+
+  test('a changed frontmatter line', () => {
+    const root = scratch();
+    const [core] = commandFiles(COMMAND, { root });
+    replace(core, 'version: 4.0.0', 'version: 4.0.1');
+    expect(frontmatterProblems(root, COMMAND)).toEqual([`${COMMAND}: the frontmatter changed`]);
+  });
+
+  test('a retired passage put back into a step file', () => {
+    const root = scratch();
+    const step = commandFiles(COMMAND, { root })[1];
+    expect(historyProblems(root, COMMAND)).toEqual([]);
+    fs.appendFileSync(step, `${HISTORY[COMMAND][0]}\n`);
+    expect(historyProblems(root, COMMAND)).toEqual([
+      `${COMMAND} still says "${HISTORY[COMMAND][0]}"`,
+    ]);
+  });
+});
+
+// --- CRSPLIT-D001: the reference docs, for every split command ------------------------------
+
+/** Step files of <name> that a page under docs/reference names but the core's index lacks. */
+function referenceNamingProblems(root, name) {
+  const dir = path.join(root, 'docs/reference');
+  const indexed = indexRows(root, name).map((r) => r.file);
+  const pattern = new RegExp(`\\b(${name}-[\\w-]+\\.md)`, 'g');
+  return fs
+    .readdirSync(dir)
+    .filter((f) => f.endsWith('.md'))
+    .flatMap((f) =>
+      [...read(path.join(dir, f)).matchAll(pattern)]
+        .map((m) => m[1])
+        .filter((file) => !indexed.includes(file))
+        .map((file) => `docs/reference/${f} names ${file}, which is not in the ${name} index`)
+    );
+}
+
+/** A quoted section after a step file's name is a heading in that file. */
+function referenceCitationProblems(root, name) {
+  const dir = path.join(root, 'docs/reference');
+  // The file name may carry a folder (`contracts/<file>.md`), as docs/reference/design.md writes it.
+  const pattern = new RegExp(`\\\`(?:[\\w./-]*/)?(${name}-[\\w-]+\\.md)\\\`\\s+"([^"\\n]+)"`, 'g');
+  return fs
+    .readdirSync(dir)
+    .filter((f) => f.endsWith('.md'))
+    .flatMap((f) =>
+      [...read(path.join(dir, f)).matchAll(pattern)]
+        .filter(([, file, heading]) =>
+          !maskFencedLines(read(path.join(root, 'packages/core/contracts', file)).split('\n')).some(
+            (line) => line.match(/^#{1,6} (.*)$/)?.[1]?.startsWith(heading)
+          )
+        )
+        .map(([, file, heading]) => `docs/reference/${f} cites ${file} "${heading}", which is not a heading`)
+    );
+}
+
+describe.each(['create-trd', 'create-prd'])('the reference docs describe the step files of %s', (name) => {
+  const page = read(path.join(REPO, 'docs/reference/authoring.md')).replace(/\s+/g, ' ');
+
+  test('authoring.md lists every step file, with the path a project reads it from', () => {
+    const missing = indexRows(REPO, name)
+      .map((r) => r.file)
+      .filter((file) => !page.includes(`.claude/contracts/${file}`) && !page.includes(`\`${file}\``));
+    expect(indexRows(REPO, name).length).toBeGreaterThan(0);
+    expect(missing).toEqual([]);
+  });
+
+  test('authoring.md links the history page, which exists', () => {
+    expect(page).toContain(`(../rules-history/${name}.md)`);
+    expect(fs.existsSync(historyFile(REPO, name))).toBe(true);
+  });
+
+  test('every step file a reference page names is in the index', () => {
+    expect(referenceNamingProblems(REPO, name)).toEqual([]);
+  });
+
+  test('every section cited from a step file is a heading there', () => {
+    expect(referenceCitationProblems(REPO, name)).toEqual([]);
+  });
+
+  test('fails on a page naming a step file the index lacks, or citing a missing heading', () => {
+    const root = scratch(name);
+    fs.mkdirSync(path.join(root, 'docs/reference'), { recursive: true });
+    fs.writeFileSync(
+      path.join(root, 'docs/reference/fixture.md'),
+      `See \`contracts/${name}-99-stray.md\` and \`${indexRows(root, name)[0].file}\` "No such heading".\n`
+    );
+    expect(referenceNamingProblems(root, name)).toEqual([
+      `docs/reference/fixture.md names ${name}-99-stray.md, which is not in the ${name} index`,
+    ]);
+    expect(referenceCitationProblems(root, name)).toEqual([
+      `docs/reference/fixture.md cites ${indexRows(root, name)[0].file} "No such heading", which is not a heading`,
+    ]);
+  });
+});
+
+// O9 and O12: a section cited by name keeps resolving. NAME_CITATION above covers the
+// `<command>.md`'s "<Heading>" section form under packages/core; the step files cite the
+// core as "<Heading>" in <command>.md, and the pages under docs/ cite it as `<command>.md`
+// "<Heading>". Neither form reached the check, so a renamed core heading broke them silently.
+/** Quoted headings that step files and docs pages cite for <name>, which no heading or paragraph lead holds. */
+function quotedCitationProblems(root, name) {
+  const squash = (text) => text.replace(/\s+/g, ' ');
+  const files = commandFiles(name, { root });
+  // A heading, or the bold lead of a paragraph (the pages cite a few of those by name).
+  const targets = files.flatMap((file) =>
+    maskFencedLines(read(file).split(/\r?\n/))
+      .map((line) => line.match(/^#{1,6} (.*)$/)?.[1] ?? line.match(/^\*\*(.*)$/)?.[1])
+      .filter(Boolean)
+  );
+  const resolves = (cited) => targets.some((target) => target.startsWith(cited));
+  const pages = ['docs/reference', 'docs/guides'].flatMap((dir) =>
+    fs.existsSync(path.join(root, dir))
+      ? fs.readdirSync(path.join(root, dir)).filter((f) => f.endsWith('.md')).map((f) => path.join(root, dir, f))
+      : []
+  );
+  const cite = new RegExp(
+    `\\b${name}\\.md\`?(?:'s)?\\s+"([^"]+)"|"([^"]+)" (?:in|of) \`?${name}\\.md`,
+    'g'
+  );
+  return [...files, ...pages].flatMap((file) =>
+    [...squash(read(file)).matchAll(cite)]
+      .map((m) => m[1] || m[2])
+      .filter((cited) => !resolves(cited))
+      .map((cited) => `${path.relative(root, file)} cites ${name}.md "${cited}", which is not there`)
+  );
+}
+
+describe.each(['create-trd', 'create-prd'])('quoted citations of the %s core resolve', (name) => {
+  test('every one in the step files and under docs/reference and docs/guides resolves', () => {
+    expect(quotedCitationProblems(REPO, name)).toEqual([]);
+  });
+
+  test('fails on a step file, and on a page, citing a heading that is not there', () => {
+    const root = scratch(name);
+    const step = commandFiles(name, { root })[1];
+    fs.appendFileSync(step, `\nSee "No such heading" in ${name}.md.\n`);
+    fs.mkdirSync(path.join(root, 'docs/reference'), { recursive: true });
+    fs.writeFileSync(
+      path.join(root, 'docs/reference/fixture.md'),
+      `\`${name}.md\` "Gone, wrapped\nacross two lines"\n`
+    );
+    expect(quotedCitationProblems(root, name)).toEqual([
+      `${path.relative(root, step)} cites ${name}.md "No such heading", which is not there`,
+      `docs/reference/fixture.md cites ${name}.md "Gone, wrapped across two lines", which is not there`,
+    ]);
   });
 });

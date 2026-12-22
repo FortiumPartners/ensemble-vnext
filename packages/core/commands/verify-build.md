@@ -724,7 +724,7 @@ flag is ignored and none of this section applies. Under it:
   `/plan`'s sweep chain reads that exact string. This line is a sibling of `/implement-trd`'s `RETURN → chained by …` line.
 - **Writes the records first.** After the report is on disk and immediately before the RETURN
   line, one `node .claude/lib/record-ref.js write --state-dir .trd-state/<feature> --command /verify-build --step "chained verification run"`
-  (records-ref rule in `command-status.md`); the run ends on another command's banner, so the
+  (records-ref rule in command-completion.md); the run ends on another command's banner, so the
   records must be on the ref by then.
 - **No banner, no `notify-complete.sh`, no `PushNotification`.** The caller owns the run's
   only terminator; `notify-complete.sh` would mark the run finished and switch off the
@@ -957,7 +957,7 @@ when that file exists; `--fix <plan-path>` names a different one explicitly.
    exception and routes to the fix then `/verify-build` (above) — keyed to the outcome, so a
    `must-pass-unproven` run with nothing buildable still routes to `/refine-verification`. Exactly **one** `═══
    COMMAND COMPLETE: /verify-build ═══` banner for the whole run — never one per round —
-   `notify-complete.sh`, and a `PushNotification` (`command-status.md` Path A for
+   `notify-complete.sh`, and a `PushNotification` (`command-completion.md` Path A for
    long-running commands).
 
 ---
@@ -968,7 +968,7 @@ when that file exists; `--fix <plan-path>` names a different one explicitly.
 applies:** the run ends with the one `RETURN` line from "`--chained`", above — no banner, no
 `notify-complete.sh`, and under `--criteria` no publish and no `artifacts.js record`.
 
-### Artifact link (see `.claude/rules/command-status.md`)
+### Artifact link (see `command-completion.md`)
 
 Ask first: `node .claude/lib/artifacts.js publish --kind verification-report` (add `--requested`
 when this run's arguments carry `--publish`). On `publish: on`, publish the verification report (identical to
@@ -995,7 +995,7 @@ Emit the link ABOVE the banner. A failed publish — the report's or any check p
 line of prose and nothing more; it never blocks the banner.
 
 **Then write the records to the ref, once**, after the last `artifacts.js record` and immediately
-before the banner (`command-status.md`, "Run records go to the records ref"):
+before the banner (`command-completion.md`, "Run records go to the records ref"):
 `node .claude/lib/record-ref.js write --state-dir .trd-state/<feature> --command /verify-build --step "verification run"`.
 Report a non-silent outcome as one ISSUES line.
 

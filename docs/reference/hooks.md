@@ -108,7 +108,7 @@ neither waits for the other.
 | 2 | Each subagent's start and stop are appended to the dispatch ledger (§8) | *code* | `dispatch-ledger.js` `main()` |
 | 3 | Each subagent stop also runs `status.js` (§9) | *code* | `status.js` `main()` |
 | 4 | Before the platform compacts the conversation, `precompact.js` appends a checkpoint (§10) | *code* | `precompact.js` `main()` |
-| 5 | On its final turn, a workflow command runs `.claude/hooks/notify-complete.sh "<cmd>" "<complete\|stuck>" "<summary>"` itself; it is not an event hook. That closes the run record (§7) | *model* follows the command's prose; the script is *code* | `.claude/rules/command-status.md` "Path B"; all 27 command files call it (a chained run skips it, because it marks the run finished) |
+| 5 | On its final turn, a workflow command runs `.claude/hooks/notify-complete.sh "<cmd>" "<complete\|stuck>" "<summary>"` itself; it is not an event hook. That closes the run record (§7) | *model* follows the command's prose; the script is *code* | `.claude/contracts/command-completion.md` "Path B"; all 27 command files call it (a `--chained` run skips it, because it marks the run finished) |
 | 6 | Every turn end fires Stop: the judge (§6), `command-log.js` (§10c; it does nothing unless `ensemble.sunstoneMetrics` is `true` and a command just ended) and `notify.sh` (§7). They run in parallel | *model* / *code* | manifest entries `discipline-stop.js`, `command-log.js`, `notify.sh` |
 
 ---
@@ -167,13 +167,12 @@ flowchart TD
 | 5 | The marker is one line: `ENSEMBLE_COMMAND state=<active\|none\|unknown> session=<id>`, plus `command=` and `feature=` only when active. A value containing whitespace or `=` is dropped, so a crafted TRD file name cannot forge a second `state=` field | *code* | `build_marker()`, `is_safe_marker_value()` |
 | 6 | On a non-slash prompt the orientation hint follows the marker. On a slash prompt it is left out, because the command carries its own instructions | *code* | `should_skip()` |
 
-**The orientation hint** (`FRAMEWORK_HINT`) is a fixed text of seven bullets: FLOW (which
-command fits: `/plan`, `/sweep`, `/amend`, `/task` for a job whose output is findings rather than
-code, or the full pipeline through `/audit-build`, which closes the feature when it passes, with
-`/refine-verification` and `/verify-build` between them when verification falls short),
-SKILLS + SUBAGENTS, GOVERNANCE, SAY IT PLAINLY, PROPORTION, CLOSE THE TURN, DECIDE, DON'T DEFER.
+**The orientation hint** (`FRAMEWORK_HINT`) is a fixed text: a header line (orient first; skip
+for chat and trivial turns) and five bullets: FLOW (which command fits), SKILLS + SUBAGENTS,
+GOVERNANCE, SAY IT PLAINLY, DECIDE AND CLOSE.
 It names choices, not agents: the old keyword routing that recommended specific agents misfired
-and was removed (module docstring).
+and was removed (module docstring). `test_router.py` holds it to 900 bytes, and to 1,400 with the
+in-flight addendum.
 
 **The in-flight addendum** (`IN_FLIGHT_HINT`) is appended when a feature is still unfinished,
 and steers an issue found in that feature's path towards `/amend` rather than a new `/plan`.
@@ -358,7 +357,7 @@ framework-owned command whose session keeps showing dispatch-ledger activity, 30
 after that activity's last trace (§5.1). It writes relative to `$PWD`, the
 Bash tool's working directory, while `router.py` writes relative to the hook's `cwd`; the two
 agree as long as the command's Bash calls run from the project root. How to wire up either
-notification: `.claude/rules/command-status.md`, "Notification on completion".
+notification: `.claude/contracts/command-completion.md`, "Notification on completion".
 
 ### 7.1 `notify.sh`'s full env-var surface
 
@@ -398,7 +397,7 @@ export NOTIFY_ON_STOP='echo "Session $NOTIFY_SESSION_ID completed in $NOTIFY_CWD
 ```
 
 Gate on `COMMAND COMPLETE` if per-stop firing (every dispatch and wake-up turn, not just the
-command's end) is too noisy for your use — `.claude/rules/command-status.md`'s Path C covers
+command's end) is too noisy for your use — `.claude/contracts/command-completion.md`'s Path C covers
 that recipe.
 
 ---
@@ -419,9 +418,9 @@ still list what is running.
 
 `taskTimes(projectRoot, taskId, {since})` in `lib/dispatch-ledger.js` returns `{started_at, completed_at}` for the latest `task:<taskId>` stop row at or after `since` (and the start row of the same agent), reading the current ledger and the rotated `.1`; each is `null` when not found or on any read error. These are measured hook timestamps, never model-written.
 
-A hook cannot schedule the wake-up that makes this useful: hooks have no tool access, and
-SubagentStart accepts only command hooks. The lead must call `ScheduleWakeup` itself
-(`.claude/rules/async-discipline.md`, "Orchestration pattern: the scheduled nudge").
+The ledger only records: hooks have no tool access, so nothing wakes the lead from it. A finished
+subagent re-invokes the lead by itself, and the ledger is read when work has run unusually long
+(`.claude/rules/async-discipline.md`, "Orchestration pattern: dispatch, end the turn, nudge only if late").
 
 ---
 

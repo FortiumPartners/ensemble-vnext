@@ -162,7 +162,7 @@ fixes is theirs to split into commits as they see fit.
 
 **Records go to the ref, not the branch.** After the last record is on disk and before the
 banner (before the RETURN line under `--chained`), write the sweep's run records once, per
-`.claude/rules/command-status.md` "Run records go to the records ref". Both writes are
+`.claude/contracts/command-completion.md` "Run records go to the records ref". Both writes are
 non-commits on the branch, so "nothing is committed" stays true:
 
 ```bash

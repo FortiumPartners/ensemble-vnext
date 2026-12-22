@@ -5,12 +5,13 @@
 
 const fs = require('fs');
 const path = require('path');
+const { commandText } = require('../../../test/helpers/command-text');
 
 const REPO = path.join(__dirname, '..', '..', '..');
 const read = (p) => fs.readFileSync(path.join(REPO, p), 'utf8');
 const flat = (s) => s.replace(/\s+/g, ' ');
 
-const cmd = flat(read('packages/core/commands/create-trd.md'));
+const cmd = flat(commandText('create-trd'));
 const contract = read('packages/core/contracts/trd-authoring.md');
 const section = flat(contract.slice(contract.indexOf('### Design as a source'), contract.indexOf('### Section 10: Task Grounding')));
 

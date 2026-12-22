@@ -175,7 +175,7 @@ The four `check`-role skills in `packages/skills/framework-skills.txt` add rows 
 (the four `support` rows — `verification-setup`, `design-setup`, `designing-on-canvas`,
 `design-grounding` — are shipped but never selectable). Every TRD's `## Verification Artifacts` section
 lists selected skills with their inputs, plus `Omitted: <skill> — <reason>` lines or one
-`None apply — <reason>` line (`create-trd.md` "Section 9a").
+`None apply — <reason>` line (`trd-authoring.md` "Section 9a").
 
 ```mermaid
 flowchart TD
