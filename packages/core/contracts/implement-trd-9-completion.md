@@ -171,6 +171,9 @@ STATE
    second judgement.}
 
 DECISIONS
+  {first, for each `OWNER-CALL` row of the `## Decided Questions` table, read from the TRD file on
+   disk, not from memory: "Taken for you: {the decision in plain words} ({id}). Why: {reason}." On
+   any build of such a TRD; a TRD with no such table or row adds nothing.}
   {choices the run made that the owner did not — a default applied where the TRD was silent,
    an approach taken over an alternative, a documented decision overridden. One line each,
    with the reason. If a task was reopened by --reconcile because its files did not exist,

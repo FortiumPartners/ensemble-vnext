@@ -1,0 +1,46 @@
+# `/plan`: closing open questions with `/refine-trd`
+
+Read by `/plan` at medium weight only when open questions stand after `audit-trd`, by the zero rule
+in `plan.md`. In order.
+
+1. **Branch on `--implement` alone.** Do not ask `verification()` again: with a malformed row the
+   count can read 0, and asking again would drop that question.
+
+2. **Without `--implement`:** for every kind, the readout's NEXT names refine and how many
+   questions remain, then continue; run nothing.
+
+   ```
+   NEXT: /refine-trd docs/TRD/<slug>.md — <n> open question(s) the audit could not resolve
+   ```
+
+3. **With `--implement`,** call it, at most once per audit and never a retry:
+
+   ```
+   Skill({ skill: "refine-trd", args: "docs/TRD/<slug>.md --auto --chained --source docs/plan/<slug>.investigation.md" })
+   ```
+
+   Append ` --publish` to `args` only when this run carried it. `Skill()` runs in this session, so
+   control returns here in the same turn.
+
+4. **Read the `[STATUS: /refine-trd] RETURN →` line refine printed, then count again** with
+   `plan.md`'s command and zero rule. `RETURN → complete` and zero: continue where `plan.md` left off.
+
+5. **Otherwise end `COMMAND STUCK: /plan`**: on `RETURN → STUCK`, on no return line, or when the
+   count is not zero. End through `plan.md`'s "Output discipline" section. `Reason:` gives refine's
+   contradiction in words, or names the questions still open. `Next:` is
+   `/refine-trd docs/TRD/<slug>.md`, then `/implement-trd docs/TRD/<slug>.md`. Do not go on to Step 7:
+   do not call `plan()`, so no state pointer is written.
+
+   On the spec path, first run Step 6a's `render-objectives` and `check` (library calls, no model),
+   so the TRD keeps its locked Objectives and `**Source spec**` header. `Next:` is then
+   `/refine-trd`, then Step 7's sweep order: `/sweep`, `/verify-build` on the sweep file, commit,
+   `/implement-trd`. No swept criterion is dropped.
+
+6. **In the sweep chain's fold-back,** a STUCK also says the swept fixes are uncommitted in the
+   working tree, and names verifying and committing them ahead of `/refine-trd` and
+   `/implement-trd`. Here too `render-objectives` and `check` run first, so a folded-back criterion
+   is not left in neither file.
+
+7. **When `/plan` prints its own readout after a refine,** DECISIONS opens with one line per
+   `OWNER-CALL` row of the TRD's `## Decided Questions` table: the decision in plain words, its id
+   and the reason.

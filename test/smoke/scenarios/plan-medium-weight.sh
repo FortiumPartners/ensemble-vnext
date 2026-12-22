@@ -56,6 +56,8 @@ REPO_ROOT="$(cd "${SMOKE_DIR}/.." && cd .. && pwd)"
 source "${SMOKE_DIR}/lib/assert.sh"
 # shellcheck source=../lib/project.sh
 source "${SMOKE_DIR}/lib/project.sh"
+# shellcheck source=../lib/route-fixture.sh
+source "${SMOKE_DIR}/lib/route-fixture.sh"
 
 command -v claude &>/dev/null || smoke_skip "claude CLI not found in PATH"
 command -v jq     &>/dev/null || smoke_skip "jq not installed"
@@ -77,60 +79,7 @@ if ! smoke_scaffold_project "$PROJECT_DIR"; then
 fi
 assert_pass_raw "scaffold throwaway project"
 
-# --------------------------------------------------------------------------
-# The fixture. 14 route handlers, each catching an error and sending it back
-# as a bare string. The ask is mechanical and identical across every file --
-# no design decision, nothing to disambiguate -- but "a dozen or more" files
-# is exactly the shape plan.md's Step 4 names as typically medium.
-# --------------------------------------------------------------------------
-mkdir -p "${PROJECT_DIR}/src/routes"
-ROUTE_NAMES=(users orders payments inventory shipping returns coupons
-             reviews sessions carts wishlists notifications addresses invoices)
-for name in "${ROUTE_NAMES[@]}"; do
-    cat > "${PROJECT_DIR}/src/routes/${name}.js" <<JS
-'use strict';
-
-/**
- * ${name} route handler.
- * BUG: errors are sent back as a bare string, not the project's structured
- * { error: { message, code } } shape every other part of the API expects.
- */
-function handle${name^}(req, res) {
-  try {
-    res.status(200).json({ ok: true, resource: '${name}' });
-  } catch (err) {
-    res.status(500).send(err.message);
-  }
-}
-
-module.exports = { handle${name^} };
-JS
-done
-
-cat > "${PROJECT_DIR}/src/routes/README.md" <<'MD'
-# Route handlers
-
-Every handler in this directory must send errors as:
-
-    { "error": { "message": "<string>", "code": "<string>" } }
-
-Currently every handler sends `err.message` as a bare string instead. This is
-the project's documented contract, not an open design question — see the
-shape above.
-MD
-
-cat > "${PROJECT_DIR}/package.json" <<'JSON'
-{
-  "name": "smoke-plan-medium",
-  "version": "1.0.0",
-  "private": true,
-  "scripts": { "test": "jest" },
-  "devDependencies": { "jest": "^30.0.0" }
-}
-JSON
-
-git -C "$PROJECT_DIR" add -A
-git -C "$PROJECT_DIR" commit -q -m "smoke: 14 route handlers with a bare-string error shape" --no-verify
+smoke_plant_route_fixture "$PROJECT_DIR"
 assert_pass_raw "fixture planted (14 route handlers, one settled mechanical fix)"
 
 SESSION_FILE="${PROJECT_DIR}/.session.jsonl"

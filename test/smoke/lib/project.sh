@@ -43,7 +43,11 @@
 # unit-only verification, so scenarios stay deterministic and fast.
 smoke_scaffold_project() {
     local target_dir="$1"
+    local plugin_dir="${PLUGIN_DIR:-${REPO_ROOT}/packages/full}"
     local scaffold_script="${REPO_ROOT}/packages/core/scripts/scaffold-project.sh"
+    # The script takes rules, settings.json and CLAUDE.md from its own tree, not from
+    # --plugin-dir, so another plugin tree has to be scaffolded by its own script.
+    [[ -n "${PLUGIN_DIR:-}" ]] && scaffold_script="${PLUGIN_DIR}/scripts/scaffold-project.sh"
 
     if [[ ! -x "$scaffold_script" ]]; then
         echo "smoke_scaffold_project: scaffold-project.sh not found or not executable at $scaffold_script" >&2
@@ -51,7 +55,7 @@ smoke_scaffold_project() {
     fi
 
     mkdir -p "$target_dir"
-    if ! "$scaffold_script" --plugin-dir "${REPO_ROOT}/packages/full" --force "$target_dir" \
+    if ! "$scaffold_script" --plugin-dir "$plugin_dir" --force "$target_dir" \
         >"${target_dir}/.scaffold.log" 2>&1; then
         echo "smoke_scaffold_project: scaffold-project.sh failed, see ${target_dir}/.scaffold.log" >&2
         return 1

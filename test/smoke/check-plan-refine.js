@@ -1,0 +1,171 @@
+#!/usr/bin/env node
+'use strict';
+
+/**
+ * check-plan-refine.js - did a `/plan --implement` run put /refine-trd between audit and build?
+ *
+ * Reads the session log, the final TRD and the investigation record of the
+ * scenarios/plan-refine-chain.sh run (docs/TRD/plan-runs-refine-trd.md section 3.6).
+ *
+ * Usage: node check-plan-refine.js <session.jsonl> <trd.md> <investigation.md> [--control]
+ * --control judges a run of the plugin without the change: it must make no refine-trd call, and
+ * questions left open at build start are reported, not failed.
+ * Prints one JSON object. Exit 0 when ok, 1 when there are problems, 2 on a usage or read error.
+ */
+
+const fs = require('fs');
+const path = require('path');
+const { readRecords } = require('./check-implement-pipeline');
+const LIB = path.join(__dirname, '..', '..', 'packages', 'core', 'lib');
+const { objectiveRows } = require(path.join(LIB, 'spec-scope'));
+
+const blocks = (r) => (Array.isArray(r.message?.content) ? r.message.content : []);
+const plain = (content) => (Array.isArray(content) ? content.map((c) => c.text || '').join('\n') : String(content || ''));
+const isSkill = (name) => (u) => u.name === 'Skill' && new RegExp(`(^|:)${name}$`).test(String(u.input?.skill || ''));
+const isAudit = (u) => u.name === 'Workflow' &&
+  /(^|[:/])audit-trd(\.js)?$/.test(String(u.input?.name || u.input?.workflow || u.input?.scriptPath || ''));
+
+/** openQuestionCount from a trd-parser tool result, or null. A malformed row is never zero (D3). */
+function countIn(command, output) {
+  const m = output.match(/openQuestionCount["']?\s*[:=]\s*(\d+)/) ||
+    (command.includes('openQuestionCount') && output.trim().match(/^(\d+)$/));
+  if (!m) return null;
+  const n = Number(m[1]);
+  return n === 0 && /Malformed Open Questions row/.test(output) ? 1 : n;
+}
+
+/** Ids of the `## Decided Questions` rows whose verdict is OWNER-CALL. */
+function ownerCallIds(trd) {
+  const section = trd.split(/^##\s+(?:[\d.]+\s+)?Decided Questions\s*$/m)[1];
+  if (!section) return [];
+  return section.split(/^##\s/m)[0].split('\n')
+    .filter((l) => l.startsWith('|'))
+    .map((l) => l.split('|').slice(1, -1).map((c) => c.replace(/[*`]/g, '').trim()))
+    .filter((cells) => /^OWNER-CALL/.test(cells[cells.length - 1] || ''))
+    .map((cells) => cells[0]);
+}
+
+/** The entries of the last DECISIONS block: bullets, or lines, with indented lines joined on. */
+function decisionEntries(text) {
+  const lines = text.split('\n');
+  const heading = (name) => new RegExp(`^\\W*(${name})\\W*$`);
+  let start = -1;
+  lines.forEach((l, i) => { if (heading('DECISIONS').test(l)) start = i; });
+  if (start === -1) return [];
+  const rest = lines.slice(start + 1);
+  const end = rest.findIndex((l) => heading('ISSUES|NEXT').test(l));
+  const body = (end === -1 ? rest : rest.slice(0, end)).filter((l) => l.trim() && !/^\s*```/.test(l));
+  const bullet = /^\s*([-*•]|\d+\.)\s/;
+  const indent = (l) => l.length - l.trimStart().length;
+  const bulleted = body.some((l) => bullet.test(l));
+  const entries = [];
+  for (const l of body) {
+    const starts = bulleted ? bullet.test(l) : indent(l) <= indent(body[0]);
+    if (starts || !entries.length) entries.push(l);
+    else entries[entries.length - 1] += ` ${l.trim()}`;
+  }
+  return entries;
+}
+
+/** Judge one run. Calls and text inside a subagent (parent_tool_use_id, isSidechain) are ignored. */
+function checkRun({ records, trd, record, control = false }) {
+  const top = records.filter((r) => !r.parent_tool_use_id && !r.isSidechain);
+  const uses = [];
+  const results = new Map();
+  const texts = [];
+  for (const r of top) {
+    for (const b of blocks(r)) {
+      if (r.type === 'assistant' && b.type === 'tool_use') uses.push({ ...b, ts: r.timestamp });
+      else if (r.type === 'assistant' && b.type === 'text') texts.push(b.text || '');
+      else if (b.type === 'tool_result') results.set(b.tool_use_id, plain(b.content));
+    }
+  }
+  const counts = uses.map((u, i) => {
+    const command = String(u.input?.command || '');
+    const n = u.name === 'Bash' && command.includes('trd-parser') ? countIn(command, results.get(u.id) || '') : null;
+    return { i, n, ts: u.ts };
+  }).filter((c) => c.n !== null);
+
+  const audit = uses.findIndex(isAudit);
+  const build = uses.findIndex(isSkill('implement-trd'));
+  const refine = uses.findIndex(isSkill('refine-trd'));
+  const before = (list, i) => list.filter((c) => c.i < i).pop();
+  const afterAudit = audit === -1 ? undefined : counts.find((c) => c.i > audit && (refine === -1 || c.i < refine));
+  const atBuild = build === -1 ? undefined : before(counts, build);
+  const openAfterAudit = afterAudit ? afterAudit.n : null;
+  const openAtBuildStart = atBuild ? atBuild.n : null;
+
+  const problems = [];
+  if (audit === -1) problems.push('no Workflow(audit-trd) call');
+  if (build === -1) problems.push('no implement-trd call: nothing was built');
+  if (control) {
+    if (refine !== -1) problems.push('the control run made a refine-trd call');
+  } else {
+    if (refine === -1) problems.push('no refine-trd call');
+    else if (!(refine > audit && audit !== -1 && (build === -1 || refine < build))) {
+      problems.push('the refine-trd call is not between audit-trd and implement-trd');
+    }
+    if (openAtBuildStart === null) problems.push('the open-question count at build start cannot be read');
+    else if (openAtBuildStart !== 0) problems.push(`questions still open when the build started: ${openAtBuildStart}`);
+  }
+
+  const wanted = objectiveRows(record).map((r) => r.id);
+  const have = new Set(objectiveRows(trd).map((r) => r.id));
+  const missingObjectives = wanted.filter((id) => !have.has(id));
+  if (!wanted.length) problems.push('no objective ids read from the investigation record');
+  if (missingObjectives.length) problems.push(`objective ids in the record missing from the TRD: ${missingObjectives.join(', ')}`);
+
+  const all = texts.join('\n');
+  const ownerCalls = ownerCallIds(trd);
+  if (ownerCalls.length) {
+    const named = (entry) => ownerCalls.filter((id) => new RegExp(`(?<![\\w-])${id}(?![\\w-])`).test(entry));
+    const leading = new Set();
+    for (const entry of decisionEntries(all)) {
+      const ids = named(entry);
+      if (!ids.length) break;
+      ids.forEach((id) => leading.add(id));
+    }
+    if (leading.size < ownerCalls.length) problems.push(`the readout's DECISIONS does not open with the OWNER-CALLs: ${ownerCalls.join(', ')}`);
+  }
+
+  const banners = all.match(/═══ COMMAND (COMPLETE|STUCK)/g) || [];
+  if (banners.length !== 1 || !banners[0].endsWith('COMPLETE')) {
+    problems.push(`expected exactly one COMMAND COMPLETE banner, found: ${banners.join(', ') || 'none'}`);
+  }
+
+  const times = records.map((r) => Date.parse(r.timestamp)).filter(Number.isFinite);
+  const seconds = (from, to) => (from && to ? Math.round((Date.parse(to) - Date.parse(from)) / 1000) : null);
+  // Refine runs in the lead's session and no record marks its end: the recount (or the build) does.
+  const next = refine === -1 ? undefined : counts.find((c) => c.i > refine) || uses[build];
+  return {
+    ok: problems.length === 0,
+    problems,
+    control,
+    // A run whose audit left no question open never reaches the change: record it and replace it.
+    exercised: openAfterAudit > 0,
+    openAfterAudit,
+    openAtBuildStart,
+    missingObjectives,
+    ownerCalls,
+    banners: banners.length,
+    wallSeconds: times.length ? Math.round((Math.max(...times) - Math.min(...times)) / 1000) : null,
+    refine: refine === -1 ? null : { from: uses[refine].ts || null, to: next?.ts || null, seconds: seconds(uses[refine].ts, next?.ts) },
+  };
+}
+
+module.exports = { checkRun };
+
+if (require.main === module) {
+  const args = process.argv.slice(2).filter((a) => a !== '--control');
+  let verdict;
+  try {
+    if (args.length !== 3) throw new Error('usage: check-plan-refine.js <session.jsonl> <trd.md> <investigation.md> [--control]');
+    const [log, trd, record] = args.map((f) => fs.readFileSync(f, 'utf8'));
+    verdict = checkRun({ records: readRecords(log), trd, record, control: process.argv.includes('--control') });
+  } catch (err) {
+    console.error(err.message);
+    process.exit(2);
+  }
+  console.log(JSON.stringify(verdict));
+  process.exit(verdict.ok ? 0 : 1);
+}
