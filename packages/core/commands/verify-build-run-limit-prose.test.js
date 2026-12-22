@@ -5,13 +5,9 @@
 // D10, D13). The command is a prompt, so the wording is the behaviour.
 
 const fs = require('fs');
-const path = require('path');
+const { commandText, commandFiles } = require('../../../test/helpers/command-text');
 
-const REPO = path.join(__dirname, '..', '..', '..');
-const CORE = path.join(REPO, 'packages/core/commands/verify-build.md');
-const MIRROR = path.join(REPO, '.claude/commands/verify-build.md');
-
-const raw = fs.readFileSync(CORE, 'utf8');
+const raw = commandText('verify-build');
 const flat = (s) => s.replace(/\s+/g, ' ');
 
 /** Text between two literal markers of the raw file (first occurrence of each). */
@@ -34,7 +30,8 @@ const artifactLink = flat(between('### Artifact link', '## Autonomous-execution 
 
 describe('verify-build run limit (cap-verification-runs-per-feature)', () => {
   test('mirror is byte-identical', () => {
-    expect(fs.readFileSync(MIRROR, 'utf8')).toBe(raw);
+    const files = (tree) => commandFiles('verify-build', { tree }).map((p) => fs.readFileSync(p, 'utf8'));
+    expect(files('claude')).toEqual(files('packages'));
   });
 
   test('step 1b sits after 1a and before step 2, and calls check', () => {

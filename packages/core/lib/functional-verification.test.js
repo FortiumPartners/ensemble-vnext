@@ -3272,7 +3272,7 @@ describe('renderFixSummary', () => {
   test('renders a round recorded in the shape verify-build.md step 5 documents', () => {
     // The command's documented record shape is the contract the renderer reads; a rename on
     // either side renders a blank table, so pin the command text to the renderer's field names.
-    const cmd = fs.readFileSync(path.join(__dirname, '..', 'commands', 'verify-build.md'), 'utf8');
+    const cmd = require('../../../test/helpers/command-text').commandText('verify-build');
     const m = cmd.match(/Append `\{ ([^}]+) \}` to\s+`functional_verification\.fix\.rounds`/);
     expect(m).not.toBeNull();
     const fields = m[1].split(',').map((f) => f.trim());

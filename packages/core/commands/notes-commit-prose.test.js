@@ -35,7 +35,7 @@ describe('implement-trd 9.0', () => {
 });
 
 describe('verify-build', () => {
-  const t = read('verify-build.md');
+  const t = commandText('verify-build').replace(/\s+/g, ' ');
   test('commits the notes beside the finish call, with its exemptions', () => {
     const iFinish = t.indexOf('verification-runs.js finish');
     const iCall = t.indexOf(CALL);

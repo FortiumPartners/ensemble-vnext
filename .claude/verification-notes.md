@@ -1996,10 +1996,30 @@ Reuse them; do not delete and recreate them. To pick up framework changes, re-ru
 
 - [ran] `SMOKE_KEEP=1 TMPDIR=<scratch> bash test/smoke/scenarios/implement-one-task.sh < /dev/null` took about 7 min (44 assertions passed) and keeps the project with `.session.jsonl`; it scaffolds its own project, so no fixture slot or trust prompt is needed. Delete the kept folder after copying the transcript. Evidence: `.trd-state/split-implement-trd-core-and-steps/evidence/FS-18-it1/`.
 
+## Exercising split verify-build / audit-build (regression pass 1, 2026-12-21)
+
+- [ran] Run the full `npx jest --runInBand` and `check-test-suites.sh` one after the other, never together: run side by side, a concurrent test briefly changed init-project.md and rebase-project.md and command-size.test.js failed 2 tests (47876 and 32457 bytes); the solo rerun was 182 suites, 7491 passed, 2 skipped.
+- [ran] `rebase-engine.test.sh` test 36 (file modes) fails without `umask 022` and passes with it (68 ok); run it as `umask 022; bats packages/core/scripts/rebase-engine.test.sh`. It takes several minutes under load, so background it.
+- [ran] `SMOKE_KEEP=1 TMPDIR=<scratchpad dir> bash test/smoke/scenarios/implement-one-task.sh < /dev/null` (about 6 min) carries the SVA-3.8 assertions on /audit-build step-file reads; its other 3.8 assertions are about implement-trd step files and failed 8 in one run on model variance alone (the audit-build ones all passed). Copy `.session.jsonl` out of the kept project before deleting it.
+- [ran] A live artifact recorded in live-manifest.jsonl is not reusable once a covered file such as packages/core/commands/audit-build.md changes; recapture instead of claiming the older session.
+- [ran] A line-by-line comparison of the old command against `commandText` shows about 13 verify-build and 5 audit-build lines missing verbatim after whitespace normalisation; they are line-wrap fragments, "above/below" cross-reference edits, and the split heading, which the inventory lists as hunks (hunk headers match the inventory table exactly).
+
 ## Exercising split implement-trd static criteria (FS-1..17, 2026-12-21)
 
 - [ran] All 17 are provable with no model session: compare `git show c21a99d9:packages/core/commands/implement-trd.md` with `require('./test/helpers/command-text').commandText('implement-trd')`; run the inventory's `diff` command under bash to pair hunks (inventory: `docs/plans/prompt-size-reduction/implement-trd-inventory.md`; a `diff` of two temp files can group hunks differently). Evidence in `.trd-state/split-implement-trd-core-and-steps/evidence/fv1/`. `npx jest --no-watchman < /dev/null` 180 suites / 7257 passed took under 10 min; the two BATS files (198) about 13 min on a loaded machine.
 
+## Exercising split-verify-build-and-audit-build (2026-12-21)
+
+- [ran] All criteria but the live one (FS-8) need no model session: `require('test/helpers/command-text').commandText(name)` gives the core plus step files; compare it with `git show 35444848:packages/core/commands/<name>.md` using `diff`, a per-line set check, and a regex extract of flags/RETURN lines/paths (scripts were throwaway, in the scratchpad). The inventories (`docs/plans/prompt-size-reduction/{verify,audit}-build-inventory.md`) key rows by OLD LINE NUMBER, not heading, so cover them by line range.
+- [ran] FS-8 is proven by the already-captured `evidence/live/SVA-T001/assertions.log` (an extension of `implement-one-task.sh`, not a new scenario file); its manifest `covers` hashes still matched HEAD, so it qualifies for reuse.
+- [ran] The guard tests are two new files (`verify-build-split.test.js`, `audit-build-split.test.js`) plus `SPLIT_COMMANDS` in `implement-trd-split.test.js`; the roadmap's "extend or parameterise" is met across all three, not in one file.
+- [ran] Full battery at HEAD 2966cf0b: jest --runInBand 182 suites / 7488 passed / 2 skipped (~16 min); pytest 175; check-test-suites.sh under umask 022 with SKIP_HEADLESS 19 suites / 691 assertions. zsh rejects `grep --include=*.js` unquoted; use `bash -c`.
+- [read] `--no-fix` has no step file of its own: its body is in verify-build-fix-flags.md, whose Read when is "always"; and audit-build's frontmatter lost a 7-line YAML comment (keys unchanged). Left for the judge.
+
+## Exercising split-verify-build-and-audit-build FS-7/FS-28 (2026-12-21, iteration 2)
+
+- [ran] Both are provable with no model session: the mode-to-file check is a node loop over `packages/core/contracts/<cmd>-<mode>.md` body lines (>=70 chars) searched in the command core and in the other `<cmd>-*` step files; the history check searches every body line (>=60 chars) of `docs/rules-history/<cmd>.md` in `require('./test/helpers/command-text').commandText(cmd[, {tree:'claude'}])`. Evidence: `.trd-state/split-verify-build-and-audit-build/evidence/FS-7-it2.txt`, `FS-28-it2.txt`.
+- [read] `docs/rules-history/audit-build.md` holds a duplicate heading "The measured case this exists to catch" (one with a line range, one without), and `audit-build-chained.md` is a shared caller-modes file read for any caller mode; neither is one of the six mode files.
 ## Exercising by-path contracts suites (2026-12-21 run, pass-briefs-and-contracts-by-path, iteration 1)
 
 - [ran] The runtime-integrity BATS file is at test/integration/tests/runtime-integrity.test.sh, not under packages/core/scripts/; rebase-engine.test.sh and scaffold-project.test.sh are under packages/core/scripts/.

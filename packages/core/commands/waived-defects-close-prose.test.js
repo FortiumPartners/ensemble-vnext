@@ -15,7 +15,7 @@ const flat = (s) => s.replace(/\s+/g, ' ');
 const GATE = 'node .claude/lib/waived-defects.js gate --state-dir .trd-state/<feature>';
 
 const closeFeature = read('packages/core/commands/close-feature.md');
-const auditBuild = read('packages/core/commands/audit-build.md');
+const auditBuild = commandText('audit-build');
 const auditClose = auditBuild.slice(auditBuild.indexOf('**4. Close, or re-audit.**'));
 
 describe('waived-defect close gate prose', () => {
@@ -102,11 +102,11 @@ describe('waived-defect close gate prose', () => {
     expect(para).toMatch(/A count \([^)]*\) may precede them, never replace them/);
   });
 
-  test.each(['implement-trd', 'verify-build', 'ship-build'])('.claude mirror of %s is byte-identical', (n) => {
+  test.each(['implement-trd', 'verify-build', 'audit-build', 'ship-build'])('.claude mirror of %s is byte-identical', (n) => {
     expect(commandFiles(n, { tree: 'claude' }).map((f) => fs.readFileSync(f, 'utf8'))).toEqual(commandFiles(n).map((f) => fs.readFileSync(f, 'utf8')));
   });
 
-  test.each(['audit-build', 'close-feature'])('.claude mirror of %s is byte-identical', (n) => {
+  test.each(['close-feature'])('.claude mirror of %s is byte-identical', (n) => {
     expect(read(`.claude/commands/${n}.md`)).toBe(read(`packages/core/commands/${n}.md`));
   });
 });

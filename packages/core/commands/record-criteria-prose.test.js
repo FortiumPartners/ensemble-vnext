@@ -15,7 +15,7 @@ const read = (p) => fs.readFileSync(path.join(REPO, p), 'utf8');
 const flat = (s) => s.replace(/\s+/g, ' ');
 
 const implement = flat(commandText('implement-trd'));
-const verify = flat(read('packages/core/commands/verify-build.md'));
+const verify = flat(commandText('verify-build'));
 const gate = flat(read('packages/core/contracts/ship-custody-gate.md'));
 const guide = flat(read('docs/guides/ship-build.md'));
 

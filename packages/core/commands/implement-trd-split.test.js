@@ -157,6 +157,31 @@ const READ_WHEN_BY_COMMAND = {
     'session-fidelity': /^at the final step, only when the PRD was sourced from this session \(no verbatim source document\)$/,
     fallback: UNAVAILABLE,
   },
+  'verify-build': {
+  '1-resolve': /^always, when Step 1 starts$/,
+  '2-preflight-inputs': /^always$/,
+  '3-derive': /^only when step 3 finds no success definition at the run's definition path, or the input is a sweep file/,
+  '3-checks-lanes': /^always$/,
+  '4-dispatch': /^always$/,
+  '5-report': /^always$/,
+  'readout': /^at the end of the run, unless `--chained` is honoured$/,
+  'chained': /^only when `--chained` is honoured /,
+  'criteria': /^only with `--criteria` on a TRD; /,
+  'fix-flags': /^always, before Step 1 /,
+  'no-fix': /^only when `--no-fix` is passed; /,
+  'fix-loop': /^only when the fix loop runs: a plan in force /,
+},
+  'audit-build': {
+  'audit': /^when the run starts, after User Input; under `--chained --close-deferred`, only at that mode's step 2, /,
+  'rounds': /^unless `--chained --close-deferred`; when the workflow returns, /,
+  '4-close': /^unless `--report-only`: after step 2's `decide`; /,
+  'reaudit': /^only on a re-audit /,
+  'finish': /^always: after step 4 /,
+  'chained': /^only with `--chained` and one caller mode; /,
+  'defer-close': /^only with `--chained --defer-close`; /,
+  'close-deferred': /^only with `--chained --close-deferred`; /,
+  'readout': /^when the workflow returns, before the audit report is written, on every path that writes one /,
+},
 };
 
 /** The core's [suffix, Read when] per step file row. */
@@ -202,6 +227,23 @@ const FRONTMATTER = {
     'disable-model-invocation: true',
     '---',
   ],
+  'verify-build': [
+    '---',
+    'name: verify-build',
+    'description: Run the functional verification loop on its own — does the delivered software do what the PRD says, checked with artifacts',
+    'version: 1.0.0',
+    'argument-hint: "[trd-path] [--resume] [--cap N] [--no-fix] [--fix [plan-path]] [--criteria <ids>] [--publish] [--chained]"',
+    'category: verification',
+    '---',
+  ],
+  'audit-build': [
+    '---',
+    'name: audit-build',
+    'description: Pipeline stage after /implement-trd. Runs the delivered-code audit wave against a TRD and its PRD (traceability is the headline check), writes the audit report, and chains /implement-trd --reconcile for tasks found unbuilt unless --report-only. A passing audit closes the feature.',
+    'version: 1.0.0',
+    'argument-hint: "[path-to-trd] [--prd <path>] [--project <dir>] [--report-only] [--publish] [--chained --defer-close | --chained --close-deferred [--verified]]"',
+    '---',
+  ],
 };
 
 /** Passages that left each command for docs/rules-history/<command>.md. */
@@ -225,6 +267,27 @@ const HISTORY = {
     'Reported from a live run 2026-08-20',
     'Three things the script gives you',
     'Read it before changing any stage description',
+  ],
+  'verify-build': [
+'The loop is the same loop — one `Workflow(verify-functional, …)` call',
+  'a subtle path to rely on for the ordinary act of "verify what is already built."',
+  '**Reported from the field, 2026-08-23.** A run of `/implement-trd` with `--no-verify` was',
+  'citing Step 8\'s reasoning. The reasoning was inherited without checking whether its premises',
+  '- You **fixed something by hand** — a credential, a config, the environment — and want to',
+  'Running `/implement-trd --verify --resume` (the EXPLICIT flag, not the now-default behaviour)',
+  ],
+  'audit-build': [
+'# MODEL-INVOCABLE as of 2026-10-21, owner-requested ("verify and audit steps need to be model',
+  '§"`--report-only` suppresses the chain" before any step parsed it, so a user who typed it got',
+  'This command **replaces the per-task acceptance-criteria job** that used to run inside',
+  '## The measured case this exists to catch',
+  'Reporting a gap and leaving the owner to carry it into the TRD by hand was measured costing',
+  'a full implementation run anyway.',
+  'Acceptance-criteria checking now happens once, over the whole delivered surface',
+  '`sanitize_error_detail()` was documented in a design doc, inherited as fact through two',
+  'several turns of confusion, with "completion" and "most of the work wasn\'t done" both true',
+  'The easy way to fake this check is to report "has a test" whenever a test file merely imports',
+  'a decoy test, and cannot be defeated by a document that insists something exists when the tree',
   ],
 };
 
@@ -586,6 +649,67 @@ const CORE_KEEPS_BY_COMMAND = {
   ]],
     'Autonomous-execution discipline': [AUTONOMY, FOUR_CASES],
   },
+  'verify-build': {
+  'the argument parsing': [
+    '## User Input',
+    [
+      '```text\n$ARGUMENTS\n```',
+      '`--publish` is a standalone flag token: strip it before reading the path.',
+      '`--chained` is **for callers only**',
+      '`--criteria <ids>` (also for callers; D13)',
+    ],
+  ],
+  'Output discipline': [
+    '## Output discipline (see `.claude/rules/command-status.md`)',
+    [
+      '**Under `--chained` (a sweep file, or a TRD with `--criteria`) none of the rest of this section',
+      '═══ COMMAND COMPLETE: /verify-build ═══',
+      '═══ COMMAND STUCK: /verify-build ═══',
+      '.claude/hooks/notify-complete.sh "verify-build" "complete"',
+    ],
+  ],
+  'the Artifact link section': [
+    '### Artifact link (see `command-completion.md`)',
+    [
+      'node .claude/lib/artifacts.js publish --kind verification-report',
+      '**Then write the records to the ref, once**',
+      'Emit the link ABOVE the banner.',
+    ],
+  ],
+  'Autonomous-execution discipline': [
+    '## Autonomous-execution discipline (see `.claude/rules/autonomy.md`)',
+    [
+      'Runs autonomously from invocation to the banner.',
+      '**Under `--chained` and under the fix loop it asks the owner no questions from start to',
+    ],
+  ],
+},
+  'audit-build': {
+  'the argument parsing': [
+    '## User Input',
+    ['```text\n$ARGUMENTS\n```', '**No TRD (D14).**', '**Parse `--report-only`.**', '**Parse the caller-only modes.**'],
+  ],
+  'what the command is for': [
+    '## What this command is for, and what it replaces',
+    ['It answers three questions:'],
+  ],
+  'Output discipline': [
+    '## Output discipline (see `.claude/rules/command-status.md`)',
+    [
+      '**Under `--chained` (either mode), emit no banner',
+      '═══ COMMAND COMPLETE: /audit-build ═══',
+      '═══ COMMAND STUCK: /audit-build ═══',
+      '.claude/hooks/notify-complete.sh "audit-build" "complete"',
+    ],
+  ],
+  'Autonomous-execution discipline': [
+    '## Autonomous-execution discipline (see `.claude/rules/autonomy.md`)',
+    [
+      'This command runs **autonomously** from this invocation to the COMMAND COMPLETE banner.',
+      '### Autonomy is the default, not a mode',
+    ],
+  ],
+},
 };
 
 /** [start, end) of a level-2 section in the raw text; fenced blocks are masked while looking. */

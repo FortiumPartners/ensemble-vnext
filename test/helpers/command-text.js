@@ -26,8 +26,13 @@
  *   unchanged.
  * contractFiles(name, {root, tree}) -> [corePath, ...rolePaths in table order]
  *
- * Only files the index names are read, and only its `File` column is parsed; the
- * other columns are prose for the session. A missing indexed file throws.
+ * stepIndex(name, {root, tree}) -> a command's index rows as [{sections, file, readWhen}]
+ *   in index order (file is the basename); [] with no index. Throws, naming the core,
+ *   when the table lacks a Sections or Read when column.
+ *
+ * Only files the index names are read. The text and file lists parse only the `File`
+ * column; only stepIndex also requires Sections and Read when, which are prose for the
+ * session. A missing indexed file throws.
  */
 
 const fs = require('fs');
@@ -66,7 +71,7 @@ function load({ dir, heading }, name, { root = REPO_ROOT, tree = 'packages' } = 
   // Masked so a heading or table quoted inside a code fence is never taken for the index.
   const lines = maskFencedLines(rawLines.map((l) => l.replace(/\r$/, '')));
   const section = findIndexSection(lines, heading);
-  if (!section) return { corePath, core, partPaths: [], splitAt: core.length };
+  if (!section) return { corePath, core, partPaths: [], splitAt: core.length, table: null, column: -1 };
 
   const [table] = findTables(lines, section.start, section.end);
   const column = table ? table.headerCells.indexOf('File') : -1;
@@ -82,7 +87,7 @@ function load({ dir, heading }, name, { root = REPO_ROOT, tree = 'packages' } = 
   // A character offset into the untouched text: nothing is trimmed or re-joined,
   // because prose tests slice on exact strings.
   const splitAt = Math.min(core.length, rawLines.slice(0, section.end).join('\n').length + 1);
-  return { corePath, core, partPaths, splitAt };
+  return { corePath, core, partPaths, splitAt, table, column };
 }
 
 /** The indexed files' text, in index order. */
@@ -125,4 +130,23 @@ function contractFiles(name, options) {
   return listFiles(corePath, partPaths);
 }
 
-module.exports = { commandText, commandFiles, contractText, contractFiles };
+/** A command's index rows, parsed from the table `load` already found. */
+function stepIndex(name, options) {
+  const { corePath, table, column } = load(COMMAND, name, options);
+  if (!table) return [];
+  const sectionsColumn = table.headerCells.indexOf('Sections');
+  const readWhenColumn = table.headerCells.indexOf('Read when');
+  if (sectionsColumn === -1 || readWhenColumn === -1) {
+    throw new Error(
+      `${corePath}: "## ${COMMAND.heading}" table needs Sections, File and Read when columns`
+    );
+  }
+  const text = (cells, i) => (cells[i] || '').trim();
+  return table.dataRows.map(({ cells }) => ({
+    sections: text(cells, sectionsColumn),
+    file: path.basename(text(cells, column).replace(/`/g, '')),
+    readWhen: text(cells, readWhenColumn),
+  }));
+}
+
+module.exports = { commandText, commandFiles, contractText, contractFiles, stepIndex };

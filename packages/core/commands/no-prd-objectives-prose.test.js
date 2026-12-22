@@ -114,7 +114,7 @@ describe.each(['packages/core', '.claude'])('%s: implement-trd.md', (root) => {
 });
 
 describe.each(['packages/core', '.claude'])('%s: verify-build.md', (root) => {
-  const text = () => flat(`${root}/commands/verify-build.md`);
+  const text = () => commandText('verify-build', { tree: root === '.claude' ? 'claude' : 'packages' }).replace(/\s+/g, ' ');
   const dispatch = () =>
     between(text(), 'The objectives are read and passed', '**Foreground, not background');
 

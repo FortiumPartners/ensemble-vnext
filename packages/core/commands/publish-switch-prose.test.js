@@ -78,7 +78,7 @@ describe('publish switch prose', () => {
 // audit-build -> implement-trd --reconcile). `[--publish]` in an args string is the optional
 // token: the surrounding prose must say it goes in only when THIS run carried it.
 describe('publish pass-through on chained commands', () => {
-  const cmd = (n) => flat(read(path.join(REPO, 'packages/core/commands', n)));
+  const cmd = (n) => flat(commandText(path.basename(n, '.md')));
   const hasToken = (line) => /(?:^|[\s\[`])--publish\b/.test(line);
   const IMPLEMENT_CHAIN = /Skill\(\{ skill: "implement-trd", args: "<trd(?:-path)?> --reconcile --chained \[--publish\]" \}\)/g;
 

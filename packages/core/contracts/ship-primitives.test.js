@@ -13,6 +13,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { commandText } = require('../../../test/helpers/command-text');
 const seq = require('../lib/ship-sequencer');
 
 const DIR = __dirname;
@@ -797,7 +798,7 @@ describe('the after-shipping primitives', () => {
 });
 
 describe('verify-build --criteria reads the plan\'s rulings (FIX-004)', () => {
-  const vb = fs.readFileSync(path.join(DIR, '..', 'commands', 'verify-build.md'), 'utf8');
+  const vb = commandText('verify-build');
   const section = vb.slice(vb.indexOf('## `--criteria <ids>`'), vb.indexOf('## `--fix [plan-path]`'));
   const t = section.replace(/\s+/g, ' ');
   test('writes both ruling tables to owner-rulings.md and passes rulingsPath, whatever the plan timestamp', () => {
