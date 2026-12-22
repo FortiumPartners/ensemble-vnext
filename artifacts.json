@@ -5,5 +5,11 @@
     "url": "",
     "updated_at": "2026-12-22T08:20:43.897Z",
     "command": "/plan"
+  },
+  "audit-build": {
+    "path": ".trd-state/plan-runs-refine-trd/audit-build-report.md",
+    "url": "",
+    "updated_at": "2026-12-22T13:00:43.487Z",
+    "command": "/audit-build"
   }
 }
