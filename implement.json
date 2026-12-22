@@ -3,47 +3,157 @@
   "trd_file": "docs/TRD/step-file-read-before-step.md",
   "trd_hash": "4434f42aadb88188ac7a27be5d81821f8ed87d14e4e10875b89a9913a49de21e",
   "branch": "feature/28-fix-step-file-read-before-step",
-  "strategy": null,
+  "strategy": "bug-fix",
   "phase_cursor": 1,
   "tasks": {
     "FIX-001": {
-      "status": "pending",
-      "cycle_position": "implement",
+      "status": "success",
+      "cycle_position": "complete",
       "current_problem": null,
       "retry_count": 0,
-      "files_changed": [],
-      "commit": null,
+      "files_changed": [
+        ".claude/commands/audit-build.md",
+        ".claude/commands/create-prd.md",
+        ".claude/commands/create-trd.md",
+        ".claude/commands/implement-trd.md",
+        ".claude/commands/verify-build.md",
+        ".claude/contracts/implement-trd-4-phase-loop.md",
+        ".claude/contracts/implement-trd-7-review-audit.md",
+        ".claude/contracts/implement-trd-8-verify-intro.md",
+        ".claude/contracts/implement-trd-8-verify.md",
+        "packages/core/commands/audit-build.md",
+        "packages/core/commands/create-prd.md",
+        "packages/core/commands/create-trd.md",
+        "packages/core/commands/implement-trd.md",
+        "packages/core/commands/verify-build.md",
+        "packages/core/contracts/implement-trd-4-phase-loop.md",
+        "packages/core/contracts/implement-trd-7-review-audit.md",
+        "packages/core/contracts/implement-trd-8-verify-intro.md",
+        "packages/core/contracts/implement-trd-8-verify.md"
+      ],
+      "commit": "275a23eb",
       "started_at": null,
-      "completed_at": null,
+      "completed_at": "2026-12-22T06:45:13Z",
       "description": "Add the boundary rule to the five cores' step-file rules and name the next file in every hand-off, mirrored into .claude/",
       "phase": 1
     },
     "FIX-002": {
-      "status": "pending",
-      "cycle_position": "implement",
+      "status": "success",
+      "cycle_position": "complete",
       "current_problem": null,
       "retry_count": 0,
-      "files_changed": [],
-      "commit": null,
+      "files_changed": [
+        "packages/core/commands/step-boundary.test.js",
+        "test/helpers/step-boundary.js"
+      ],
+      "commit": "275a23eb",
       "started_at": null,
-      "completed_at": null,
+      "completed_at": "2026-12-22T06:45:13Z",
       "description": "Add the step-boundary helper and Jest test; shown failing on the HEAD tree, passing now",
       "phase": 1
     },
     "FIX-003": {
-      "status": "pending",
-      "cycle_position": "implement",
+      "status": "success",
+      "cycle_position": "complete",
       "current_problem": null,
       "retry_count": 0,
-      "files_changed": [],
-      "commit": null,
+      "files_changed": [
+        "test/smoke/step-reads.js",
+        "test/smoke/step-reads.test.js"
+      ],
+      "commit": "275a23eb",
       "started_at": null,
-      "completed_at": null,
+      "completed_at": "2026-12-22T06:45:13Z",
       "description": "Add the transcript extractor and its test; run plain /implement-trd three times headless",
       "phase": 1
+    },
+    "AMEND-001": {
+      "status": "success",
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [
+        "packages/core/contracts/verify-build-3-derive.md",
+        "packages/core/contracts/verify-build-chained.md",
+        "packages/core/contracts/verify-build-2-preflight-inputs.md",
+        "packages/core/contracts/verify-build-4-dispatch.md",
+        "packages/core/contracts/verify-build-5-report.md",
+        "packages/core/contracts/implement-trd-1-preflight.md",
+        "packages/core/commands/step-boundary.test.js"
+      ],
+      "commit": null,
+      "started_at": "2026-12-22T07:52:27.866Z",
+      "completed_at": "2026-12-22T07:54:43.966Z",
+      "description": "B1: name the file in each hand-off that lacks one",
+      "phase": 1,
+      "dispatched_at": "2026-12-22T07:52:25.396Z",
+      "last_advanced": "2026-12-22T07:59:30.770Z"
+    },
+    "AMEND-002": {
+      "status": "success",
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 1,
+      "files_changed": [
+        ".claude/commands/verify-build.md",
+        ".claude/contracts/audit-build-defer-close.md",
+        ".claude/contracts/audit-build-readout.md",
+        ".claude/contracts/implement-trd-1-preflight.md",
+        ".claude/contracts/implement-trd-10-stuck-errors.md",
+        ".claude/contracts/implement-trd-2-resume-flags.md",
+        ".claude/contracts/implement-trd-3-environment.md",
+        ".claude/contracts/implement-trd-4-phase-loop.md",
+        ".claude/contracts/implement-trd-5-checkpoint.md",
+        ".claude/contracts/implement-trd-8-verify.md",
+        ".claude/contracts/implement-trd-9-completion.md",
+        ".claude/contracts/verify-build-1-resolve.md",
+        ".claude/contracts/verify-build-2-preflight-inputs.md",
+        ".claude/contracts/verify-build-3-checks-lanes.md",
+        ".claude/contracts/verify-build-fix-loop.md",
+        ".claude/contracts/verify-build-readout.md",
+        "packages/core/commands/step-boundary.test.js",
+        "packages/core/commands/verify-build.md",
+        "packages/core/contracts/audit-build-defer-close.md",
+        "packages/core/contracts/audit-build-readout.md",
+        "packages/core/contracts/implement-trd-1-preflight.md",
+        "packages/core/contracts/implement-trd-10-stuck-errors.md",
+        "packages/core/contracts/implement-trd-2-resume-flags.md",
+        "packages/core/contracts/implement-trd-3-environment.md",
+        "packages/core/contracts/implement-trd-4-phase-loop.md",
+        "packages/core/contracts/implement-trd-5-checkpoint.md",
+        "packages/core/contracts/implement-trd-8-verify.md",
+        "packages/core/contracts/implement-trd-9-completion.md",
+        "packages/core/contracts/verify-build-1-resolve.md",
+        "packages/core/contracts/verify-build-2-preflight-inputs.md",
+        "packages/core/contracts/verify-build-3-checks-lanes.md",
+        "packages/core/contracts/verify-build-fix-loop.md",
+        "packages/core/contracts/verify-build-readout.md",
+        "test/helpers/step-boundary.js",
+        "test/helpers/step-boundary-baseline.json"
+      ],
+      "commit": null,
+      "started_at": "2026-12-22T07:59:50.548Z",
+      "completed_at": "2026-12-22T08:03:10.408Z",
+      "description": "B2: opposite-rule hand-off test",
+      "phase": 1,
+      "dispatched_at": "2026-12-22T07:59:48.662Z",
+      "last_advanced": "2026-12-22T07:59:30.771Z"
     }
   },
-  "checkpoints": [],
+  "checkpoints": [
+    {
+      "phase": 1,
+      "commit": "46089d36b07adbaf89a7371bcafb3ac286d0d9ca",
+      "review": null,
+      "coverage": {
+        "unit": null,
+        "integration": null,
+        "reason": "not measured: prompt text and test helper"
+      },
+      "quality_gate": "Quality gate result: PASS | unit: n/a | integration: n/a | strategy: bug-fix",
+      "timestamp": "2026-12-22T08:05:58.534Z"
+    }
+  ],
   "functional_verification": {
     "prd_path": "docs/TRD/step-file-read-before-step.md ## Reproduction",
     "source_kind": "reproduction",
@@ -87,6 +197,23 @@
           "FS-6"
         ]
       }
-    ]
+    ],
+    "fix": {
+      "plan": ".trd-state/step-file-read-before-step/verification-plan.md",
+      "stopRule": {
+        "maxRounds": 3,
+        "closedBelow": 1,
+        "errors": []
+      },
+      "rounds": [],
+      "stopped": false
+    }
+  },
+  "run_started_at": "2026-12-22T07:51:00Z",
+  "recovery": {
+    "last_healthy_checkpoint": "46089d36b07adbaf89a7371bcafb3ac286d0d9ca",
+    "last_checkpoint_timestamp": "2026-12-22T08:05:58.534Z",
+    "interrupted": false,
+    "interrupt_reason": null
   }
 }

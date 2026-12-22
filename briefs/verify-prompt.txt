@@ -1,0 +1,10 @@
+<phase_verification phase="1">
+  <tasks>AMEND-001, AMEND-002</tasks>
+  <acceptance_criteria>AMEND-001: every hand-off listed in .trd-state/step-file-read-before-step/briefs/AMEND-001.md names the file to open, mirrored into .claude/. AMEND-002: the hand-off test fails for any sentence referring to a step or section held in another file without naming that file (see briefs/AMEND-002.md), and passes on this tree.</acceptance_criteria>
+</phase_verification>
+<instructions>
+Run the full Jest suite (npx jest) and pytest packages/router/tests, against files changed since the last checkpoint (git diff 275a23eb). Report pass/fail counts and coverage {unit, integration, reason} (percentages or null with a reason; never 0 for a figure you do not have). Verification level is unit-only. Never run live claude sessions.
+After each suite record it: node .claude/lib/test-baseline.js record-run --state-dir .trd-state/step-file-read-before-step --suite <unit|integration|e2e> --command "<cmd>" --status <pass|fail> --duration <seconds> --failures-file <one failing id per line>.
+A suite that can outlast 600s runs with Bash run_in_background and a longer timeout, waited with Monitor. A failure that also occurs on the merge base (git merge-base HEAD main) is "already failing on main": report it, do not fail the gate on it.
+Return status "pass" only when every acceptance criterion is met.
+</instructions>
