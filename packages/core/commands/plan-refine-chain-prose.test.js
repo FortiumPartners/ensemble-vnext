@@ -55,7 +55,9 @@ describe('plan.md: count and pointer', () => {
   test('fold-back runs it after its audit-trd and before render-objectives', () => {
     const fold = flat(plan.split('**`fold-back`**')[1].split('**`commit`.**')[0]);
     const at = fold.search(/`plan-refine\.md`/);
-    expect(at).toBeGreaterThan(fold.search(/`audit-trd` once more, at medium only/));
+    const audited = fold.search(/`audit-trd` once more, at medium only/);
+    expect(audited).toBeGreaterThan(-1);
+    expect(at).toBeGreaterThan(audited);
     expect(at).toBeLessThan(fold.search(/`render-objectives`/));
   });
 });
@@ -110,6 +112,21 @@ describe('contracts/plan-refine.md', () => {
       /`\/refine-trd`, then Step 7's sweep order: `\/sweep`, `\/verify-build` on the sweep file, commit, `\/implement-trd`/
     );
     expect(contract).toMatch(/uncommitted in the working tree/);
+  });
+
+  test('with no sweep file, a spec-path STUCK does not send the owner to one', () => {
+    expect(contract).toMatch(/When a sweep file was written, `Next:` is then/);
+    expect(contract).toMatch(/With no sweep file \(every criterion core\), `Next:` stays the two commands above/);
+  });
+
+  test('a complete return with a zero recount carries on, and refine is never retried', () => {
+    expect(contract).toMatch(/count again\*\* with `plan\.md`'s command and zero rule/);
+    expect(contract).toMatch(/`RETURN → complete` and zero: continue where `plan\.md` left off/);
+    expect(contract).toMatch(/never a retry/);
+  });
+
+  test('a fold-back STUCK orders the commit first and still runs render-objectives and check', () => {
+    expect(contract).toMatch(/names verifying and committing them ahead of `\/refine-trd` and `\/implement-trd`\. Here too `render-objectives` and `check` run first/);
   });
 
   test('the readout DECISIONS opens with the OWNER-CALLs', () => {

@@ -139,6 +139,7 @@ USAGE_ROOT="$(mktemp -d "${TMPDIR:-/tmp}/plan-refine-usage.XXXXXX")"
 ln -s "$TRANSCRIPTS" "${USAGE_ROOT}/$(basename "$TRANSCRIPTS")"
 node "${REPO_ROOT}/packages/core/scripts/token-usage.js" --root "$USAGE_ROOT" --days 2 --by agent --json \
     >"${EVIDENCE_DIR}/tokens.json" 2>&1
+rm -rf "${USAGE_ROOT:?}" # holds only the link; the transcripts stay
 echo "  [run] transcripts: $TRANSCRIPTS"
 
 # --- the verdict --------------------------------------------------------------
@@ -146,7 +147,8 @@ if [[ ! -f "$TRD_FILE" || ! -f "$RECORD_FILE" ]]; then
     assert_fail_raw "the run left a TRD and its investigation record"
     smoke_finish
 fi
-CHECK_ARGS=("$SESSION_FILE" "$TRD_FILE" "$RECORD_FILE")
+# X-Error-Retry is the prompt's unusual requirement: the one a challenge pass might strike.
+CHECK_ARGS=("$SESSION_FILE" "$TRD_FILE" "$RECORD_FILE" --keep X-Error-Retry)
 [[ "${PLANREFINE_CONTROL:-0}" == "1" ]] && CHECK_ARGS+=(--control)
 VERDICT="$(node "${SMOKE_DIR}/check-plan-refine.js" "${CHECK_ARGS[@]}")"
 CHECK_RC=$?

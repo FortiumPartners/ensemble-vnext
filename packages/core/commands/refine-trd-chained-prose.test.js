@@ -57,16 +57,38 @@ test('closes a question into a Decided Questions table before the open questions
   expect(text).toContain('reads `none`');
 });
 
-test('the example table adds no open question to a TRD', () => {
+// After the open-questions section is where a wrong heading level or name would be counted.
+test.each(['before', 'after'])('the example table %s the open questions adds no open question', (where) => {
+  expect(table).toBeDefined();
+  const open = ['## Open Questions', '', 'none', ''];
+  const decided = [table, ''];
   const trd = [
     '# Sample TRD', '', '## Master Task List', '',
     '- [ ] **SMP-B001**: do the thing', '',
-    table, '', '## Open Questions', '', 'none', '',
+    ...(where === 'before' ? [...decided, ...open] : [...open, ...decided]),
   ].join('\n');
-  expect(table).toBeDefined();
   const parsed = parseTrd(trd);
   expect(parsed.openQuestions).toHaveLength(0);
   expect(parsed.warnings.filter((w) => /Open Questions/i.test(JSON.stringify(w)))).toEqual([]);
+});
+
+test('an interactive answer is recorded with owner and date, and rows are appended', () => {
+  expect(text).toContain('An interactive answer is `answered`, citing the owner and the date');
+  expect(text).toContain('Append to an existing table');
+  expect(text).toContain('### Closing a question (both modes)');
+});
+
+test('with no source file to resolve, the TRD is judged as before', () => {
+  expect(text).toContain('When none resolves, judge as before, from what the TRD and its changelog cite');
+});
+
+test('--chained runs both passes', () => {
+  expect(text).toContain('implies `--auto`; both passes still run');
+});
+
+test('under --chained every STUCK exit prints the return line, and a failed publish is not one', () => {
+  expect(text).toContain('Every exit that would end `COMMAND STUCK` prints this instead');
+  expect(text).toContain('failed publish is one line above them, never STUCK');
 });
 
 test('--chained prints both RETURN forms and the caller carries on in the same turn', () => {

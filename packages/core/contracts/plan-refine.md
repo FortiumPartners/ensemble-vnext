@@ -32,9 +32,11 @@ in `plan.md`. In order.
    do not call `plan()`, so no state pointer is written.
 
    On the spec path, first run Step 6a's `render-objectives` and `check` (library calls, no model),
-   so the TRD keeps its locked Objectives and `**Source spec**` header. `Next:` is then
+   so the TRD keeps its locked Objectives and `**Source spec**` header. When a sweep file was
+   written, `Next:` is then
    `/refine-trd`, then Step 7's sweep order: `/sweep`, `/verify-build` on the sweep file, commit,
-   `/implement-trd`. No swept criterion is dropped.
+   `/implement-trd`. No swept criterion is dropped. With no sweep file (every criterion core),
+   `Next:` stays the two commands above.
 
 6. **In the sweep chain's fold-back,** a STUCK also says the swept fixes are uncommitted in the
    working tree, and names verifying and committing them ahead of `/refine-trd` and

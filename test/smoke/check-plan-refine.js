@@ -7,7 +7,9 @@
  * Reads the session log, the final TRD and the investigation record of the
  * scenarios/plan-refine-chain.sh run (docs/TRD/plan-runs-refine-trd.md section 3.6).
  *
- * Usage: node check-plan-refine.js <session.jsonl> <trd.md> <investigation.md> [--control]
+ * Usage: node check-plan-refine.js <session.jsonl> <trd.md> <investigation.md> [--control] [--keep <text>]...
+ * --keep names text of a sourced requirement that must survive in the TRD, outside its Changelog
+ * and Non-Goals (a struck requirement is named in both).
  * --control judges a run of the plugin without the change: it must make no refine-trd call, and
  * questions left open at build start are reported, not failed.
  * Prints one JSON object. Exit 0 when ok, 1 when there are problems, 2 on a usage or read error.
@@ -37,6 +39,11 @@ function countIn(command, output) {
   const n = Number(m[1]);
   return n === 0 && /Malformed Open Questions row/.test(output) ? 1 : n;
 }
+
+/** The TRD without the sections that name what is NOT in it. */
+const standing = (trd) => trd.split(/^(?=##\s)/m)
+  .filter((s) => !/^##\s+(?:[\d.]+\s+)?(Changelog|Non-Goals)\b/.test(s))
+  .join('');
 
 /** Ids of the `## Decided Questions` rows whose verdict is OWNER-CALL. */
 function ownerCallIds(trd) {
@@ -72,7 +79,7 @@ function decisionEntries(text) {
 }
 
 /** Judge one run. Calls and text inside a subagent (parent_tool_use_id, isSidechain) are ignored. */
-function checkRun({ records, trd, record, control = false }) {
+function checkRun({ records, trd, record, control = false, keep = [] }) {
   const top = records.filter((r) => !r.parent_tool_use_id && !r.isSidechain);
   const uses = [];
   const results = new Map();
@@ -105,6 +112,11 @@ function checkRun({ records, trd, record, control = false }) {
   if (control) {
     if (refine !== -1) problems.push('the control run made a refine-trd call');
   } else {
+    if (refine !== -1) {
+      const args = String(uses[refine].input?.args || '').split(/\s+/);
+      const absent = ['--auto', '--chained', '--source'].filter((flag) => !args.includes(flag));
+      if (absent.length) problems.push(`the refine-trd call lacks: ${absent.join(', ')}`);
+    }
     if (refine === -1) problems.push('no refine-trd call');
     else if (!(refine > audit && audit !== -1 && (build === -1 || refine < build))) {
       problems.push('the refine-trd call is not between audit-trd and implement-trd');
@@ -118,6 +130,10 @@ function checkRun({ records, trd, record, control = false }) {
   const missingObjectives = wanted.filter((id) => !have.has(id));
   if (!wanted.length) problems.push('no objective ids read from the investigation record');
   if (missingObjectives.length) problems.push(`objective ids in the record missing from the TRD: ${missingObjectives.join(', ')}`);
+
+  const kept = standing(trd);
+  const missingText = keep.filter((t) => !kept.includes(t));
+  if (missingText.length) problems.push(`sourced requirement text missing from the TRD: ${missingText.join(', ')}`);
 
   const all = texts.join('\n');
   const ownerCalls = ownerCallIds(trd);
@@ -160,12 +176,22 @@ function checkRun({ records, trd, record, control = false }) {
 module.exports = { checkRun };
 
 if (require.main === module) {
-  const args = process.argv.slice(2).filter((a) => a !== '--control');
+  const argv = process.argv.slice(2);
+  const files = [];
+  const keep = [];
+  let control = false;
+  for (let i = 0; i < argv.length; i++) {
+    if (argv[i] === '--control') control = true;
+    else if (argv[i] === '--keep') keep.push(argv[++i]);
+    else files.push(argv[i]);
+  }
   let verdict;
   try {
-    if (args.length !== 3) throw new Error('usage: check-plan-refine.js <session.jsonl> <trd.md> <investigation.md> [--control]');
-    const [log, trd, record] = args.map((f) => fs.readFileSync(f, 'utf8'));
-    verdict = checkRun({ records: readRecords(log), trd, record, control: process.argv.includes('--control') });
+    if (files.length !== 3 || keep.some((t) => !t)) {
+      throw new Error('usage: check-plan-refine.js <session.jsonl> <trd.md> <investigation.md> [--control] [--keep <text>]...');
+    }
+    const [log, trd, record] = files.map((f) => fs.readFileSync(f, 'utf8'));
+    verdict = checkRun({ records: readRecords(log), trd, record, control, keep });
   } catch (err) {
     console.error(err.message);
     process.exit(2);
