@@ -118,6 +118,22 @@ describe('autonomy exemption names the design commands (D19)', () => {
     expect(a).toMatch(/`--auto` for[^.]*`\/refine-design`|`\/refine-design`[^.]*`--auto`/);
   });
 
+  test('--auto is the non-interactive flag of /refine-prd and /refine-trd; no --non-interactive', () => {
+    expect(a).toMatch(/`--auto` for[^.]*`\/refine-prd`[^.]*`\/refine-trd`/);
+    expect(a).not.toContain('non-interactive');
+  });
+
+  test('a chained refine run ends on its caller\'s banner', () => {
+    expect(a).toMatch(/Both modes end with COMMAND COMPLETE, a chained run on its caller's\./);
+  });
+
+  test('command-status names /refine-trd --chained among the runs that emit no banner', () => {
+    const p = 'packages/core/templates/claude-directory/rules/command-status.md';
+    expect(read('.claude/rules/command-status.md')).toBe(read(p));
+    const c = read(p).replace(/\s+/g, ' ');
+    expect(c).toMatch(/`\/refine-trd --chained` \(from `\/plan --implement`\) emit none/);
+  });
+
   test('design-setup joins verification-setup in the skill exemption', () => {
     expect(a).toContain('design-setup');
     expect(a).toContain('verification-setup');

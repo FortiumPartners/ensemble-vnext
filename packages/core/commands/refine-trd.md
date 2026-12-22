@@ -1,16 +1,23 @@
 ---
 name: refine-trd
-description: Refine and enhance existing TRD with stakeholder feedback and additional detail
+description: Pipeline stage after /create-trd and /audit-trd. Closes the TRD's open questions and runs a challenge pass that can strike unsourced requirements.
 version: 1.0.0
-argument-hint: "[path-to-trd] [--auto] [--publish] [feedback]"
-# Expensive, and its description matches how a user would phrase the task —
-# so it must not be picked up by description match. Scope authorization is autonomy.md's job, not this flag's.
-disable-model-invocation: true
+argument-hint: "[path-to-trd] [--auto] [--chained] [--source <path>] [--publish] [feedback]"
+# Model-invocable because /plan calls it. The description opens on the pipeline position so a
+# user's phrasing of the task does not select it; scope authorization stays autonomy.md's.
 ---
 
 Refine and enhance an existing Technical Requirements Document based on stakeholder
 feedback, technical review, or identified gaps. Delegates to @technical-architect
 for iterative refinement. Updates TRD while maintaining version history and traceability.
+
+## User Input
+
+```text
+$ARGUMENTS
+```
+
+Strip the flags, and `--source`'s value, before reading the rest as feedback.
 
 ## Agent Delegation
 
@@ -31,6 +38,8 @@ command's input.
 **The autonomy exemption is conditional on mode, not on command name.** `autonomy.md` exempts
 this command because interactive mode's purpose is to ask. `--auto` obeys autonomy discipline
 like any other command and asks nothing.
+
+`--chained` is for callers only and implies `--auto`; both passes still run (see "Under `--chained`").
 
 ### Putting a question to the owner
 
@@ -107,7 +116,7 @@ carries one of:
 | **OWNER-CALL** | Genuinely the owner's to make — business priority, scope trade-offs, risk appetite, naming, or a case where the evidence supports two reasonable readings. **Decide it anyway**, on the owner's behalf, and make the decision maximally reviewable. |
 
 **`OWNER-CALL` is the one that matters, and "decide anyway" is the point.** Do not leave it
-open and do not disguise it as `answered`. Record, in the artifact:
+open and do not disguise it as `answered`. Record, in its `Decided Questions` row:
 
 - the question, unchanged
 - **the decision taken**
@@ -126,6 +135,22 @@ else. They are the reason the owner is reading it.
 **The corpus states intent; the code states fact.** A design document is evidence of what was
 decided, never of what exists. Where they disagree, the code wins and the disagreement is
 itself worth reporting.
+
+### Closing a question (both modes)
+
+Write the answer into the task or criterion it affects, remove its row from the open-questions
+table, and add a row to a level-2 `Decided Questions` section placed directly before the
+open-questions section. Keep it level 2 and keep "Open Questions" out of its heading, or its rows
+count as open. Append to an existing table. An emptied open-questions section reads `none`.
+An interactive answer is `answered`, citing the owner and the date.
+
+```
+## Decided Questions
+
+| ID | Question | Decision | Reasoning | Verdict |
+|----|----------|----------|-----------|---------|
+| OQ-1 | How many retries? | Three | No evidence; taken for the owner. A measured failure rate would change it | OWNER-CALL |
+```
 
 ---
 
@@ -169,7 +194,20 @@ markers. A one-shot audit re-run on v1.5.1 will flag legitimately-derived v1.2.0
 requirements as unsourced.
 
 **On refinement, the source is: the original source ∪ every ruling cited in the changelog.**
-Read the changelog before judging provenance. If the TRD or its PRD carries a supersession
+Read the changelog before judging provenance.
+Provenance and Omission are checked against that source.
+
+**The original source** is the first of these: `--source <path>` when given; the file the TRD's
+`Source PRD` header names, when it exists; `docs/plan/<trd basename>.investigation.md`, when it
+exists. A `--source` path that does not exist is STUCK, naming the path. When none resolves,
+judge as before, from what the TRD and its changelog cite.
+
+**Protected requirements.** Nothing the source carries is ever struck and never lowered. When the
+TRD or its source record carries `**Source spec**:`, the named spec section is also source:
+never edit the Objectives table and never strike a task serving one of its criteria. An open
+question about such a criterion closes with the criterion as written, recorded as an OWNER-CALL.
+An owner's interactive answer overrides the first rule ("drop O3" is applied and cited in the
+changelog). It never overrides the spec lock. If the TRD or its PRD carries a supersession
 marker, resolve what supersedes it and treat that as in-scope — a TRD verified against a
 retired design certifies a retired design.
 
@@ -207,7 +245,7 @@ not replace them.
 **Every line names the action, not the classification.**
 
 ```
-TRD: docs/TRD/<feature>.md    SOURCE: docs/PRD/<feature>.md + changelog rulings
+TRD: docs/TRD/<feature>.md    SOURCE: <resolved source file> + changelog rulings
 
   REMOVED — nothing in the source asks for these (2)
     A5     latency p95 <= 2000ms      no PRD line, no measurement, no user instruction
@@ -250,7 +288,7 @@ This command operates within the vendored `.claude/` runtime structure:
 ## Usage
 
 ```
-/refine-trd [path-to-trd] [--auto] [--publish] [feedback]
+/refine-trd [path-to-trd] [--auto] [--chained] [--source <path>] [--publish] [feedback]
 ```
 
 `--publish` — publish this run's document even where the kind is off by default (a standalone flag token; `ensemble.publishArtifacts: false` still wins). Strip the flag from the feedback before using it.
@@ -293,7 +331,7 @@ banner. A failed publish is one line of prose and nothing more; it never blocks 
 publish switch): `node .claude/lib/artifacts.js record --state-dir .trd-state/<feature> --kind trd --path docs/TRD/<feature>.md --command /refine-trd`,
 adding `--url <returned URL>` only when a publish returned one (on `publish: off`, pass `--url ""`). No command writes `artifacts.json` by hand.
 
-**End your final turn with the banner — last line of output, nothing after it:**
+**Without `--chained`, end your final turn with the banner — last line of output, nothing after it:**
 
 ```
 ═══ COMMAND COMPLETE: /refine-trd ═══
@@ -309,3 +347,24 @@ On unrecoverable failure, use `═══ COMMAND STUCK: /refine-trd ═══` f
 ```
 
 For `COMMAND STUCK`, set `NOTIFY_STATUS="stuck"`. The bracket-guard makes this a no-op when not configured.
+
+### Under `--chained`
+
+The caller's banner ends the run: emit no banner, no readout and no `notify-complete.sh`, and skip
+the Handoff. The artifact section above (publish and record) still runs, before those lines; a
+failed publish is one line above them, never STUCK.
+
+**Print these lines as reply text, then continue the caller's next step in the same turn.** They
+never end the turn. A `Skill` call runs this command inline, so no tool result carries them back:
+they exist only if you write them out. One `OWNER-CALL` line per such decision, then the return line:
+
+```
+OWNER-CALL <what was decided, in plain words> (<id>): <decision>. Why: <reason>
+[STATUS: /refine-trd] RETURN → complete, <n> questions closed, <k> OWNER-CALL
+```
+
+Every exit that would end `COMMAND STUCK` prints this instead:
+
+```
+[STATUS: /refine-trd] RETURN → STUCK: <the contradiction in plain words, with both ids, or what failed>
+```

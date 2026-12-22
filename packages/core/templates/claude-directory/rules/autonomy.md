@@ -37,7 +37,7 @@ exhaustion (`implement-trd §10.1`), 3+ tries, mitigations exhausted.
 **Outside these: do not ask. Decide. Proceed. Document.** If uncertain, decide on best
 evidence and note why.
 
-## Anti-patterns to eliminate
+## Anti-patterns
 
 All forbidden, whatever the flags:
 
@@ -61,13 +61,13 @@ Ask **one specific decision** with context, **state the default** applied if una
 ## Refine commands (`/refine-prd`, `/refine-trd`, `/refine-verification`, `/refine-design`) — exempt by MODE, not by name
 
 **Interactive mode** (human-invoked) is exempt. **Non-interactive mode**
-(`--non-interactive` for `/refine-prd`/`/refine-trd`, `--auto` for `/refine-verification` and
+(`--auto` for `/refine-prd`, `/refine-trd`, `/refine-verification` and
 `/refine-design`, or invocation by a command) obeys this rule. **"This requirement has no
 source" is NOT a fifth case**: remove it and report it. `/refine-verification --auto` still
 resolves such an item (`answered`, `default` or `OWNER-CALL`) and records it. Both modes end
-with COMMAND COMPLETE.
+with COMMAND COMPLETE, a chained run on its caller's.
 
-## Two skills exempt for the same reason: interactive by purpose
+## Two skills exempt: interactive by purpose
 
 `verification-setup` and `design-setup` (owner-invoked only, never chained or unattended)
 interview for policy only the owner holds: one `AskUserQuestion` per topic, with a default.

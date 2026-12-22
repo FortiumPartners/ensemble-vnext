@@ -1,0 +1,88 @@
+'use strict';
+
+// Pins /refine-trd's caller-only --chained mode, its source resolution, the protected
+// requirements and the Decided Questions table (docs/TRD/plan-runs-refine-trd.md 3.2).
+
+const fs = require('fs');
+const path = require('path');
+const { parseTrd } = require('../lib/trd-parser');
+
+const REPO = path.join(__dirname, '..', '..', '..');
+const read = (p) => fs.readFileSync(path.join(REPO, p), 'utf8');
+const raw = read('packages/core/commands/refine-trd.md');
+const flat = (s) => s.replace(/\s+/g, ' ');
+const text = flat(raw);
+const frontmatter = raw.split('---')[1];
+
+test('is model-invocable and the description opens on the pipeline position', () => {
+  expect(frontmatter).not.toContain('disable-model-invocation');
+  expect(frontmatter).toMatch(/\ndescription: Pipeline stage after \/create-trd/);
+  expect(frontmatter).toContain('[--auto] [--chained] [--source <path>] [--publish] [feedback]');
+});
+
+test('reads its arguments and strips the flags before the feedback', () => {
+  expect(raw).toContain('$ARGUMENTS');
+  expect(text).toContain("Strip the flags, and `--source`'s value, before reading the rest as feedback");
+});
+
+test('resolves the source in order, plus the changelog rulings', () => {
+  const at = [
+    '`--source <path>` when given',
+    "the file the TRD's `Source PRD` header names",
+    '`docs/plan/<trd basename>.investigation.md`',
+  ].map((p) => text.indexOf(p, text.indexOf('### Phase 1b')));
+  at.forEach((i) => expect(i).toBeGreaterThan(-1));
+  expect([...at].sort((a, b) => a - b)).toEqual(at);
+  expect(text).toContain('the original source ∪ every ruling cited in the changelog');
+  expect(text).toContain('A `--source` path that does not exist is STUCK');
+  expect(text).toContain('SOURCE: <resolved source file> + changelog rulings');
+});
+
+test('protects what the source carries, and locks the spec', () => {
+  expect(text).toContain('Nothing the source carries is ever struck and never lowered');
+  expect(text).toContain('When the TRD or its source record carries `**Source spec**:`');
+  expect(text).toContain('never edit the Objectives table and never strike a task serving one of its criteria');
+  expect(text).toContain('closes with the criterion as written, recorded as an OWNER-CALL');
+  expect(text).toContain("An owner's interactive answer overrides the first rule");
+  expect(text).toContain('It never overrides the spec lock');
+});
+
+const table = (raw.match(/```\n(## Decided Questions\n[\s\S]*?)```/) || [])[1];
+
+test('closes a question into a Decided Questions table before the open questions', () => {
+  expect(table).toContain('| ID | Question | Decision | Reasoning | Verdict |');
+  expect(text).toContain('directly before the open-questions section');
+  for (const v of ['answered', 'default', 'OWNER-CALL']) expect(text).toContain(`**${v}**`);
+  expect(text).toContain('remove its row from the open-questions table');
+  expect(text).toContain('reads `none`');
+});
+
+test('the example table adds no open question to a TRD', () => {
+  const trd = [
+    '# Sample TRD', '', '## Master Task List', '',
+    '- [ ] **SMP-B001**: do the thing', '',
+    table, '', '## Open Questions', '', 'none', '',
+  ].join('\n');
+  expect(table).toBeDefined();
+  const parsed = parseTrd(trd);
+  expect(parsed.openQuestions).toHaveLength(0);
+  expect(parsed.warnings.filter((w) => /Open Questions/i.test(JSON.stringify(w)))).toEqual([]);
+});
+
+test('--chained prints both RETURN forms and the caller carries on in the same turn', () => {
+  expect(text).toContain('`--chained` is for callers only and implies `--auto`');
+  expect(raw).toContain('[STATUS: /refine-trd] RETURN → complete, <n> questions closed, <k> OWNER-CALL\n');
+  expect(raw).toContain('[STATUS: /refine-trd] RETURN → STUCK: <');
+  expect(raw).toContain('OWNER-CALL <what was decided, in plain words> (<id>): <decision>. Why: <reason>');
+  expect(text).toContain("continue the caller's next step in the same turn");
+});
+
+test('under --chained there is no banner or notify, and the artifact is still recorded', () => {
+  expect(text).toContain('emit no banner, no readout and no `notify-complete.sh`');
+  expect(text).toContain('publish and record) still runs, before those lines');
+  expect(text).toContain('Without `--chained`, end your final turn with the banner');
+});
+
+test('is byte-identical in .claude/commands', () => {
+  expect(read('.claude/commands/refine-trd.md')).toBe(raw);
+});
