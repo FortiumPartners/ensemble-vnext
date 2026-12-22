@@ -1,1 +1,69 @@
-{"criteria":[{"id":"FS-1","statement":"In each of 3 live headless runs of plain `/implement-trd` on a fixture TRD, the lead reads all 14 default-path step files","cites":"§Reproduction Expected: \"All 14 default-path files read\"; Steps; O4","evidence":"For each run: the session transcript, plus an ordered list extracted from it of the `contracts/` files the lead read, showing all 14 default-path files and none missing (including the verification and checkpoint-commit files, the ones skipped in Actual)","derivation":"read","tier1":"locator","mustPass":"O4","parts":3},{"id":"FS-2","statement":"In each of 3 live headless runs of plain `/implement-trd` on a fixture TRD, every default-path step file is read before the first (marker) action of its step","cites":"§Reproduction Expected: \"each before its step's first action\"; O4","evidence":"For each run: a per-step table extracted from the transcript pairing the position of the step file's Read with the position of that step's marker action, the Read earlier in every row; a step whose marker action has no earlier Read, or whose marker was never found, is shown as such rather than omitted","derivation":"read","tier1":"locator","mustPass":"O4","parts":3},{"id":"FS-3","statement":"Each of the five split commands tells the run, at the start of every step, to Read that step's file(s) before anything else in the step, even if the step seems familiar","cites":"O1; §Reproduction Actual: \"nothing marks where a step starts\"","evidence":"For each of the five commands: the quoted instruction with its file and line, showing all three elements (at the start of every step, before anything else in the step, even if it seems familiar)","derivation":"read","tier1":"locator","mustPass":"O1","parts":5},{"id":"FS-4","statement":"Every hand-off from one step to another names the file to open next, not only a step number","cites":"O2; §Reproduction Actual: \"hand-offs in the step files name a step number, never the file\"","evidence":"A listing of every step-to-step hand-off found in the split commands and their step files, each with its file and line, the quoted text and the file it names, with no hand-off left without a file; the search used to find them is included","derivation":"read","tier1":"locator","mustPass":"O2"},{"id":"FS-5","statement":"A test fails when a split command's core lacks the boundary rule (read the step's file before anything else in the step)","cites":"O3","evidence":"Test output from two runs: passing on the unmodified tree, and failing on a throwaway copy with the rule removed from a core, the failure naming the missing rule or the core","derivation":"read","tier1":"locator","mustPass":"O3"},{"id":"FS-6","statement":"A test fails when a hand-off names a step but no file","cites":"O3","evidence":"Test output from two runs: passing on the unmodified tree, and failing on a throwaway copy where a hand-off is reduced to its step number, the failure identifying that hand-off","derivation":"read","tier1":"locator","mustPass":"O3"}],"environmentByCriterion":{"FS-1":"fixtures","FS-2":"fixtures","FS-3":"local","FS-4":"local","FS-5":"local","FS-6":"local"}}
+{
+ "criteria": [
+  {
+   "id": "FS-1",
+   "statement": "In each of 3 live headless runs of plain `/implement-trd` on a fixture TRD, the lead reads all 14 default-path step files",
+   "cites": "§Reproduction Expected: \"All 14 default-path files read\"; Steps; O4",
+   "evidence": "For each run: the session transcript, plus an ordered list extracted from it of the `contracts/` files the lead read, showing all 14 default-path files and none missing (including the verification and checkpoint-commit files, the ones skipped in Actual)",
+   "derivation": "[read]",
+   "tier1": "locator",
+   "parts": 3,
+   "mustPass": "O4"
+  },
+  {
+   "id": "FS-2",
+   "statement": "In each of 3 live headless runs of plain `/implement-trd` on a fixture TRD, every default-path step file is read before the first (marker) action of its step",
+   "cites": "§Reproduction Expected: \"each before its step's first action\"; O4",
+   "evidence": "For each run: a per-step table extracted from the transcript pairing the position of the step file's Read with the position of that step's marker action, the Read earlier in every row; a step whose marker action has no earlier Read, or whose marker was never found, is shown as such rather than omitted",
+   "derivation": "[read]",
+   "tier1": "locator",
+   "parts": 3,
+   "mustPass": "O4"
+  },
+  {
+   "id": "FS-3",
+   "statement": "Each of the five split commands tells the run, at the start of every step, to Read that step's file(s) before anything else in the step, even if the step seems familiar",
+   "cites": "O1; §Reproduction Actual: \"nothing marks where a step starts\"",
+   "evidence": "For each of the five commands: the quoted instruction with its file and line, showing all three elements (at the start of every step, before anything else in the step, even if it seems familiar)",
+   "derivation": "[read]",
+   "tier1": "locator",
+   "parts": 5,
+   "mustPass": "O1"
+  },
+  {
+   "id": "FS-4",
+   "statement": "Every hand-off from one step to another names the file to open next, not only a step number",
+   "cites": "O2; §Reproduction Actual: \"hand-offs in the step files name a step number, never the file\"",
+   "evidence": "A listing of every step-to-step hand-off found in the split commands and their step files, each with its file and line, the quoted text and the file it names, with no hand-off left without a file; the search used to find them is included",
+   "derivation": "[read]",
+   "tier1": "locator",
+   "mustPass": "O2"
+  },
+  {
+   "id": "FS-5",
+   "statement": "A test fails when a split command's core lacks the boundary rule (read the step's file before anything else in the step)",
+   "cites": "O3",
+   "evidence": "Test output from two runs: passing on the unmodified tree, and failing on a throwaway copy with the rule removed from a core, the failure naming the missing rule or the core",
+   "derivation": "[read]",
+   "tier1": "locator",
+   "mustPass": "O3"
+  },
+  {
+   "id": "FS-6",
+   "statement": "A test fails when a hand-off names a step but no file",
+   "cites": "O3",
+   "evidence": "Test output from two runs: passing on the unmodified tree, and failing on a throwaway copy where a hand-off is reduced to its step number, the failure identifying that hand-off",
+   "derivation": "[read]",
+   "tier1": "locator",
+   "mustPass": "O3"
+  }
+ ],
+ "environmentByCriterion": {
+  "FS-1": "fixtures",
+  "FS-2": "fixtures",
+  "FS-3": "local",
+  "FS-4": "local",
+  "FS-5": "local",
+  "FS-6": "local"
+ }
+}

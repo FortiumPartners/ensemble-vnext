@@ -1,0 +1,24 @@
+[
+ {
+  "criterion": "FS-1",
+  "artifact": ".trd-state/step-file-read-before-step/evidence/regression-1/fr/FS-1-reads.txt",
+  "locator": "RUN 3 default-path files read: 14 of 14; missing: none",
+  "reason": "Three new headless runs, all rc=0. The artifact lists each run's step-file reads in order; the full session transcripts are run-1.jsonl, run-2.jsonl and run-3.jsonl in the same folder.",
+  "screenshot": null,
+  "judgeOnly": false
+ },
+ {
+  "criterion": "FS-5",
+  "artifact": ".trd-state/step-file-read-before-step/evidence/regression-1/FS-5-boundary-rule-test-final-iter2.txt",
+  "locator": "packages tree › implement-trd core carries the boundary rule",
+  "screenshot": null,
+  "judgeOnly": false
+ },
+ {
+  "criterion": "FS-6",
+  "artifact": ".trd-state/step-file-read-before-step/evidence/regression-1/FS-6-handoff-test-final-iter2.txt",
+  "locator": "implement-trd-1-preflight.md: 1 references to Step 2 name no file (baseline 0)",
+  "screenshot": null,
+  "judgeOnly": false
+ }
+]

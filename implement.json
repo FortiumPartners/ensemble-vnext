@@ -196,6 +196,15 @@
           "FS-4",
           "FS-6"
         ]
+      },
+      {
+        "n": 2,
+        "command": "/verify-build",
+        "started_at": "2026-12-22T08:33:29.242Z",
+        "scope": "full",
+        "outcome": "satisfied",
+        "finished_at": "2026-12-22T09:52:01.634Z",
+        "open": []
       }
     ],
     "fix": {
@@ -205,8 +214,16 @@
         "closedBelow": 1,
         "errors": []
       },
-      "rounds": [],
-      "stopped": false
+      "rounds": [
+        {
+          "round": 1,
+          "tasksPromoted": 2,
+          "criteriaClosed": 2,
+          "criteriaOpen": 0,
+          "buildable": 0
+        }
+      ],
+      "stopped": true
     }
   },
   "run_started_at": "2026-12-22T07:51:00Z",

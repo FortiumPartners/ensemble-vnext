@@ -1,0 +1,37 @@
+{
+ "iteration": 2,
+ "gaps": [],
+ "unbuilt": [],
+ "previousGaps": [
+  "FS-2"
+ ],
+ "cap": 2,
+ "coverageFloor": 0.5,
+ "settledEvidenceGaps": [],
+ "refreshFailed": false,
+ "met": [
+  "FS-3",
+  "FS-4",
+  "FS-2",
+  "FS-1",
+  "FS-5",
+  "FS-6"
+ ],
+ "total": 6,
+ "mustPass": [
+  "FS-1",
+  "FS-2",
+  "FS-3",
+  "FS-4",
+  "FS-5",
+  "FS-6"
+ ],
+ "evidenceOnly": [],
+ "coreMustPass": [],
+ "mustPassUncovered": [],
+ "causes": [],
+ "previousCauses": [
+  "state-file-loaded-before-step-2-read"
+ ],
+ "awaitingRegression": []
+}

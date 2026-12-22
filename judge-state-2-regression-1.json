@@ -1,0 +1,151 @@
+{
+  "iteration": 2,
+  "criteria": [
+    {
+      "id": "FS-1",
+      "status": "met",
+      "tier1": "pass",
+      "artifact": ".trd-state/step-file-read-before-step/evidence/regression-1/fr/FS-1-reads.txt",
+      "reason": "All 3 fresh runs, made after the last source edit on newly scaffolded fixtures: 14 of 14 default-path files opened with Read, none missing, the verification and checkpoint-commit files included. I recounted from the three transcripts: every Read was by the lead, unabridged and without error, and each run ended COMMAND COMPLETE.",
+      "cause": null,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null,
+      "kind": null,
+      "settled": null,
+      "verificationDigest": null,
+      "causeKey": null,
+      "awaiting": null,
+      "provenAt": 2
+    },
+    {
+      "id": "FS-2",
+      "status": "met",
+      "tier1": "pass",
+      "artifact": ".trd-state/step-file-read-before-step/evidence/live/fv2/FS-2-order.txt",
+      "reason": "In all 3 runs every one of the 14 default-path step files was Read at an earlier position than its step's marker action; I re-checked the state-check and Step 8 rows against the transcripts. The iteration 1 defect is gone: no call before the reads of implement-trd-2-state-check.md and implement-trd-6-state.md opens implement.json (earlier mentions only write its path into current.json), and its first load follows both. Weakest row: in run 3 the Read of implement-trd-8-verify.md and the call after it, which prints the success definition, went out in the same model message, so the Read came first but its text had not been returned when that call was written; the later Step 8 calls followed it.",
+      "cause": null,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null,
+      "kind": null,
+      "settled": null,
+      "verificationDigest": null,
+      "causeKey": null,
+      "awaiting": null,
+      "provenAt": 2
+    },
+    {
+      "id": "FS-3",
+      "status": "met",
+      "tier1": "pass",
+      "artifact": ".trd-state/step-file-read-before-step/evidence/FS-3-boundary-rule-quotes-final-7459a508.txt",
+      "reason": "All five cores carry the rule with all three elements, quoted with file and line, in both trees.",
+      "cause": null,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null,
+      "kind": null,
+      "settled": null,
+      "verificationDigest": null,
+      "causeKey": null,
+      "awaiting": null,
+      "provenAt": 1
+    },
+    {
+      "id": "FS-4",
+      "status": "met",
+      "tier1": "pass",
+      "artifact": ".trd-state/step-file-read-before-step/evidence/FS-4-handoffs-final-7459a508.txt",
+      "reason": "Every sentence that sends the run into another step's file names that file. The remaining file-less references are mentions; the compaction-recovery sections name no file in the sentence but have a step-to-file table beside them, which the TRD's Decision excludes on purpose.",
+      "cause": null,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null,
+      "kind": null,
+      "settled": null,
+      "verificationDigest": null,
+      "causeKey": null,
+      "awaiting": null,
+      "provenAt": 1
+    },
+    {
+      "id": "FS-5",
+      "status": "met",
+      "tier1": "pass",
+      "artifact": ".trd-state/step-file-read-before-step/evidence/regression-1/FS-5-boundary-rule-test-final-iter2.txt",
+      "reason": "62 of 62 tests pass on the unmodified tree. On a throwaway copy with the rule removed, the test fails for each of the five cores in turn, and for the vendored implement-trd core, naming the file and the missing rule.",
+      "cause": null,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null,
+      "kind": null,
+      "settled": null,
+      "verificationDigest": null,
+      "causeKey": null,
+      "awaiting": null,
+      "provenAt": 2
+    },
+    {
+      "id": "FS-6",
+      "status": "met",
+      "tier1": "pass",
+      "artifact": ".trd-state/step-file-read-before-step/evidence/regression-1/FS-6-handoff-test-final-iter2.txt",
+      "reason": "62 of 62 tests pass on the unmodified tree. On a throwaway copy, each of six hand-offs reduced to its step number makes the test fail, naming the file and step and quoting the sentence (for example preflight's \"Go on to Step 2.\").",
+      "cause": null,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null,
+      "kind": null,
+      "settled": null,
+      "verificationDigest": null,
+      "causeKey": null,
+      "awaiting": null,
+      "provenAt": 2
+    }
+  ],
+  "gapsClosed": [
+    0,
+    1
+  ],
+  "outcome": null,
+  "causes": [
+    {
+      "key": "state-file-loaded-before-step-2-read",
+      "representative": "FS-2",
+      "members": [
+        "FS-2"
+      ],
+      "status": "closed",
+      "closedAt": 2
+    }
+  ],
+  "exercised": [
+    {
+      "iteration": 1,
+      "ids": [
+        "FS-1",
+        "FS-2",
+        "FS-3",
+        "FS-4",
+        "FS-5",
+        "FS-6"
+      ]
+    },
+    {
+      "iteration": 2,
+      "ids": [
+        "FS-2"
+      ]
+    },
+    {
+      "iteration": 2,
+      "ids": [
+        "FS-1",
+        "FS-5",
+        "FS-6"
+      ],
+      "regression": 1
+    }
+  ]
+}
