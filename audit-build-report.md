@@ -48,4 +48,13 @@ NO ACTION
 
 ## NEXT
 
-The fix run repeats the three live runs; its outcome is appended below.
+The fix run has run; see below.
+
+## After the audit: the fix run (not re-audited)
+
+STATE
+- The live proof is now current: 3 of 3 plain `/implement-trd` runs on the final wording (commit 97feeb57) read all 14 step files, none late. In one, the environment step's marker action never happened, so that file's order was not checked. This closes the verdict's second caveat.
+- The fix run's code review found 10 problems, fixed 7 (commit b767843c) and recorded 2 as open (below); 1 cosmetic one was left.
+- Runs on the reviewed wording: 2 of 3 passed; 1 read the verification step file after the run-limit check. The verification intro now orders the read first (commit 97feeb57), pinned by a test. That last edit was not code-reviewed.
+- Phase gate on the final code: Jest and pytest passed, no failures. BATS was run by the review only, before the last edit (257 of 257 shell tests).
+- All 11 tasks built. Closed by audit.

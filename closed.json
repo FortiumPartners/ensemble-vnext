@@ -1,0 +1,13 @@
+{
+  "feature": "step-file-read-before-step",
+  "trd": "docs/TRD/step-file-read-before-step.md",
+  "closedAt": "2026-12-22T11:09:55Z",
+  "closedBy": "audit",
+  "note": null,
+  "audit": {
+    "verdict": "VERDICT: proceed with these caveats: no source supplied — fidelity and omission unchecked; no live run has used the current step-file wording, so the must-pass live proof (O4) is out of date; the hand-off test keeps a stored list instead of the short list of reasoned exceptions that AMEND-002 asks for, and the owner has not ruled on that",
+    "report": ".trd-state/step-file-read-before-step/audit-build-report.md",
+    "auditedCommit": "42db4e8c61e66e760af243720be372b76230f07d",
+    "anchorCommit": "97feeb57094888cb5a6088bf27ac6e8843ef465a"
+  }
+}
