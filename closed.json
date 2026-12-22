@@ -1,0 +1,13 @@
+{
+  "feature": "plan-runs-refine-trd",
+  "trd": "docs/TRD/plan-runs-refine-trd.md",
+  "closedAt": "2026-12-22T18:17:40Z",
+  "closedBy": "audit",
+  "note": null,
+  "audit": {
+    "verdict": "proceed with these caveats: chained `/refine-trd` has never printed its return line or its OWNER-CALL lines (decisions it takes in your absence) in a live `/plan` run, so O3 is only partly met; no live run has shown refine writing down a contradiction it found itself, and `/plan` needs that row to stop (O4, must-pass); `/plan`'s STUCK readout has not been run live since its wording was fixed; O7 is met only if you count \"fewer open questions at build start\" as better quality; whether `Skill()` is refused on a command carrying `disable-model-invocation: true` is still unchecked.",
+    "report": ".trd-state/plan-runs-refine-trd/audit-build-report.md",
+    "auditedCommit": "2613adf06687299255e0bf8e2c34d88db2414a18",
+    "anchorCommit": "1a2cd727bf238db9ab2171fb3372bd47e02f0fd1"
+  }
+}

@@ -40,3 +40,28 @@
 **Transcript:** `/Users/james/.claude-seats/fortium/projects/-Volumes-Builds-worktrees-ensemble-vnext-feature-29-fix-plan-runs-refine-trd/4b01d156-b08d-443d-aeda-05f3c0a5738b.jsonl`
 
 ---
+
+## Compaction checkpoint — 2026-12-22T14:28:46.257Z
+
+**Trigger:** auto
+**TRD:** docs/TRD/plan-runs-refine-trd.md
+**Phase:** 4
+**Strategy:** tdd
+**Branch:** feature/29-fix-plan-runs-refine-trd
+
+**Tasks in retry:**
+- `AMEND-004` (retry 1)
+
+**Recently completed (last 5):**
+- `AMEND-004` — live runs through /plan (retry)
+- `AMEND-001` — audit gap AMEND-001
+- `AMEND-002` — audit gap AMEND-002
+- `AMEND-003` — audit gap AMEND-003
+- `AMEND-006` — two missing live proofs and a CHANGELOG correction
+
+**Decisions & rationale (model: fill on resume):**
+- _Why was the in-flight approach chosen? Anything tried and rejected? Open questions?_
+
+**Transcript:** `/Users/james/.claude-seats/fortium/projects/-Volumes-Builds-worktrees-ensemble-vnext-feature-29-fix-plan-runs-refine-trd/4b01d156-b08d-443d-aeda-05f3c0a5738b.jsonl`
+
+---

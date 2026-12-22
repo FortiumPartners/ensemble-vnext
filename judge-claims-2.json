@@ -1,0 +1,50 @@
+[
+ {
+  "criterion": "FS-7",
+  "artifact": ".trd-state/plan-runs-refine-trd/evidence/live/ex-i2/refine-direct/readout.txt",
+  "locator": "SOURCE: docs/plan/greeting.investigation.md",
+  "reason": "Final readout of a fresh direct `/refine-trd --auto --source` run on a PRD-less TRD.",
+  "screenshot": null,
+  "judgeOnly": false
+ },
+ {
+  "criterion": "FS-10",
+  "artifact": ".trd-state/plan-runs-refine-trd/evidence/live/ex-i2/chained-checks.txt",
+  "locator": "[STATUS: /refine-trd] RETURN → complete, 3 questions closed, 2 OWNER-CALL",
+  "reason": "Covers three fresh `/plan --implement` runs and one direct --chained contradiction run; that direct run did print a DISPATCHED line.",
+  "screenshot": null,
+  "judgeOnly": false
+ },
+ {
+  "criterion": "FS-13",
+  "artifact": ".trd-state/plan-runs-refine-trd/evidence/live/ex-i2/decisions-readouts.txt",
+  "locator": "Taken for you (OQ-1): the `code` field is `INTERNAL_ERROR` in all 14 handlers",
+  "reason": "Verbatim final-readout DECISIONS sections of the three fresh chained builds.",
+  "screenshot": null,
+  "judgeOnly": false
+ },
+ {
+  "criterion": "FS-18",
+  "artifact": ".trd-state/plan-runs-refine-trd/evidence/live/ex-i2/comparison.md",
+  "locator": "Token range: with 26.6-34.0 M, without 26.7-28.3 M.",
+  "reason": "Three fresh with-refine runs against the three earlier without-refine controls.",
+  "screenshot": null,
+  "judgeOnly": false
+ },
+ {
+  "criterion": "FS-9",
+  "artifact": ".trd-state/plan-runs-refine-trd/evidence/FS-9/i2/fs9-stuck.txt",
+  "locator": "Reason: four questions are still open (the `code` string, the fallback message, task ordering, the README edit), because the `/refine-trd` stand-in closed none of them.",
+  "reason": "Live headless run with a refine-trd test stub that replies complete and closes nothing.",
+  "screenshot": null,
+  "judgeOnly": false
+ },
+ {
+  "criterion": "FS-21",
+  "artifact": ".trd-state/plan-runs-refine-trd/evidence/FS-21/i2/summary.txt",
+  "locator": "suites: 19   assertions passing: 694\nall suites gather and pass",
+  "reason": "Fresh full run on the current working tree.",
+  "screenshot": null,
+  "judgeOnly": false
+ }
+]

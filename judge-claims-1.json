@@ -1,0 +1,157 @@
+[
+ {
+  "criterion": "FS-1",
+  "artifact": ".trd-state/plan-runs-refine-trd/evidence/live/exercise-fs1/plan-impl/sequence.txt",
+  "locator": "docs/TRD/route-error-shape.md --auto --chained --source docs/plan/route-error-shape.investigation.md",
+  "reason": "Fresh headless /plan --implement run. Order in the extract: audit-trd workflow (session line 208), refine-trd Skill call (296), implement-trd Skill call (463). Refine finished its work (decided questions, recorded the artifact) but printed no '[STATUS: /refine-trd] RETURN' line. Raw transcript is session.jsonl in the same folder.",
+  "judgeOnly": false
+ },
+ {
+  "criterion": "FS-3",
+  "artifact": ".trd-state/plan-runs-refine-trd/evidence/live/exercise-fs1/plan-noimpl/sequence.txt",
+  "locator": "/refine-trd docs/TRD/route-error-shape.md",
+  "reason": "Fresh headless /plan run without --implement, four questions open. NEXT names /refine-trd; the only Workflow calls are create-trd and audit-trd, with no refine-trd or implement-trd Skill call.",
+  "judgeOnly": false
+ },
+ {
+  "criterion": "FS-5",
+  "artifact": ".trd-state/plan-runs-refine-trd/evidence/live/exercise-fs1/refine-direct/trd.diff",
+  "locator": "Nothing removed or lowered.",
+  "reason": "Direct /refine-trd --auto --source on a PRD-less fixture TRD. trd-before.md and trd-after.md are in the same folder.",
+  "judgeOnly": false
+ },
+ {
+  "criterion": "FS-6",
+  "artifact": ".trd-state/plan-runs-refine-trd/evidence/live/exercise-fs1/refine-direct/readout.txt",
+  "locator": "40-character limit on names stays",
+  "reason": "The fixture TRD held a 40-character limit backed only by a changelog ruling, and lacked greetCount() which the record asks for. The readout says the first was kept and the second was missing and added back (trd.diff in the same folder shows the same).",
+  "judgeOnly": false
+ },
+ {
+  "criterion": "FS-7",
+  "artifact": ".trd-state/plan-runs-refine-trd/evidence/live/exercise-fs1/refine-direct/readout.txt",
+  "locator": "The investigation record asks for it",
+  "reason": "This is the full final readout of a non-chained refine run on a PRD-less TRD with --source. It contains no SOURCE line and does not give the path docs/plan/greeting.investigation.md; it refers only to 'the investigation record' in words.",
+  "judgeOnly": false
+ },
+ {
+  "criterion": "FS-8",
+  "artifact": "/Volumes/Builds/worktrees/ensemble-vnext-feature-29-fix-plan-runs-refine-trd/.trd-state/plan-runs-refine-trd/evidence/live/AMEND-006/stuck/session.jsonl",
+  "locator": "COMMAND STUCK: /plan",
+  "reason": "Reused build-time live run; its manifest covered-file hashes still match. The session holds refine's RETURN STUCK line, the final banner naming the sessions-handler conflict (OQ-1) and no implement-trd call. git-log.txt beside it shows only the scaffold and fixture commits.",
+  "judgeOnly": false
+ },
+ {
+  "criterion": "FS-10",
+  "artifact": ".trd-state/plan-runs-refine-trd/evidence/live/exercise-fs1/plan-impl/sequence.txt",
+  "locator": "docs/TRD/route-error-shape.md --auto --chained --source docs/plan/route-error-shape.investigation.md",
+  "reason": "Chained refine portion runs from session line 296 to the implement-trd call at 463. No refine-trd banner and no notify-complete.sh call by refine (the only one is implement-trd's). Refine also printed no return line and no OWNER-CALL lines, although the TRD's Decided Questions table has two OWNER-CALL rows (trd.md in the same folder).",
+  "judgeOnly": false
+ },
+ {
+  "criterion": "FS-11",
+  "artifact": ".trd-state/plan-runs-refine-trd/evidence/live/ex-i1-refine/artifacts.json",
+  "locator": "\"command\": \"/refine-trd\"",
+  "reason": "Captured now from a direct /refine-trd --auto --chained --source run at HEAD 546b09d6 on a one-task fixture. It was not invoked through /plan. The recording call is in ex-i1-refine/session.jsonl. In the /plan chain runs, /plan's later record overwrites the trd entry's command field.",
+  "screenshot": null,
+  "judgeOnly": false
+ },
+ {
+  "criterion": "FS-12",
+  "artifact": ".trd-state/plan-runs-refine-trd/evidence/live/ex-i1-refine/closed-question.txt",
+  "locator": "openQuestions.length = 0",
+  "reason": "Holds the parseTrd output and the TRD diff: the OQ-1 row leaves Open Questions, the answer goes into ERR-B001, and a Decided Questions row is added.",
+  "screenshot": null,
+  "judgeOnly": false
+ },
+ {
+  "criterion": "FS-13",
+  "artifact": ".trd-state/plan-runs-refine-trd/evidence/live/ex-i1-chain/decisions-readouts.txt",
+  "locator": "**Taken for you (`code` field):** `INTERNAL_ERROR` in all 14 handlers.",
+  "reason": "Holds the final DECISIONS sections of three chained builds, each with two OWNER-CALL rows in its TRD. Runs 1 and 2 open DECISIONS with the two decisions and their ids (OQ-1, OQ-2). Run 3 opens with the two decisions described in words but with no ids, and the run's checker output says so.",
+  "screenshot": null,
+  "judgeOnly": false
+ },
+ {
+  "criterion": "FS-15",
+  "artifact": ".trd-state/plan-runs-refine-trd/evidence/live/ex-i1-refine/objectives-table-diff.txt",
+  "locator": "EMPTY DIFF (exit 0): Objectives table unchanged by the refine run",
+  "reason": "The fixture TRD carries a **Source spec** header. trd-before.md and trd-after.md are in the same folder.",
+  "screenshot": null,
+  "judgeOnly": false
+ },
+ {
+  "criterion": "FS-17",
+  "artifact": ".trd-state/plan-runs-refine-trd/evidence/live/ex-i1-chain/three-runs.txt",
+  "locator": "the readout's DECISIONS does not open with the OWNER-CALLs: OQ-1, OQ-2",
+  "reason": "Three new live /plan --implement runs at HEAD 546b09d6. For each: call order, TRD diff across refine, gate checkpoints, audit return, verification result, delivered-code check, checker verdict and final readout. In all three, refine ran before the build, open questions were 0 at build start, no objective was missing, and the audit passed. The checker failed run 3 because its DECISIONS lead with the two decisions without their ids.",
+  "screenshot": null,
+  "judgeOnly": false
+ },
+ {
+  "criterion": "FS-18",
+  "artifact": ".trd-state/plan-runs-refine-trd/evidence/live/ex-i1-chain/comparison-current.md",
+  "locator": "Token range: with 30.0-32.0 M, without 26.7-28.3 M.",
+  "reason": "New comparison record: three with-refine runs made now against the three earlier without-refine runs (merge-base plugin, not re-run). Token ranges do not overlap, with refine higher (median 31.1 M against 28.0 M). Wall-time ranges overlap (1134-1405 s against 953-1294 s). Open questions at build start are 0 with refine and 2 to 5 without. The arms' run conditions differ, as the record states. The older REFCH-T002/comparison.md was not claimed because it is stale.",
+  "screenshot": null,
+  "judgeOnly": false
+ },
+ {
+  "criterion": "FS-2",
+  "artifact": ".trd-state/plan-runs-refine-trd/evidence/FS-2/medium-open.txt",
+  "locator": "kind=refactor weight=medium openQuestionCount=2 -> refineTrdRecommended: true",
+  "screenshot": null,
+  "judgeOnly": false
+ },
+ {
+  "criterion": "FS-4",
+  "artifact": ".trd-state/plan-runs-refine-trd/evidence/FS-4/no-refine.txt",
+  "locator": "kind=defect weight=medium openQuestionCount=0 -> refineTrdRecommended: false",
+  "screenshot": null,
+  "judgeOnly": false
+ },
+ {
+  "criterion": "FS-9",
+  "artifact": ".trd-state/plan-runs-refine-trd/evidence/FS-9/recount.txt",
+  "locator": "\"openQuestionCount\": 1,",
+  "reason": "Limit of this artifact: no captured session has refine returning COMPLETE with open questions (every RETURN line is STUCK), and none was run here. It holds only the exercised step: the recount on a refined TRD with an open row, plan.md's zero rule, contract steps 3-5 and the passing prose tests.",
+  "screenshot": null,
+  "judgeOnly": false
+ },
+ {
+  "criterion": "FS-14",
+  "artifact": ".trd-state/plan-runs-refine-trd/evidence/FS-14/autonomy.txt",
+  "locator": "a chained run on its caller's.",
+  "screenshot": null,
+  "judgeOnly": false
+ },
+ {
+  "criterion": "FS-16",
+  "artifact": ".trd-state/plan-runs-refine-trd/evidence/FS-16/fold-back.txt",
+  "locator": "count and `plan-refine.md`, as above",
+  "screenshot": null,
+  "judgeOnly": false
+ },
+ {
+  "criterion": "FS-19",
+  "artifact": ".trd-state/plan-runs-refine-trd/evidence/FS-19/greps.txt",
+  "locator": "grep -c 'investigation.md' packages/core/commands/refine-trd.md -> 1",
+  "screenshot": null,
+  "judgeOnly": false
+ },
+ {
+  "criterion": "FS-20",
+  "artifact": ".trd-state/plan-runs-refine-trd/evidence/FS-20/both.txt",
+  "locator": "Tests:       45 failed, 1 passed, 46 total",
+  "screenshot": null,
+  "judgeOnly": false
+ },
+ {
+  "criterion": "FS-21",
+  "artifact": ".trd-state/plan-runs-refine-trd/evidence/FS-21/summary.txt",
+  "locator": "packages/core/scripts/rebase-engine.test.sh (2 failing)",
+  "reason": "The battery is not fully green. Jest (191 suites) and pytest (187) passed, and plan.md shrank from 80416 to 80074 bytes. Two BATS 'generate --check' tests in rebase-engine.test.sh fail: the shipped-hashes list's newest tag is v4.17.19 while v4.17.20 is merged into HEAD. test-battery.json records both as already failing at the base commit.",
+  "screenshot": null,
+  "judgeOnly": false
+ }
+]
