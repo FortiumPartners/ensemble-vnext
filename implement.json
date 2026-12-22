@@ -133,6 +133,23 @@
       "phase": 4,
       "dispatched_at": "2026-12-21T23:51:35.741Z",
       "last_advanced": "2026-12-21T23:55:45.870Z"
+    },
+    "AMEND-001": {
+      "status": "success",
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [
+        "packages/core/commands/verify-build-split.test.js",
+        "packages/core/commands/audit-build-split.test.js"
+      ],
+      "commit": null,
+      "started_at": "2026-12-22T01:16:28.526Z",
+      "completed_at": "2026-12-22T01:16:48.229Z",
+      "description": "AMEND-001 test-gap: reference-page assertions in the two split tests",
+      "phase": 4,
+      "dispatched_at": "2026-12-22T01:16:26.424Z",
+      "last_advanced": "2026-12-22T01:16:55.367Z"
     }
   },
   "checkpoints": [
@@ -171,6 +188,17 @@
       },
       "quality_gate": "pass",
       "timestamp": "2026-12-22T00:58:42.238Z"
+    },
+    {
+      "phase": 4,
+      "commit": "2c2f0873a7bcfb8d9667c6de4feb7a037f192383",
+      "review": null,
+      "coverage": {
+        "unit": null,
+        "integration": null,
+        "reason": "test-only phase; no coverage figure produced"
+      },
+      "timestamp": "2026-12-22T01:17:08.105Z"
     }
   ],
   "functional_verification": {
@@ -208,8 +236,8 @@
   },
   "run_started_at": "2026-12-21T21:41:47.139Z",
   "recovery": {
-    "last_healthy_checkpoint": "a5e1fe5988be3a5172b4f6eefb840239be156bcf",
-    "last_checkpoint_timestamp": "2026-12-22T00:58:42.238Z",
+    "last_healthy_checkpoint": "2c2f0873a7bcfb8d9667c6de4feb7a037f192383",
+    "last_checkpoint_timestamp": "2026-12-22T01:17:08.105Z",
     "interrupted": false,
     "interrupt_reason": null
   }

@@ -1,0 +1,366 @@
+{
+  "requirements": [
+    {
+      "id": "O1",
+      "statement": "verify-build.md and audit-build.md are each 20,000 bytes or less (wc -c), and their names are removed from CEILINGS in packages/core/commands/command-size.test.js",
+      "source": "TRD Objectives O1; investigation Objectives O1",
+      "served_by": [
+        "SVA-B003",
+        "SVA-B004",
+        "SVA-B005"
+      ]
+    },
+    {
+      "id": "O2",
+      "statement": "Every mode and flag of both commands reaches the same instructions as before, including when /implement-trd or /verify-build invokes them chained",
+      "source": "TRD Objectives O2; investigation O2",
+      "served_by": [
+        "SVA-B003",
+        "SVA-B004"
+      ]
+    },
+    {
+      "id": "O3",
+      "statement": "Step files in packages/core/contracts/ are read at their step and again after a compaction; text only one mode needs is in a file read only in that mode",
+      "source": "TRD Objectives O3; investigation O3",
+      "served_by": [
+        "SVA-B003",
+        "SVA-B004",
+        "SVA-B005",
+        "SVA-T001"
+      ]
+    },
+    {
+      "id": "O4",
+      "statement": "A written inventory accounts for every instruction in the two old files",
+      "source": "TRD Objectives O4; investigation O4",
+      "served_by": [
+        "SVA-B003",
+        "SVA-B004"
+      ]
+    },
+    {
+      "id": "O5",
+      "statement": "Where verify-build and /implement-trd's verification step give truly the same instruction, one step file holds it, not two copies",
+      "source": "TRD Objectives O5; investigation O5",
+      "served_by": [
+        "SVA-B003"
+      ]
+    },
+    {
+      "id": "O6",
+      "statement": "History (rationale for past decisions, retired behaviour) is in docs/rules-history/, not in the commands",
+      "source": "TRD Objectives O6; investigation O6",
+      "served_by": [
+        "SVA-B003",
+        "SVA-B004"
+      ]
+    },
+    {
+      "id": "O7",
+      "statement": "No existing test is deleted or weakened; all suites pass; .claude/ matches packages/",
+      "source": "TRD Objectives O7; investigation O7",
+      "served_by": [
+        "SVA-P001",
+        "SVA-B002",
+        "SVA-B005"
+      ]
+    },
+    {
+      "id": "O8",
+      "statement": "The public surface does not move: frontmatter fields, flags, gates, banners, RETURN lines, Workflow argument names and values, state files and report files",
+      "source": "TRD Objectives O8; investigation Behaviour Preserved and Decision 5",
+      "served_by": [
+        "SVA-B003",
+        "SVA-B004"
+      ]
+    },
+    {
+      "id": "O9",
+      "statement": "Citations into the two commands from other files still resolve after the move and are findable through the new index",
+      "source": "TRD Objectives O9; investigation Grounding",
+      "served_by": [
+        "SVA-B005",
+        "SVA-D001"
+      ]
+    },
+    {
+      "id": "O10",
+      "statement": "One headless fixture run of /audit-build shows, in its transcript, each step file read at its step",
+      "source": "TRD Objectives O10; roadmap item 2 How it will be checked; investigation Decision 9",
+      "served_by": [
+        "SVA-T001"
+      ]
+    },
+    {
+      "id": "O11",
+      "statement": "New JavaScript (the test-helper extension stepIndex) has unit tests, with unit coverage of the changed helper at or above 60%",
+      "source": "TRD Objectives O11; constitution Quality Gates",
+      "served_by": [
+        "SVA-B001"
+      ]
+    },
+    {
+      "id": "O12",
+      "statement": "Documentation is updated for the new layout",
+      "source": "TRD Objectives O12; constitution Quality Gates",
+      "served_by": [
+        "SVA-D001"
+      ]
+    },
+    {
+      "id": "SVA-P001-AC",
+      "statement": "generate-shipped-hashes.sh --check passes; bats packages/core/scripts/rebase-engine.test.sh under umask 022 has 0 failures on a full clone",
+      "source": "TRD 4.2 acceptance criteria for SVA-P001 (serves D16, O7)",
+      "served_by": [
+        "SVA-P001"
+      ]
+    },
+    {
+      "id": "SVA-B001-AC",
+      "statement": "stepIndex unit tests cover: no index returns []; rows in index order with sections, file, readWhen; a table missing Sections or Read when throws naming the core; a fenced-block table is ignored; tree claude reads .claude/; npx jest test/helpers/command-text.test.js passes",
+      "source": "TRD 4.2 acceptance criteria for SVA-B001 (serves D12, O11)",
+      "served_by": [
+        "SVA-B001"
+      ]
+    },
+    {
+      "id": "SVA-B002-AC",
+      "statement": "No assertion deleted and no expected value loosened when readers switch to commandText/commandFiles; npx jest --runInBand passes with baseline counts (180 suites, 7,257 passed, 2 skipped)",
+      "source": "TRD 4.2 acceptance criteria for SVA-B002 (serves D11, O7)",
+      "served_by": [
+        "SVA-B002"
+      ]
+    },
+    {
+      "id": "SVA-B003-AC",
+      "statement": "verify-build.md at most 20,000 bytes; all 11 step files exist in both trees, byte-identical, none contains $ARGUMENTS; frontmatter byte-identical; inventory rows cover old lines 1-1037 with no gap or overlap; every implement-trd citation in moved text still resolves",
+      "source": "TRD 4.3 acceptance criteria for SVA-B003 (serves O1-O6, O8, D1-D10, D15, D17, D18)",
+      "served_by": [
+        "SVA-B003"
+      ]
+    },
+    {
+      "id": "SVA-B004-AC",
+      "statement": "audit-build.md at most 20,000 bytes; all 9 step files exist in both trees, byte-identical, none with $ARGUMENTS; name, description, version, argument-hint lines byte-identical; every RETURN line of the old Caller-only modes section appears unchanged in audit-build-chained.md; inventory covers old lines 1-713 with no gap or overlap",
+      "source": "TRD 4.3 acceptance criteria for SVA-B004 (serves O1-O4, O6, O8, D1, D4-D9, D15, D17, D18)",
+      "served_by": [
+        "SVA-B004"
+      ]
+    },
+    {
+      "id": "SVA-B005-AC",
+      "statement": "All three split tests pass on the split tree; every implement-trd assertion of implement-trd-split.test.js still present; each new check shown to fail on a temporary copy; command-size.test.js passes with both names removed from CEILINGS",
+      "source": "TRD 4.4 acceptance criteria for SVA-B005 (serves D2, D12, D13, O1, O3, O9, O7)",
+      "served_by": [
+        "SVA-B005"
+      ]
+    },
+    {
+      "id": "SVA-D001-AC",
+      "statement": "Each reference page names the step files, the core's Step files list is the only list, the re-read rule, where history went; other-commands.md row 6 uses the full audited commit id, and row 7a and the sequence diagram agree with audit-build.md on what is committed",
+      "source": "TRD 4.4 acceptance criteria for SVA-D001 (serves O12, O9)",
+      "served_by": [
+        "SVA-D001"
+      ]
+    },
+    {
+      "id": "SVA-T001-AC",
+      "statement": "[LIVE] The scenario's existing assertions still pass and the six 3.8 assertions pass, including assertion 4 (verification ended satisfied and Step 9 called /audit-build --chained --close-deferred); smoke_write_trd with three arguments writes the same bytes; evidence files listed in the live manifest",
+      "source": "TRD 4.5 acceptance criteria for SVA-T001 (serves O10, O3, D14)",
+      "served_by": [
+        "SVA-T001"
+      ]
+    },
+    {
+      "id": "D14",
+      "statement": "O10 is proven by extending implement-one-task.sh with the audit-build transcript assertions and a fixture success-definition source; timeouts 840 to 1500 s and 900 to 1600 s",
+      "source": "TRD 2 decisions table D14",
+      "served_by": [
+        "SVA-T001"
+      ]
+    },
+    {
+      "id": "D16",
+      "statement": "Append release v4.17.19 to the shipped-hash list",
+      "source": "TRD 2 decisions table D16",
+      "served_by": [
+        "SVA-P001"
+      ]
+    },
+    {
+      "id": "D11",
+      "statement": "Tests that read either command raw switch to commandText/commandFiles in their own task, before either split",
+      "source": "TRD 2 decisions table D11",
+      "served_by": [
+        "SVA-B002"
+      ]
+    },
+    {
+      "id": "D12",
+      "statement": "test/helpers/command-text.js gains stepIndex(name, {root, tree}); implement-trd-split.test.js generic checks parameterised over the three commands",
+      "source": "TRD 2 decisions table D12",
+      "served_by": [
+        "SVA-B001",
+        "SVA-B005"
+      ]
+    },
+    {
+      "id": "D13",
+      "statement": "Remove verify-build.md and audit-build.md from CEILINGS in command-size.test.js; change nothing else in it",
+      "source": "TRD 2 decisions table D13",
+      "served_by": [
+        "SVA-B005"
+      ]
+    },
+    {
+      "id": "D2",
+      "statement": "Step files are flat files in packages/core/contracts/, mirrored to .claude/contracts/, named verify-build-<name>.md and audit-build-<name>.md",
+      "source": "TRD 2 decisions table D2",
+      "served_by": [
+        "SVA-B005"
+      ]
+    },
+    {
+      "id": "D15",
+      "statement": "Every packages/core change is copied to .claude/ in the same task (mirroring)",
+      "source": "TRD 2 decisions table D15",
+      "served_by": [
+        "SVA-B003",
+        "SVA-B004"
+      ]
+    },
+    {
+      "id": "D17",
+      "statement": "Keep verify-functional arguments and every citation as they are today; unmerged related features are not absorbed",
+      "source": "TRD 2 decisions table D17",
+      "served_by": [
+        "SVA-B003",
+        "SVA-B004"
+      ]
+    },
+    {
+      "id": "D18",
+      "statement": "Mode-specific sentences inside an always-read step stay where they are and the inventory lists them as embedded",
+      "source": "TRD 2 decisions table D18",
+      "served_by": [
+        "SVA-B003",
+        "SVA-B004"
+      ]
+    },
+    {
+      "id": "NG1-NG10",
+      "statement": "Non-goals (not requirements to build): no change to what either command does (NG1); no shortening by rewriting (NG2); no second helper (NG3); no verify-functional argument change (NG4); no fix-always-loaded-context citation repoint (NG5); no rebase-engine umask fix (NG6); no splitting of other commands (NG7); no live verify-build run (NG8); no bytes-loaded measurement (NG9); no change to constitution, stack, verification, ship or design files (NG10)",
+      "source": "TRD 8 Non-Goals table",
+      "served_by": []
+    }
+  ],
+  "tasks": [
+    {
+      "id": "SVA-P001",
+      "description": "Append release v4.17.19 to the shipped-hash list (generate-shipped-hashes.sh --append v4.17.19) and commit the templates file. Serves D16, O7.",
+      "touches": [
+        "packages/core/templates/shipped-hashes.json"
+      ]
+    },
+    {
+      "id": "SVA-B001",
+      "description": "Add stepIndex(name, {root, tree}) to the command-text helper with unit tests. Serves D12, O11.",
+      "touches": [
+        "test/helpers/command-text.js",
+        "test/helpers/command-text.test.js"
+      ]
+    },
+    {
+      "id": "SVA-B002",
+      "description": "Switch every test that reads verify-build.md or audit-build.md to commandText, and byte-identity checks to commandFiles in both trees. Serves D11, O7.",
+      "touches": [
+        "packages/core/commands/verify-command-surface.test.js",
+        "packages/core/commands/no-prd-objectives-prose.test.js",
+        "packages/core/commands/publish-switch-prose.test.js",
+        "packages/core/commands/verify-build-criteria.test.js",
+        "packages/core/commands/verify-build-run-limit-prose.test.js",
+        "packages/core/commands/sync-design-prose.test.js",
+        "packages/core/commands/sync-design-chained.test.js",
+        "packages/core/commands/waived-defects-close-prose.test.js",
+        "packages/core/commands/record-criteria-prose.test.js",
+        "packages/core/commands/owner-rules-wiring.test.js",
+        "packages/core/commands/notes-commit-prose.test.js",
+        "packages/core/contracts/ship-primitives.test.js",
+        "packages/core/contracts/rerun-scope.test.js",
+        "packages/core/lib/functional-verification.test.js"
+      ]
+    },
+    {
+      "id": "SVA-B003",
+      "description": "Split verify-build into a core plus 11 step files in packages/core/contracts/ (mirrored), rules-history page, inventory, D10 comparison, mirror. Serves O1-O6, O8, D1, D3, D5-D10, D15, D17, D18.",
+      "touches": [
+        "packages/core/commands/verify-build.md",
+        ".claude/commands/verify-build.md",
+        "packages/core/contracts/verify-build-*.md (11 files, 3.1)",
+        ".claude/contracts/verify-build-*.md (11 files, 3.1)",
+        "docs/rules-history/verify-build.md (new)",
+        "docs/plans/prompt-size-reduction/verify-build-inventory.md (new)"
+      ]
+    },
+    {
+      "id": "SVA-B004",
+      "description": "Split audit-build into a core plus 9 step files (mirrored), rules-history page, inventory, mirror. Serves O1-O4, O6, O8, D1, D4-D9, D15, D17, D18.",
+      "touches": [
+        "packages/core/commands/audit-build.md",
+        "packages/core/contracts/audit-build-{audit,rounds,4-close,reaudit,finish,chained,defer-close,close-deferred,readout}.md (new)",
+        ".claude/commands/audit-build.md",
+        ".claude/contracts/audit-build-*.md (new copies)",
+        "docs/rules-history/audit-build.md (new)",
+        "docs/plans/prompt-size-reduction/audit-build-inventory.md (new)"
+      ]
+    },
+    {
+      "id": "SVA-B005",
+      "description": "Split guards: parameterise implement-trd-split.test.js over the three commands; write verify-build-split.test.js and audit-build-split.test.js; remove both names from CEILINGS. Serves D2, D12, D13, O1, O3, O7, O9.",
+      "touches": [
+        "packages/core/commands/implement-trd-split.test.js",
+        "packages/core/commands/verify-build-split.test.js (new)",
+        "packages/core/commands/audit-build-split.test.js (new)",
+        "packages/core/commands/command-size.test.js"
+      ]
+    },
+    {
+      "id": "SVA-D001",
+      "description": "Update docs/reference pages (verification, other-commands, README, agents) for the step-file locations, the index as the only list, re-read rule, history location, and correct the contradicting /audit-build rows. Serves O12, O9.",
+      "touches": [
+        "docs/reference/verification.md",
+        "docs/reference/other-commands.md",
+        "docs/reference/README.md",
+        "docs/reference/agents.md"
+      ]
+    },
+    {
+      "id": "SVA-T001",
+      "description": "[LIVE] Extend test/smoke/scenarios/implement-one-task.sh with a PRD source, verification.md and the 3.8 transcript assertions; raise timeouts; run in fixtures environment and save evidence. Serves O10, O3, D14.",
+      "touches": [
+        "test/smoke/scenarios/implement-one-task.sh",
+        "test/smoke/lib/project.sh",
+        "test/smoke/run-smoke.sh",
+        "test/smoke/README.md",
+        ".trd-state/split-verify-build-and-audit-build/evidence/live/SVA-T001/ (evidence, new)"
+      ]
+    }
+  ],
+  "could_not_verify": [
+    "No PRD exists for this feature at docs/PRD/split-verify-build-and-audit-build.md. The TRD's stated source is docs/plan/split-verify-build-and-audit-build.investigation.md, so requirements here come from the TRD and that investigation (Objectives O1-O12). Requirements the PRD would normally carry are therefore taken from the investigation.",
+    "TRD Could-Not-Verify row 1: fs.copyFileSync gives the TRD snapshot a fresh modification time on Linux, where a claude --remote session runs. How to check: run the same copy-and-stat check on a Linux host. Why not verified: only macOS was available; verification.md section 5 lists remote sessions as not reproducible here.",
+    "TRD Could-Not-Verify row 2: The fix loop's step 3 leaves its promoted tasks in implement.json with a status other than success or deferred until the chained build returns (3.4 verify-build line 2). How to check: read verify-build.md lines 857-899 and implement-trd's --reconcile handling. Why not verified: no finding touched it.",
+    "TRD Could-Not-Verify row 3: The byte estimates in 1.1 and the core sizes in 3.1 and 3.2 (index size extrapolated from implement-trd's 6,969-byte index section). How to check: wc -c after SVA-B003 and SVA-B004. Why not verified: the files do not exist until those tasks run.",
+    "TRD Could-Not-Verify row 4: No test anchors on a 3.5 passage beyond the grep reported there. How to check: re-run the grep after the split; the full suite is the check. Why not verified: needs the split tree.",
+    "TRD Could-Not-Verify row 5: A session can tell, after a compaction, whether a Workflow call it made has not returned yet (3.4: verify-build line 1, audit-build lines 2 and 3). How to check: a run compacted while its workflow is in flight, read from its transcript. Why not verified: needs a live, compacted session; SVA-T001's run is not compacted.",
+    "TRD Could-Not-Verify row 6: The fixture's verification ends satisfied and its audit passes, so Step 9 happens (D14, TR5). How to check: SVA-T001's run. Why not verified: needs the live run."
+  ],
+  "open_questions": [
+    "OQ-1: O3 says text only one mode needs is in a file read only in that mode. Does that cover single sentences embedded in a step every path runs (D18's list), or each mode's own sections? Assumed: sections; embedded sentences stay and are listed in the inventory (D18). If wrong: each embedded passage becomes a changed move plus a pointer, about 2 KB of edits across both commands.",
+    "OQ-2: Is either identical run of D10, the eight-line record-nonblocking passage or the five-line 'A red proof is re-run, never started over' passage, 'truly the same instruction' under O5? Assumed: no shared file for either (identical words, different conditions around them, D10). If wrong: extract the passage into a small shared contract cited from both commands, as a changed row in each inventory.",
+    "OQ-3: The roadmap names one live run of /audit-build. Is the chained run inside implement-one-task.sh that run, or is a standalone /audit-build run wanted too? Assumed: the chained run (D14), which exercises both caller modes; standalone path and readout file proven by tests. If wrong: add a standalone scenario (second fixture and run).",
+    "OQ-4: Should verify-build's after-compaction rule distinguish this run's finished state for uncounted runs (sweep, --criteria)? Assumed: no, since no state may be added (O8); fallback is safe (TR2). If wrong: a per-run marker, a behaviour change for a separate TRD.",
+    "OQ-5: Should audit-build recover the workflow's handoff after a compaction before step 2? Assumed: not in scope, pre-existing and unchanged (TR3). If wrong: a separate change to persist the handoff."
+  ]
+}
