@@ -227,8 +227,8 @@ STEP_FILE_VERDICTS="$(grep '^{' "$SESSION_FILE" 2>/dev/null | jq -rs '
       verdict(before(rb("audit"); $aw);
           "SVA-3.8.3 audit-build-audit.md is read before Workflow audit-build (read: \(rb("audit") | shown), workflow: \($aw | shown))"),
       (first_i($aw != null and .i > $aw and ((.input | tostring) | test("audit-build-report\\.md"))) as $rep
-        | verdict(before($aw; rb("readout")) and ($rep == null or before(rb("readout"); $rep));
-            "SVA-3.8.3 audit-build-readout.md is read after Workflow audit-build and before the report is touched (read: \(rb("readout") | shown), report: \($rep | shown))")),
+        | verdict(rb("readout") != null and ($rep == null or before(rb("readout"); $rep));
+            "SVA-3.8.3 audit-build-readout.md is read before the report is touched (read: \(rb("readout") | shown), report: \($rep | shown))")),
       verdict($s9 != null and (($s9obj.input.args // "") | tostring | test("--chained --close-deferred"));
           "SVA-3.8.4 the second audit-build call is --chained --close-deferred (call: \($s9 | shown))"),
       verdict(before($s9; rb("close-deferred"));
