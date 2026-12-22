@@ -27,7 +27,7 @@ Parsed alongside the other flags (User Input, in implement-trd.md). Under it:
 - **Step 7.3's audit is skipped.** A fix run that audited would call `/audit-build`, which chains
   a fix run, which would audit: the recursion stops here. The outer run's Step 7.3 audits once.
 - **Step 8 is skipped entirely** — no verification loop, so §8.1a's lane resolution and §8.2's
-  "run §3.6a now if none recorded" fallback are never reached; there is nothing here for them to
+  "run §3.6a now if none recorded" fallback (`.claude/contracts/implement-trd-3-environment.md`) are never reached; there is nothing here for them to
   resolve. `/verify-build` runs its own verify pass, over the caller's own criteria, after
   this chained build returns.
 - **§9.0a publishes nothing** — no report, no check pages. `/verify-build` republishes

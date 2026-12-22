@@ -5,7 +5,7 @@
 `--fix <plan-path>`. `--fix` with no path never disables anything; it only ever names a plan.
 
 **With no plan present** (and nothing to opt out of): the run is a single verify pass — Steps
-1–5 above — and NEXT follows O4, in the Readout: `/refine-verification`, then `/verify-build`.
+1–5 above — and NEXT follows O4, in the Readout (`.claude/contracts/verify-build-readout.md`): `/refine-verification`, then `/verify-build`.
 
 **A plan is used once.** It counts as present only when its `**Written**` timestamp is later
 than the last verification run's finish — the modification time of

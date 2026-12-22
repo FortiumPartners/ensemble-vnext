@@ -254,7 +254,7 @@ returned `red: false`) is not red, and neither is a gate whose `notes` blame onl
 failures: do not retry the phase for them.
 
 **On phase success** (`status === "complete"` and the resolved battery green, or skipped, or
-failing only on tests already failing on the base branch): proceed to Step 5, and list the
+failing only on tests already failing on the base branch): proceed to Step 5 (`.claude/contracts/implement-trd-5-checkpoint.md`, read when Step 4 started), and list the
 baseline-only failures once in the checkpoint's notes as "already failing on <base branch>".
 
 **A stale workflow is not a failed phase.** If every task of the phase failed with "no record with
@@ -267,9 +267,9 @@ and no banner.
 retry itself (§3.4's Error Handling — retry policy is durable state and belongs to this
 command). Increment a phase-level retry counter (stored per failed task's `retry_count`,
 already incremented by `recordResult`). If every failed task's `retry_count < 3`: re-dispatch
-the **whole phase** (back through Step 4.1, so `markDispatched` runs again, and rewriting each brief as Step 3.5 does) (AC-F16.6 — "a retried phase re-runs its whole task set", including tasks
+the **whole phase** (back through Step 4.1, so `markDispatched` runs again, and rewriting each brief as Step 3.5 does, `.claude/contracts/implement-trd-3-delegation.md`) (AC-F16.6 — "a retried phase re-runs its whole task set", including tasks
 that succeeded on the prior attempt, since `implement-phase.js` has no partial-retry input).
-If any failed task's `retry_count >= 3`: STUCK (Step 10.1), naming the task, the phase, and
+If any failed task's `retry_count >= 3`: STUCK (Step 10.1, `.claude/contracts/implement-trd-10-stuck-errors.md`), naming the task, the phase, and
 whether the failure matches a documented risk (Step 1.6).
 
 **Beads (only in beads mode; with `ensemble.beads` off, none of this runs and Step 4.4 is

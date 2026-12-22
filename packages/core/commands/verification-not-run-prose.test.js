@@ -66,7 +66,7 @@ describe('verification not-run prose', () => {
     });
 
     test('the Step 8 intro lists the exits as recorded through record-not-run', () => {
-      expect(between('**The loop is not substitutable.**', '**First, the run-limit check')).toMatch(
+      expect(between('**The loop is not substitutable.**', '**Then the run-limit check')).toMatch(
         /recorded through `record-not-run`/
       );
     });

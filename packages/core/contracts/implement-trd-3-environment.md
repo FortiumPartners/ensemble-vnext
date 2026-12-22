@@ -21,7 +21,7 @@ exists yet at this point in the run: the derive agent dispatched at §3.6 is run
 background, and its output is not read until Step 8.1a, hundreds of tool calls later. Any
 check that needs a criterion id — which bucket a criterion falls into, which lane it joins,
 `refreshCommand`/`fullRunCommand` for the run — belongs at §8.1a, not here (moved there; see
-that section). What this step CAN do now, and should, is classify the environments
+that section in `.claude/contracts/implement-trd-8-verify.md`). What this step CAN do now, and should, is classify the environments
 the copy `node .claude/lib/owner-rules.js path verification.md` prints declares by what the file and the installed tooling say about
 them, so §8.1a can look each one up.
 
@@ -72,7 +72,7 @@ items like `verification.md`'s §5 entries.
 
 **Persist the result — this is what §8.1a reads back, hundreds of tool calls later.** Set it
 on the in-memory state object first, then persist with `implement-state.save()` — follow
-EXACTLY the pattern §3.6 ("Set it on the in-memory state object first…", in §3.6) already
+EXACTLY the pattern §3.6 ("Set it on the in-memory state object first…", in §3.6, `.claude/contracts/implement-trd-3-derive.md`) already
 documents for `functional_verification`: never a bare `writeFileSync`, never a read-modify-write
 of the file on disk.
 
@@ -122,7 +122,10 @@ including an owner who filled the file in against an OLD shape, which a digest a
 never tell them (a digest only recognises an unmodified template; `missingSections` is
 derived from the file's actual headings and tables, filled or not).
 
-**Then continue straight into the phase loop.** This step never blocks on the derive agent
+**Then, when this ran as Step 3 of an ordinary `/implement-trd` run, continue straight into the
+phase loop, Step 4: read `.claude/contracts/implement-trd-4-phase-loop.md` now, before anything else
+in that step.** A run that came here only for these checks (a resumed verification, or another
+command) goes back to where it came from and opens no phase-loop file. This step never blocks on the derive agent
 and never produces `exerciseLanes`/`refreshCommand`/`fullRunCommand` itself — those are
 derived once criteria actually exist, at §8.1a, from the environment results recorded here.
 

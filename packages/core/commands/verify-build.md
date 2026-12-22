@@ -25,7 +25,7 @@ the fix loop makes when this run carried it.
 re-verification, each of which runs this command as one step of its own run). Strip it from the
 arguments before reading the path, so it is never taken for one. It is honoured **for a sweep
 file, or for a TRD run with `--criteria`** (Step 1); on any other input it is stripped and
-ignored, and the run is an ordinary one — banner, notification and all. See "`--chained`" below.
+ignored, and the run is an ordinary one — banner, notification and all. See "`--chained`" below (`.claude/contracts/verify-build-chained.md`, opened only as its Read when says).
 
 `--criteria <ids>` (also for callers; D13) re-verifies only the named criteria of a TRD. Strip
 the flag **and its value** (a comma- or space-separated list of criterion ids) before reading
@@ -39,7 +39,7 @@ the path, so neither is taken for one. See "`--criteria`" below.
 state, and makes no commit beyond the loop's own artifacts — its fix loop (below) chains
 `/implement-trd`, which is the implementer; this command still never dispatches one directly.
 
-**It DOES derive the success definition when one is absent** — see step 3. That is the whole
+**It DOES derive the success definition when one is absent** — see step 3 (`.claude/contracts/verify-build-3-derive.md`, opened only as its Read when says). That is the whole
 point of the command: the case it exists for is a run that used `--no-verify`, or one whose
 loop crashed out, and in both the definition was never produced. A `/verify-build` that
 refuses to derive can only ever run second, after a verification pass that already did the
@@ -51,10 +51,9 @@ work, which is precisely when you would not need it.
 
 This file is the core. The rest of the command is in the step files below, in the order they run.
 Every `Step` number and section name this command cites is found through this table.
-
 1. Open a step file only with the Read tool, never `cat` or another shell command, one file at a
    time, and only when its step first starts in this run: never ahead of that step or its Read when.
-   Do not act on a step from memory of its file. A file already read is read again only after a
+   Do not act on a step from memory of its file. Every step begins with its Read: before anything else in this step, Read its file(s), even if familiar. A file already read is read again only after a
    compaction (rule 3).
 2. **Read when** governs only this command's own run, with its own flags and settings. A session
    sent to a section of this command, by another command citing one of its steps by number, or by
@@ -164,12 +163,12 @@ applies:** the run ends with the one `RETURN` line from "`--chained`", above —
 
 Ask first: `node .claude/lib/artifacts.js publish --kind verification-report` (add `--requested`
 when this run's arguments carry `--publish`). On `publish: on`, publish the verification report (identical to
-`/implement-trd` §9.0a — read that section and follow it, including its fresh listing and the
+`/implement-trd` §9.0a — read that section and follow it (open `.claude/contracts/implement-trd-9-completion.md`), including its fresh listing and the
 images the report embeds; the `--no-verify` clause there does not apply here) — the markdown
 FILE, never a rendering of it — passing the stored URL (`node .claude/lib/artifacts.js get --state-dir .trd-state/<feature> --kind verification-report`; empty output means none) as `url:` when there is one.
 
 **Then, per skill, not once for all: `node .claude/lib/artifacts.js publish --kind <skill>` (add `--requested` when this run carried `--publish`). On `publish: on`, publish each selected check's page** (identical to
-`/implement-trd` §9.0a — read that section and follow it): one call per skill with a `files`
+`/implement-trd` §9.0a — read that section and follow it, in `.claude/contracts/implement-trd-9-completion.md`): one call per skill with a `files`
 map for its images, passing its stored URL (`node .claude/lib/artifacts.js get --state-dir .trd-state/<feature> --kind <skill>`) as `url:` when there is one. A page over 255 files goes up in several calls to the same
 URL (TR4). On `publish: off (…)`, make no publish call and name the local path instead. A resolver error (a non-zero exit, or output with no `publish:` line) reads as `publish: off`, never as on, plus one ISSUES line: "publish setting could not be read: <stderr>".
 

@@ -32,7 +32,7 @@ This file is the core. The rest of the command is in the step files below.
    another command for a named section reads it in this file when this file holds it; when the
    section has moved, it opens the file of the row whose Sections cell lists it, whatever that
    row's Read when says.
-3. Do not act on a step file's rules from memory.
+3. Do not act on a step from memory of its file. Every step begins with its Read: before anything else in this step, Read its file(s), even if familiar.
 4. After a compaction, re-read every step file this run's flags and path pulled in before acting.
 5. A step file that cannot be read is a STUCK condition: `═══ COMMAND STUCK: /create-prd ═══` with a
    `Reason:` naming the file and a `Next:` saying to restore it with `/rebase-project`.
@@ -142,7 +142,7 @@ authoritative count.
 the wave against any PRD — this one, or one written by hand years ago. Create writes; audit
 checks. See "Verification" below.
 
-If the workflow is unavailable, run the stages as `.claude/contracts/create-prd-fallback.md` describes them.
+If the workflow is unavailable, Read `.claude/contracts/create-prd-fallback.md` first, then run the stages as it describes them.
 Say which path you took in the COMMAND COMPLETE summary, so a surprising result can be attributed.
 
 ---
@@ -161,8 +161,8 @@ header. Sources come in three kinds and they compose:
 | **This session's conversation** | The transcript is the source. Record its path. |
 
 **Both a document and a conversation is the common case** — a ticket, then refined live —
-and the refinement usually overrides the ticket. Treat neither as automatically winning; see
-supersession in `.claude/contracts/create-prd-brief.md`.
+and the refinement usually overrides the ticket. Treat neither as automatically winning; for
+supersession, Read `.claude/contracts/create-prd-brief.md`.
 
 ### 1. Build the source package
 
@@ -180,8 +180,8 @@ document is low-risk (someone wrote it down deliberately, outside this session),
 session-distilled content is where requirements get invented and an aside becomes an
 acceptance criterion.
 
-When a brief is written (the source includes this session's conversation), write it as
-`.claude/contracts/create-prd-brief.md` says.
+When a brief is written (the source includes this session's conversation), Read
+`.claude/contracts/create-prd-brief.md` first, then write it as that file says.
 
 ### 2. Author
 
@@ -206,7 +206,7 @@ PRD against that file and does it better, because a file is a complete record an
 conversation is not.
 
 The fork to dispatch, its prompt, and what to do with what it returns are in
-`.claude/contracts/create-prd-session-fidelity.md`. Read it at this step.
+`.claude/contracts/create-prd-session-fidelity.md`: Read it now, before anything else in this step.
 
 ---
 
