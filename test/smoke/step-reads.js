@@ -10,7 +10,9 @@
  *
  * Only the lead's own tool calls count (a record with isSidechain true is a subagent's).
  * A read is the Read tool, or a whole-file shell cat (listed apart, never failed: rule 1 of the
- * command says Read only, and the 4.17.20 measurement counted both).
+ * command says Read only, and the 4.17.20 measurement counted both). A Read counts only when it
+ * starts at the top and either has no `limit` or is carried on by a later `offset` Read of the same
+ * file: a peek at a few lines is not a read.
  */
 
 const fs = require('fs');
@@ -61,7 +63,10 @@ function stepReads(jsonlText) {
     if (e.kind !== 'tool') continue;
     if (e.tool === 'Read' && typeof e.input.file_path === 'string') {
       const m = /contracts\/(implement-trd-[\w-]+)\.md$/.exec(e.input.file_path);
-      if (m) reads.push({ file: m[1].slice(PREFIX.length), tool: 'Read', i: e.i });
+      if (m) {
+        const { offset, limit } = e.input;
+        reads.push({ file: m[1].slice(PREFIX.length), tool: 'Read', i: e.i, offset, limit });
+      }
     } else if (e.tool === 'Bash' && typeof e.input.command === 'string') {
       const cmd = e.input.command.trim();
       // a whole-file cat only: not head, sed, grep, or a pipe into one
@@ -70,7 +75,10 @@ function stepReads(jsonlText) {
       }
     }
   }
-  return reads;
+  const carriedOn = (r) => reads.some((o) => o.file === r.file && o.i > r.i && o.offset > 1);
+  return reads
+    .filter((r) => !(r.offset > 1) && (r.limit === undefined || carriedOn(r)))
+    .map(({ file, tool, i }) => ({ file, tool, i }));
 }
 
 // Opening one feature's implement.json, or loading it through the library: the state check's first

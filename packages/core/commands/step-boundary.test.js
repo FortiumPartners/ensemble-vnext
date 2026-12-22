@@ -80,12 +80,50 @@ describe('step-boundary rule and hand-offs', () => {
       ['verify-build-5-report.md', 'NEXT name it', 'verify-build-readout.md'],
       ['verify-build-fix-flags.md', 'NEXT follows O4', 'verify-build-readout.md'],
       ['verify-build-fix-loop.md', 'Emit the readout', 'verify-build-readout.md'],
+    ['verify-build-fix-loop.md', 'run exactly as above', 'verify-build-1-resolve.md'],
+    ['verify-build-fix-loop.md', 'run exactly as above', 'verify-build-2-preflight-inputs.md'],
+    ['verify-build-fix-loop.md', 'run exactly as above', 'verify-build-3-derive.md'],
+    ['verify-build-fix-loop.md', 'run exactly as above', 'verify-build-3-checks-lanes.md'],
+    // A sweep file and --criteria skip the run limit, and with it the other hand-off to Step 2.
+    ['verify-build-1-resolve.md', 'skips this count and goes straight on', 'verify-build-2-preflight-inputs.md'],
+    ['verify-build-1-resolve.md', 'and the Readout in', 'verify-build-readout.md'],
+    ['verify-build-1-resolve.md', 'runs a subset', 'verify-build-criteria.md'],
+    ['verify-build-1-resolve.md', 'the run that stopped mid-loop', 'verify-build-fix-flags.md'],
+    ['verify-build-2-preflight-inputs.md', 'Read those sections', 'implement-trd-8-verify.md'],
+    // None of these names a step, so only these rows see one lose its file name.
+    ['audit-build-audit.md', 'the command records each as a discovery', 'audit-build-rounds.md'],
+    ['audit-build-4-close.md', 'open the PR as', 'audit-build-finish.md'],
+    ['audit-build-4-close.md', 'carry on to the TRD commit', 'audit-build-finish.md'],
+    ['audit-build-4-close.md', 'gives the line and the RETURN', 'audit-build-chained.md'],
+    ['audit-build-4-close.md', 'gives the line and the RETURN', 'audit-build-defer-close.md'],
+    ['audit-build-4-close.md', 'The report is written to the records ref', 'audit-build-finish.md'],
+    ['audit-build-4-close.md', 'The report goes to', 'audit-build-finish.md'],
+    ['audit-build-close-deferred.md', 'check (', 'audit-build-readout.md'],
+    ['implement-trd-2-state-check.md', 'have both been Read', 'implement-trd-6-state.md'],
     ])('%s: the sentence with %s names %s', (contract, phrase, target) => {
       const base = tree === 'claude' ? '.claude' : path.join('packages', 'core');
       // The helper's split: a neighbouring bullet's file name never covers this sentence's.
       const sentence = sentences(fs.readFileSync(path.join(REPO, base, 'contracts', contract), 'utf8')).find((s) =>
         s.includes(phrase)
       );
+      expect(sentence).toBeDefined();
+      expect(sentence).toContain(`.claude/contracts/${target}`);
+    });
+  });
+
+  // A core's pointer that loses its path cites nothing, so the "without Read" check cannot see it.
+  describe.each(TREES)('%s tree core hand-offs', (tree) => {
+    test.each([
+      ['create-trd', 'With `--design`', 'create-trd-design.md'],
+      ['create-trd', 'If the workflow is unavailable', 'create-trd-fallback.md'],
+      ['create-prd', 'If the workflow is unavailable', 'create-prd-fallback.md'],
+      ['create-prd', 'supersession', 'create-prd-brief.md'],
+      ['create-prd', 'When a brief is written', 'create-prd-brief.md'],
+      ['create-prd', 'The fork to dispatch', 'create-prd-session-fidelity.md'],
+    ])('%s: the sentence with %s names %s', (name, phrase, target) => {
+      const base = tree === 'claude' ? '.claude' : path.join('packages', 'core');
+      const core = fs.readFileSync(path.join(REPO, base, 'commands', `${name}.md`), 'utf8');
+      const sentence = sentences(core).find((s) => s.includes(phrase));
       expect(sentence).toBeDefined();
       expect(sentence).toContain(`.claude/contracts/${target}`);
     });
@@ -230,6 +268,8 @@ describe('step-boundary rule and hand-offs', () => {
       ['implement-trd', 'implement-trd-3-derive.md', 'Carry on from §8.3.'],
       ['implement-trd', 'implement-trd-8-verify.md', 'Over at Step 9 the rest happens.'],
       ['implement-trd', 'implement-trd-3-derive.md', 'The phase loop takes it from here.'],
+      ['implement-trd', 'implement-trd-3-derive.md', 'Phase loop next.'],
+      ['implement-trd', 'implement-trd-3-derive.md', 'Next phase follows.'],
       ['verify-build', 'verify-build-3-derive.md', 'Nothing differs from `/implement-trd` 3a here.'],
       ['verify-build', 'verify-build-5-report.md', '**§8.5 applies here in full.**'],
       ['verify-build', 'verify-build-3-derive.md', 'What "Record the success definition" says holds.'],

@@ -80,7 +80,7 @@ const STEPS = new RegExp(
 const SECTIONS = new RegExp('(?:§|\\b[Ss]ection )(' + SECTION_ID + ')' + SUBSTEP, 'g');
 // A lettered sub-step with no "step" before it: "go to 3a".
 const BARE_SUBSTEP = /(?<![\w.§/-])\d+[a-z](?![\w])/g;
-const PHASE_LOOP = /\b(phase loop|next phase)\b/g;
+const PHASE_LOOP = /\b([Pp]hase loop|[Nn]ext phase)\b/g;
 const QUOTED = /["“]([^"“”]{4,90})["”]/g;
 
 // A command whose own index has no § sections, but whose text cites another command's by
@@ -94,7 +94,7 @@ const BORROWS = { 'verify-build': 'implement-trd' };
  * the number alone ("step 1b" is Step 1b, not step 1).
  */
 function targetRows(label, rows) {
-  if (/^(?:phase loop|next phase)$/.test(label)) return rows.filter((r) => r.steps.has('Step 4') && r.secs.has('4.0'));
+  if (/^(?:[Pp]hase loop|[Nn]ext phase)$/.test(label)) return rows.filter((r) => r.steps.has('Step 4') && r.secs.has('4.0'));
   const [, first, id] = label.match(/^([Ss]tep\s+|§)(.+)$/);
   const bySection = rows.filter((r) => r.secs.has(id));
   if (first === '§' || (id.includes('.') && bySection.length > 0)) return bySection;

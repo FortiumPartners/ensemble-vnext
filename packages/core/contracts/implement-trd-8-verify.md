@@ -16,7 +16,7 @@
    ```
 
    Skip the rest of this step — no `Workflow` call. Record the outcome as `not-run-no-source`
-   for Step 9's banner and continue to Step 9: read `.claude/contracts/implement-trd-9-completion.md` now, before anything else in this step.
+   for Step 9's banner and continue to Step 9: read `.claude/contracts/implement-trd-9-completion.md` now, before anything else in that step.
 
 2. Otherwise (`prd_resolved` is `true` — a source of some kind resolved; or, defensively, the
    whole `functional_verification` field is missing even though the flag was set — Step 3.6 writes it on both branches, so
@@ -51,7 +51,7 @@
 
    `prd_path` for a section source is the TRD path plus section name, a display string only.
    Skip the rest of this step — no `Workflow` call. Record `not-run-no-definition`
-   for Step 9 and continue to Step 9: read `.claude/contracts/implement-trd-9-completion.md` now, before anything else in this step.
+   for Step 9 and continue to Step 9: read `.claude/contracts/implement-trd-9-completion.md` now, before anything else in that step.
 
    Present → first record the file in the manifest, whether or not publishing is on:
    `node .claude/lib/artifacts.js record --state-dir .trd-state/<feature> --kind success-definition --path .trd-state/<feature>/success-definition.md --command /implement-trd`

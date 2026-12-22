@@ -261,3 +261,21 @@ test('the command line exits 0 on a good run, 1 on a bad one, 2 on bad input', (
     fs.rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test.each([
+  ['the first lines only', { limit: 20 }],
+  ['a few lines from the middle', { offset: 68, limit: 6 }],
+  ['everything but the top', { offset: 40 }],
+])('a Read of %s is not a read of the file', (_, range) => {
+  const peek = tool('Read', { file_path: '/p/.claude/contracts/implement-trd-8-verify.md', ...range });
+  const r = run(goodRun().map((l) => (l.includes('implement-trd-8-verify.md') ? peek : l)));
+  expect(r.missing).toEqual(['8-verify']);
+  expect(r.ok).toBe(false);
+});
+
+test('a file read in chunks from the top is a read, at its first chunk', () => {
+  const chunk = (range) => tool('Read', { file_path: '/p/.claude/contracts/implement-trd-8-verify.md', ...range });
+  const lines = goodRun();
+  lines.splice(lines.findIndex((l) => l.includes('implement-trd-8-verify.md')), 1, chunk({ limit: 300 }), chunk({ offset: 301 }));
+  expect(run(lines).ok).toBe(true);
+});

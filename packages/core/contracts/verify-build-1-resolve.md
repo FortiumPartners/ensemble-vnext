@@ -57,6 +57,9 @@ It prints `{"count","limit","allowed","continuing","runs"}`. Skipped entirely, b
 - a sweep file (feature `<slug>-sweep`) is not counted;
 - `--criteria` is not counted (a custody re-proof, its one retry included, is never a counted run).
 
+A sweep file or a `--criteria` run skips this count and goes straight on to Step 2: read
+`.claude/contracts/verify-build-2-preflight-inputs.md` now, before anything else in that step.
+
 **A resume of an interrupted run (`outcome: null`)** (step 1a.1's automatic resume, or `--resume`
 on a state file whose `outcome` is `null`) is not a new run: `check` passes it as `"continuing":
 true`, `allowed: true`. A `--resume` of a state file that has an outcome starts a fresh run

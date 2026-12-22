@@ -40,7 +40,7 @@ outcome is `not run: verification run limit reached`: skip §8.1 to §8.4 entire
 call, no `start`), write no `verification-report.md` (an earlier run's report stays as it is),
 render the ruling request with `node .claude/lib/verification-runs.js request --state-dir
 .trd-state/<feature> --command /implement-trd`, record the outcome as `not-run-run-limit` for
-Step 9 and continue to Step 9: read `.claude/contracts/implement-trd-9-completion.md` now, before anything else in this step. `continuing: true` (an interrupted run resumed, which is not a new
+Step 9 and continue to Step 9: read `.claude/contracts/implement-trd-9-completion.md` now, before anything else in that step. `continuing: true` (an interrupted run resumed, which is not a new
 run) is `allowed: true`: carry on. Exit code 2 is the same STUCK as in §3.6.
 
 **Running order (§8.1 to §8.4 are in `.claude/contracts/implement-trd-8-verify.md`: read it now, before anything else in this step, unless `--no-verify` or `--chained`): §8.1 (or §8.2 on the `--resume` path) → §8.1b → §8.1a → §8.3 → §8.4.** The
