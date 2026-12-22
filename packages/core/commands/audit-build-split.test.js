@@ -14,7 +14,6 @@ const REPO = path.resolve(__dirname, '../../..');
 const NAME = 'audit-build';
 const read = (p) => fs.readFileSync(p, 'utf8');
 const squash = (text) => text.replace(/\s+/g, ' ');
-const rowOf = (root, file) => stepIndex(NAME, { root }).find((r) => r.file === `${NAME}-${file}.md`);
 
 /** A step file's text with fenced blocks masked, so a quoted heading does not count. */
 const stepText = (root, file) =>
@@ -118,6 +117,42 @@ function numberedNameProblems(root) {
     return number && !listsStep(sections, `${number[1]}[a-z]?`)
       ? [`${file} carries ${number[1]} but its row lists no Step ${number[1]}`]
       : [];
+  });
+}
+
+// ---------------------------------------------------------------- (3b) rows name only what the file holds
+
+/**
+ * The reverse of headingProblems: every name a row's Sections cell offers is in its file.
+ * A name before ": " groups names that sit in other files (a parent heading), so it is looked
+ * for in the whole command; "its steps 1 to 4" describes a file and is not a name; "a; b"
+ * is two names (one heading that holds a comma is cut there). A "Step 3b" is a numbered
+ * heading or a bold "3b." line.
+ */
+function phantomEntryProblems(root) {
+  const flat = (text) => text.replace(/`/g, '').toLowerCase();
+  const whole = flat(commandText(NAME, { root }));
+  return stepIndex(NAME, { root }).flatMap(({ file, sections }) => {
+    const text = flat(read(path.join(root, 'packages/core/contracts', file)));
+    const missing = [];
+    for (const part of sections.split(',')) {
+      const at = part.indexOf(': ');
+      const groups = at === -1 ? [] : [part.slice(0, at)];
+      const names = (at === -1 ? part : part.slice(at + 2)).split(/;\s*/);
+      const check = (name, where) => {
+        const wanted = flat(name).trim();
+        const step = wanted.match(/^step (\d+[a-z]?)$/);
+        const found =
+          !wanted ||
+          wanted.startsWith('its ') ||
+          where.includes(wanted) ||
+          (step && new RegExp(`(^|\\n)[#*\\s]*${step[1]}\\.`).test(where));
+        if (!found) missing.push(`${file}: its row names "${name.replace(/`/g, '').trim()}", which the file does not hold`);
+      };
+      groups.forEach((name) => check(name, whole));
+      names.forEach((name) => check(name, text));
+    }
+    return missing;
   });
 }
 
@@ -308,6 +343,26 @@ describe(`${NAME}: the core tells the session how to read the step files`, () =>
     'otherwise the finishing steps',
     '7. Otherwise: the finishing steps, then the readout or, under `--chained`, the RETURN line.',
   ],
+  [
+    'close-deferred: the ledger and closed.json place the session',
+    'If the ledger holds the `consume-close` line for `audit.runId` (`closeConsumedAt`): its step 3 after `consume-close` (the unsynced-boards check, the pull request), then its step 4. Else, if `closed.json` is newer than the pending round\'s `ts`: its step 3 at `consume-close`. Else: its step 1.',
+  ],
+  [
+    'a report older than the snapshot and no round: the guard, then the report, or Execution again',
+    '3. `audit-build-report.md` is not newer than the snapshot and no ledger round has `ts` at or after it: if this session\'s `audit-build` Workflow call has returned, "Guarding the TRD edit", then the report; otherwise Execution after the snapshot, which is not taken again',
+  ],
+  [
+    '--report-only resumes at the finishing steps',
+    '4. `--report-only`: the finishing steps (the report record and the records write), then the readout.',
+  ],
+  [
+    'a chained fix run not yet returned waits at step 3',
+    'With `chain` true and the chained fix run not yet returned (a task it was given still `pending` or `in_progress` in `implement.json`): step 3, at the wait for its RETURN line.',
+  ],
+  [
+    're-read list: the files this run\'s flags pulled in',
+    '(2) re-read every file this run\'s flags and inputs pulled in: under `--chained`, `chained` and `defer-close`, or `chained` and `close-deferred`;',
+  ],
 ])('%s', (_name, sentence) => {
     expect(core).toContain(squash(sentence));
   });
@@ -370,6 +425,28 @@ describe(`${NAME}: every step-file heading is named in its row`, () => {
   });
 });
 
+describe(`${NAME}: every name in a row is held by its file`, () => {
+  test('on the split tree', () => {
+    expect(phantomEntryProblems(REPO)).toEqual([]);
+  });
+
+  test('fails when a row names a section its file does not hold', () => {
+    const root = scratch();
+    editCore(root, "Writing the audit report | ", "Writing the audit report, Invented heading | ");
+    expect(phantomEntryProblems(root)).toEqual([
+      `${NAME}-audit.md: its row names "Invented heading", which the file does not hold`,
+    ]);
+  });
+
+  test('fails when a row names a step its file does not hold', () => {
+    const root = scratch();
+    editCore(root, "After the workflow returns: step 4 |", "After the workflow returns: step 4, step 9 |");
+    expect(phantomEntryProblems(root)).toEqual([
+      `${NAME}-4-close.md: its row names "step 9", which the file does not hold`,
+    ]);
+  });
+});
+
 describe(`${NAME}: the every-step rules and argument parsing stay in the core file`, () => {
   test('the core, read alone, holds all of them', () => {
     expect(coreProblems(REPO)).toEqual([]);
@@ -419,6 +496,10 @@ describe(`${NAME}: retired passages left the command for the rules history`, () 
   'This command **replaces the per-task acceptance-criteria job** that used to run inside',
   '## The measured case this exists to catch',
   'Reporting a gap and leaving the owner to carry it into the TRD by hand was measured costing',
+  'a full implementation run anyway.',
+  'Acceptance-criteria checking now happens once, over the whole delivered surface',
+  '`sanitize_error_detail()` was documented in a design doc, inherited as fact through two',
+  'several turns of confusion, with "completion" and "most of the work wasn\'t done" both true',
 ])('%s', (passage) => {
     expect(command).not.toContain(squash(passage));
     expect(history).toContain(squash(passage));

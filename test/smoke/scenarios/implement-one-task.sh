@@ -111,6 +111,9 @@ git -C "$PROJECT_DIR" add -A
 git -C "$PROJECT_DIR" commit -q -m "smoke: add fixture PRD, TRD and verification.md" --no-verify
 assert_file_nonempty "${PROJECT_DIR}/${PRD_REL}" "fixture PRD written ($PRD_REL)"
 assert_file_nonempty "${PROJECT_DIR}/${VERIFICATION_MD_REL}" "fixture verification.md written"
+# The two replacements above are silent when the shipped template's wording moves: prove both took.
+assert_contains "${PROJECT_DIR}/${VERIFICATION_MD_REL}" "no server, no network" "fixture verification.md: the local row runs the working tree's tests"
+assert_true "fixture verification.md: no dev-server row is left" -- bash -c '! grep -qF "npm run dev" "$1" && ! grep -qF "hot reload" "$1"' _ "${PROJECT_DIR}/${VERIFICATION_MD_REL}"
 assert_pass_raw "fixture TRD written ($TRD_REL)"
 
 SESSION_FILE="${PROJECT_DIR}/.session.jsonl"

@@ -14,7 +14,6 @@ const REPO = path.resolve(__dirname, '../../..');
 const NAME = 'verify-build';
 const read = (p) => fs.readFileSync(p, 'utf8');
 const squash = (text) => text.replace(/\s+/g, ' ');
-const rowOf = (root, file) => stepIndex(NAME, { root }).find((r) => r.file === `${NAME}-${file}.md`);
 
 /** A step file's text with fenced blocks masked, so a quoted heading does not count. */
 const stepText = (root, file) =>
@@ -120,6 +119,42 @@ function numberedNameProblems(root) {
     return number && !listsStep(sections, `${number[1]}[a-z]?`)
       ? [`${file} carries ${number[1]} but its row lists no Step ${number[1]}`]
       : [];
+  });
+}
+
+// ---------------------------------------------------------------- (3b) rows name only what the file holds
+
+/**
+ * The reverse of headingProblems: every name a row's Sections cell offers is in its file.
+ * A name before ": " groups names that sit in other files (a parent heading), so it is looked
+ * for in the whole command; "its steps 1 to 4" describes a file and is not a name; "a; b"
+ * is two names (one heading that holds a comma is cut there). A "Step 3b" is a numbered
+ * heading or a bold "3b." line.
+ */
+function phantomEntryProblems(root) {
+  const flat = (text) => text.replace(/`/g, '').toLowerCase();
+  const whole = flat(commandText(NAME, { root }));
+  return stepIndex(NAME, { root }).flatMap(({ file, sections }) => {
+    const text = flat(read(path.join(root, 'packages/core/contracts', file)));
+    const missing = [];
+    for (const part of sections.split(',')) {
+      const at = part.indexOf(': ');
+      const groups = at === -1 ? [] : [part.slice(0, at)];
+      const names = (at === -1 ? part : part.slice(at + 2)).split(/;\s*/);
+      const check = (name, where) => {
+        const wanted = flat(name).trim();
+        const step = wanted.match(/^step (\d+[a-z]?)$/);
+        const found =
+          !wanted ||
+          wanted.startsWith('its ') ||
+          where.includes(wanted) ||
+          (step && new RegExp(`(^|\\n)[#*\\s]*${step[1]}\\.`).test(where));
+        if (!found) missing.push(`${file}: its row names "${name.replace(/`/g, '').trim()}", which the file does not hold`);
+      };
+      groups.forEach((name) => check(name, whole));
+      names.forEach((name) => check(name, text));
+    }
+    return missing;
   });
 }
 
@@ -323,6 +358,22 @@ describe(`${NAME}: the core tells the session how to read the step files`, () =>
     'without running `start` again, which would close this run\'s entry as `abandoned` and count a second run.',
   ],
   ['otherwise Step 1', '6. Otherwise: Step 1.'],
+  [
+    'a --resume run begins at Step 1',
+    'This applies after a compaction only; a run started with `--resume` begins at Step 1.',
+  ],
+  [
+    'a run that had already finished is not re-run or counted twice',
+    'where this run had already finished, step 1a reads no change since its report and takes scope `none`, so nothing is re-run or counted twice.',
+  ],
+  [
+    're-read list: the files this run\'s flags pulled in',
+    '(2) re-read every file this run\'s flags and inputs pulled in: `fix-flags` always; `chained`, `criteria` and `fix-loop` when their Read when holds; `3-derive` when the input is a sweep file, for the sweep\'s dispatch values in Step 4 and its evidence copy after Step 5;',
+  ],
+  [
+    'a run start never counts falls to Step 1',
+    'A run `start` never counts (a sweep file, `--criteria`) has no entry of its own, so lines 4 and 5 never match it.',
+  ],
 ])('%s', (_name, sentence) => {
     expect(core).toContain(squash(sentence));
   });
@@ -383,6 +434,28 @@ describe(`${NAME}: every step-file heading is named in its row`, () => {
   });
 });
 
+describe(`${NAME}: every name in a row is held by its file`, () => {
+  test('on the split tree', () => {
+    expect(phantomEntryProblems(REPO)).toEqual([]);
+  });
+
+  test('fails when a row names a section its file does not hold', () => {
+    const root = scratch();
+    editCore(root, "Record the success definition, Step 3b", "Record the success definition, Invented heading, Step 3b");
+    expect(phantomEntryProblems(root)).toEqual([
+      `${NAME}-3-checks-lanes.md: its row names "Invented heading", which the file does not hold`,
+    ]);
+  });
+
+  test('fails when a row names a step its file does not hold', () => {
+    const root = scratch();
+    editCore(root, "Step 5 | `.claude/contracts/verify-build-5-report.md", "Step 5, Step 8 | `.claude/contracts/verify-build-5-report.md");
+    expect(phantomEntryProblems(root)).toEqual([
+      `${NAME}-5-report.md: its row names "Step 8", which the file does not hold`,
+    ]);
+  });
+});
+
 describe(`${NAME}: the every-step rules and argument parsing stay in the core file`, () => {
   test('the core, read alone, holds all of them', () => {
     expect(coreProblems(REPO)).toEqual([]);
@@ -431,6 +504,9 @@ describe(`${NAME}: retired passages left the command for the rules history`, () 
   'The loop is the same loop — one `Workflow(verify-functional, …)` call',
   'a subtle path to rely on for the ordinary act of "verify what is already built."',
   '**Reported from the field, 2026-08-23.** A run of `/implement-trd` with `--no-verify` was',
+  'citing Step 8\'s reasoning. The reasoning was inherited without checking whether its premises',
+  '- You **fixed something by hand** — a credential, a config, the environment — and want to',
+  'Running `/implement-trd --verify --resume` (the EXPLICIT flag, not the now-default behaviour)',
 ])('%s', (passage) => {
     expect(command).not.toContain(squash(passage));
     expect(history).toContain(squash(passage));
