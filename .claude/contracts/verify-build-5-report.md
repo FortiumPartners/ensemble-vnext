@@ -65,7 +65,7 @@ node .claude/lib/verification-runs.js finish --state-dir .trd-state/<feature> --
 Copy the printed `runs` into `state.functional_verification.runs`. It prints `rulingDue`; when
 `true` the count has reached the limit and the run did not end clean, so run `request` (as in step
 1b, `.claude/contracts/verify-build-1-resolve.md`), record and publish `ruling-request.md` per the "Artifact link" section, and let the readout's
-NEXT name it (Readout, `rulingDue: true`). `finish` has already rewritten the report's `**Next**:`
+NEXT name it (Readout, `.claude/contracts/verify-build-readout.md`, `rulingDue: true`). `finish` has already rewritten the report's `**Next**:`
 line to name it, so the published report agrees.
 
 **Commit the verification notes** on the same line, with that call's exemptions plus `--chained` (never under

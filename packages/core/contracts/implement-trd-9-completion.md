@@ -10,7 +10,7 @@
 The records are not pushed here: every `record-ref.js write` (Step 5.3 and the final write below)
 pushes the feature's records ref itself. This push is the branch's product code only.
 
-Under `--shipping` (§3.7) skip this push entirely and go on to the readout (or the RETURN line). The RETURN line still waits for §7.2's review result and its pathspec commit.
+Under `--shipping` (§3.7) skip this push entirely and go on to the readout (or the RETURN line, `.claude/contracts/implement-trd-3-chained.md`). The RETURN line still waits for §7.2's review result and its pathspec commit.
 
 **Sunstone completion reports (only with `ensemble.sunstoneMetrics` on, not under `--chained`).**
 Before the push, and only when the held-back close below will be attempted (`audit.return` is

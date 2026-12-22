@@ -88,26 +88,52 @@ const loadsState = (e) =>
 
 const isWorkflow = (e, name) =>
   e.kind === 'tool' && e.tool === 'Workflow' && (e.input.name === name || String(e.input.script || '').includes(name));
+const isBash = (e, re) => e.kind === 'tool' && e.tool === 'Bash' && re.test(e.input.command || '');
+const isSkill = (e, re) => e.kind === 'tool' && e.tool === 'Skill' && re.test((e.input.skill || '') + ' ' + (e.input.args || ''));
+
+// Each step's own first action. A script is matched where it is run or required, not where it is
+// only searched or printed.
+const START = /\bnode\s+[^\n;|&]*implement-start\.js/;
+const PARSE = /\brequire\([^)\n]*trd-parser|\bparseTrd\s*\(/;
+const BRIEF_WRITE = /\bmkdir\b[^\n;|&]*\bbriefs\b|>\s*["']?[^\s;|&<>]*\bbriefs\//;
+const DERIVE = /\bnode\s+[^\n;|&]*(?:spec-scope\.js|verification-runs\.js\s+check)/;
+const ENVIRONMENT = /\bnode\s+[^\n;|&]*owner-rules\.js\s+resolve/;
+const DISPATCHED = /\bmarkDispatched\s*\(/;
+const CHECKPOINT = /\bnode\s+[^\n;|&]*sunstone-reqs\.js\s+gate|\bgit\s+(?:-C\s+\S+\s+)?(?:add\s+-A\s+--\s+\.|commit\b)/;
+const REVIEW_PENDING = /\.record\([^]*\[review-pending\]/;
+const AUDIT_RECORDED = /\.audit\s*=[^=]/;
+const VERIFY = /\bnode\s+[^\n;|&]*(?:verification-runs\.js\s+(?:check|start|request)|functional-verification\.js\s+(?:read-coverage-floor|read-blocking-policy|verification-digest|preclassify))/;
+const COMPLETION = /\bnode\s+[^\n;|&]*(?:record-files\.js\s+commit-notes|functional-verification\.js\s+read-outcome)|\bgit\s+(?:-C\s+\S+\s+)?push\s+(?:-u\s+)?origin\b/;
 
 /** The marker action each default-path file must precede: [{file, label, at}] (at: event index or null). */
 function markers(evs, reads) {
   const first = (pred) => { const e = evs.find(pred); return e ? e.i : null; };
   const phaseLoopRead = reads.find((r) => r.file === '4-phase-loop');
-  const verifyCall = first((e) => isWorkflow(e, 'verify-functional'));
-  const list = [
-    { file: '4-phase-loop', label: 'first implement-phase Workflow', at: first((e) => isWorkflow(e, 'implement-phase')) },
-    { file: '5-checkpoint', label: 'first git commit', at: first((e) => e.kind === 'tool' && e.tool === 'Bash' && /\bgit\s+(?:-C\s+\S+\s+)?commit\b/.test(e.input.command || '')) },
-    { file: '7-review-audit', label: 'audit-build Skill call', at: first((e) => e.kind === 'tool' && e.tool === 'Skill' && /audit-build/.test(e.input.skill || '')) },
-    { file: '8-verify-intro', label: 'verify-functional Workflow', at: verifyCall },
-    { file: '8-verify', label: 'verify-functional Workflow', at: verifyCall },
-    { file: '9-completion', label: 'COMMAND COMPLETE banner', at: first((e) => e.kind === 'banner') },
-  ];
+  const phaseCall = first((e) => isWorkflow(e, 'implement-phase'));
+  // Steps 3 to 7 run some of Step 8's helpers too (the run-limit check in 3.6), so Step 8's own
+  // first action is looked for only after Step 7.3 records its audit result.
+  const audited = first((e) => isBash(e, AUDIT_RECORDED));
+  const verifyStart = first((e) => isWorkflow(e, 'verify-functional') || (audited !== null && e.i > audited && isBash(e, VERIFY)));
+  const list = [];
+  const add = (files, label, at) => { for (const file of files) list.push({ file, label, at }); };
+  add(['1-preflight'], 'implement-start.js run', first((e) => isBash(e, START)));
   // The state check validates against the 6-state schema, so both come before the first load.
-  const stateLoad = first(loadsState);
-  for (const f of ['2-state-check', '6-state']) list.push({ file: f, label: 'first load of implement.json', at: stateLoad });
-  for (const f of BEFORE_PHASE_LOOP) {
-    list.push({ file: f, label: "first read of 4-phase-loop", at: phaseLoopRead ? phaseLoopRead.i : null });
-  }
+  add(['2-state-check', '6-state'], 'first load of implement.json', first(loadsState));
+  add(['3-parse'], 'parseTrd call', first((e) => isBash(e, PARSE)));
+  add(['3-delegation'], 'first brief written', first((e) =>
+    isBash(e, BRIEF_WRITE) || (e.kind === 'tool' && /^(Write|Edit)$/.test(e.tool) && /\/briefs\//.test(e.input.file_path || ''))));
+  add(['3-derive'], 'first success-definition derive action', first((e) =>
+    isBash(e, DERIVE) || (e.kind === 'tool' && /^(Agent|Task)$/.test(e.tool) && /success definition/i.test(e.input.description || ''))));
+  add(['3-environment'], 'owner-rules.js resolve', first((e) => isBash(e, ENVIRONMENT)));
+  add(BEFORE_PHASE_LOOP, 'first read of 4-phase-loop', phaseLoopRead ? phaseLoopRead.i : null);
+  add(['4-phase-loop'], 'first phase dispatch', first((e) => isBash(e, DISPATCHED) || isWorkflow(e, 'implement-phase')));
+  // Due when Step 4 starts (the command's step index); a passing run takes no action of its own here.
+  add(['10-stuck-errors'], 'first implement-phase Workflow', phaseCall);
+  add(['5-checkpoint'], 'first phase checkpoint action', first((e) => isBash(e, CHECKPOINT)));
+  add(['7-review-audit'], 'first review or audit action', first((e) => isBash(e, REVIEW_PENDING) || isSkill(e, /code-review|audit-build/)));
+  add(['8-verify-intro', '8-verify'], 'first verification action', verifyStart);
+  add(['9-completion'], 'first completion action', first((e) =>
+    e.kind === 'banner' || isBash(e, COMPLETION) || isSkill(e, /--close-deferred/)));
   return list;
 }
 

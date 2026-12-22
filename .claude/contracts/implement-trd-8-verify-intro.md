@@ -9,7 +9,7 @@
 
 **Runs by default (VCON O6, supersedes D11's opt-in default). Skipped only when `--no-verify`
 is set** — skip this step entirely; Step 9's banner reads `not run (--no-verify set)`
-(functional-verification TRD §3.7, AC-6, default superseded).
+(functional-verification TRD §3.7, AC-6, default superseded), so continue to Step 9: read `.claude/contracts/implement-trd-9-completion.md` now, before anything else in that step.
 
 This step is **one dispatch, not a loop** (D1, G2, FR-2). It contains exactly one `Workflow(`
 call. Everything that iterates, judges, or decides what to do next belongs to

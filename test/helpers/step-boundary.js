@@ -14,9 +14,11 @@
  *     A ratchet on file-less references. A reference is a step ("Step 4", "steps 7 and 8",
  *     "the phase loop"), a § section or a quoted section title held by a step file other than
  *     the one the sentence is in; it is file-less when the sentence does not name that file.
- *     Every wording counts, so no hand-off can slip past by its choice of verb. The mentions
- *     that are not hand-offs (a value's name, a TRD section citation) are counted per
- *     (source file, reference) in step-boundary-baseline.json; a count may only fall.
+ *     Every wording counts, so no hand-off can slip past by its choice of verb, and a bare
+ *     sub-step ("go to 3a") is a reference too. The mentions that are not hand-offs (a
+ *     value's name, a TRD section citation) are stored as the referring sentences, per
+ *     (source file, reference), in step-boundary-baseline.json. A sentence not stored there
+ *     fails, and so does a stored one that is gone, so one cannot be swapped for another.
  *     Regenerate it with: node test/helpers/step-boundary.js --update
  *     The compaction-recovery sections are not counted: the file table beside them already
  *     names what to re-read. Also checks that a core never cites a step file without Read.
@@ -74,7 +76,10 @@ const STEPS = new RegExp(
   '\\b([Ss]tep)(?:s\\s+(' + STEP_ID + '(?:(?:\\s*,\\s*(?:and\\s+)?|\\s+(?:and|or|to)\\s+|\\s*[-–]\\s*)' + STEP_ID + ')*)|\\s+(' + STEP_ID + '))',
   'g'
 );
-const SECTIONS = new RegExp('§(' + SECTION_ID + ')' + SUBSTEP, 'g');
+// "§4.2", and the spelled-out "section 4.2".
+const SECTIONS = new RegExp('(?:§|\\b[Ss]ection )(' + SECTION_ID + ')' + SUBSTEP, 'g');
+// A lettered sub-step with no "step" before it: "go to 3a".
+const BARE_SUBSTEP = /(?<![\w.§/-])\d+[a-z](?![\w])/g;
 const PHASE_LOOP = /\b(phase loop|next phase)\b/g;
 const QUOTED = /["“]([^"“”]{4,90})["”]/g;
 
@@ -187,11 +192,13 @@ function filelessReferences(name, options) {
         }
         return ' ';
       });
-      for (const m of rest.matchAll(SECTIONS)) {
-        let targets = filesOf(`§${m[1]}`, rows);
-        if (targets.length === 0 && owner) targets = filesOf(`§${m[1]}`, rowsOf(owner));
-        add(`§${m[1]}`, targets);
-      }
+      rest = rest.replace(SECTIONS, (whole, id) => {
+        let targets = filesOf(`§${id}`, rows);
+        if (targets.length === 0 && owner) targets = filesOf(`§${id}`, rowsOf(owner));
+        add(`§${id}`, targets);
+        return ' ';
+      });
+      for (const [id] of rest.matchAll(BARE_SUBSTEP)) add(id, filesOf(id, rows));
       // Only /implement-trd has a phase loop; it is its Step 4.
       if (name === 'implement-trd') {
         for (const m of rest.matchAll(PHASE_LOOP)) add(m[1], targetRows(m[1], rows).map((r) => r.file));
@@ -211,35 +218,50 @@ function filelessReferences(name, options) {
   return found;
 }
 
-/** file -> token -> the file-less references carrying it. */
+/** file -> token -> the sentences of the file-less references carrying it, sorted. */
 function grouped(references) {
   const groups = {};
-  for (const r of references) {
+  for (const r of [...references].sort((x, y) => (x.file + x.token + x.sentence < y.file + y.token + y.sentence ? -1 : 1))) {
     const byToken = (groups[r.file] = groups[r.file] || {});
-    (byToken[r.token] = byToken[r.token] || []).push(r);
+    (byToken[r.token] = byToken[r.token] || []).push(r.sentence);
   }
   return groups;
 }
 
+/** The entries of `list` that `other` does not match one for one. */
+function unmatched(list, other) {
+  const left = [...other];
+  return list.filter((entry) => {
+    const at = left.indexOf(entry);
+    if (at !== -1) left.splice(at, 1);
+    return at === -1;
+  });
+}
+
 function ratchetProblems(name, options) {
   const allowed = JSON.parse(fs.readFileSync(BASELINE_PATH, 'utf8'))[name] || {};
-  const now = grouped(filelessReferences(name, options));
+  const references = filelessReferences(name, options);
+  const now = grouped(references);
+  const quoted = (list) => list.map((s) => `  "${s}"`).join('\n');
   const problems = [];
   for (const file of new Set([...Object.keys(allowed), ...Object.keys(now)])) {
     const was = allowed[file] || {};
     const is = now[file] || {};
     for (const token of new Set([...Object.keys(was), ...Object.keys(is)])) {
-      const refs = is[token] || [];
-      const limit = was[token] || 0;
-      if (refs.length > limit) {
+      const added = unmatched(is[token] || [], was[token] || []);
+      const gone = unmatched(was[token] || [], is[token] || []);
+      if (added.length > 0) {
+        const { targets } = references.find((r) => r.file === file && r.token === token);
         problems.push(
-          `${file}: ${refs.length} references to ${token} name no file (baseline ${limit}). ` +
-            `Name the file (${refs[0].targets.join(' or ')}) in the sentence, or, if it is not a hand-off ` +
+          `${file}: a reference to ${token} names no file and is not in the baseline. ` +
+            `Name the file (${targets.join(' or ')}) in the sentence, or, if it is not a hand-off ` +
             `(a value mention or a TRD section citation), update the baseline: ${REGENERATE}\n` +
-            refs.map((r) => `  "${r.sentence}"`).join('\n')
+            quoted(added)
         );
-      } else if (refs.length < limit) {
-        problems.push(`${file}: the baseline for ${token} is ${limit}, now ${refs.length}. Regenerate: ${REGENERATE}`);
+      } else if (gone.length > 0) {
+        problems.push(
+          `${file}: the baseline for ${token} holds a sentence that is gone. Regenerate: ${REGENERATE}\n${quoted(gone)}`
+        );
       }
     }
   }
@@ -290,7 +312,7 @@ function baseline() {
     out[name] = {};
     for (const file of Object.keys(groups).sort()) {
       out[name][file] = {};
-      for (const token of Object.keys(groups[file]).sort()) out[name][file][token] = groups[file][token].length;
+      for (const token of Object.keys(groups[file]).sort()) out[name][file][token] = groups[file][token];
     }
   }
   return out;

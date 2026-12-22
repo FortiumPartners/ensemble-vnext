@@ -13,7 +13,8 @@ flag is ignored and none of this section applies. Under it:
 - **Still does the work.** Steps 1–5 run in full: the loop is dispatched, the report is
   written to `.trd-state/<slug>-sweep/verification-report.md` (a `--criteria` run: the
   `reverify/` report), and the evidence step in 3a
-  ("After a satisfied sweep run, carry the evidence to the core") still runs for a sweep file,
+  (`.claude/contracts/verify-build-3-derive.md`,
+  "After a satisfied sweep run, carry the evidence to the core") still runs for a sweep file,
   because the core feature's own run reads that evidence. A published report link, if any, is stated on
   its own line above the RETURN line.
 - **Prints each owner-rules notice step 2's `resolve` returned**, one `owner-rules notice:

@@ -50,7 +50,18 @@ describe('step-boundary rule and hand-offs', () => {
       ['verify-build-2-preflight-inputs.md', "the fix loop's step 2", 'verify-build-fix-loop.md'],
       ['verify-build-4-dispatch.md', 'the step 1b refusal', 'verify-build-1-resolve.md'],
       ['verify-build-5-report.md', '(as in step 1b', 'verify-build-1-resolve.md'],
+      ['verify-build-2-preflight-inputs.md', 'See 3a', 'verify-build-3-derive.md'],
+      ['verify-build-chained.md', 'the evidence step in 3a', 'verify-build-3-derive.md'],
       ['implement-trd-1-preflight.md', "Step 3's Error Handling", 'implement-trd-3-parse.md'],
+      ['implement-trd-8-verify-intro.md', 'skip this step entirely; Step 9', 'implement-trd-9-completion.md'],
+      ['implement-trd-8-verify.md', "into Step 9's FUNCTIONAL VERIFICATION block", 'implement-trd-9-completion.md'],
+      ['implement-trd-8-verify.md', 'and the request path', 'implement-trd-9-completion.md'],
+      ['implement-trd-8-verify.md', "into Step 9's block", 'implement-trd-9-completion.md'],
+      ['implement-trd-8-verify.md', 'Then continue to Step 9', 'implement-trd-9-completion.md'],
+      ['implement-trd-9-completion.md', 'go on to the readout', 'implement-trd-3-chained.md'],
+      ['verify-build-5-report.md', 'NEXT name it', 'verify-build-readout.md'],
+      ['verify-build-fix-flags.md', 'NEXT follows O4', 'verify-build-readout.md'],
+      ['verify-build-fix-loop.md', 'Emit the readout', 'verify-build-readout.md'],
     ])('%s: the sentence with %s names %s', (contract, phrase, target) => {
       const base = tree === 'claude' ? '.claude' : path.join('packages', 'core');
       const text = fs.readFileSync(path.join(REPO, base, 'contracts', contract), 'utf8').replace(/\s+/g, ' ');
@@ -173,11 +184,33 @@ describe('step-boundary rule and hand-offs', () => {
       only(name, sentence);
     });
 
-    test('a baseline entry above the current count fails with the regenerate command', () => {
+    // The two misses a per-reference count let through.
+    test('a new bare sub-step reference fails', () => {
+      expect(handoffProblems('verify-build', { root })).toEqual([]);
+      const sentence = 'Now go to 3a and derive it.';
+      fs.appendFileSync(file('contracts/verify-build-2-preflight-inputs.md'), `\n\n${sentence}\n`);
+      expect(only('verify-build', sentence)).toContain('verify-build-3-derive.md');
+    });
+
+    test('swapping one file-less reference for another fails', () => {
+      expect(handoffProblems('implement-trd', { root })).toEqual([]);
+      const sentence = 'Now continue to Step 9.';
+      // One mention of Step 9 goes, another arrives: the count of references is unchanged.
+      edit('contracts/implement-trd-8-verify.md', /keep its notices\s+for Step 9/, 'keep its notices for the readout');
+      fs.appendFileSync(file('contracts/implement-trd-8-verify.md'), `\n\n${sentence}\n`);
+      expect(only('implement-trd', sentence)).toContain('not in the baseline');
+    });
+
+    test('a spelled-out "section N" reference fails', () => {
+      fs.appendFileSync(file('contracts/implement-trd-3-derive.md'), '\n\nSee section 8.3.\n');
+      only('implement-trd', 'See section 8.3.');
+    });
+
+    test('a baseline sentence that is gone fails with the regenerate command', () => {
       edit('contracts/implement-trd-9-completion.md', /Step 7\.3 wrote it/, 'the audit wrote it');
       const problems = handoffProblems('implement-trd', { root });
       expect(problems).toHaveLength(1);
-      expect(problems[0]).toMatch(/baseline for Step 7\.3 .*node test\/helpers\/step-boundary\.js --update/);
+      expect(problems[0]).toMatch(/baseline for Step 7\.3 holds a sentence that is gone.*node test\/helpers\/step-boundary\.js --update/);
     });
 
     test('a hand-off into a step the same file holds needs no file', () => {

@@ -42,7 +42,7 @@ test('a file read after its marker action is out of order', () => {
   const i = lines.findIndex((l) => l.includes('implement-trd-5-checkpoint.md'));
   const [l] = lines.splice(i, 1);
   lines.splice(lines.findIndex((x) => x.includes('phase1')) + 1, 0, l);
-  expect(run(lines).outOfOrder).toEqual([{ file: '5-checkpoint', before: 'first git commit' }]);
+  expect(run(lines).outOfOrder).toEqual([{ file: '5-checkpoint', before: 'first phase checkpoint action' }]);
 });
 
 test('a Step 1-3 file read after the phase loop file is out of order', () => {
@@ -107,11 +107,11 @@ test('the default path is the implement-trd index without its flag-only rows', (
 });
 
 test.each([
-  ['4-phase-loop', "'implement-phase'", 'first implement-phase Workflow'],
-  ['7-review-audit', "'audit-build'", 'audit-build Skill call'],
-  ['8-verify-intro', "'verify-functional'", 'verify-functional Workflow'],
-  ['8-verify', "'verify-functional'", 'verify-functional Workflow'],
-  ['9-completion', 'COMMAND COMPLETE', 'COMMAND COMPLETE banner'],
+  ['4-phase-loop', "'implement-phase'", 'first phase dispatch'],
+  ['7-review-audit', "'audit-build'", 'first review or audit action'],
+  ['8-verify-intro', "'verify-functional'", 'first verification action'],
+  ['8-verify', "'verify-functional'", 'first verification action'],
+  ['9-completion', 'COMMAND COMPLETE', 'first completion action'],
 ])('%s read only after its marker is out of order', (file, marker, label) => {
   const lines = goodRun();
   const [l] = lines.splice(lines.findIndex((x) => x.includes(`implement-trd-${file}.md`)), 1);
@@ -119,6 +119,21 @@ test.each([
   expect(at).toBeGreaterThan(-1);
   lines.splice(at + 1, 0, l);
   expect(run(lines).outOfOrder).toEqual([{ file, before: label }]);
+});
+
+// No default-path file is left without an order check: read last of all, each one is reported.
+test.each(DEFAULT_PATH)('%s read at the very end of the run is out of order', (file) => {
+  const lines = goodRun();
+  const [l] = lines.splice(lines.findIndex((x) => x.includes(`implement-trd-${file}.md`)), 1);
+  lines.push(l);
+  expect(run(lines).outOfOrder.map((o) => o.file)).toContain(file);
+});
+
+test('10-stuck-errors read after the first implement-phase Workflow is out of order', () => {
+  const lines = goodRun();
+  const [l] = lines.splice(lines.findIndex((x) => x.includes('implement-trd-10-stuck-errors.md')), 1);
+  lines.splice(lines.findIndex((x) => x.includes('"implement-phase"')) + 1, 0, l);
+  expect(run(lines).outOfOrder).toEqual([{ file: '10-stuck-errors', before: 'first implement-phase Workflow' }]);
 });
 
 test.each(['1-preflight', '2-state-check', '6-state', '3-parse', '3-delegation', '3-derive'])(
@@ -130,6 +145,64 @@ test.each(['1-preflight', '2-state-check', '6-state', '3-parse', '3-delegation',
     expect(run(lines).outOfOrder).toEqual([{ file, before: 'first read of 4-phase-loop' }]);
   }
 );
+
+// Each step's own first action bounds its file, well before the phase loop file is read. The action
+// is placed just ahead of the file's Read, so only that marker can report it.
+const agent = tool('Agent', { description: 'Derive success definition from PRD' });
+const OWN = [
+  ['1-preflight', 'implement-start.js run', bash('node .claude/lib/implement-start.js --trd docs/TRD/f.md')],
+  ['3-parse', 'parseTrd call', bash('node -e \'const { parseTrd } = require("./.claude/lib/trd-parser");\'')],
+  ['3-delegation', 'first brief written', bash("mkdir -p .trd-state/f/briefs && cat > .trd-state/f/briefs/T-1.md <<'EOF'\nx\nEOF")],
+  ['3-delegation', 'first brief written', tool('Write', { file_path: '/p/.trd-state/f/briefs/T-1.md' })],
+  ['3-derive', 'first success-definition derive action', agent],
+  ['3-derive', 'first success-definition derive action', bash('node .claude/lib/spec-scope.js source --file docs/TRD/f.md')],
+  ['3-derive', 'first success-definition derive action', bash('node .claude/lib/verification-runs.js check --state-dir .trd-state/f')],
+  ['3-environment', 'owner-rules.js resolve', bash('node .claude/lib/owner-rules.js resolve')],
+  ['4-phase-loop', 'first phase dispatch', bash('node -e \'implementState.markDispatched(state, ids)\'')],
+  ['5-checkpoint', 'first phase checkpoint action', bash("git add -A -- . ':(exclude).trd-state'")],
+  ['5-checkpoint', 'first phase checkpoint action', bash('node .claude/lib/sunstone-reqs.js gate --phase 1')],
+  ['7-review-audit', 'first review or audit action', bash('node -e \'require("./.claude/lib/discovered").record(d,{summary:"[review-pending] /code-review on x"})\'')],
+  ['7-review-audit', 'first review or audit action', tool('Skill', { skill: 'code-review', args: 'high --fix a...HEAD' })],
+  ['9-completion', 'first completion action', bash('node .claude/lib/record-files.js commit-notes --branch b')],
+  ['9-completion', 'first completion action', bash('node .claude/lib/functional-verification.js read-outcome --state-dir .trd-state/f')],
+  ['9-completion', 'first completion action', bash('git push -u origin b')],
+  ['9-completion', 'first completion action', tool('Skill', { skill: 'audit-build', args: 'd --chained --close-deferred' })],
+];
+const before = (file, ...calls) => {
+  const lines = goodRun();
+  lines.splice(lines.findIndex((l) => l.includes(`implement-trd-${file}.md`)), 0, ...calls);
+  return run(lines).outOfOrder;
+};
+
+test.each(OWN)('%s read after its own first action (%s) is out of order', (file, label, call) => {
+  expect(before(file, call)).toContainEqual({ file, before: label });
+});
+
+// Step 8's helpers count only after Step 7.3 recorded its audit result: 3.6 runs the same check.
+const audited = bash('node -e \'s.audit = { return: "passed, close deferred" }; save(p, s)\'');
+test.each(['check --state-dir d', 'start --state-dir d', 'request --state-dir d'])(
+  'the Step 8 files read after verification-runs.js %s are out of order',
+  (args) => {
+    const call = bash('node .claude/lib/verification-runs.js ' + args);
+    expect(before('8-verify-intro', audited, call)).toEqual([
+      { file: '8-verify-intro', before: 'first verification action' },
+      { file: '8-verify', before: 'first verification action' },
+    ]);
+    expect(before('8-verify-intro', call).map((o) => o.file)).not.toContain('8-verify');
+  }
+);
+
+test('searching for a script name is not that step\'s action', () => {
+  const calls = [
+    'grep -n parseTrd .claude/lib/trd-parser.js',
+    'ls .claude/lib/implement-start.js .claude/lib/owner-rules.js',
+    'ls .trd-state/f/briefs',
+    'grep -c "\\[review-pending\\]" .trd-state/f/discovered.jsonl',
+  ].map(bash);
+  const lines = goodRun();
+  lines.splice(0, 0, ...calls);
+  expect(run(lines).ok).toBe(true);
+});
 
 test('a piped or redirected cat is not a read', () => {
   const f = '.claude/contracts/implement-trd-9-completion.md';

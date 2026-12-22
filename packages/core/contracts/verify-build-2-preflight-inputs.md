@@ -42,7 +42,7 @@ that silently omits a field (a dropped `statePath`) shows only when the workflow
 `docs/TRD/functional-verification.md` stays the authority on what the fields ARE.
 
 - `.trd-state/<feature>/success-definition.md` — **present → use it. Absent → DERIVE it,
-  then proceed.** See 3a.
+  then proceed.** See 3a (`.claude/contracts/verify-build-3-derive.md`).
 - `contractDir`, `notesPath`, `stackHintPaths`: paths, as /implement-trd §8.3 (`.claude/contracts/implement-trd-8-verify.md`) gives them; `rulingsPath`: `""`, or the `owner-rulings.md` the fix loop (step 0) or `--criteria` writes
 - `.trd-state/<feature>/verification-state.json` — for `--resume`
 - `since` — resolved per §8.3 (`.claude/contracts/implement-trd-8-verify.md`)

@@ -123,7 +123,8 @@ when that file exists; `--fix <plan-path>` names a different one explicitly.
    by cause: <cause in words> — re-verified each round, never built` (a cause other than
    `judged-failed`/`not-built`, the fallback for a state without `kind`); `outside the active slice`; `stop rule reached: <decide-fix-round's
    reason>`. The renderer prints `no stop reason recorded` for a blank one so an omission is
-   visible, but a blank one is a defect in this step, never an acceptable row. Emit the readout: STATE
+   visible, but a blank one is a defect in this step, never an acceptable row. Emit the readout: read
+   `.claude/contracts/verify-build-readout.md` now, before anything else in the Readout. STATE
    carries the Diagnosis counts (in the Readout, unchanged); ISSUES names each `verification.md` need
    recorded at step 2, "the owner, at the next bridge" (D13); NEXT follows O4, in the Readout
    (and the Readout's `rulingDue` branch replaces it at the run limit):

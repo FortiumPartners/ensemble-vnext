@@ -544,7 +544,8 @@ the two `not run` short-circuits in §8.1, which never reach the workflow at all
 
 The `Workflow` call returns `{ outcome, reason, iterations, reportPath, criteria, gaps,
 unbuilt, exercised, debugAttempts, notesUpdated, coverage, finalRun, mustPass, pages, setup, nonBlocking }` (§3.3). Carry
-`outcome` and `reportPath` into Step 9's FUNCTIONAL VERIFICATION block, along with `criteria` —
+`outcome` and `reportPath` into Step 9's FUNCTIONAL VERIFICATION block (Step 9 is
+`.claude/contracts/implement-trd-9-completion.md`, read when it starts), along with `criteria` —
 the banner's met/not-met/not-verifiable/unbuilt counts are a tally of that array's `status`
 values, so dropping it here leaves those four counts with nothing to come from.
 
@@ -585,7 +586,7 @@ limit is reached and the outcome is anything but a clean `satisfied`), `finish` 
 pointed the report's `**Next**:` line at the ruling request; now render it with
 `node .claude/lib/verification-runs.js request --state-dir <state-dir> --command /implement-trd`
 and carry `rulingDue` and the request path (`.trd-state/<feature>/ruling-request.md`) into
-Step 9. A failed `finish` or `request` is one ISSUES line, never STUCK.
+Step 9 (`.claude/contracts/implement-trd-9-completion.md`). A failed `finish` or `request` is one ISSUES line, never STUCK.
 
 **Record what each proven criterion covers, once, after the workflow returns.** Custody
 (`ship-custody-gate.md`) re-proves, after a later change, only the criteria whose files the change
@@ -602,7 +603,7 @@ ISSUES, never STUCK. A failure is one ISSUES line, never STUCK: the verification
 without it.
 
 **Carry `nonBlocking`** (`Array<{ id, reason }>`; present only when the blocking policy converted
-a stall into `satisfied`, else absent or `[]`) into Step 9's block, and when it is non-empty
+a stall into `satisfied`, else absent or `[]`) into Step 9's block (`.claude/contracts/implement-trd-9-completion.md`), and when it is non-empty
 record each entry as a follow-up beside `record-criteria`, once, after the workflow returns:
 
 Write the `nonBlocking` array as JSON to `/tmp/fv-nonblocking-<feature>.json` first (a file, not
@@ -616,6 +617,8 @@ It writes one non-blocking discovery row per entry (skipping one already recorde
 writes no duplicate) and never promotes it to a task. Written only when `outcome` is
 `satisfied`. A failure (the command exits non-zero, or its printed `failed` list is non-empty) is
 one ISSUES line naming the ids, never STUCK.
+
+**Then continue to Step 9:** read `.claude/contracts/implement-trd-9-completion.md` now, before anything else in that step.
 
 ---
 
