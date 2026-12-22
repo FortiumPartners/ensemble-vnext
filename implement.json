@@ -246,26 +246,29 @@
       "phase": 1,
       "status": "success",
       "cycle_position": "complete",
-      "retry_count": 0,
+      "retry_count": 1,
       "files_changed": [
-        ".trd-state/step-file-read-before-step/evidence/live/AMEND-008/driver.sh",
-        ".trd-state/step-file-read-before-step/evidence/live/AMEND-008/run-1.jsonl",
-        ".trd-state/step-file-read-before-step/evidence/live/AMEND-008/run-2.jsonl",
-        ".trd-state/step-file-read-before-step/evidence/live/AMEND-008/run-3.jsonl",
-        ".trd-state/step-file-read-before-step/evidence/live/AMEND-008/run-1.driver.log",
-        ".trd-state/step-file-read-before-step/evidence/live/AMEND-008/run-2.driver.log",
-        ".trd-state/step-file-read-before-step/evidence/live/AMEND-008/run-3.driver.log",
-        ".trd-state/step-file-read-before-step/evidence/live/AMEND-008/checker-run-1.txt",
-        ".trd-state/step-file-read-before-step/evidence/live/AMEND-008/checker-run-2.txt",
-        ".trd-state/step-file-read-before-step/evidence/live/AMEND-008/checker-run-3.txt",
-        ".trd-state/step-file-read-before-step/evidence/live/AMEND-008/reads-part-1.txt",
-        ".trd-state/step-file-read-before-step/evidence/live/AMEND-008/reads-part-2.txt",
-        ".trd-state/step-file-read-before-step/evidence/live/AMEND-008/reads-part-3.txt"
+        "packages/core/contracts/implement-trd-8-verify-intro.md",
+        ".claude/contracts/implement-trd-8-verify-intro.md",
+        "packages/core/commands/step-boundary.test.js",
+        "packages/core/commands/verification-not-run-prose.test.js",
+        "test/helpers/step-boundary-baseline.json",
+        ".trd-state/step-file-read-before-step/evidence/live/AMEND-008c/runs.txt",
+        ".trd-state/step-file-read-before-step/evidence/live/AMEND-008c/exercised-change.diff",
+        ".trd-state/step-file-read-before-step/evidence/live/AMEND-008c/run-1.jsonl",
+        ".trd-state/step-file-read-before-step/evidence/live/AMEND-008c/run-2.jsonl",
+        ".trd-state/step-file-read-before-step/evidence/live/AMEND-008c/run-3.jsonl",
+        ".trd-state/step-file-read-before-step/evidence/live/AMEND-008c/checker-run-1.txt",
+        ".trd-state/step-file-read-before-step/evidence/live/AMEND-008c/checker-run-2.txt",
+        ".trd-state/step-file-read-before-step/evidence/live/AMEND-008c/checker-run-3.txt",
+        ".trd-state/step-file-read-before-step/evidence/live/AMEND-008c/reads-part-1.txt",
+        ".trd-state/step-file-read-before-step/evidence/live/AMEND-008c/reads-part-2.txt",
+        ".trd-state/step-file-read-before-step/evidence/live/AMEND-008c/reads-part-3.txt"
       ],
       "commit": null,
-      "dispatched_at": "2026-12-22T10:19:56.982Z",
-      "started_at": "2026-12-22T10:20:00.436Z",
-      "completed_at": "2026-12-22T10:28:09.615Z",
+      "dispatched_at": "2026-12-22T10:56:09.008Z",
+      "started_at": "2026-12-22T10:56:09.097Z",
+      "completed_at": "2026-12-22T11:04:51.884Z",
       "last_advanced": "2026-12-22T10:28:34.526Z",
       "current_problem": null
     }
@@ -304,6 +307,17 @@
         "reason": "no code changed"
       },
       "timestamp": "2026-12-22T10:28:44.969Z"
+    },
+    {
+      "phase": 1,
+      "commit": "97feeb57094888cb5a6088bf27ac6e8843ef465a",
+      "review": null,
+      "coverage": {
+        "unit": null,
+        "integration": null,
+        "reason": "not measured"
+      },
+      "timestamp": "2026-12-22T11:09:32.722Z"
     }
   ],
   "functional_verification": {
@@ -380,8 +394,8 @@
   },
   "run_started_at": "2026-12-22T07:51:00Z",
   "recovery": {
-    "last_healthy_checkpoint": "06e8cf8c32cd725460929a9053795436107fcdcf",
-    "last_checkpoint_timestamp": "2026-12-22T10:28:44.969Z",
+    "last_healthy_checkpoint": "97feeb57094888cb5a6088bf27ac6e8843ef465a",
+    "last_checkpoint_timestamp": "2026-12-22T11:09:32.722Z",
     "interrupted": false,
     "interrupt_reason": null
   }

@@ -3,12 +3,12 @@
   "baseline": null,
   "runs": {
     "unit": {
-      "tree": "059d9a10bfc35f3cba8e7fac993df97d89a03b36+b9d367ac83d3",
+      "tree": "b767843c1b2cf186733a1b83d3cd7d6e073ccf68+86746c0f24c6",
       "status": "pass",
-      "command": "npx jest && pytest packages/router/tests",
-      "durationSeconds": 110,
+      "command": "npx jest --testPathIgnorePatterns /node_modules/ '/\\.trd-state/' && pytest packages/router/tests",
+      "durationSeconds": 119,
       "failures": [],
-      "at": "2026-12-22T10:04:23.991Z"
+      "at": "2026-12-22T11:09:17.168Z"
     }
   }
 }
