@@ -4,7 +4,7 @@
   "trd_hash": "3c6cc53968f45f425e7bb3f64a91ac6f30e1f816c9c055d8f28f900be4386937",
   "branch": "feature/29-fix-plan-runs-refine-trd",
   "strategy": "tdd",
-  "phase_cursor": 2,
+  "phase_cursor": 3,
   "tasks": {
     "REFCH-B001": {
       "status": "success",
@@ -63,40 +63,65 @@
       "last_advanced": "2026-12-22T08:22:53.738Z"
     },
     "REFCH-B004": {
-      "status": "pending",
-      "cycle_position": "implement",
+      "status": "success",
+      "cycle_position": "complete",
       "current_problem": null,
       "retry_count": 0,
-      "files_changed": [],
+      "files_changed": [
+        "packages/core/contracts/plan-refine.md",
+        ".claude/contracts/plan-refine.md",
+        "packages/core/commands/plan.md",
+        ".claude/commands/plan.md",
+        "packages/core/commands/plan-refine-chain-prose.test.js"
+      ],
       "commit": null,
-      "started_at": null,
-      "completed_at": null,
+      "started_at": "2026-12-22T08:47:46.747Z",
+      "completed_at": "2026-12-22T08:58:51.706Z",
       "description": "Write packages/core/contracts/plan-refine.md, replace the subsection in packages/core/commands/plan.md, add the fold-back clause and reword the four statements refine makes untrue (§3.3). Add plan-refine-chain-prose.test.js",
-      "phase": 2
+      "phase": 2,
+      "dispatched_at": "2026-12-22T08:47:46.560Z",
+      "last_advanced": "2026-12-22T08:58:51.706Z"
     },
     "REFCH-B005": {
-      "status": "pending",
-      "cycle_position": "implement",
+      "status": "success",
+      "cycle_position": "complete",
       "current_problem": null,
       "retry_count": 0,
-      "files_changed": [],
+      "files_changed": [
+        "packages/core/contracts/implement-trd-9-completion.md",
+        ".claude/contracts/implement-trd-9-completion.md",
+        "packages/core/commands/implement-trd-owner-calls-prose.test.js"
+      ],
       "commit": null,
-      "started_at": null,
-      "completed_at": null,
+      "started_at": "2026-12-22T08:47:47.671Z",
+      "completed_at": "2026-12-22T08:48:04.450Z",
       "description": "Add the OWNER-CALL entry at the top of DECISIONS in packages/core/contracts/implement-trd-9-completion.md (§3.4). Add implement-trd-owner-calls-prose.test.js",
-      "phase": 2
+      "phase": 2,
+      "dispatched_at": "2026-12-22T08:47:46.560Z",
+      "last_advanced": "2026-12-22T08:58:51.707Z"
     },
     "REFCH-T001": {
-      "status": "pending",
-      "cycle_position": "implement",
+      "status": "success",
+      "cycle_position": "complete",
       "current_problem": null,
       "retry_count": 0,
-      "files_changed": [],
+      "files_changed": [
+        "test/smoke/lib/route-fixture.sh",
+        "test/smoke/lib/project.sh",
+        "test/smoke/scenarios/plan-medium-weight.sh",
+        "test/smoke/scenarios/plan-refine-chain.sh",
+        "test/smoke/check-plan-refine.js",
+        "test/smoke/check-plan-refine.test.js",
+        "test/smoke/run-smoke.sh",
+        "test/smoke/README.md"
+      ],
       "commit": null,
-      "started_at": null,
-      "completed_at": null,
+      "started_at": "2026-12-22T08:47:46.749Z",
+      "completed_at": "2026-12-22T08:50:10.295Z",
       "description": "Build the live-proof harness (§3.6): move the 14-handler fixture out of plan-medium-weight.sh into a shared file under test/smoke/lib/; add scenarios/plan-refine-chain.sh; add test/smoke/check-plan-refine.js with a Jest test; register the scenario as opt-in with a time budget in run-smoke.sh; make smoke_scaffold_project run the scaffold script of the plugin tree PLUGIN_DIR names; describe the scenario in test/smoke/README.md",
-      "phase": 2
+      "phase": 2,
+      "dispatched_at": "2026-12-22T08:47:46.560Z",
+      "last_advanced": "2026-12-22T08:58:51.707Z"
     },
     "REFCH-D001": {
       "status": "pending",
@@ -136,6 +161,19 @@
         "reason": "no coverage instrumentation in the gate run; BATS reports none"
       },
       "timestamp": "2026-12-22T08:47:44.089Z"
+    },
+    {
+      "phase": 2,
+      "commit": "ce9488c6959e92971865b379c0740161a40fe20b",
+      "review": {
+        "findings": 0
+      },
+      "coverage": {
+        "unit": null,
+        "integration": null,
+        "reason": "no runner reported a percentage"
+      },
+      "timestamp": "2026-12-22T09:09:20.026Z"
     }
   ],
   "run_started_at": "2026-12-22T08:21:13.535Z",
@@ -172,8 +210,8 @@
     }
   },
   "recovery": {
-    "last_healthy_checkpoint": "e50dc450ee796bc6bd3986d7c754ecdd55968647",
-    "last_checkpoint_timestamp": "2026-12-22T08:47:44.089Z",
+    "last_healthy_checkpoint": "ce9488c6959e92971865b379c0740161a40fe20b",
+    "last_checkpoint_timestamp": "2026-12-22T09:09:20.026Z",
     "interrupted": false,
     "interrupt_reason": null
   }
