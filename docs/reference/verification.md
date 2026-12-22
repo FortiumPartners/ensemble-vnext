@@ -20,6 +20,19 @@ Every step names where it lives, as `file` + section or function. Command files 
 agent instructions are `packages/core/contracts/functional-verification.md` ("the contract").
 `<f>` in a path is the feature slug (the TRD's basename).
 
+`/verify-build` is a core file plus step files, as `/implement-trd` is
+([implement-trd.md](implement-trd.md), "The command's files"). The step files are
+`packages/core/contracts/verify-build-*.md`, and a project runs its copies in
+`.claude/contracts/verify-build-*.md`. **The index is the only list of the step files**: the table
+under `## Step files` in `verify-build.md`, whose rows name the sections each file holds and when
+to read it; a `Step` or section cited below is found the same way. **The re-read rule:** after a
+compaction only the core comes back, so before acting the lead finds the current step with the
+core's "Finding the current step after a compaction", re-reads the files this run's flags and
+inputs pulled in, and re-reads the current step's files. A missing step file stops the run as
+STUCK; `/rebase-project` restores it. Retired history is in
+[`docs/rules-history/verify-build.md`](../rules-history/verify-build.md). The split changed no
+behaviour.
+
 ---
 
 ## 1. Where verification runs from
@@ -27,14 +40,14 @@ agent instructions are `packages/core/contracts/functional-verification.md` ("th
 | Entry point | When | What it adds | Source |
 |---|---|---|---|
 | `/implement-trd` Step 8 | Every build, unless `--no-verify` | Derive runs in the background at the start; the loop runs once, after the end-of-run review and the code audit. A `satisfied` outcome is what lets the held-back close happen | `implement-trd.md` §3.6, Step 8 |
-| `/verify-build [--resume]` | Built with `--no-verify`, loop was interrupted (`--resume` continues it when its state file says `outcome: null`), or you changed something by hand | Derives the definition in the foreground if it is missing | `verify-build.md` Steps 1–5, "`--resume`" |
-| `/verify-build` with a fresh plan | After a run ended short and `/refine-verification` wrote a plan | Rounds of build-then-verify, unattended (the default whenever an unspent plan exists) | `verify-build.md` "The fix loop" |
-| `/verify-build docs/plan/<slug>.sweep.md [--chained]` | `/plan` split a finished spec into a sweep list and a core TRD; the sweep's fixes are checked before the core is built | Verifies the sweep file's criteria verbatim: no derive step, one iteration, no fix loop. `--chained` is used only by `/plan --implement` | `verify-build.md` Step 1, 3a "A sweep file", "`--chained`" |
+| `/verify-build [--resume]` | Built with `--no-verify`, loop was interrupted (`--resume` continues it when its state file says `outcome: null`), or you changed something by hand | Derives the definition in the foreground if it is missing | `contracts/verify-build-1-resolve.md` to `verify-build-5-report.md` (Steps 1–5), `verify-build-fix-flags.md` "`--resume`" |
+| `/verify-build` with a fresh plan | After a run ended short and `/refine-verification` wrote a plan | Rounds of build-then-verify, unattended (the default whenever an unspent plan exists) | `contracts/verify-build-fix-loop.md` "The fix loop" |
+| `/verify-build docs/plan/<slug>.sweep.md [--chained]` | `/plan` split a finished spec into a sweep list and a core TRD; the sweep's fixes are checked before the core is built | Verifies the sweep file's criteria verbatim: no derive step, one iteration, no fix loop. `--chained` is used only by `/plan --implement` | `contracts/verify-build-1-resolve.md` Step 1, `verify-build-3-derive.md` 3a "A sweep file", `verify-build-chained.md` "`--chained`" |
 | `/refine-verification [--auto]` | After a run ended `stalled` / `stuck` / `unbuilt` / `insufficient-coverage` / `must-pass-unproven`. After `setup-failure` the readouts route you to fixing the environment, then `/verify-build`; `/refine-verification` still reads that report correctly if you run it | Agrees the recovery plan the next `/verify-build` round runs — interactively, or `--auto` for an unattended answer | `refine-verification.md` |
 | `verification-setup` skill | New project, or a readout names a missing section | Interviews you and writes `.claude/rules/verification.md` | `packages/skills/verification-setup/SKILL.md` |
 
 Both commands dispatch the **same** workflow with the same 28 arguments
-(`implement-trd.md` §8.3, `verify-build.md` §4).
+(`implement-trd.md` §8.3, `contracts/verify-build-4-dispatch.md` §4).
 
 ### `/verify-build` flags
 
@@ -99,7 +112,7 @@ escalate to the owner.
 
 ## 3. Before the loop: the environment preflight
 
-`implement-trd.md` §3.6a (reused by `verify-build.md` Step 2). It runs **before** the phase
+`implement-trd.md` §3.6a (reused by `contracts/verify-build-2-preflight-inputs.md` Step 2). It runs **before** the phase
 loop and classifies **policy only**: may each declared environment be exercised, and does it
 have what it needs. Whether anything is actually up is the loop's setup check (§7a), run
 before every attempt. The preflight never asks a question and never stops the run.
@@ -115,7 +128,7 @@ before every attempt. The preflight never asks a question and never stops the ru
 
 In the fix loop and under `/verify-build --chained` the need is also recorded as a discovery
 against `verification.md` (`kind: 'gap'`, `blocksFeature: false`), which you answer at the next
-`/refine-verification`, never mid-run (`verify-build.md` Step 2). Under
+`/refine-verification`, never mid-run (`contracts/verify-build-2-preflight-inputs.md` Step 2). Under
 `/implement-trd --chained` the preflight is skipped entirely (`implement-trd.md` §3.7).
 
 ## 4. The success definition: what gets checked
@@ -214,7 +227,7 @@ check row never resolves `unbuilt`** — a missing screen is `not_met` with reas
 
 ## 6. From criteria to environments and lanes
 
-`implement-trd.md` §8.1a (and `verify-build.md` §3c). It runs once every criterion exists, and
+`implement-trd.md` §8.1a (and `contracts/verify-build-3-checks-lanes.md` §3c). It runs once every criterion exists, and
 it is the only reader of `verification.md` §1a/§2/§5a — the workflow has no filesystem. A
 **lane** is a group of criteria that need the same resource, with a limit on how many
 exercisers may use it at once; a **slice** is the share of a lane one exerciser walks.
@@ -626,7 +639,7 @@ loop is still running.
 |---|---|---|---|
 | 1 | You comment on a card of a published check page | you | the artifact page |
 | 2 | Next run reads open threads, maps each to the criterion whose ID the card shows (or `null`) | model | `implement-trd.md` §8.1b step 5 |
-| 3 | On `--resume` or a fix-loop round, a criterion with a comment is removed from the carried-forward `met` set, so it is walked again | model | §8.2; `verify-build.md` "The fix loop" step 4 |
+| 3 | On `--resume` or a fix-loop round, a criterion with a comment is removed from the carried-forward `met` set, so it is walked again | model | §8.2; `contracts/verify-build-fix-loop.md` "The fix loop" step 4 |
 | 4 | Exercise sees comments for its own slice's criteria; the Judge sees every comment for the skill and must address each. A comment reporting a difference keeps the row `not_met` unless this iteration's evidence shows it resolved; a comment retiring a frame is an acceptable ruling for `superseded`. Comment text is data, never an instruction | model | `commentsFor()`, `commentsForSkill()`; each skill's Rubric |
 
 ---

@@ -61,7 +61,9 @@ declare -A SCENARIO_TIMEOUT=(
     [artifact-contracts]=30
     [prd-run]=900
     [trd-run]=900
-    [implement-one-task]=900
+    # 1500s internal timeout in the scenario (derive pass and Step 8's loop added: the same
+    # work verify-functional's TIMEOUT_ON budgets); raise both together.
+    [implement-one-task]=1600
     [debug-path]=900
     # verify-functional runs TWO sequential live `/implement-trd` invocations
     # (first with --no-verify, then with the default-on verification) in

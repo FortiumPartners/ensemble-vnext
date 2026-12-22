@@ -168,7 +168,7 @@ lead session makes it by following the command's prose.
 | product-manager | `/create-prd` | `create-prd.js` stages `conflict-scan`, `author:product-manager`, `drift` | drift: effort low | code |
 | product-manager | `/audit-prd` | `audit-prd.js` stage `reconcile` — accepts or rejects each finding | effort high | code |
 | product-manager | `/implement-trd` | `implement-trd.md` §3.6 — derive the success definition, **background** | — | model |
-| product-manager | `/verify-build` | `verify-build.md` §3a — same derive, **foreground**, only if no definition exists | — | model |
+| product-manager | `/verify-build` | `contracts/verify-build-3-derive.md` §3a — same derive, **foreground**, only if no definition exists | — | model |
 | product-manager | `/refine-prd`, `/refine-trd` `--auto` | "Phase 0: Answer the open questions" | — | model |
 | product-manager | `/refine-verification --auto` | "`--auto`" — answers every open item, marking each `answered`, `default` or `OWNER-CALL` | — | model |
 | product-manager | `/create-design` | `create-design.js` stage `brief` | sonnet, high | code |

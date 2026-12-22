@@ -150,7 +150,7 @@ smoke_final_text() {
     ' 2>/dev/null
 }
 
-# smoke_write_trd <trd_path> <task_id> <feature_name>
+# smoke_write_trd <trd_path> <task_id> <feature_name> [<prd_rel>]
 # Writes a minimal, valid single-task TRD: one Master Task List entry (as a
 # GFM table under a "Phase <n>" heading — the shape `trd-parser.js` is built
 # against per trd-authoring.md §5, e.g. `docs/TRD/*.md`'s own
@@ -165,12 +165,21 @@ smoke_final_text() {
 # table-only Master Task List extraction parses to zero tasks. Converting the
 # fixture (not widening the parser) matches D2's rule that trd-authoring.md
 # is the format authority, not a test fixture.
+#
+# The optional fourth argument names the success-definition source: it writes a
+# bare-backticked `**Source PRD**:` line under the title (the form /implement-trd
+# Step 3.6 resolves, as verify-functional.sh's fixture does). With three arguments
+# the output is byte-for-byte what it was before (debug-path.sh relies on that).
 smoke_write_trd() {
-    local trd_path="$1" task_id="$2" feature_name="$3"
+    local trd_path="$1" task_id="$2" feature_name="$3" prd_rel="${4:-}"
     mkdir -p "$(dirname "$trd_path")"
-    cat > "$trd_path" <<EOF
-# ${feature_name} — Technical Requirements Document
-
+    {
+    printf '# %s — Technical Requirements Document\n\n' "$feature_name"
+    if [[ -n "$prd_rel" ]]; then
+        # shellcheck disable=SC2016  # the backticks are literal Markdown
+        printf '**Source PRD**: `%s`\n\n' "$prd_rel"
+    fi
+    cat <<EOF
 ## 1. Overview
 
 ### 1.1 Technical Summary
@@ -205,6 +214,7 @@ None — single trivial fixture task, no external dependencies.
 - Anything beyond the single \`greet()\` export. No CLI, no additional modules,
   no refactor of unrelated files.
 EOF
+    } > "$trd_path"
 }
 
 # smoke_write_failing_test <project_dir>

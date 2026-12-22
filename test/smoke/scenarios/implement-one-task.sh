@@ -16,6 +16,10 @@
 #   - git is on the expected feature branch
 #   - the lead read /implement-trd's step files at their steps, and only the ones the
 #     default flags need (the assertions of section 3.8 of the split TRD)
+#   - the lead read /audit-build's step files at their steps, over its two in-session calls
+#     (--chained --defer-close, then --chained --close-deferred); the fixture carries a
+#     one-requirement PRD and its own verification.md so verification can end satisfied
+#     (section 3.8 of docs/TRD/split-verify-build-and-audit-build.md, labelled SVA-3.8.n)
 #
 # Skips (not fail) when the `claude` CLI is unavailable.
 # =============================================================================
@@ -63,20 +67,61 @@ assert_pass_raw "scaffold throwaway project"
 FEATURE="smoke-greet"
 TASK_ID="SMOKE-001"
 TRD_REL="docs/TRD/${FEATURE}.md"
-smoke_write_trd "${PROJECT_DIR}/${TRD_REL}" "$TASK_ID" "Smoke Greet"
+# A success-definition source, so Step 3.6 can derive a definition and verification can end
+# satisfied (without one it records "not run" and Step 9 closes nothing, leaving
+# /audit-build --chained --close-deferred unexercised). The requirement id is AC-1: the id
+# the fixture task's Serves cell cites, with the text of the TRD's section 6 line.
+PRD_REL="docs/PRD/${FEATURE}.md"
+VERIFICATION_MD_REL=".claude/rules/verification.md"
+SHIPPED_VERIFICATION_MD="${REPO_ROOT}/packages/core/templates/claude-directory/rules/verification.md"
+
+mkdir -p "$(dirname "${PROJECT_DIR}/${PRD_REL}")"
+cat > "${PROJECT_DIR}/${PRD_REL}" <<EOF
+# Smoke Greet — Product Requirements Document
+
+**Version**: 1.0.0
+**Status**: Draft
+
+## 1. Overview
+
+Smoke-test fixture PRD with one functional requirement for a single \`greet()\` function.
+
+## 2. Functional Requirements
+
+- AC-1: \`greet()\` returns the exact string \`'hello'\`, verified by a passing Jest test.
+
+## 3. Non-Goals
+
+- Anything beyond the single \`greet()\` behavior. No CLI, no additional modules.
+EOF
+
+# The fixture's own verification.md: the shipped template with its `local` row narrowed to
+# this working tree's tests (as verify-regression-pass.sh does). Not this repository's file.
+mkdir -p "$(dirname "${PROJECT_DIR}/${VERIFICATION_MD_REL}")"
+python3 - "$SHIPPED_VERIFICATION_MD" "${PROJECT_DIR}/${VERIFICATION_MD_REL}" <<'PYEOF'
+import sys
+text = open(sys.argv[1]).read()
+text = text.replace("`http://localhost:3000` (`npm run dev`)", "this working tree: `npx jest` and `node -e` against `src/` — no server, no network")
+text = text.replace("| e.g. hot reload — nothing to run |", "| nothing — tests read the working tree |")
+open(sys.argv[2], 'w').write(text)
+PYEOF
+
+smoke_write_trd "${PROJECT_DIR}/${TRD_REL}" "$TASK_ID" "Smoke Greet" "$PRD_REL"
 git -C "$PROJECT_DIR" add -A
-git -C "$PROJECT_DIR" commit -q -m "smoke: add fixture TRD" --no-verify
+git -C "$PROJECT_DIR" commit -q -m "smoke: add fixture PRD, TRD and verification.md" --no-verify
+assert_file_nonempty "${PROJECT_DIR}/${PRD_REL}" "fixture PRD written ($PRD_REL)"
+assert_file_nonempty "${PROJECT_DIR}/${VERIFICATION_MD_REL}" "fixture verification.md written"
 assert_pass_raw "fixture TRD written ($TRD_REL)"
 
 SESSION_FILE="${PROJECT_DIR}/.session.jsonl"
 PROMPT="/implement-trd ${TRD_REL}"
 
 # NOTE: this internal timeout must stay BELOW the runner's per-scenario cap in
-# run-smoke.sh (currently 900s) and ABOVE what the shipped models actually take.
+# run-smoke.sh (currently 1600s) and ABOVE what the shipped models actually take.
 # prd-run measured 482s on Opus/Sonnet; a 480s value here produced a SIGTERM
 # (exit 143) that looked like a behavioral failure but was purely the clock.
 # Raise both together, and never lower the model instead.
-smoke_claude "$PROMPT" 840 "$PROJECT_DIR" "$SESSION_FILE"
+smoke_claude "$PROMPT" 1500 "$PROJECT_DIR" "$SESSION_FILE"
 RC=$?
 
 assert_exit_code 0 "$RC" "claude --print exits 0"
@@ -136,6 +181,7 @@ STEP_FILE_VERDICTS="$(grep '^{' "$SESSION_FILE" 2>/dev/null | jq -rs '
     | def first_i(f): [ $uses[] | select(f) | .i ] | first;
       def read_i($n): first_i(.name == "Read"
           and ((.input.file_path // "") | split("/") | last) == file($n));
+      def rb($n): first_i(.name == "Read" and ((.input.file_path // "") | split("/") | last) == ("audit-build-" + $n + ".md"));
       def bash_i($re): first_i(.name == "Bash" and ((.input.command // "") | test($re)));
       def wf_i($wf): first_i(.name == "Workflow"
           and ((.input.name // .input.workflow // .input.scriptPath // "")
@@ -148,6 +194,9 @@ STEP_FILE_VERDICTS="$(grep '^{' "$SESSION_FILE" 2>/dev/null | jq -rs '
     | wf_i("implement-phase") as $s4
     | first_i(.name == "Skill" and ((.input.skill // "") | test("(^|:)audit-build$"))) as $s7
     | wf_i("verify-functional") as $vf
+    | wf_i("audit-build") as $aw
+    | ([ $uses[] | select(.name == "Skill" and ((.input.skill // "") | test("(^|:)audit-build$"))) ] | .[1]) as $s9obj
+    | ($s9obj.i // null) as $s9
     | (range(1; 18) | select(. != 2 and . != 5 and . != 9) as $n
         | verdict(read_i($n) != null; "3.8.1 \(file($n)) is read")),
       ((2, 9) as $n
@@ -169,7 +218,26 @@ STEP_FILE_VERDICTS="$(grep '^{' "$SESSION_FILE" 2>/dev/null | jq -rs '
        {after: $s7, label: "S7 Skill audit-build", files: [14, 15, 16]}
         | . as $step | .files[] as $n
         | verdict(before($step.after; read_i($n));
-            "3.8.5 \(file($n)) is first read after \($step.label) (read: \(read_i($n) | shown), step: \($step.after | shown))"))
+            "3.8.5 \(file($n)) is first read after \($step.label) (read: \(read_i($n) | shown), step: \($step.after | shown))")),
+      ((first_i(.name == "Read" and ((.input.file_path // "") | split("/") | last | test("^audit-build-.*\\.md$"))) ) as $ab
+        | verdict($ab == null or before($s7; $ab);
+            "SVA-3.8.1 no audit-build step file is read before audit-build (first read: \($ab | shown), audit-build: \($s7 | shown))")),
+      (("chained", "defer-close", "audit", "readout", "rounds", "4-close", "finish") as $n
+        | verdict(before($s7; rb($n)); "SVA-3.8.2 audit-build-\($n).md is read after audit-build (read: \(rb($n) | shown))")),
+      verdict(before(rb("audit"); $aw);
+          "SVA-3.8.3 audit-build-audit.md is read before Workflow audit-build (read: \(rb("audit") | shown), workflow: \($aw | shown))"),
+      (first_i($aw != null and .i > $aw and ((.input | tostring) | test("audit-build-report\\.md"))) as $rep
+        | verdict(before($aw; rb("readout")) and ($rep == null or before(rb("readout"); $rep));
+            "SVA-3.8.3 audit-build-readout.md is read after Workflow audit-build and before the report is touched (read: \(rb("readout") | shown), report: \($rep | shown))")),
+      verdict($s9 != null and (($s9obj.input.args // "") | tostring | test("--chained --close-deferred"));
+          "SVA-3.8.4 the second audit-build call is --chained --close-deferred (call: \($s9 | shown))"),
+      verdict(before($s9; rb("close-deferred"));
+          "SVA-3.8.4 audit-build-close-deferred.md is first read after the second audit-build call (read: \(rb("close-deferred") | shown))"),
+      verdict(rb("reaudit") == null; "SVA-3.8.4 audit-build-reaudit.md is never read"),
+      verdict(first_i(.name == "Bash" and ((.input.command // "") | test("\\.claude/contracts/(audit|verify)-build-"))) == null;
+          "SVA-3.8.5 no Bash call names an audit-build or verify-build step file"),
+      verdict(first_i(.name == "Read" and ((.input.file_path // "") | split("/") | last | test("^verify-build-.*\\.md$"))) == null;
+          "SVA-3.8.6 no verify-build step file is read")
 ')"
 if [[ -z "$STEP_FILE_VERDICTS" ]]; then
     assert_fail_raw "3.8 step-file assertions produced no verdicts (unreadable transcript)"

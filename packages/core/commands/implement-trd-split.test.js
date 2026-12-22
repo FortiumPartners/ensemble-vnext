@@ -7,20 +7,23 @@
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { commandFiles, commandText } = require('../../../test/helpers/command-text');
+const { commandFiles, commandText, stepIndex } = require('../../../test/helpers/command-text');
 const { maskFencedLines } = require('../lib/trd-parser');
 
 const REPO = path.resolve(__dirname, '../../..');
 const COMMAND = 'implement-trd';
+// The four command-generic checks (both trees, the index, the contracts folder, $ARGUMENTS)
+// run for every split command. Everything else in this file is implement-trd's own.
+const SPLIT_COMMANDS = ['implement-trd', 'verify-build', 'audit-build'];
 const read = (p) => fs.readFileSync(p, 'utf8');
 
-/** (a) Every indexed file exists in both trees and is byte-identical. */
-function mirrorProblems(root) {
+/** (a) Every indexed file of `command` exists in both trees and is byte-identical. */
+function mirrorProblems(root, command) {
   let source;
   let mirror;
   try {
-    source = commandFiles(COMMAND, { root });
-    mirror = commandFiles(COMMAND, { root, tree: 'claude' });
+    source = commandFiles(command, { root });
+    mirror = commandFiles(command, { root, tree: 'claude' });
   } catch (err) {
     return [err.message];
   }
@@ -96,14 +99,16 @@ function citationProblems(root) {
     .map(({ file, number }) => `${file} cites §${number}, which does not resolve`);
 }
 
-/** A temporary root holding the command and its step files in both trees. */
+/** A temporary root holding every split command and its step files in both trees. */
 function copyOfSplitCommand() {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'implement-trd-split-'));
   for (const tree of ['packages', 'claude']) {
-    for (const file of commandFiles(COMMAND, { tree })) {
-      const target = path.join(root, path.relative(REPO, file));
-      fs.mkdirSync(path.dirname(target), { recursive: true });
-      fs.copyFileSync(file, target);
+    for (const command of SPLIT_COMMANDS) {
+      for (const file of commandFiles(command, { tree })) {
+        const target = path.join(root, path.relative(REPO, file));
+        fs.mkdirSync(path.dirname(target), { recursive: true });
+        fs.copyFileSync(file, target);
+      }
     }
   }
   return root;
@@ -117,24 +122,26 @@ const scratch = () => {
 };
 afterAll(() => copies.forEach((root) => fs.rmSync(root, { recursive: true, force: true })));
 
-describe('implement-trd step files are in both trees', () => {
+describe.each(SPLIT_COMMANDS)('%s step files are in both trees', (command) => {
   test('every indexed file exists in both trees and is byte-identical', () => {
-    expect(commandFiles(COMMAND).length).toBeGreaterThan(1);
-    expect(mirrorProblems(REPO)).toEqual([]);
+    expect(commandFiles(command).length).toBeGreaterThan(1);
+    expect(mirrorProblems(REPO, command)).toEqual([]);
   });
 
   test.each(['packages/core', '.claude'])('fails when a file is deleted from %s', (tree) => {
     const root = scratch();
-    const name = path.basename(commandFiles(COMMAND, { root })[1]);
+    const name = path.basename(commandFiles(command, { root })[1]);
     fs.rmSync(path.join(root, tree, 'contracts', name));
-    expect(mirrorProblems(root).join()).toContain(name);
+    expect(mirrorProblems(root, command).join()).toContain(name);
   });
 
   test('fails when the two copies differ', () => {
     const root = scratch();
-    const file = commandFiles(COMMAND, { root, tree: 'claude' })[1];
+    const file = commandFiles(command, { root, tree: 'claude' })[1];
     fs.appendFileSync(file, 'drift\n');
-    expect(mirrorProblems(root)).toEqual([`${path.basename(file)} differs between the two trees`]);
+    expect(mirrorProblems(root, command)).toEqual([
+      `${path.basename(file)} differs between the two trees`,
+    ]);
   });
 });
 
@@ -194,22 +201,32 @@ describe('citations of implement-trd sections resolve', () => {
   });
 });
 
-describe('the step index matches the step files', () => {
-  const rows = indexRows(REPO);
-  const numbers = (text, re) => [...text.matchAll(re)].map((m) => m[1]).sort();
+describe.each(SPLIT_COMMANDS)('the %s step index matches the step files', (command) => {
+  const rows = stepIndex(command);
 
   test('has a row for every step file', () => {
+    expect(rows.length).toBeGreaterThan(0);
     expect(rows.map((r) => r.file)).toEqual(
-      commandFiles(COMMAND).slice(1).map((f) => path.basename(f))
+      commandFiles(command).slice(1).map((f) => path.basename(f))
     );
   });
 
   test.each(['packages/core', '.claude'])('no step file in %s/contracts is left out of it', (tree) => {
     const onDisk = fs
       .readdirSync(path.join(REPO, tree, 'contracts'))
-      .filter((f) => f.startsWith(`${COMMAND}-`) && f.endsWith('.md'));
+      .filter((f) => f.startsWith(`${command}-`) && f.endsWith('.md'));
     expect(onDisk.sort()).toEqual(rows.map((r) => r.file).sort());
   });
+
+  test('no step file relies on $ARGUMENTS, which is substituted only in the command file', () => {
+    const carrying = commandFiles(command).slice(1).filter((f) => read(f).includes('$ARGUMENTS'));
+    expect(carrying.map((f) => path.basename(f))).toEqual([]);
+  });
+});
+
+describe('the implement-trd step index matches its numbered sections', () => {
+  const rows = indexRows(REPO);
+  const numbers = (text, re) => [...text.matchAll(re)].map((m) => m[1]).sort();
 
   test.each(rows.map((r) => [r.file, r.sections]))(
     '%s holds exactly the numbered sections its row lists',
@@ -219,11 +236,6 @@ describe('the step index matches the step files', () => {
       );
     }
   );
-});
-
-test('no step file relies on $ARGUMENTS, which is substituted only in the command file', () => {
-  const carrying = commandFiles(COMMAND).slice(1).filter((f) => read(f).includes('$ARGUMENTS'));
-  expect(carrying.map((f) => path.basename(f))).toEqual([]);
 });
 
 // The reading rules live only in the core's prose (O8, O9): the wording is the behaviour.
