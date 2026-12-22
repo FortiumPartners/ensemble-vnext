@@ -27,3 +27,4 @@
 {"ts":"2026-12-22T13:29:37.082Z","resolves":"2026-12-22T13:05:08.658Z","resolvesSummary":"[test-gap] /plan's own readout on a STUCK ending must open DECISIONS with each O","summary":"run by AMEND-006; the STUCK-readout id wording stayed unexercised and is reported"}
 {"ts":"2026-12-22T13:29:37.082Z","resolves":"2026-12-22T13:27:27.716Z","resolvesSummary":"smoke_plant_route_fixture commits into the enclosing repo if the dir has no .git","summary":"guard added"}
 {"ts":"2026-12-22T13:29:37.082Z","kind":"gap","foundBy":"code-review","phase":null,"summary":"[review-pending] /code-review on c645d0a731ff733cf244c8838bd480f810a12171 base 2613adf06687299255e0bf8e2c34d88db2414a18","blocksFeature":false}
+{"ts":"2026-12-22T13:34:16.603Z","resolves":"2026-12-22T13:29:37.082Z","resolvesSummary":"[review-pending] /code-review on c645d0a731ff733cf244c8838bd480f810a12171 base 2","summary":"7 findings, all applied and committed"}

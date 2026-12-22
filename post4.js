@@ -1,0 +1,2 @@
+const d=require(process.cwd()+"/.claude/lib/discovered");const dir=".trd-state/plan-runs-refine-trd";
+for(const r of require("fs").readFileSync(dir+"/discovered.jsonl","utf8").trim().split("\n").map(JSON.parse)) if((r.summary||"").startsWith("[review-pending] /code-review on c645d0a7")) d.resolve(dir,{ts:r.ts,summary:r.summary},"7 findings, all applied and committed");
