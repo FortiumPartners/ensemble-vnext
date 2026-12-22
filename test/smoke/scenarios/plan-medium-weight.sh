@@ -79,7 +79,10 @@ if ! smoke_scaffold_project "$PROJECT_DIR"; then
 fi
 assert_pass_raw "scaffold throwaway project"
 
-smoke_plant_route_fixture "$PROJECT_DIR"
+if ! smoke_plant_route_fixture "$PROJECT_DIR"; then
+    assert_fail_raw "fixture planted"
+    smoke_finish
+fi
 assert_pass_raw "fixture planted (14 route handlers, one settled mechanical fix)"
 
 SESSION_FILE="${PROJECT_DIR}/.session.jsonl"

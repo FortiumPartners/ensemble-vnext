@@ -16,11 +16,14 @@ smoke_plant_route_fixture() {
     # Without its own .git the commit below would land in whatever repository encloses $1.
     [ -e "$1/.git" ] || { echo "smoke_plant_route_fixture: $1 is not a git repository" >&2; return 1; }
     local PROJECT_DIR="$1"
-    mkdir -p "${PROJECT_DIR}/src/routes"
+    mkdir -p "${PROJECT_DIR}/src/routes" || return 1
+    local name cap
     ROUTE_NAMES=(users orders payments inventory shipping returns coupons
                  reviews sessions carts wishlists notifications addresses invoices)
     for name in "${ROUTE_NAMES[@]}"; do
-        cat > "${PROJECT_DIR}/src/routes/${name}.js" <<JS
+        # tr, not the ^ expansion: macOS /bin/bash 3.2 has no case modification.
+        cap="$(printf '%s' "${name:0:1}" | tr '[:lower:]' '[:upper:]')${name:1}"
+        cat > "${PROJECT_DIR}/src/routes/${name}.js" <<JS || return 1
 'use strict';
 
 /**
@@ -28,7 +31,7 @@ smoke_plant_route_fixture() {
  * BUG: errors are sent back as a bare string, not the project's structured
  * { error: { message, code } } shape every other part of the API expects.
  */
-function handle${name^}(req, res) {
+function handle${cap}(req, res) {
   try {
     res.status(200).json({ ok: true, resource: '${name}' });
   } catch (err) {
@@ -36,11 +39,11 @@ function handle${name^}(req, res) {
   }
 }
 
-module.exports = { handle${name^} };
+module.exports = { handle${cap} };
 JS
     done
 
-    cat > "${PROJECT_DIR}/src/routes/README.md" <<'MD'
+    cat > "${PROJECT_DIR}/src/routes/README.md" <<'MD' || return 1
 # Route handlers
 
 Every handler in this directory must send errors as:
@@ -52,7 +55,7 @@ the project's documented contract, not an open design question — see the
 shape above.
 MD
 
-    cat > "${PROJECT_DIR}/package.json" <<'JSON'
+    cat > "${PROJECT_DIR}/package.json" <<'JSON' || return 1
 {
   "name": "smoke-plan-medium",
   "version": "1.0.0",
@@ -62,6 +65,6 @@ MD
 }
 JSON
 
-    git -C "$PROJECT_DIR" add -A
+    git -C "$PROJECT_DIR" add -A || return 1
     git -C "$PROJECT_DIR" commit -q -m "smoke: 14 route handlers with a bare-string error shape" --no-verify
 }

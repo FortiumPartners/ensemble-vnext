@@ -110,7 +110,10 @@ Coverage floor: none
 Paths: none
 EOF
 
-smoke_plant_route_fixture "$PROJECT_DIR"
+if ! smoke_plant_route_fixture "$PROJECT_DIR"; then
+    assert_fail_raw "fixture planted"
+    smoke_finish
+fi
 assert_pass_raw "fixture planted (14 route handlers)"
 
 SESSION_FILE="${EVIDENCE_DIR}/session.jsonl"
