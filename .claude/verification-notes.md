@@ -2082,3 +2082,22 @@ Reuse them; do not delete and recreate them. To pick up framework changes, re-ru
 ## Exercising the live step-file reads, regression pass 1 (2026-12-21 run, step-file-read-before-step, iteration 3)
 
 - [ran] Three sequential runs of `evidence/regression-1/driver.sh <slot-1> <out.jsonl>` (a copy of the live/slot1-driver.sh) all ended rc=0 in under 9 min each, 14 of 14 default-path files read, none out of order; `evidence/regression-1/tables.js` writes the FS-1/FS-2 tables from `slot1-run-<n>.jsonl` beside it. Its steps 1-3 marker is coarse, so the FS-2 file also got the lead's calls around each Read appended by hand.
+
+## Exercising step-file-read-before-step text criteria, at 7459a508 (2026-12-22 run, step-file-read-before-step, iteration 1)
+
+- [ran] step-boundary.test.js has 60 tests passing at 7459a508. handoffProblems is now a per-(file, reference) count ratchet against test/helpers/step-boundary-baseline.json; reducing six real hand-offs to the step number failed it (or a pointer test) each time.
+- [ran] A sweep that replaces every step-file path in a sentence with "there" (72 sentences) left 14 uncaught: conditional section pointers with no step number, plus verify-build.md:42 "see step 3", which only the jest pointer-placement test catches, not handoffProblems.
+
+## Exercising the live step-file reads at 7459a508 (2026-12-22 run, step-file-read-before-step, iteration 1)
+
+- [ran] Three sequential headless runs via .trd-state/step-file-read-before-step/evidence/live/fv1/driver.sh <slot-1> <out.jsonl> all ended rc=0 in about 9 min each; fv1/tables.js 1 2 3 writes per-run and combined FS-1/FS-2 tables (markers per step, not the coarse step-reads.js bound). 14 of 14 files read in every run.
+- [ran] Per-step markers show what step-reads.js passes over: the lead cats implement.json in the Step 1 batch before reading implement-trd-2-state-check.md (3 of 3 runs), and in 2 of 3 runs the Step 8 run-limit check ran between the reads of 8-verify-intro.md and 8-verify.md.
+- [read] A fixture slot inside the worktree also loads the worktree's own CLAUDE.md and rules as parent context.
+
+## Exercising the live step-file reads with the state-load fix (2026-12-22 run, step-file-read-before-step, iteration 2)
+
+- [ran] Three sequential runs of .trd-state/step-file-read-before-step/evidence/live/fv2/driver.sh <slot-1> <out.jsonl> (7459a508 plus the uncommitted preflight/state-check fix) all ended rc=0 in about 7 min each; fv2/tables.js 1 2 3 gave 14 of 14 step files read earlier than their marker in every run, and implement.json was first loaded after the reads of 2-state-check and 6-state.
+
+## Exercising the live step-file reads, regression pass at the end of iteration 2 (2026-12-22 run, step-file-read-before-step, iteration 2)
+
+- [ran] Three sequential runs of evidence/regression-1/fr/driver.sh <slot-1> <run-n.jsonl> all ended rc=0 in 5 to 8 min each; node tables.js 1 2 3 gave 14 of 14 step files read in every run. evidence/regression-1/ already held files from an earlier pass, so this capture is in its fr/ subfolder.
