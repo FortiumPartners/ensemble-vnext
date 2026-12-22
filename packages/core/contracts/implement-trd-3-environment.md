@@ -122,8 +122,10 @@ including an owner who filled the file in against an OLD shape, which a digest a
 never tell them (a digest only recognises an unmodified template; `missingSections` is
 derived from the file's actual headings and tables, filled or not).
 
-**Then continue straight into the phase loop, Step 4: read
-`.claude/contracts/implement-trd-4-phase-loop.md` now, before anything else in that step.** This step never blocks on the derive agent
+**Then, when this ran as Step 3 of an ordinary `/implement-trd` run, continue straight into the
+phase loop, Step 4: read `.claude/contracts/implement-trd-4-phase-loop.md` now, before anything else
+in that step.** A run that came here only for these checks (a resumed verification, or another
+command) goes back to where it came from and opens no phase-loop file. This step never blocks on the derive agent
 and never produces `exerciseLanes`/`refreshCommand`/`fullRunCommand` itself — those are
 derived once criteria actually exist, at §8.1a, from the environment results recorded here.
 

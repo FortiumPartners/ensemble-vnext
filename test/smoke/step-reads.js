@@ -137,7 +137,7 @@ function markers(evs, reads) {
   return list;
 }
 
-/** {reads, cat, missing, outOfOrder, ok} for one transcript. */
+/** {reads, cat, missing, outOfOrder, unchecked, ok} for one transcript. */
 function check(jsonlText) {
   const evs = events(jsonlText);
   const reads = stepReads(jsonlText);
@@ -145,7 +145,9 @@ function check(jsonlText) {
   for (const r of reads) if (!firstRead.has(r.file)) firstRead.set(r.file, r);
   const missing = DEFAULT_PATH.filter((f) => !firstRead.has(f));
   const outOfOrder = [];
+  const unchecked = []; // the marker action never happened, so that order was not checked
   for (const m of markers(evs, reads)) {
+    if (m.at === null) unchecked.push({ file: m.file, before: m.label });
     const r = firstRead.get(m.file);
     if (!r || m.at === null) continue; // a missing read is reported above; a marker that never happened has nothing to precede
     if (r.i > m.at) outOfOrder.push({ file: m.file, before: m.label });
@@ -155,6 +157,7 @@ function check(jsonlText) {
     cat: reads.filter((r) => r.tool === 'cat').map((r) => r.file),
     missing,
     outOfOrder,
+    unchecked,
     ok: missing.length === 0 && outOfOrder.length === 0,
   };
 }
@@ -171,6 +174,7 @@ function main(argv) {
   console.log('cat reads (counted as reads, listed apart): ' + (res.cat.join(', ') || 'none'));
   console.log('missing (' + res.missing.length + '): ' + (res.missing.join(', ') || 'none'));
   console.log('out of order (' + res.outOfOrder.length + '): ' + (res.outOfOrder.map((o) => o.file + ' after ' + o.before).join('; ') || 'none'));
+  console.log('not checked, action never seen (' + res.unchecked.length + '): ' + (res.unchecked.map((o) => o.file + ' before ' + o.before).join('; ') || 'none'));
   console.log(res.ok ? 'PASS' : 'FAIL');
   return res.ok ? 0 : 1;
 }

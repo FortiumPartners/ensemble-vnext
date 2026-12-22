@@ -211,6 +211,30 @@ test('a piped or redirected cat is not a read', () => {
   }
 });
 
+test('a cat that only merges stderr is still a whole-file read', () => {
+  const command = 'cat .claude/contracts/implement-trd-9-completion.md 2>&1';
+  expect(stepReads(bash(command)).map((r) => [r.file, r.tool])).toEqual([['9-completion', 'cat']]);
+});
+
+test('a STUCK banner is a completion action too', () => {
+  expect(before('9-completion', text('═══ COMMAND STUCK: /implement-trd ═══'))).toEqual([
+    { file: '9-completion', before: 'first completion action' },
+  ]);
+});
+
+test('an order that could not be checked is listed, not silently passed', () => {
+  expect(run(goodRun()).unchecked).toContainEqual({ file: '3-delegation', before: 'first brief written' });
+  const lines = goodRun();
+  lines.splice(5, 0, tool('Write', { file_path: '/p/.trd-state/f/briefs/T-1.md' }));
+  expect(run(lines).unchecked.map((o) => o.before)).not.toContain('first brief written');
+});
+
+test('comparing the audit field is not recording it', () => {
+  const compare = bash('node -e \'if (s.audit == null) process.exit(1)\'');
+  const check = bash('node .claude/lib/verification-runs.js check --state-dir d');
+  expect(before('8-verify-intro', compare, check)).toEqual([]);
+});
+
 test('a Read that returned an error is not a read', () => {
   const lines = goodRun().map((l) =>
     l.includes('implement-trd-8-verify.md') ? l.replace('"type":"tool_use"', '"type":"tool_use","id":"t1"') : l

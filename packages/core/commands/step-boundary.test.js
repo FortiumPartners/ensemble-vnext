@@ -11,6 +11,7 @@ const { stepIndex } = require('../../../test/helpers/command-text');
 const {
   boundaryRuleProblems,
   handoffProblems,
+  sentences,
   BOUNDARY_PHRASE,
 } = require('../../../test/helpers/step-boundary');
 
@@ -57,15 +58,34 @@ describe('step-boundary rule and hand-offs', () => {
       ['implement-trd-8-verify.md', "into Step 9's FUNCTIONAL VERIFICATION block", 'implement-trd-9-completion.md'],
       ['implement-trd-8-verify.md', 'and the request path', 'implement-trd-9-completion.md'],
       ['implement-trd-8-verify.md', "into Step 9's block", 'implement-trd-9-completion.md'],
-      ['implement-trd-8-verify.md', 'Then continue to Step 9', 'implement-trd-9-completion.md'],
+      ['implement-trd-8-verify.md', 'run, continue to Step 9', 'implement-trd-9-completion.md'],
+      // End-of-step hand-offs. Deleting one leaves no file-less reference, so only these see it.
+      ['verify-build-1-resolve.md', 'go on to Step 2', 'verify-build-2-preflight-inputs.md'],
+      ['verify-build-fix-loop.md', 'Then go on to Step 2', 'verify-build-2-preflight-inputs.md'],
+      ['implement-trd-3-derive.md', 're-enters the verification loop', 'implement-trd-8-verify-intro.md'],
+      ['implement-trd-3-derive.md', 're-enters the verification loop', 'implement-trd-8-verify.md'],
+      ['implement-trd-3-derive.md', 'a refused run spends no derive agent', 'implement-trd-3-environment.md'],
+      ['implement-trd-3-derive.md', 'a refused run spends no derive agent', 'implement-trd-4-phase-loop.md'],
+      ['implement-trd-3-derive.md', 'fire-and-forget dispatch', 'implement-trd-3-environment.md'],
+      ['implement-trd-3-derive.md', 'fire-and-forget dispatch', 'implement-trd-4-phase-loop.md'],
+      ['implement-trd-3-environment.md', 'continue straight into the phase loop', 'implement-trd-4-phase-loop.md'],
+      ['implement-trd-5-checkpoint.md', 'After the last phase, go to Step 7', 'implement-trd-7-review-audit.md'],
+      ['implement-trd-7-review-audit.md', 'only once that field is written', 'implement-trd-8-verify-intro.md'],
+      ['implement-trd-7-review-audit.md', 'only once that field is written', 'implement-trd-8-verify.md'],
+      ['implement-trd-8-verify-intro.md', 'Running order', 'implement-trd-8-verify.md'],
+      ['implement-trd-8-verify-intro.md', 'record the outcome as `not-run-run-limit`', 'implement-trd-9-completion.md'],
+      ['implement-trd-8-verify.md', 'Record the outcome as `not-run-no-source`', 'implement-trd-9-completion.md'],
+      ['implement-trd-8-verify.md', 'Record `not-run-no-definition`', 'implement-trd-9-completion.md'],
       ['implement-trd-9-completion.md', 'go on to the readout', 'implement-trd-3-chained.md'],
       ['verify-build-5-report.md', 'NEXT name it', 'verify-build-readout.md'],
       ['verify-build-fix-flags.md', 'NEXT follows O4', 'verify-build-readout.md'],
       ['verify-build-fix-loop.md', 'Emit the readout', 'verify-build-readout.md'],
     ])('%s: the sentence with %s names %s', (contract, phrase, target) => {
       const base = tree === 'claude' ? '.claude' : path.join('packages', 'core');
-      const text = fs.readFileSync(path.join(REPO, base, 'contracts', contract), 'utf8').replace(/\s+/g, ' ');
-      const sentence = text.split(/(?<=[.!?]\**) (?=[A-Z`*(])/).find((s) => s.includes(phrase));
+      // The helper's split: a neighbouring bullet's file name never covers this sentence's.
+      const sentence = sentences(fs.readFileSync(path.join(REPO, base, 'contracts', contract), 'utf8')).find((s) =>
+        s.includes(phrase)
+      );
       expect(sentence).toBeDefined();
       expect(sentence).toContain(`.claude/contracts/${target}`);
     });
@@ -94,6 +114,41 @@ describe('step-boundary rule and hand-offs', () => {
       expect(check).toBeGreaterThan(-1);
       expect(handoff.indexOf('.claude/contracts/implement-trd-6-state.md')).toBeGreaterThan(check);
       expect(handoff).toContain('Only after those Reads open `implement.json`');
+      expect(handoff).toContain(
+        '--reset-state, --reconcile, --resume or --continue, Read `.claude/contracts/implement-trd-2-resume-flags.md` before both'
+      );
+    });
+
+    // Preflight's print was the state check's load: the check now has its own, after both Reads.
+    test('the state check loads implement.json itself, after its two files are read', () => {
+      const text = read('contracts/implement-trd-2-state-check.md');
+      const reads = text.replace(/\s+/g, ' ').indexOf('have both been Read, load the state file');
+      expect(reads).toBeGreaterThan(-1);
+      const block = text.slice(0, text.indexOf('Validate:')).match(/```bash\n([\s\S]*?)```/);
+      expect(block).not.toBeNull();
+      expect(block[1]).toContain('require("./.claude/lib/implement-state")');
+      expect(block[1]).toContain('load(process.argv[1])');
+      expect(block[1]).toContain('".trd-state/<feature>/implement.json"');
+    });
+
+    // Both send a run that has no fix loop to one step of it.
+    test.each(['verify-build-2-preflight-inputs.md', 'verify-build-chained.md'])(
+      '%s limits a chained run to the fix loop step it names',
+      (contract) => {
+        const text = read(`contracts/${contract}`).replace(/\s+/g, ' ');
+        expect(text).toContain('read only that step and run none of the rest');
+      }
+    );
+
+    // Other commands, and a resumed verification, open these files for one section: the
+    // hand-off at its end is for an /implement-trd run that reached it in order.
+    test.each([
+      ['implement-trd-3-environment.md', 'when this ran as Step 3 of an ordinary `/implement-trd` run, continue'],
+      ['implement-trd-3-environment.md', 'goes back to where it came from and opens no phase-loop file'],
+      ['implement-trd-7-review-audit.md', 'In an `/implement-trd` run, only once that field is written, go to Step 8'],
+      ['implement-trd-8-verify.md', 'in an `/implement-trd` run, continue to Step 9'],
+    ])('%s scopes its hand-off: %s', (contract, phrase) => {
+      expect(read(`contracts/${contract}`).replace(/\s+/g, ' ')).toContain(phrase);
     });
 
     // A pointer in the core is read by every run, so it must not order an early or unwanted read.
@@ -223,6 +278,16 @@ describe('step-boundary rule and hand-offs', () => {
     ])('%s: "%s" passes', (contract, sentence) => {
       fs.appendFileSync(file(`contracts/${contract}`), `\n\n${sentence}\n`);
       expect(handoffProblems('verify-build', { root })).toEqual([]);
+    });
+
+    test.each([
+      'Follow `.claude/contracts/create-trd-fallback.md` when its Read when holds.',
+      'The stages are already read, as `.claude/contracts/create-trd-fallback.md` describes them.',
+    ])('a core pointer that only mentions reading fails: %s', (sentence) => {
+      fs.appendFileSync(file('commands/create-trd.md'), `\n\n${sentence}\n`);
+      const problems = handoffProblems('create-trd', { root });
+      expect(problems).toHaveLength(1);
+      expect(problems[0]).toContain('without telling the run to Read it');
     });
 
     test('a core that cites a step file without Read fails', () => {

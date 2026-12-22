@@ -24,7 +24,7 @@ switch (so the file carries the branch the work is on) and, with `--reset`, afte
 writes it and its JSON object says all this step needs: do not `cat` the file to check on it, alone
 or at the end of another command. Its contents belong to the state check, which starts by reading its
 own step files (the hand-off at the end of this file). The one thing here that looks inside
-such files is 1.2's search for a TRD, and only when neither the argument nor the branch names one.
+such files is 1.2's search for a TRD, and only when the argument names none.
 
 **1.0a Refuse an installed workflow that predates contracts by path.**
 

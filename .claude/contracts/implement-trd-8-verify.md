@@ -618,7 +618,7 @@ writes no duplicate) and never promotes it to a task. Written only when `outcome
 `satisfied`. A failure (the command exits non-zero, or its printed `failed` list is non-empty) is
 one ISSUES line naming the ids, never STUCK.
 
-**Then continue to Step 9:** read `.claude/contracts/implement-trd-9-completion.md` now, before anything else in that step.
+**Then, in an `/implement-trd` run, continue to Step 9:** read `.claude/contracts/implement-trd-9-completion.md` now, before anything else in that step.
 
 ---
 

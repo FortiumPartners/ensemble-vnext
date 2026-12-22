@@ -287,9 +287,11 @@ function citedRows(label, rows) {
 /**
  * A sentence in a core, outside its "## Step files" section, that names an indexed file by its
  * contracts/ path must tell the run to Read it ("follow X" or "as X describes" lets a model
- * answer from memory instead).
+ * answer from memory instead). "Read when" and "already read" are not instructions; the one
+ * exception is a pointer that defers the file, "opened only as its Read when says".
  */
 function citeProblems(name, options, rows) {
+  const DEFERRED = 'opened only as its Read when says';
   const [corePath] = commandFiles(name, options);
   const text = fs.readFileSync(corePath, 'utf8');
   const section = readSection(corePath);
@@ -297,7 +299,8 @@ function citeProblems(name, options, rows) {
   const problems = [];
   for (const s of sentences(outside)) {
     for (const r of rows) {
-      if (s.includes('contracts/' + r.file) && !/\bRead\b/i.test(s)) {
+      const orders = s.includes(DEFERRED) || /\bread\b/i.test(s.replace(/\b(?:Read when|already read)\b/gi, ''));
+      if (s.includes('contracts/' + r.file) && !orders) {
         problems.push(`${path.basename(corePath)}: cites ${r.file} without telling the run to Read it: "${s.slice(0, 140)}"`);
       }
     }
@@ -318,7 +321,7 @@ function baseline() {
   return out;
 }
 
-module.exports = { boundaryRuleProblems, handoffProblems, filelessReferences, BOUNDARY_PHRASE };
+module.exports = { boundaryRuleProblems, handoffProblems, filelessReferences, sentences, BOUNDARY_PHRASE };
 
 if (require.main === module && process.argv.includes('--update')) {
   fs.writeFileSync(BASELINE_PATH, JSON.stringify(baseline(), null, 2) + '\n');

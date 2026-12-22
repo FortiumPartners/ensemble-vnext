@@ -112,7 +112,7 @@ A skill that is unavailable or errors writes `"return": "error: <why>"`, adds on
 and Step 8 still runs. The audit's report link and caveats are printed above its RETURN line;
 carry them into Step 9's STATE.
 
-**Only once that field is written, go to Step 8:** read `.claude/contracts/implement-trd-8-verify-intro.md`
+**In an `/implement-trd` run, only once that field is written, go to Step 8:** read `.claude/contracts/implement-trd-8-verify-intro.md`
 now, before anything else in that step, and, unless `--no-verify` or `--chained`,
 `.claude/contracts/implement-trd-8-verify.md` with it.
 
