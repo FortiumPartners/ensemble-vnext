@@ -3,6 +3,7 @@
 // must-pass only needs a declared tracker (FIX-006).
 const fs = require('fs');
 const path = require('path');
+const { commandText } = require('../../../test/helpers/command-text');
 const ROOT = path.join(__dirname, '..', '..', '..');
 const FILES = [
   'packages/core/templates/claude-directory/rules/verification.md',
@@ -15,13 +16,21 @@ const FILES = [
   'packages/core/contracts/trd-authoring.md'
 ];
 const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
+// /create-trd is split: its template text (the positive claim) lives only in trd-authoring.md, while
+// the stale wording must stay out of the command's core and step files.
+const CREATE_TRD = 'packages/core/commands/create-trd.md';
+const allText = (f) => (f === CREATE_TRD ? commandText('create-trd') : read(f));
 
 describe.each(FILES)('%s', (f) => {
-  test('says a waived failure is filed as a defect issue', () => {
-    expect(read(f)).toMatch(/defect\s+issue/);
-  });
+  // create-trd.md no longer holds the template text; the trd-authoring.md row above carries the claim
+  // for it, so a row here would only repeat that one under another name.
+  if (f !== CREATE_TRD) {
+    test('says a waived failure is filed as a defect issue', () => {
+      expect(read(f)).toMatch(/defect\s+issue/);
+    });
+  }
   test('no longer calls it a follow-up', () => {
-    const t = read(f);
+    const t = allText(f);
     expect(t).not.toContain('listed and filed as');
     expect(t).not.toContain('non-blocking follow-up');
   });

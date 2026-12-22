@@ -6,13 +6,17 @@
 
 const fs = require('fs');
 const path = require('path');
+const { commandText, commandFiles } = require('../../../test/helpers/command-text');
 
 const REPO = path.join(__dirname, '..', '..', '..');
 const read = (p) => fs.readFileSync(path.join(REPO, p), 'utf8');
 const flat = (s) => s.replace(/\s+/g, ' ');
 
 const contractRaw = read('packages/core/contracts/trd-authoring.md');
-const cmdRaw = read('packages/core/commands/create-trd.md');
+const cmdRaw = commandText('create-trd');
+// The core alone: step text is spliced ahead of the core's Workflow call, so an ordering claim about
+// what the session runs before that call must be made on the core.
+const coreRaw = fs.readFileSync(commandFiles('create-trd')[0], 'utf8');
 const planRaw = read('packages/core/commands/plan.md');
 const agentRaw = read('packages/full/agents-lib/technical-architect.md');
 const contract = flat(contractRaw);
@@ -47,8 +51,9 @@ describe('trd-authoring.md beads-mode estimates', () => {
 
 describe('create-trd.md beads mode', () => {
   test('resolves the mode with beads.js enabled and passes beads to the Workflow call', () => {
-    expect(cmd).toContain('node .claude/lib/beads.js enabled');
-    expect(cmd.indexOf('beads.js enabled')).toBeLessThan(cmd.indexOf('Workflow({ name: "create-trd"'));
+    const core = flat(coreRaw);
+    expect(core).toContain('node .claude/lib/beads.js enabled');
+    expect(core.indexOf('beads.js enabled')).toBeLessThan(core.indexOf('Workflow({ name: "create-trd"'));
     const call = cmdRaw.slice(cmdRaw.indexOf('Workflow({ name: "create-trd"'));
     expect(call.slice(0, call.indexOf('} })'))).toMatch(/\n\s+beads: (true|false)/);
   });
