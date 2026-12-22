@@ -22,12 +22,12 @@
   },
   "runs": {
     "unit": {
-      "tree": "c34821a749c08f409c3090671bd787c1cc86398b+cda1a4fabb64",
+      "tree": "1c28847c1630263d1c65e380b045c893d6b98795+5ba93c9db0cf",
       "status": "pass",
       "command": "npx jest --no-watchman",
-      "durationSeconds": 338,
+      "durationSeconds": 279,
       "failures": [],
-      "at": "2026-12-21T23:31:16.450Z"
+      "at": "2026-12-21T23:49:46.626Z"
     },
     "integration": {
       "tree": "87fe66126edb6d0d4c6ca6440fd9a99b9093d934+825874e96e3a",

@@ -1,0 +1,38 @@
+[
+  {
+    "criterion": "FS-18",
+    "artifact": ".trd-state/pass-briefs-and-contracts-by-path/evidence/exercise/iter2/bats.txt",
+    "locator": "ok 266 the rule files' and CLAUDE.md's byte ceilings hold, in both copies",
+    "reason": "Whole run captured under umask 022: 266 BATS tests, none failing, EXIT=0, and rebase-engine test 36 passes. The runtime-integrity file is at test/integration/tests/runtime-integrity.test.sh. Sibling artifacts in the same directory: jest.txt (185 suites, 7407 passed, 2 skipped) and pytest.txt (175 passed).",
+    "judgeOnly": false
+  },
+  {
+    "criterion": "FS-19",
+    "artifact": ".trd-state/pass-briefs-and-contracts-by-path/evidence/exercise/iter2/test-diff.txt",
+    "locator": "# deleted files vs 35444848",
+    "reason": "Holds the empty deleted-file list against 35444848, the stat of the changed test files, and the full diff of the 12 modified test files. Counts for those 12 files are in test-counts.txt and jest-base-changed.json / jest-head-changed.json: 1031 at base, 1065 at head, none failing.",
+    "judgeOnly": false
+  },
+  {
+    "criterion": "FS-20",
+    "artifact": ".trd-state/pass-briefs-and-contracts-by-path/evidence/exercise/iter2/jest-byte-identity.txt",
+    "locator": "the five files exist in both trees, byte-identical, and the table names exactly the four role files",
+    "reason": "Verbose Jest output for packages/core/contracts and pass-by-path-prose: 9 suites, 381 passed. It also lists the per-file heading tests and the task-implementer.md tests. The runtime-integrity BATS file passed in bats.txt (RUNTIME-T001, RUNTIME-T002 lines).",
+    "judgeOnly": false
+  },
+  {
+    "criterion": "FS-4",
+    "artifact": null,
+    "locator": null,
+    "reason": "No completion report exists under .trd-state/pass-briefs-and-contracts-by-path/. The directory holds audit-build-report.md and session-log.md, and neither is a completion report. The only after-figures file is docs/plans/prompt-size-reduction/pass-briefs-by-path-measurements.md, which sits outside that directory and is stale. Capture-only mode forbids me from writing the report, so the report with the before figures (396,514 and 396,408) and the after figures has to be produced first.",
+    "judgeOnly": false
+  },
+  {
+    "criterion": "FS-10",
+    "artifact": ".trd-state/pass-briefs-and-contracts-by-path/evidence/exercise/iter2/fs10-table-pairing.txt",
+    "locator": "## Evidence markers — the key travels with the grounding",
+    "reason": "Pairing of the old contract headings and elements at 35444848 against TRD sections 3.1 and 3.2, captured fresh against the current TRD.",
+    "screenshot": null,
+    "judgeOnly": false
+  }
+]
