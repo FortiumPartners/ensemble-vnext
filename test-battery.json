@@ -3,20 +3,20 @@
   "baseline": null,
   "runs": {
     "unit": {
-      "tree": "9676dbc1f567f7bacecf3bee2fd430c08cdba9ec+8f3d8c5df5db",
+      "tree": "067466c0419d60e4a8460bb1bd462afc6a84c18a+66aa7e9dc71d",
       "status": "pass",
-      "command": "npx jest --runInBand",
-      "durationSeconds": 1278,
+      "command": "pytest packages/router/tests",
+      "durationSeconds": 8,
       "failures": [],
-      "at": "2026-12-21T23:51:14.768Z"
+      "at": "2026-12-22T00:27:45.330Z"
     },
     "integration": {
-      "tree": "9676dbc1f567f7bacecf3bee2fd430c08cdba9ec+8f3d8c5df5db",
+      "tree": "067466c0419d60e4a8460bb1bd462afc6a84c18a+66aa7e9dc71d",
       "status": "pass",
-      "command": "bats test/integration/tests/runtime-integrity.test.sh",
-      "durationSeconds": 20,
+      "command": "SKIP_HEADLESS=true ./packages/core/scripts/check-test-suites.sh",
+      "durationSeconds": 600,
       "failures": [],
-      "at": "2026-12-21T23:51:14.971Z"
+      "at": "2026-12-22T00:27:45.475Z"
     }
   }
 }

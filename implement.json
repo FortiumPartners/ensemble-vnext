@@ -4,7 +4,7 @@
   "trd_hash": "1454805b59e6b9604c39dfd7569a1be38591b945239731bf9903fed309ccf693",
   "branch": "feature/20-split-verify-build-and-audit-build",
   "strategy": "refactor",
-  "phase_cursor": 3,
+  "phase_cursor": 4,
   "tasks": {
     "SVA-P001": {
       "status": "success",
@@ -86,40 +86,53 @@
       "last_advanced": "2026-12-21T23:51:21.835Z"
     },
     "SVA-B005": {
-      "status": "pending",
-      "cycle_position": "implement",
+      "status": "success",
+      "cycle_position": "complete",
       "current_problem": null,
       "retry_count": 0,
-      "files_changed": [],
+      "files_changed": [
+        "packages/core/commands/verify-build-split.test.js",
+        "packages/core/commands/audit-build-split.test.js"
+      ],
       "commit": null,
-      "started_at": null,
-      "completed_at": null,
+      "started_at": "2026-12-21T23:51:35.854Z",
+      "completed_at": "2026-12-21T23:55:45.891Z",
       "description": "Split guards (3.7): parameterize implement-trd-split.test.js's four generic checks over the three commands; write packages/core/commands/verify-build-split.test.js and audit-build-split.test.js; remove 'verify-build.md' and 'audit-build.md' from CEILINGS in command-size.test.js. One task because all three files test the same new structure and the size change is one line",
-      "phase": 3
+      "phase": 3,
+      "dispatched_at": "2026-12-21T23:51:35.741Z",
+      "last_advanced": "2026-12-21T23:55:45.870Z"
     },
     "SVA-D001": {
-      "status": "pending",
-      "cycle_position": "implement",
+      "status": "success",
+      "cycle_position": "complete",
       "current_problem": null,
       "retry_count": 0,
-      "files_changed": [],
+      "files_changed": [
+        "docs/reference/verification.md"
+      ],
       "commit": null,
-      "started_at": null,
-      "completed_at": null,
+      "started_at": "2026-12-21T23:51:37.668Z",
+      "completed_at": "2026-12-21T23:52:54.450Z",
       "description": "Update docs/reference/verification.md, docs/reference/other-commands.md, docs/reference/README.md and docs/reference/agents.md: where the two commands' step files live, that each core's ## Step files is the only list of them, the re-read rule, where history went; and repoint any \"Source: verify-build.md / audit-build.md <section>\" cell, or agents.md's Step cell (line 171, \"verify-build.md §3a\"), whose section now lives in a step file to that file. In other-commands.md's /audit-build section, also correct what contradicts audit-build.md at 35444848: row 6's audited commit is git rev-parse HEAD, the full id (old line 272), not --short; row 7a and the sequence diagram's \"git commit the report\" say the report and close record are committed, but only the TRD is, and the records go to the records ref (old line 429, \"Commit the TRD only\")",
-      "phase": 3
+      "phase": 3,
+      "dispatched_at": "2026-12-21T23:51:35.741Z",
+      "last_advanced": "2026-12-21T23:55:45.870Z"
     },
     "SVA-T001": {
-      "status": "pending",
-      "cycle_position": "implement",
+      "status": "success",
+      "cycle_position": "complete",
       "current_problem": null,
       "retry_count": 0,
-      "files_changed": [],
+      "files_changed": [
+        "test/smoke/scenarios/implement-one-task.sh"
+      ],
       "commit": null,
-      "started_at": null,
-      "completed_at": null,
+      "started_at": "2026-12-21T23:51:35.855Z",
+      "completed_at": "2026-12-21T23:53:01.943Z",
       "description": "[LIVE] Extend test/smoke/scenarios/implement-one-task.sh as D14 says: give its fixture a success-definition source (a one-requirement PRD whose requirement id is AC-1, the id the fixture task already serves, named by a Source PRD: line that smoke_write_trd's new optional fourth argument writes; and the fixture's own verification.md whose local row runs the working tree's tests), raise its internal timeout to 1500 s and SCENARIO_TIMEOUT[implement-one-task] in test/smoke/run-smoke.sh to 1600 s together, and add the assertions of 3.8. Run it in the fixtures environment, and save the transcript and the assertion output under .trd-state/split-verify-build-and-audit-build/evidence/live/SVA-T001/, listed in the live manifest",
-      "phase": 4
+      "phase": 4,
+      "dispatched_at": "2026-12-21T23:51:35.741Z",
+      "last_advanced": "2026-12-21T23:55:45.870Z"
     }
   },
   "checkpoints": [
@@ -146,6 +159,18 @@
       },
       "quality_gate": "pass",
       "timestamp": "2026-12-21T23:51:32.900Z"
+    },
+    {
+      "phase": 3,
+      "commit": "a5e1fe5988be3a5172b4f6eefb840239be156bcf",
+      "review": null,
+      "coverage": {
+        "unit": null,
+        "integration": null,
+        "reason": "no coverage reported"
+      },
+      "quality_gate": "pass",
+      "timestamp": "2026-12-22T00:58:42.238Z"
     }
   ],
   "functional_verification": {
@@ -183,8 +208,8 @@
   },
   "run_started_at": "2026-12-21T21:41:47.139Z",
   "recovery": {
-    "last_healthy_checkpoint": "067466c0419d60e4a8460bb1bd462afc6a84c18a",
-    "last_checkpoint_timestamp": "2026-12-21T23:51:32.900Z",
+    "last_healthy_checkpoint": "a5e1fe5988be3a5172b4f6eefb840239be156bcf",
+    "last_checkpoint_timestamp": "2026-12-22T00:58:42.238Z",
     "interrupted": false,
     "interrupt_reason": null
   }
