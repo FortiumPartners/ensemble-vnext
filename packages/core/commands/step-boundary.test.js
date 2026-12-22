@@ -74,6 +74,17 @@ describe('step-boundary rule and hand-offs', () => {
       expect(step.indexOf('implement-trd-8-verify-intro.md')).toBeGreaterThan(written);
     });
 
+    // Live runs printed implement.json from preflight, ahead of the state check's own files.
+    test('preflight leaves implement.json alone and hands off to the state check files by name', () => {
+      const text = read('contracts/implement-trd-1-preflight.md').replace(/\s+/g, ' ');
+      expect(text).toContain("never print, read or load the resolved feature's `implement.json`");
+      const handoff = text.slice(text.indexOf('**Preflight ends here.**'));
+      const check = handoff.indexOf('Read `.claude/contracts/implement-trd-2-state-check.md`');
+      expect(check).toBeGreaterThan(-1);
+      expect(handoff.indexOf('.claude/contracts/implement-trd-6-state.md')).toBeGreaterThan(check);
+      expect(handoff).toContain('Only after those Reads open `implement.json`');
+    });
+
     // A pointer in the core is read by every run, so it must not order an early or unwanted read.
     test.each(['verify-build-chained.md', 'verify-build-3-derive.md'])(
       'the verify-build core defers %s to its Read when',

@@ -73,6 +73,19 @@ function stepReads(jsonlText) {
   return reads;
 }
 
+// Opening one feature's implement.json, or loading it through the library: the state check's first
+// action (Step 2.3). Not matched: writing its path into current.json, implement-start.js (which
+// only writes the file), and a `.trd-state/*/` glob, which is Step 1.2's search for a TRD.
+const STATE_LOAD = [
+  /\b(?:cat|head|tail|less|jq|sed|grep)\b[^\n;|&<>]*\s["']?[^\s;|&<>*]*implement\.json\b/,
+  /\brequire\([^)\n]*implement-state/,
+  /\b(?:require|readFileSync)\(\s*["'`][^"'`*\n]*implement\.json/,
+];
+const loadsState = (e) =>
+  e.kind === 'tool' &&
+  ((e.tool === 'Read' && /\/implement\.json$/.test(e.input.file_path || '')) ||
+    (e.tool === 'Bash' && STATE_LOAD.some((re) => re.test(e.input.command || ''))));
+
 const isWorkflow = (e, name) =>
   e.kind === 'tool' && e.tool === 'Workflow' && (e.input.name === name || String(e.input.script || '').includes(name));
 
@@ -89,6 +102,9 @@ function markers(evs, reads) {
     { file: '8-verify', label: 'verify-functional Workflow', at: verifyCall },
     { file: '9-completion', label: 'COMMAND COMPLETE banner', at: first((e) => e.kind === 'banner') },
   ];
+  // The state check validates against the 6-state schema, so both come before the first load.
+  const stateLoad = first(loadsState);
+  for (const f of ['2-state-check', '6-state']) list.push({ file: f, label: 'first load of implement.json', at: stateLoad });
   for (const f of BEFORE_PHASE_LOOP) {
     list.push({ file: f, label: "first read of 4-phase-loop", at: phaseLoopRead ? phaseLoopRead.i : null });
   }

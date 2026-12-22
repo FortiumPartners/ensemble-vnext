@@ -52,6 +52,43 @@ test('a Step 1-3 file read after the phase loop file is out of order', () => {
   expect(run(lines).outOfOrder).toEqual([{ file: '3-environment', before: 'first read of 4-phase-loop' }]);
 });
 
+// The state check's own first action, not only the later phase loop read, bounds its two files.
+const FV1_CALL = [ // a live run's Step 1 pointer and lock command, which also printed the file
+  "cat > .trd-state/current.json <<'EOF'",
+  '{ "trd": "docs/TRD/f.md", "status": ".trd-state/f/implement.json" }',
+  'EOF',
+  'printf x > .trd-state/f/implement.lock',
+];
+const withStep1Call = (call) => { const lines = goodRun(); lines.splice(1, 0, call); return run(lines).outOfOrder; };
+const bash = (command) => tool('Bash', { command });
+
+test.each([
+  ['a cat ending the pointer and lock command', bash([...FV1_CALL, 'cat .trd-state/f/implement.json; git status --short'].join('\n'))],
+  ['the implement-state library', bash('node -e \'const { load } = require("./.claude/lib/implement-state"); load(".trd-state/f/implement.json")\'')],
+  ['jq', bash("jq '.tasks' .trd-state/f/implement.json")],
+  ['readFileSync', bash('node -e \'console.log(require("fs").readFileSync(".trd-state/f/implement.json","utf8"))\'')],
+  ['the Read tool', tool('Read', { file_path: '/p/.trd-state/f/implement.json' })],
+])('the state file opened in Step 1 by %s puts the state-check files out of order', (_, call) => {
+  expect(withStep1Call(call)).toEqual([
+    { file: '2-state-check', before: 'first load of implement.json' },
+    { file: '6-state', before: 'first load of implement.json' },
+  ]);
+});
+
+test.each([
+  ['the pointer and lock command without the print', FV1_CALL.join('\n')],
+  ['the start script', 'node .claude/lib/implement-start.js --trd docs/TRD/f.md'],
+  ['the search over every feature for a TRD', 'jq -r .trd_file .trd-state/*/implement.json'],
+])('%s is not a load of the state file', (_, command) => {
+  expect(withStep1Call(bash(command))).toEqual([]);
+});
+
+test('the state file loaded after the state-check files are read is in order', () => {
+  const lines = goodRun();
+  lines.splice(lines.findIndex((l) => l.includes('implement-trd-6-state.md')) + 1, 0, bash('cat .trd-state/f/implement.json'));
+  expect(run(lines).ok).toBe(true);
+});
+
 test('a whole-file cat counts and is listed apart; head and subagent reads do not', () => {
   const lines = goodRun().map((l) => (l.includes('9-completion') ? tool('Bash', { command: 'cat .claude/contracts/implement-trd-9-completion.md' }) : l));
   const r = run(lines);
