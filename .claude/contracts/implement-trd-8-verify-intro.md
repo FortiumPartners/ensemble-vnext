@@ -25,7 +25,9 @@ listed exits — `--no-verify`, the run-limit ruling request, and §8.1's and §
 exits, each recorded through `record-not-run` — and Step 9 closes only on what those records
 say.
 
-**First, the run-limit check, before §8.1 reads `prd_resolved`** (cap-verification-runs-per-feature
+**§8.1 to §8.4 are in `.claude/contracts/implement-trd-8-verify.md`: read it now, before anything else in this step, unless `--no-verify` or `--chained`.** The run-limit check below waits for that Read.
+
+**Then the run-limit check, before §8.1 reads `prd_resolved`** (cap-verification-runs-per-feature
 D7). Skipped under `--chained`. Run it here even when §3.6 ran it: §3.6 skipped the derive pass on
 a refusal, so §8.1 would find `prd_resolved: true` and no definition and misreport it as
 `not run: no definition produced` — and in-context memory of the refusal does not survive to this
@@ -43,7 +45,7 @@ render the ruling request with `node .claude/lib/verification-runs.js request --
 Step 9 and continue to Step 9: read `.claude/contracts/implement-trd-9-completion.md` now, before anything else in that step. `continuing: true` (an interrupted run resumed, which is not a new
 run) is `allowed: true`: carry on. Exit code 2 is the same STUCK as in §3.6.
 
-**Running order (§8.1 to §8.4 are in `.claude/contracts/implement-trd-8-verify.md`: read it now, before anything else in this step, unless `--no-verify` or `--chained`): §8.1 (or §8.2 on the `--resume` path) → §8.1b → §8.1a → §8.3 → §8.4.** The
+**Running order (§8.1 to §8.4, in `.claude/contracts/implement-trd-8-verify.md`): §8.1 (or §8.2 on the `--resume` path) → §8.1b → §8.1a → §8.3 → §8.4.** The
 numbering is not the running order and stays as it is because other documents cite it; lanes
 (§8.1a) come last because they need every criterion, check criteria included.
 

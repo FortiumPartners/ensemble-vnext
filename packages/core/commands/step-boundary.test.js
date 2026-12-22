@@ -143,6 +143,18 @@ describe('step-boundary rule and hand-offs', () => {
       expect(step.indexOf('implement-trd-8-verify-intro.md')).toBeGreaterThan(written);
     });
 
+    // A live run ran the intro's "First" run-limit check before the read sentence that followed it.
+    test('the verification intro orders the step file read ahead of the run-limit check', () => {
+      const text = read('contracts/implement-trd-8-verify-intro.md');
+      const readAt = text.replace(/\s+/g, ' ').indexOf(
+        'implement-trd-8-verify.md`: read it now, before anything else in this step, unless `--no-verify` or `--chained`'
+      );
+      const checkAt = text.replace(/\s+/g, ' ').indexOf('verification-runs.js check');
+      expect(readAt).toBeGreaterThan(-1);
+      expect(readAt).toBeLessThan(checkAt);
+      expect(text.replace(/\s+/g, ' ')).toContain('The run-limit check below waits for that Read.');
+    });
+
     // Live runs printed implement.json from preflight, ahead of the state check's own files.
     test('preflight leaves implement.json alone and hands off to the state check files by name', () => {
       const text = read('contracts/implement-trd-1-preflight.md').replace(/\s+/g, ' ');
