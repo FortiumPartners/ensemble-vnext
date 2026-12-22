@@ -1,0 +1,44 @@
+{
+  "feature": "task-measure-the-prompt-size-reduction",
+  "trd": null,
+  "closedAt": "2026-12-22T05:59:07Z",
+  "closedBy": "task",
+  "note": null,
+  "audit": null,
+  "reason": "task-complete",
+  "outputs": [
+    ".trd-state/task-measure-the-prompt-size-reduction/report.md",
+    ".trd-state/task-measure-the-prompt-size-reduction/results.json",
+    ".trd-state/task-measure-the-prompt-size-reduction/compaction-evidence.json"
+  ],
+  "followups": [
+    {
+      "summary": "A normal /implement-trd run reads about 250 KB of step files (23 to 26 reads), so bytes per feature fell 21.5% (426,723 to 334,806), not to the roadmap's about 120 KB; the large step files (verify 49,621 B, completion 33,630 B, derive 17,133 B) are the lever.",
+      "evidence": "report.md section 3 and results.json; every after-side implement-trd run"
+    },
+    {
+      "summary": "Default-path step files with no read before their step ran (instructions skipped): implement-trd-8-verify in new-2 and fx-new-4, 5-checkpoint in fx-new-1; outcomes were still correct.",
+      "evidence": "runs/new-2, runs/fx-new-4, runs/fx-new-1 implement-trd.jsonl in the scratchpad; results.json per-run stepReads"
+    },
+    {
+      "summary": "/create-prd wall time looks slower after the change (median 119 s before, 182 s after; 3 of 6 after runs 243-281 s). Cause not found; re-measure run alone.",
+      "evidence": "report.md 6.2; runs/new-3, new-5, new-6 create-prd.jsonl"
+    },
+    {
+      "summary": "Main-conversation cached-read tokens on implement-only runs are 6.8% higher after (8.39M vs 7.85M), not separable from noise at 8 runs a side.",
+      "evidence": "report.md 6.3; results.json stats.fixed.mainCR"
+    },
+    {
+      "summary": "Repeated reads inside one run: the audit-build body enters the main conversation twice on both sides, and step files such as implement-trd-4-phase-loop and task-delegation are read twice.",
+      "evidence": "results.json otherBodies and stepReads for fx-new-1"
+    },
+    {
+      "summary": "A --print command process can stay alive after its final result (before 5 of 26 commands, after 2 of 26); not caused by this plan but it makes unattended timing unreliable.",
+      "evidence": "timing.tsv exit 143 entries in runs/*/.runlog"
+    },
+    {
+      "summary": "/create-trd lead started at 59,859 tokens in run new-5 against 35,932-35,940 in the other five; cause not examined.",
+      "evidence": "results.json runs.new-5.commands.create-trd.mainStart"
+    }
+  ]
+}

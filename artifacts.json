@@ -1,0 +1,21 @@
+{
+  "version": 2,
+  "report": {
+    "path": ".trd-state/task-measure-the-prompt-size-reduction/report.md",
+    "url": "",
+    "updated_at": "2026-12-22T05:58:50.890Z",
+    "command": "/task"
+  },
+  "report-2": {
+    "path": ".trd-state/task-measure-the-prompt-size-reduction/results.json",
+    "url": "",
+    "updated_at": "2026-12-22T05:58:51.291Z",
+    "command": "/task"
+  },
+  "report-3": {
+    "path": ".trd-state/task-measure-the-prompt-size-reduction/compaction-evidence.json",
+    "url": "",
+    "updated_at": "2026-12-22T05:58:51.615Z",
+    "command": "/task"
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "commit_before": "2b58ee6e (v4.17.19)",
+  "commit_after": "0ccb4e68",
+  "commands": {
+    "create-prd": {
+      "before": 39052,
+      "core": 15335,
+      "stepFiles": 3,
+      "stepBytes": 13080
+    },
+    "create-trd": {
+      "before": 61773,
+      "core": 19862,
+      "stepFiles": 2,
+      "stepBytes": 14664
+    },
+    "implement-trd": {
+      "before": 215682,
+      "core": 19962,
+      "stepFiles": 17,
+      "stepBytes": 201731
+    },
+    "audit-build": {
+      "before": 49160,
+      "core": 14543,
+      "stepFiles": 9,
+      "stepBytes": 38870
+    },
+    "verify-build": {
+      "before": 77496,
+      "core": 16150,
+      "stepFiles": 12,
+      "stepBytes": 68082
+    }
+  },
+  "task_delegation": {
+    "before": 11980,
+    "after_task_implementer": 6345,
+    "after_task_delegation": 6034
+  },
+  "merged": {
+    "#287 implement-trd split": true,
+    "#288 fix-always-loaded-context": true,
+    "#289": true,
+    "#290": true,
+    "#291": true
+  }
+}
