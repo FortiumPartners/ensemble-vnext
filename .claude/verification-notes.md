@@ -2000,6 +2000,21 @@ Reuse them; do not delete and recreate them. To pick up framework changes, re-ru
 
 - [ran] All 17 are provable with no model session: compare `git show c21a99d9:packages/core/commands/implement-trd.md` with `require('./test/helpers/command-text').commandText('implement-trd')`; run the inventory's `diff` command under bash to pair hunks (inventory: `docs/plans/prompt-size-reduction/implement-trd-inventory.md`; a `diff` of two temp files can group hunks differently). Evidence in `.trd-state/split-implement-trd-core-and-steps/evidence/fv1/`. `npx jest --no-watchman < /dev/null` 180 suites / 7257 passed took under 10 min; the two BATS files (198) about 13 min on a loaded machine.
 
+## Exercising by-path contracts suites (2026-12-21 run, pass-briefs-and-contracts-by-path, iteration 1)
+
+- [ran] The runtime-integrity BATS file is at test/integration/tests/runtime-integrity.test.sh, not under packages/core/scripts/; rebase-engine.test.sh and scaffold-project.test.sh are under packages/core/scripts/.
+- [ran] Full `npx jest --no-watchman` takes about 220s here (185 suites, 7407 passed, 2 skipped); run it with output redirected to a file, as the REPL moves it to the background.
+- [ran] rebase-engine.test.sh test 36 (a replaced file keeps its mode ... hooks/lib/$lib 0o644) fails on this branch at line 579; packages/full/hooks/lib is a symlink to ../../core/hooks/lib.
+
+## Exercising TRD rule-to-role tables and completion report (2026-12-21 run, pass-briefs-and-contracts-by-path, iteration 2)
+
+- [ran] Old functional-verification.md at 35444848 has 19 section headings; TRD 3.1 rows 1-19 cover each, plus preamble and Role files rows.
+- [ran] No completion report existed under .trd-state/pass-briefs-and-contracts-by-path/ at iteration 2 (only audit-build-report.md, session-log.md); FS-4 claimed with no artifact.
+
+## Exercising by-path test suites (2026-12-21 run, pass-briefs-and-contracts-by-path, iteration 2)
+- [ran] The runtime-integrity BATS file lives at test/integration/tests/runtime-integrity.test.sh, not packages/core/scripts/; the three BATS files (266 tests) take about 15 min and pass under umask 022.
+- [ran] rebase-engine test 36 (file mode 0644) fails under umask 002 only; run BATS with umask 022.
+- [ran] Full npx jest --no-watchman takes about 7 min: 185 suites, 7407 passed, 2 skipped.
 ## Exercising split-create-trd-and-create-prd (2026-12-21, iteration 1, FS-9/10/11/12/17/18/20)
 
 - [ran] `git show 35444848:<path>` works with a plain `$(cmd)` string; inside the tagged `$\`...\`` form, `git show ${B}:path` printed HEAD's commit instead. A split command's whole text is `commandText('create-trd')` from `test/helpers/command-text.js` (writes core plus step files in index order; 34,603 and 28,548 bytes for create-trd and create-prd), so flag and banner comparisons against 35444848 are line-set diffs of old file versus that assembled text. Evidence: `.trd-state/split-create-trd-and-create-prd/evidence/FS-*.txt`.

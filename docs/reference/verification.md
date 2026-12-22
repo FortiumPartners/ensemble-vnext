@@ -17,7 +17,7 @@ for the rest of `/implement-trd`, [implement-trd.md](implement-trd.md); for the 
 Every step names where it lives, as `file` + section or function. Command files are under
 `packages/core/commands/`, libs under `packages/core/lib/`, the loop script is
 `packages/core/workflows/verify-functional.js` (called "the workflow" below), and its binding
-agent instructions are `packages/core/contracts/functional-verification.md` ("the contract").
+agent instructions are `packages/core/contracts/functional-verification.md` ("the contract", the core every role reads first) plus the role files its `## Role files` table lists (`-derive`, `-evidence`, `-exercise`, `-debug`). The workflow hands each agent those file paths and never pastes their text.
 `<f>` in a path is the feature slug (the TRD's basename).
 
 ---
@@ -79,7 +79,7 @@ escalate to the owner.
 
 | File | Written by | Read by | Holds |
 |---|---|---|---|
-| `.claude/rules/verification.md` | you, via `verification-setup` | preflight §3.6a, lanes §8.1a, every loop agent (inside `stackHints`), `/plan`'s Step 7 (via `check-never-unattended`) | Environments and permissions (§1), how many of each resource may exist (§1a), refresh/deploy commands (§2), where credentials live (§3), tooling (§4), known gaps (§5), coverage floor (§5a), never-unattended paths (§5b) |
+| `.claude/rules/verification.md` | you, via `verification-setup` | preflight §3.6a, lanes §8.1a, every loop agent (its path is passed in `stackHintPaths`), `/plan`'s Step 7 (via `check-never-unattended`) | Environments and permissions (§1), how many of each resource may exist (§1a), refresh/deploy commands (§2), where credentials live (§3), tooling (§4), known gaps (§5), coverage floor (§5a), never-unattended paths (§5b) |
 | `.trd-state/<f>/success-definition.md` | `product-manager` (derived rows); the command (check rows) | the command at §8.1, which parses it into `criteria` | The criteria table |
 | `.trd-state/<f>/evidence/` | exercisers | the checker, the Judge | Screenshots, transcripts, row tables |
 | `.trd-state/<f>/evidence/live-manifest.jsonl` | `[LIVE]` tasks, via `live-evidence.js record`; a satisfied sweep run, for the core feature | `live-evidence.js read` (into the `liveEvidence` argument); `check-evidence --state-dir` | One row per captured artifact: task, artifact, what it shows, environment, and the sha256 of every source file it exercises (`covers`) |
@@ -89,7 +89,7 @@ escalate to the owner.
 | `.trd-state/<f>/verification-report.md` | the Judge on exit (via `render-report`); the fix loop appends `## Fix run` | you | The report |
 | `.trd-state/<f>/judge-{claims,decide,report-input,state}-<n>.json` | the Judge | the checker CLI; `implement-state.save()` for the state payload | Payload files, one set per iteration n (keeps free text off the shell command line) |
 | `.trd-state/<f>/verification-artifacts/<skill>/` | Judge (`verdicts.json`), Render agent (`index.html`, `img/`) | you, as a published page | One page per selected check |
-| `.claude/verification-notes.md` | exercisers | every Exercise and Debug prompt | What past runs learned about running this project; each line marked `[ran]` / `[read]` / `[inferred]` |
+| `.claude/verification-notes.md` | exercisers | Exercise and Debug agents, by path (`notesPath`); the Judge is never given it | What past runs learned about running this project; each line marked `[ran]` / `[read]` / `[inferred]` |
 | `.trd-state/<f>/verification-plan.md` | `/refine-verification`, on your yes (or an agent's, under `--auto`) | `/verify-build` | Blockers, slices, rulings, stop rule |
 | `.trd-state/<f>/ruling-request.md` | `verification-runs.js request`, through `/verify-build`, `/implement-trd` or `/refine-verification` at the run limit | the product PM (and the owner) | The runs, what is still open and the three outcomes ship, fix one named thing, drop |
 | `.trd-state/<f>/implement.json` `functional_verification.runs` | `verification-runs.js` (`start`, `finish`) | `verification-runs.js` | One entry per counted run: command, scope, start, outcome; the count is its length |
@@ -123,7 +123,7 @@ against `verification.md` (`kind: 'gap'`, `blocksFeature: false`), which you ans
 ### Who writes it, from what
 
 The success definition is a table of criteria, each one observable outcome the delivered
-software must show. A **`product-manager`** agent writes it, given the contract text, **the source, and nothing
+software must show. A **`product-manager`** agent writes it, pointed at the derive contract file (`functional-verification-derive.md`), **the source, and nothing
 else** — no TRD path, no task list. If it could see the plan it would write criteria the plan
 satisfies by construction, and verification would only confirm the plan was followed. The one
 exception is the TRD's `## Objectives` rows, as id and text only: on a `prd` source the must-pass
@@ -147,7 +147,7 @@ Source: `implement-trd.md` §3.6 step 1 (the lookup order is **code**; the agent
 
 ### The table it writes
 
-Contract, "Deriving the success definition":
+`functional-verification-derive.md`, "Deriving the success definition":
 
 | Column | Content | Parsed as |
 |---|---|---|
@@ -205,7 +205,7 @@ flowchart TD
 
 A selected `verify-design-comparison` whose design folder holds a `design-map.json` does not have its rows written from the skill's Criteria section at step 3: `/implement-trd` and `/verify-build` run `design-criteria.js comparison-rows --dir docs/ui/<slug>` and use its rows (**code**), then read the classes back with `must-pass-coverage` and check that the sets agree (§8.1b steps 7 and 8). A design with no map keeps the model-written rows, `Board class` blank.
 
-Check rows follow the ordinary rules with three exceptions (contract, "Check criteria"): the
+Check rows follow the ordinary rules with three exceptions (`functional-verification-evidence.md`, "Check criteria"): the
 deriver never writes one; `Cites` names the design input rather than a source line; and **a
 check row never resolves `unbuilt`** — a missing screen is `not_met` with reason
 `not built: <what>`, so one absent frame does not stop the other thirty from being judged.
@@ -381,7 +381,7 @@ which is the right answer for a row that should have been `judge-only`.
 
 ### Statuses and causes
 
-Four statuses (contract, "The four judge statuses"):
+Four statuses (`functional-verification.md`, "The four judge statuses"):
 
 | Status | Means | Goes to Debug? |
 |---|---|---|
@@ -683,7 +683,7 @@ sequenceDiagram
     participant WF as verify-functional workflow
     participant PG as Published pages
     You->>VB: /verify-build
-    VB->>VB: Steps 1 to 3c, plan rulings into notes, Extra checks into selection
+    VB->>VB: Steps 1 to 3c, plan rulings into `owner-rulings.md`, Extra checks into selection
     VB->>LIB: readStopRule on the plan, a direct require
     loop round 0, then each round k until decide-fix-round says stop
         VB->>LED: record - round 0 the plan Blockers, round k buildable failures in the active slice
@@ -701,7 +701,7 @@ sequenceDiagram
 
 | # | Step | Kind | Where |
 |---|---|---|---|
-| 0 | Steps 1–3c as a plain run, plus: plan's **Owner rulings** appended to `notes` for the Judge; **Extra checks** unioned into the selection; stop rule parsed by `readStopRule()`. No plan, or an unreadable stop rule → one round, said in ISSUES | code + model | "The fix loop" step 0 |
+| 0 | Steps 1–3c as a plain run, plus: plan's **Owner rulings** written to `owner-rulings.md` and passed as `rulingsPath` (Exercise and Debug read it; the Judge does not); **Extra checks** unioned into the selection; stop rule parsed by `readStopRule()`. No plan, or an unreadable stop rule → one round, said in ISSUES | code + model | "The fix loop" step 0 |
 | 1 | **Round 0**: each plan blocker recorded as a discovery — a row in the feature's discovery ledger, `discovered.jsonl` (`blocksFeature: true`, `ref: plan:<id>`, timestamped with the plan's `**Written**` time so a re-run does not re-promote) — then chain `/implement-trd <trd> --reconcile --chained`, then verify. With no plan: one ordinary verify pass, then step 6 | model | step 1 |
 | 2 | **Round k ≥ 1 — record**: a criterion now `met` retires its earlier discovery row. A criterion still open with a **buildable** cause, not accepted as not verifiable, and in the **active slice** (the first slice still holding buildable work) becomes a failing discovery. `not_verifiable`, a coverage shortfall, `must-pass-unproven` and `setup-failure` are never recorded as build work. Nothing recorded → go to 6 | model | step 2 |
 | 3 | **Round k — build**: one chained `/implement-trd` per round. `--reconcile` promotes the blocking discoveries into TRD tasks (`discovered.promoteToTrd()`), `--chained` skips its own derive, preflight, verification, publishing and banner, and returns one `RETURN →` line. A `RETURN → STUCK` ends the run with `COMMAND STUCK: /verify-build` | code + model | step 3; `implement-trd.md` §2.1a, §3.7 |

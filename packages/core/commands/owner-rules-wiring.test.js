@@ -2,12 +2,12 @@
 // The verification pass reads owner-governed rules through owner-rules.js, never the raw path.
 const fs = require('fs');
 const path = require('path');
-const { commandText } = require('../../../test/helpers/command-text');
+const { commandText, contractText } = require('../../../test/helpers/command-text');
 
 const read = (p) => fs.readFileSync(path.join(__dirname, '..', p), 'utf8');
 const impl = commandText('implement-trd');
 const vb = read('commands/verify-build.md');
-const contract = read('contracts/functional-verification.md');
+const contract = contractText('functional-verification');
 
 // Count read sites through the path form, tolerant of a line break inside the command.
 const count = (text, file) =>

@@ -4,7 +4,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { spawnSync } = require('child_process');
-const { aggregate, groupKey, blank, add, usdOf, priceRow, loadPrices } = require('./token-usage');
+const { aggregate, groupKey, blank, add, usdOf, priceRow, loadPrices, startsOf, summarizeStarts, scanStarts } = require('./token-usage');
 
 const usage = (o = {}) => ({
   output_tokens: o.out || 0,
@@ -283,5 +283,108 @@ describe('the CLI over a temp projects tree', () => {
     expect(byModel.groups['claude-sonnet-5-5'].usdEstimate).toBe(4.2);
     expect(byModel.groups['claude-made-up-9'].usdEstimate).toBe(0);
     expect(byModel.groups['claude-made-up-9'].unpriced).toBe(1);
+  });
+});
+
+// ---------------------------------------------------------------------------------------------
+// --starts: starting tokens, peak input tokens and prompt characters per agent type
+// ---------------------------------------------------------------------------------------------
+
+const userLine = (content, extra = {}) => ({ type: 'user', timestamp: '2026-12-03T10:00:00.000Z', message: { role: 'user', content }, ...extra });
+const turn = (inp, cw = 0, cr = 0) => ({ type: 'assistant', timestamp: '2026-12-03T10:01:00.000Z', message: { id: 'm', usage: { input_tokens: inp, output_tokens: 999, cache_creation_input_tokens: cw, cache_read_input_tokens: cr } } });
+
+describe('startsOf', () => {
+  test('starting tokens are the first usage-bearing assistant message; the peak is the largest of any', () => {
+    expect(startsOf([userLine('hello'), { type: 'assistant', message: {} }, turn(1, 2, 3), turn(10, 20, 30), turn(4)]))
+      .toEqual({ promptChars: 5, startingTokens: 6, peakInputTokens: 60 });
+  });
+
+  test('only the first user line is the prompt, and text parts are joined', () => {
+    const parts = [{ type: 'text', text: 'abc' }, { type: 'image' }, { type: 'text', text: 'de' }];
+    expect(startsOf([userLine(parts), userLine('a much longer later message', { isMeta: true })]))
+      .toEqual({ promptChars: 5, startingTokens: null, peakInputTokens: null });
+  });
+
+  test('no user line and no usage gives all null', () => {
+    expect(startsOf([])).toEqual({ promptChars: null, startingTokens: null, peakInputTokens: null });
+  });
+});
+
+describe('summarizeStarts', () => {
+  const rec = (agentType, n) => ({ agentType, promptChars: n, startingTokens: n, peakInputTokens: n });
+  test('median of an odd count is the middle value, of an even count the mean of the two middle ones', () => {
+    const out = summarizeStarts([rec('a', 9), rec('a', 1), rec('a', 5), rec('b', 10), rec('b', 2)]);
+    expect(out.a).toMatchObject({ count: 3, startingTokens: { median: 5, max: 9 } });
+    expect(out.b).toMatchObject({ count: 2, promptChars: { median: 6, max: 10 } });
+  });
+});
+
+describe('--starts over a temp projects tree', () => {
+  let root;
+  const put = (rel, lines, agentType) => {
+    const f = path.join(root, rel);
+    fs.mkdirSync(path.dirname(f), { recursive: true });
+    fs.writeFileSync(f, lines.map((l) => (typeof l === 'string' ? l : JSON.stringify(l))).join('\n') + '\n');
+    if (agentType) fs.writeFileSync(f.replace(/\.jsonl$/, '.meta.json'), JSON.stringify({ agentType }));
+  };
+  const run = (dir, ...args) => {
+    const r = spawnSync(process.execPath, [CLI, '--starts', '--root', dir, '--days', '36500', ...args], { encoding: 'utf8' });
+    expect(r.status).toBe(0);
+    return r.stdout;
+  };
+
+  beforeAll(() => {
+    root = fs.mkdtempSync(path.join(os.tmpdir(), 'tus-'));
+    const S = '-Users-x-proj/sess1/subagents';
+    put('-Users-x-proj/sess1.jsonl', [userLine('main prompt'), turn(5000)]);
+    // the later turn of a1 carries more input than its first: peak above start
+    put(`${S}/agent-a1.jsonl`, [userLine('x'.repeat(10)), turn(10, 20, 70), turn(100, 0, 800)], 'backend-implementer');
+    put(`${S}/agent-a2.jsonl`, [userLine('x'.repeat(30)), 'not json {', turn(300)], 'backend-implementer');
+    put(`${S}/workflows/wf1/agent-a3.jsonl`, [userLine('x'.repeat(20)), turn(200)], 'backend-implementer');
+    put(`${S}/agent-b1.jsonl`, [userLine('x'.repeat(40)), turn(50, 50)], 'verify-app');
+    put(`${S}/agent-b2.jsonl`, [userLine('x'.repeat(400))], 'verify-app');
+    put('-Users-x-other/sess2/subagents/agent-c1.jsonl', [userLine('y'), turn(7)], 'code-reviewer');
+  });
+
+  test('--json: count, median and maximum per agent type, main sessions left out', () => {
+    const out = JSON.parse(run(root, '--json'));
+    expect(out).toMatchObject({ days: 36500, transcripts: 6, skipped: 0 });
+    expect(Object.keys(out.agents).sort()).toEqual(['backend-implementer', 'code-reviewer', 'verify-app']);
+    expect(out.agents['backend-implementer']).toEqual({
+      count: 3,
+      startingTokens: { median: 200, max: 300 },
+      peakInputTokens: { median: 300, max: 900 },
+      promptChars: { median: 20, max: 30 },
+    });
+    // b2 has no usage: it counts under prompt size only
+    expect(out.agents['verify-app']).toEqual({
+      count: 2,
+      startingTokens: { median: 100, max: 100 },
+      peakInputTokens: { median: 100, max: 100 },
+      promptChars: { median: 220, max: 400 },
+    });
+  });
+
+  test('the text report has one row per agent type, and `-` where nothing was measured', () => {
+    const only = fs.mkdtempSync(path.join(os.tmpdir(), 'tus-none-'));
+    const f = path.join(only, 'p/s/subagents/agent-n1.jsonl');
+    fs.mkdirSync(path.dirname(f), { recursive: true });
+    fs.writeFileSync(f, JSON.stringify(userLine('abc')) + '\n');
+    expect(run(only)).toMatch(/^unknown\s+1\s+-\s+-\s+-\s+-\s+3\s+3$/m);
+    expect(run(root)).toMatch(/^backend-implementer\s+3\s+200\s+300\s+300\s+900\s+20\s+30$/m);
+  });
+
+  test('a --root holding a symlink to one project folder measures that project alone', () => {
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'tus-link-'));
+    fs.symlinkSync(path.join(root, '-Users-x-other'), path.join(tmp, '-Users-x-other'));
+    expect(Object.keys(JSON.parse(run(tmp, '--json')).agents)).toEqual(['code-reviewer']);
+  });
+
+  test('scanStarts reads subagent transcripts only, and skips files untouched since the window', () => {
+    const read = scanStarts(root, 0);
+    expect(read).toMatchObject({ files: 6, skipped: 0 });
+    expect(read.records).toContainEqual({ agentType: 'code-reviewer', promptChars: 1, startingTokens: 7, peakInputTokens: 7 });
+    // the skip count is of every transcript file, the main session's included
+    expect(scanStarts(root, Date.now() + 60000)).toEqual({ records: [], files: 0, skipped: 7 });
   });
 });

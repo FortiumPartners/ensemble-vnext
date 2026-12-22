@@ -4,7 +4,7 @@ The per-task cycle — `IMPLEMENT -> checks -> [DEBUG on fail]` — happens **in
 `packages/core/workflows/implement-phase.js`, dispatched once per task with no
 separate debugging agent (D8): the implementer runs its own targeted check battery and
 self-corrects before returning. This command never spawns a per-task agent directly; it
-computes the graph, assembles every prompt the workflow needs, and dispatches one
+computes the graph, writes every task's brief (Step 3.5) and the gate prompt the workflow needs, and dispatches one
 `Workflow(implement-phase, …)` call per phase.
 
 ### 4.1 Mark phase tasks in progress (state-write-before-dispatch)
@@ -82,8 +82,10 @@ Workflow({ name: "implement-phase", args: {
   phase: N,
   tasks: {
     waves: phaseWaves,
-    records: phaseTaskIds.map(id => ({ ...taskRecord(id), prompt: assembledPrompt(id), agentType: agentTypeFor(id) }))
+    records: phaseTaskIds.map(id => ({ ...taskRecord(id), brief: briefPath(id), agentType: agentTypeFor(id) }))
+                                          // briefPath(id) = .trd-state/<feature>/briefs/<id>.md, written at Step 3.5
   },
+  contractDir: ".claude/contracts",       // the workflow names task-implementer.md under it; no file text travels
   gate: { verifyPrompt },                 // Step 4.3 (reviewPrompt removed 2026-08-28)
   project: ""   // set only when the TRD targets a codebase other than this repo
 } })
@@ -255,11 +257,17 @@ failures: do not retry the phase for them.
 failing only on tests already failing on the base branch): proceed to Step 5, and list the
 baseline-only failures once in the checkpoint's notes as "already failing on <base branch>".
 
+**A stale workflow is not a failed phase.** If every task of the phase failed with "no record with
+a prompt", the installed `implement-phase.js` predates briefs: do not retry, end STUCK naming
+/rebase-project. Not under `--chained`: `═══ COMMAND STUCK: /implement-trd ═══`, `Reason:` that line,
+`Next:` run /rebase-project. Under `--chained`: `[STATUS: /implement-trd] RETURN → STUCK: <that line>`
+and no banner.
+
 **On phase failure** (`status === "failed"`, or a *resolved* battery red): the workflow does not
 retry itself (§3.4's Error Handling — retry policy is durable state and belongs to this
 command). Increment a phase-level retry counter (stored per failed task's `retry_count`,
 already incremented by `recordResult`). If every failed task's `retry_count < 3`: re-dispatch
-the **whole phase** (back through Step 4.1, so `markDispatched` runs again) (AC-F16.6 — "a retried phase re-runs its whole task set", including tasks
+the **whole phase** (back through Step 4.1, so `markDispatched` runs again, and rewriting each brief as Step 3.5 does) (AC-F16.6 — "a retried phase re-runs its whole task set", including tasks
 that succeeded on the prior attempt, since `implement-phase.js` has no partial-retry input).
 If any failed task's `retry_count >= 3`: STUCK (Step 10.1), naming the task, the phase, and
 whether the failure matches a documented risk (Step 1.6).

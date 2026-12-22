@@ -20,7 +20,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const { commandText, commandFiles } = require('../../../test/helpers/command-text');
+const { commandText, commandFiles, contractText, contractFiles } = require('../../../test/helpers/command-text');
 
 const REPO = path.join(__dirname, '..', '..', '..');
 
@@ -273,11 +273,15 @@ function extractDispatchFields(source) {
     .map((m) => m[1]);
 }
 
-describe('both dispatch blocks carry the same 34 fields in the same order (VSET-B002/B003, D8; VPRE-B005 setupTargets)', () => {
-  test('implement-trd.md §8.3 lists 34 fields ending in checks/checkComments/pagesDir/mustPassIds/mustPassUncovered/verificationDigest/preclassified/offHostProofs/blocking/blockingNote, with setupTargets after coverageFloor', () => {
+describe('both dispatch blocks carry the same 35 fields in the same order (VSET-B002/B003, D8; VPRE-B005 setupTargets)', () => {
+  test('implement-trd.md §8.3 lists 35 fields ending in checks/checkComments/pagesDir/mustPassIds/mustPassUncovered/verificationDigest/preclassified/offHostProofs/blocking/blockingNote, with setupTargets after coverageFloor', () => {
     const fields = extractDispatchFields(implementText());
     expect(fields).not.toBeNull();
-    expect(fields).toHaveLength(34);
+    expect(fields).toHaveLength(35);
+    expect(fields.slice(fields.indexOf('criteria'), fields.indexOf('criteria') + 5)).toEqual(['criteria', 'contractDir', 'notesPath', 'stackHintPaths', 'rulingsPath']);
+    expect(fields).not.toContain('contract');
+    expect(fields).not.toContain('notes');
+    expect(fields).not.toContain('stackHints');
     expect(fields.indexOf('criterionCovers')).toBe(fields.indexOf('liveEvidence') + 1);
     expect(fields.indexOf('setupTargets')).toBe(fields.indexOf('coverageFloor') + 1);
     expect(fields.slice(-12)).toEqual(['checks', 'checkComments', 'pagesDir', 'mustPassIds', 'mustPassUncovered', 'evidenceOnlyIds', 'coreMustPassIds', 'verificationDigest', 'preclassified', 'offHostProofs', 'blocking', 'blockingNote']);
@@ -312,14 +316,15 @@ describe('both dispatch blocks carry the same 34 fields in the same order (VSET-
     expect(t).toMatch(/`offHostProofs` is recomputed with `--ids <retry set>`/);
   });
 
-  test('verify-build.md §4 lists the identical 34 fields in the identical order', () => {
+  test('verify-build.md §4 lists the identical 35 fields in the identical order', () => {
     const implFields = extractDispatchFields(implementText());
     const vbFields = extractDispatchFields(read(CORE_VERIFY_BUILD));
     expect(vbFields).toEqual(implFields);
   });
 
-  test('verify-build.md §4 intro says 34 fields, not 32, 31, 30, 29, 28, 26, 25, 23, 22, 21 or 18', () => {
-    expect(read(CORE_VERIFY_BUILD)).toMatch(/All 34 fields/);
+  test('verify-build.md §4 intro says 35 fields, not 34, 32, 31, 30, 29, 28, 26, 25, 23, 22, 21 or 18', () => {
+    expect(read(CORE_VERIFY_BUILD)).toMatch(/All 35 fields/);
+    expect(read(CORE_VERIFY_BUILD)).not.toMatch(/All 34 fields/);
     expect(read(CORE_VERIFY_BUILD)).not.toMatch(/All 30 fields/);
     expect(read(CORE_VERIFY_BUILD)).not.toMatch(/All 29 fields/);
     expect(read(CORE_VERIFY_BUILD)).not.toMatch(/All 28 fields/);
@@ -994,6 +999,7 @@ describe('implement-trd section 2.1a: audit-promoted tasks fix the class', () =>
 
 describe('[LIVE] tasks feed the verification loop (verification-reuses-evidence)', () => {
   const CORE_TRD_AUTHORING = path.join(REPO, 'packages/core/contracts/trd-authoring.md');
+  const CORE_CREATE_TRD = path.join(REPO, 'packages/core/commands/create-trd.md');
   const CORE_CONTRACT = path.join(REPO, 'packages/core/contracts/functional-verification.md');
   const impl = flat(implementText());
   const sec35 = flat(implementText().split('### 3.5 ')[1].split('\n### 3.6')[0]);
@@ -1016,7 +1022,7 @@ describe('[LIVE] tasks feed the verification loop (verification-reuses-evidence)
   });
 
   test('the contract names the reuse path in the freshness bullet and the evidence-stale row', () => {
-    const c = flat(read(CORE_CONTRACT));
+    const c = flat(contractText('functional-verification'));
     expect(c).toMatch(/unless it qualifies for reuse/);
     expect(c).toMatch(/\| `evidence-stale` \| `evidence-gap` \|[^|]*reuse[^|]*\|/);
   });
@@ -1040,6 +1046,12 @@ describe('[LIVE] tasks feed the verification loop (verification-reuses-evidence)
     ['contracts/trd-authoring.md', 'contracts/trd-authoring.md'],
     ['commands/create-trd.md', 'commands/create-trd.md'],
   ])('%s mirrors byte for byte', (_n, rel) => {
+    if (rel === 'contracts/functional-verification.md') {
+      // The core and each role file, in both trees.
+      const bodiesOf = (tree) => contractFiles('functional-verification', { tree }).map(read);
+      expect(bodiesOf('claude')).toEqual(bodiesOf('packages'));
+      return;
+    }
     expect(read(path.join(REPO, '.claude', rel))).toBe(read(path.join(REPO, 'packages/core', rel)));
   });
 });
@@ -1137,7 +1149,7 @@ describe('Must pass column on the TRD authoring surfaces (verification-must-pass
   });
 
   test('the contract Must pass section states the test and that no stage applies it to a failure', () => {
-    const fv = read(path.join(REPO, 'packages/core/contracts/functional-verification.md'));
+    const fv = contractText('functional-verification');
     const section = flat(fv.split('## Must pass')[1].split('\n---\n')[0]);
     for (const part of ['main user flow', 'lost or corrupted', 'private data', 'AI spend']) {
       expect(section).toContain(part);
@@ -1896,7 +1908,7 @@ describe('verify-build.md --chained (a sweep file, or a TRD with --criteria)', (
 
 describe('functional-verification contract lists the spec source kind', () => {
   test('Source kind includes spec', () => {
-    const c = read(path.join(REPO, 'packages/core/contracts/functional-verification.md'));
+    const c = contractText('functional-verification');
     expect(c).toMatch(/\*\*Source kind\*\*: prd \| reproduction \| intended-change \| behaviour-preserved \| spec/);
   });
 });
@@ -2841,10 +2853,11 @@ describe('blocking policy wiring in implement-trd.md and verify-build.md', () =>
     }
   });
 
-  test('the field-count prose says 34 in verify-build.md', () => {
+  test('the field-count prose says 35 in verify-build.md', () => {
     const t = vb();
-    expect(t).toMatch(/the list is the 34 fields, `blockingNote` last/);
-    expect(t).toMatch(/with the same 34 fields except/);
+    expect(t).toMatch(/the list is the 35 fields, `blockingNote` last/);
+    expect(t).toMatch(/with the same 35 fields except/);
+    expect(t).not.toMatch(/34 fields/);
     expect(t).not.toMatch(/the 31 fields|same 31 fields/);
   });
 

@@ -81,7 +81,7 @@ PREFLIGHT -> RESUME CHECK -> PARSE TRD + BUILD GRAPH -> PHASE LOOP -> END-OF-RUN
 
 Phase Loop (per phase N):
   mark this phase GROUP's tasks in_progress (state-write-before-dispatch)
-  -> Workflow(implement-phase, {trd, phase: N, tasks, gate, project})
+  -> Workflow(implement-phase, see §4.2)
        (per task, inside the workflow: IMPLEMENT -> checks -> [self-debug on fail])
        (phase gate, inside the workflow: verify-app; review runs once, at Step 7)
   -> command runs the full deterministic battery (resolved per project) at the phase gate

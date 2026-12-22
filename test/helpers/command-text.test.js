@@ -2,7 +2,12 @@
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { commandText, commandFiles } = require('./command-text');
+const {
+  commandText,
+  commandFiles,
+  contractText,
+  contractFiles,
+} = require('./command-text');
 
 const HEAD = [
   '---',
@@ -135,5 +140,79 @@ describe('command-text', () => {
     expect(commandFiles('implement-trd')[0]).toBe(
       path.resolve(__dirname, '../../packages/core/commands/implement-trd.md')
     );
+  });
+
+  describe('contracts', () => {
+    const CORE = [
+      '# Demo contract',
+      '',
+      'Read every file listed for your role.',
+      '',
+      '## Role files',
+      '',
+      '| File | Read by |',
+      '|------|---------|',
+      '| `.claude/contracts/demo-first.md` | deriver, see demo-x.md |',
+      '| `.claude/contracts/demo-second.md` | debugger |',
+      '',
+    ].join('\n');
+
+    const contract = (base = 'packages/core') => {
+      put(`${base}/contracts/demo.md`, CORE);
+      // Written out of table order: order must come from the table alone.
+      put(`${base}/contracts/demo-second.md`, SECOND);
+      put(`${base}/contracts/demo-first.md`, FIRST);
+    };
+
+    it('returns a core with no Role files section byte-for-byte', () => {
+      // "## Step files" is the command index, not a contract's.
+      const core = '# Demo\r\n\r\n## Step files\r\n\r\nNo role table.  \n\n';
+      const corePath = put('packages/core/contracts/demo.md', core);
+      expect(contractText('demo', { root })).toBe(core);
+      expect(contractFiles('demo', { root })).toEqual([corePath]);
+    });
+
+    it('joins the whole core and then the indexed files in table order', () => {
+      contract();
+      expect(contractText('demo', { root })).toBe(CORE + FIRST + SECOND);
+      expect(contractFiles('demo', { root })).toEqual(
+        ['demo.md', 'demo-first.md', 'demo-second.md'].map((file) =>
+          path.join(root, 'packages/core/contracts', file)
+        )
+      );
+    });
+
+    it('does not splice the files in ahead of a later core section', () => {
+      contract();
+      put('packages/core/contracts/demo.md', CORE + TAIL);
+      expect(contractText('demo', { root })).toBe(CORE + TAIL + FIRST + SECOND);
+    });
+
+    it('throws naming a missing indexed file', () => {
+      contract();
+      fs.rmSync(path.join(root, 'packages/core/contracts/demo-second.md'));
+      expect(() => contractText('demo', { root })).toThrow('demo-second.md');
+      expect(() => contractFiles('demo', { root })).toThrow('demo-second.md');
+    });
+
+    it('never reads an unrelated contracts/<name>-x.md', () => {
+      contract();
+      put('packages/core/contracts/demo-x.md', 'UNRELATED');
+      expect(contractText('demo', { root })).not.toContain('UNRELATED');
+      expect(contractFiles('demo', { root }).join()).not.toContain('demo-x.md');
+    });
+
+    it("reads .claude/ with tree 'claude'", () => {
+      contract('.claude');
+      expect(contractText('demo', { root, tree: 'claude' })).toBe(CORE + FIRST + SECOND);
+      expect(contractFiles('demo', { root, tree: 'claude' })[1]).toBe(
+        path.join(root, '.claude/contracts/demo-first.md')
+      );
+    });
+
+    it('throws when the Role files section has no File column', () => {
+      put('packages/core/contracts/demo.md', '## Role files\n\nNone yet.\n');
+      expect(() => contractText('demo', { root })).toThrow('"## Role files" has no table');
+    });
   });
 });

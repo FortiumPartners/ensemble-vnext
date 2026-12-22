@@ -188,14 +188,14 @@ with the printed `error` as the Reason.
 
 **2. Dispatch the derive pass in the background** with
 `Agent(subagent_type=..., prompt="…")`. **The source goes by file path, always, never pasted**
-(whatever its size: the prompt already carries the contract, and one mode is the testable one).
+(whatever its size: the prompt names the contract files by path and carries none of their text, and one mode is the testable one).
 A section source (`reproduction` / `intended-change` / `behaviour-preserved`) is written first to
 `.trd-state/<feature>/derive-source.md` — the extracted section only, never the TRD — and that
 path is passed; a PRD source is passed by the PRD's own path:
 
 ```
 Agent(subagent_type="product-manager", run_in_background: true,
-      prompt="<packages/core/contracts/functional-verification.md text> + <source file path: .trd-state/<feature>/derive-source.md, or the PRD's path> + <objectives block from step 2a: id and text only> + <output path .trd-state/<feature>/success-definition.md>")
+      prompt="Read .claude/contracts/functional-verification.md, then its role files for the deriver, .claude/contracts/functional-verification-derive.md and .claude/contracts/functional-verification-evidence.md + <source file path: .trd-state/<feature>/derive-source.md, or the PRD's path> + <objectives block from step 2a: id and text only> + <output path .trd-state/<feature>/success-definition.md>")
 ```
 
 **Record that the dispatch happened**, straight after the `Agent` call, the same way the source
@@ -238,7 +238,7 @@ Change`, `§Behaviour Preserved`), as the contract says, and the TRD path stays 
 which the report header reads. `product-manager` is
 already on `constitution.md`'s 13-agent roster and its frontmatter already declares
 `background: true`; this step adds no agent, no roster edit, and no change to
-`product-manager.md` — the contract text passed in the prompt is the entire instruction set.
+`product-manager.md` — the contract files the prompt names are the entire instruction set.
 
 **3. Do not wait.** This is a fire-and-forget dispatch: the command continues straight into
 the phase loop in the same turn. Nothing here blocks on the derive agent, and nothing here

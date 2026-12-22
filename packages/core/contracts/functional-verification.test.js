@@ -3,25 +3,41 @@
 const fs = require('fs');
 const path = require('path');
 const { KIND_BY_CAUSE } = require('../lib/functional-verification');
+const { contractText, contractFiles } = require('../../../test/helpers/command-text');
 
-const CORE_PATH = path.join(__dirname, 'functional-verification.md');
-const MIRROR_PATH = path.join(__dirname, '..', '..', '..', '.claude', 'contracts', 'functional-verification.md');
+// The section starting at `start`, ending at the next "## " heading (D9), so a slice
+// does not depend on which file the next section lands in.
+const sectionFrom = (text, start) => {
+  const from = text.indexOf(start);
+  const to = text.indexOf('\n## ', from + start.length);
+  return text.slice(from, to === -1 ? text.length : to + 1);
+};
 
 describe('functional-verification contract', () => {
   let coreText;
   let mirrorText;
 
   beforeAll(() => {
-    coreText = fs.readFileSync(CORE_PATH, 'utf8');
-    mirrorText = fs.readFileSync(MIRROR_PATH, 'utf8');
+    coreText = contractText('functional-verification');
+    mirrorText = contractText('functional-verification', { tree: 'claude' });
   });
 
   test('exists in both packages/core/contracts and .claude/contracts', () => {
-    expect(fs.existsSync(CORE_PATH)).toBe(true);
-    expect(fs.existsSync(MIRROR_PATH)).toBe(true);
+    // contractFiles throws when an indexed file is missing, so listing proves existence.
+    for (const tree of ['packages', 'claude']) {
+      for (const p of contractFiles('functional-verification', { tree })) {
+        expect(fs.existsSync(p)).toBe(true);
+      }
+    }
   });
 
   test('the two copies are byte-identical', () => {
+    const core = contractFiles('functional-verification');
+    const mirror = contractFiles('functional-verification', { tree: 'claude' });
+    expect(mirror.map((p) => path.basename(p))).toEqual(core.map((p) => path.basename(p)));
+    core.forEach((p, i) => {
+      expect(fs.readFileSync(mirror[i], 'utf8')).toBe(fs.readFileSync(p, 'utf8'));
+    });
     expect(mirrorText).toBe(coreText);
   });
 
@@ -124,7 +140,7 @@ describe('functional-verification contract', () => {
     });
 
     test('the debugger brief is per cause, runs pre-checks after the refresh, and no longer says per gap', () => {
-      const brief = flat(coreText.slice(coreText.indexOf("## The debugger's brief"), coreText.indexOf('## The notes file')));
+      const brief = flat(sectionFrom(coreText, "## The debugger's brief"));
       expect(brief).toMatch(/one gap per open cause/);
       expect(brief).toMatch(/one cause at a time/);
       expect(brief).toMatch(/\*\*Returns\*\*, per cause/);
@@ -164,7 +180,7 @@ describe('functional-verification contract', () => {
     });
 
     test('S-3 has the exerciser delete a credential capture and the Judge look at every image', () => {
-      const s3 = flat(coreText.slice(coreText.indexOf('## S-3'), coreText.indexOf('## The report shape')));
+      const s3 = flat(sectionFrom(coreText, '## S-3'));
       expect(s3).toMatch(/exerciser deletes/);
       expect(s3).toMatch(/not a source edit/);
       expect(s3).toMatch(/Judge looks at every image before citing it/);
@@ -335,4 +351,146 @@ describe('functional-verification contract', () => {
       expect(partsParagraph).toMatch(/the\s+`Parts`\s+criterion\s+is\s*\n?\s*ruled\s+from\s+them/);
     });
   });
+
+  describe('role split (D2, D14)', () => {
+    const ROLE_NAMES = [
+      'functional-verification.md',
+      'functional-verification-derive.md',
+      'functional-verification-evidence.md',
+      'functional-verification-exercise.md',
+      'functional-verification-debug.md',
+    ];
+    // Every `## ` line of the contract at 35444848, as raw lines: the 18 real headings and
+    // `## Untestable objectives`, which sits inside the fenced template of the deriving section.
+    const OLD_HEADINGS = [
+      '## Evidence markers — the key travels with the grounding',
+      '## Deriving the success definition',
+      '## Untestable objectives',
+      '## The four stack hint rows (D12)',
+      '## What counts as an evidence artifact',
+      '## The locator rule, and its limit',
+      '## Tier 1 — locator or judge-only (§3.8)',
+      '## Must pass — the objectives a criterion proves',
+      '## Check criteria',
+      '## The exercise discipline',
+      '## The four judge statuses, and the unbuilt/misbehaving boundary (D14)',
+      '## The cause vocabulary (D3, §3.1)',
+      '## Cause keys (D1-D4, D20)',
+      "## The debugger's brief",
+      '## The notes file — `[read]` / `[ran]` / `[inferred]`, and correct-don\'t-work-around',
+      '## S-1 — the credential rule',
+      '## S-2 — the authorization rule',
+      '## S-3 — the image rule',
+      '## The report shape',
+    ];
+    const read = (tree, name) =>
+      fs.readFileSync(path.join(__dirname, '..', '..', '..', tree === 'claude' ? '.claude' : 'packages/core', 'contracts', name), 'utf8');
+
+    test('the five files exist in both trees, byte-identical, and the table names exactly the four role files', () => {
+      expect(contractFiles('functional-verification').map((p) => path.basename(p))).toEqual(ROLE_NAMES);
+      for (const name of ROLE_NAMES) {
+        expect(read('packages', name)).toBe(read('claude', name));
+      }
+    });
+
+    test('each of the 19 old ## lines appears exactly once across the five files', () => {
+      const lines = contractFiles('functional-verification').flatMap((p) => fs.readFileSync(p, 'utf8').split('\n'));
+      for (const h of OLD_HEADINGS) {
+        expect(lines.filter((l) => l === h)).toHaveLength(1);
+      }
+      expect(OLD_HEADINGS).toHaveLength(19);
+    });
+
+    test('## Untestable objectives is still inside the fenced template of the deriving section', () => {
+      const derive = read('packages', 'functional-verification-derive.md').split('\n');
+      const fenceOpen = derive.findIndex((l) => l === '```markdown');
+      const at = derive.indexOf('## Untestable objectives');
+      const fenceClose = derive.findIndex((l, i) => i > fenceOpen && l === '```');
+      expect(fenceOpen).toBeGreaterThan(-1);
+      expect(at).toBeGreaterThan(fenceOpen);
+      expect(at).toBeLessThan(fenceClose);
+    });
+
+    // TRD 3.1 rows: which file holds which level-2 heading. The tests above run on the joined
+    // text, so a rule moved to another role's file would still pass them; these pin each file.
+    const HEADINGS_BY_FILE = {
+      'functional-verification.md': [
+        '## Evidence markers — the key travels with the grounding',
+        '## The four judge statuses, and the unbuilt/misbehaving boundary (D14)',
+        '## The notes file — `[read]` / `[ran]` / `[inferred]`, and correct-don\'t-work-around',
+        '## S-1 — the credential rule',
+        '## S-2 — the authorization rule',
+        '## Role files',
+      ],
+      'functional-verification-derive.md': [
+        '## Deriving the success definition',
+        '## Untestable objectives',
+        '## Must pass — the objectives a criterion proves',
+      ],
+      'functional-verification-evidence.md': [
+        '## What counts as an evidence artifact',
+        '## The locator rule, and its limit',
+        '## Tier 1 — locator or judge-only (§3.8)',
+        '## Check criteria',
+      ],
+      'functional-verification-exercise.md': [
+        '## The four stack hint rows (D12)',
+        '## The exercise discipline',
+        '## S-3 — the image rule',
+      ],
+      'functional-verification-debug.md': [
+        '## The cause vocabulary (D3, §3.1)',
+        '## Cause keys (D1-D4, D20)',
+        "## The debugger's brief",
+        '## The report shape',
+      ],
+    };
+    const headingsOf = (name) => read('packages', name).split('\n').filter((l) => l.startsWith('## '));
+
+    test.each(Object.entries(HEADINGS_BY_FILE))('%s holds exactly its own level-2 headings, in order', (name, expected) => {
+      expect(headingsOf(name)).toEqual(expected);
+    });
+
+    test('each pinned heading is in one file only, and the pins cover all 19 old lines plus ## Role files', () => {
+      const pinned = Object.values(HEADINGS_BY_FILE).flat();
+      expect(new Set(pinned).size).toBe(pinned.length);
+      expect(pinned.slice().sort()).toEqual([...OLD_HEADINGS, '## Role files'].sort());
+    });
+
+    test('S-1, the credential rule, stays in the core and is in no role file', () => {
+      expect(headingsOf('functional-verification.md')).toContain('## S-1 — the credential rule');
+      for (const name of ROLE_NAMES.slice(1)) {
+        expect(headingsOf(name)).not.toContain('## S-1 — the credential rule');
+      }
+    });
+
+    // D2 / B006: the four sentences the split makes false are the one exception to the verbatim move.
+    test('the four sentences the split made false are reworded to point at the file that now holds the thing', () => {
+      const flat = (s) => s.replace(/\s+/g, ' ');
+      const core = flat(read('packages', 'functional-verification.md'));
+      // 1. the preamble no longer claims this one file is all a role needs
+      expect(core).not.toMatch(/this file is the whole of what they need/);
+      expect(core).toContain('this file, with the role files it lists for you, is the whole of what they need');
+      expect(core).toContain('Every role reads this file first, then each file the `## Role files` table at its end lists for that role.');
+      // 2. the status table no longer says "below" for a vocabulary the deriver and exerciser do not read
+      expect(core).not.toMatch(/see the cause vocabulary below/);
+      expect(core).toContain('the cause vocabulary is in `functional-verification-debug.md`, which only the debugger reads');
+      // 3. the derive section names the evidence file for "Check criteria"
+      const derive = flat(read('packages', 'functional-verification-derive.md'));
+      expect(derive).not.toMatch(/See "Check criteria,"? below/);
+      expect(derive).toContain('See "Check criteria" in `functional-verification-evidence.md`');
+      // 4. the notes section is a method, not "read at the start of every Exercise stage"
+      expect(core).not.toMatch(/read at the start of every Exercise/);
+      expect(core).toMatch(/never read whole: the agent that needs it first lists the headings/);
+      expect(core).toMatch(/A correction edits only the entry it concerns/);
+    });
+
+    test('## Role files is the last section of the core', () => {
+      const core = read('packages', 'functional-verification.md');
+      const headings = core.split('\n').filter((l) => l.startsWith('## '));
+      expect(headings[headings.length - 1]).toBe('## Role files');
+      expect(core).toMatch(/\| File \| Read by \|/);
+    });
+  });
+
 });

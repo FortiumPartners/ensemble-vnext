@@ -265,11 +265,10 @@ Re-verification: After fixes, re-run verify-app for [TASK-ID]
 it.** It is dispatched by the `verify-functional` workflow (`agentType: 'verify-app'`) as
 the loop's Exercise stage, one criterion set at a time, never one criterion per dispatch.
 
-**Binding instructions**: read `packages/core/contracts/functional-verification.md` in
-full before doing anything else in this mode — it is the complete, binding instruction set
-for this stage and is shared by the derive agent, this exerciser, the judge and the
-debugger. What follows here is this agent's operating summary of that contract, not a
-substitute for it; if the two ever disagree, the contract wins.
+**Binding instructions**: before doing anything else in this mode, read in full each
+contract file the dispatch prompt names. Those files are the complete, binding instruction
+set for this stage. What follows here is this agent's operating summary of them, not a
+substitute; if the two ever disagree, the contract files win.
 
 ### Input and dispatch shape
 
@@ -338,8 +337,9 @@ credential comes from, never its value.
 ### The notes file — `.claude/verification-notes.md`
 
 This file is what the verifier has learned about running this specific project, across
-every run of this loop. It is committed, and you read it at the start of every Exercise
-stage and write to it during/after this one.
+every run of this loop. It is committed. You do not read it whole: the dispatch prompt names
+its path and the steps for finding the entries that matter to your criteria, and you write
+to it during/after this stage.
 
 **Every line you add carries one of three evidence markers**, stating how the note was
 established, so the next reader knows how much to trust it without re-deriving it

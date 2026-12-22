@@ -33,7 +33,7 @@
    waiting for it is: re-resolve the source in §3.6 step 1's order (the dispatch may never have
    happened, so `derive-source.md` and `prd_path` may not exist), write a section source to
    `.trd-state/<feature>/derive-source.md` and bind `prd_path` as §3.6 does, then run the same
-   `Agent(subagent_type="product-manager", …)` call with the same contract, the source by path,
+   `Agent(subagent_type="product-manager", …)` call with the same contract file paths, the source by path,
    the same step 2a objectives block and the same output path, without `run_in_background`. Read
    the file again. If the
    re-resolution finds no source at all, take the `no success definition derivable` exit above
@@ -401,10 +401,12 @@ ones you cannot are named rather than silently absent.
 
 ### 8.3 Assemble the remaining args and dispatch
 
-Read `.claude/verification-notes.md` (or `""` when it does not exist), the copy `node .claude/lib/owner-rules.js path stack.md` prints,
-`CLAUDE.md` (repo root) and the copy `node .claude/lib/owner-rules.js path verification.md` prints (or `""` when it does not exist) as
-`stackHints`, and `packages/core/contracts/functional-verification.md` as `contract`. Without it,
-the Exercise/Judge/Debug agents inside the loop never see the owner's environment declarations —
+Pass the inputs by path, never as text: `contractDir` is `.claude/contracts`; `notesPath` is
+`.claude/verification-notes.md` (the file may not exist yet; the agents create it); `stackHintPaths`
+lists the copy `node .claude/lib/owner-rules.js path stack.md` prints, `CLAUDE.md` (repo root) and the
+copy `node .claude/lib/owner-rules.js path verification.md` prints (left out when that file does not
+exist); `rulingsPath` is `""`, since only `/verify-build` writes owner rulings. Without the stack hint
+files, the Exercise/Debug agents inside the loop never see the owner's environment declarations —
 only this command's own preflight (§3.6a for environment classification, §8.1a for the
 per-criterion bucket and lane derivation) reads the file, both run well before the `Workflow`
 call at §8.3.
@@ -427,7 +429,7 @@ Exercise produces nothing could be scored against a stale artifact at the same p
 the floor to the loop start enforces the invariant actually wanted (*this artifact was
 produced by THIS run's verification loop*, unless it qualifies for reuse: a `[LIVE]` task's
 recorded artifact whose declared source files are byte-identical to when it was captured,
-which the checker verifies by hash; see `contracts/functional-verification.md`) and rejects
+which the checker verifies by hash; see `contracts/functional-verification-evidence.md`) and rejects
 nothing legitimate: only OPEN criteria are walked, so every artifact checked against the
 floor was either produced by this invocation or reused on that proof. A
 `met` criterion carried forward from the prior run keeps its artifact and `provenAt` and is
@@ -490,9 +492,10 @@ means the limit was reached after all, so treat it exactly as Step 8's refusal a
 ```javascript
 Workflow({ name: "verify-functional", args: {
   criteria,                                                    // §8.1
-  contract,                                                    // packages/core/contracts/functional-verification.md text
-  notes,                                                        // .claude/verification-notes.md text, or ""
-  stackHints,                                                   // stack.md + CLAUDE.md + verification.md excerpts
+  contractDir: ".claude/contracts",                            // the folder the agents read their role files from
+  notesPath: ".claude/verification-notes.md",                  // path only; the file may not exist yet
+  stackHintPaths,                                               // stack.md copy, CLAUDE.md, verification.md copy (paths)
+  rulingsPath: "",                                              // owner-rulings.md path; "" here (only /verify-build writes one)
   evidenceDir: ".trd-state/<feature>/evidence",
   checker: ".claude/lib/functional-verification.js",
   since,                                                         // max(HEAD commit time, loop start) -- see above, TRD §3.2

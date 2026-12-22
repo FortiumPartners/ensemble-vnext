@@ -800,11 +800,13 @@ describe('verify-build --criteria reads the plan\'s rulings (FIX-004)', () => {
   const vb = fs.readFileSync(path.join(DIR, '..', 'commands', 'verify-build.md'), 'utf8');
   const section = vb.slice(vb.indexOf('## `--criteria <ids>`'), vb.indexOf('## `--fix [plan-path]`'));
   const t = section.replace(/\s+/g, ' ');
-  test('folds both ruling tables into notes, whatever the plan timestamp', () => {
+  test('writes both ruling tables to owner-rulings.md and passes rulingsPath, whatever the plan timestamp', () => {
     expect(section.length).toBeGreaterThan(0);
     expect(t).toMatch(/`## Owner rulings`/);
     expect(t).toMatch(/`## Accepted as not verifiable`/);
-    expect(t).toMatch(/into `notes`/);
+    expect(t).toMatch(/to `owner-rulings\.md` in `\.trd-state\/<feature>\/reverify\/`/);
+    expect(t).toMatch(/pass that path as `rulingsPath`/);
+    expect(t).not.toMatch(/into `notes`/);
     expect(t).toMatch(/whatever (its|the plan's) `?\*{0,2}Written/i);
   });
   test('still builds nothing', () => {
