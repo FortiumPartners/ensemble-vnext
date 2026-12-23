@@ -153,7 +153,8 @@ flowchart LR
 `/plan` also reaches every agent of `/create-trd`, `/audit-trd` and `/create-prd` by starting
 those workflows on its medium and PRD routes, and `/plan --implement`, `/audit-build` and
 `/verify-build` (fixing, its default once a plan exists) reach everything `/implement-trd`
-does by chaining it; `/plan --implement` on a sweep list also reaches `/sweep`'s agents.
+does by chaining it; `/plan --implement` on a sweep list also reaches `/sweep`'s agents, and on a medium TRD with open
+questions it reaches `/refine-trd --auto`'s.
 `/close-feature`, `/augment-trd-figma`, `/refine-design`, `/design-system` and the maintenance
 commands other than `/audit-docs` dispatch no agents. `/task` dispatches one only when a step is
 implementation-shaped, and then always with an explicit `agentType`.

@@ -302,6 +302,8 @@ Questions` section with an owner-only marker, carried into implementation.
 
 - [ ] AC-F6.3: At `medium` with open questions, `/refine-trd` is **named in the readout and
   not invoked**. No stage of this command stops to wait for it.
+  **AMENDED 2026-12-22 by docs/TRD/plan-runs-refine-trd.md: with `--implement`, `/plan` runs `/refine-trd --auto --chained` and builds only when no
+  question is left open; without it, NEXT still names `/refine-trd`. Applies to every kind.**
 
 **Dependencies**: F4. **Settled by the owner 2026-09-22 (OQ-1): recommended only.** The run
 stays unattended end to end; the owner invokes `/refine-trd` if they want it. The known risk
@@ -477,7 +479,7 @@ rather than folded into the table above.
 |----|----------|----------|------------------------------------------|
 | D3 | Is the entry point a new command, or `/investigate` gaining the axes? (OQ-6) | **A new `/plan` command.** | Against the recorded assumption. The deliverable is a new command file, not an edit; `/investigate` is replaced rather than extended. |
 | D4 | Does `trivial` genuinely drop the audit `/investigate` runs today? (OQ-4) | **Yes — the rows mean what they say.** | Against the recorded assumption of "increments over a baseline". `trivial` and `small` carry no audit. A deliberate capability reduction, recorded as NG11 and as a new acceptance criterion AC-F2.5 so it cannot ship as an accident. |
-| D5 | Does `/refine-trd` run at medium-with-open-questions, or is it recommended? (OQ-1) | **Recommended only.** | The run stays unattended end to end. The owner accepted the stated risk that, by his own account of never reading a `REVIEW` TRD, a recommendation may be a stage that never executes. |
+| D5 | Does `/refine-trd` run at medium-with-open-questions, or is it recommended? (OQ-1) | **Recommended only.** | The run stays unattended end to end. The owner accepted the stated risk that, by his own account of never reading a `REVIEW` TRD, a recommendation may be a stage that never executes. **AMENDED 2026-12-22 by docs/TRD/plan-runs-refine-trd.md: with `--implement`, `/plan` now runs `/refine-trd` unattended before it builds.** |
 | D6 | Does `ESCALATE` survive? (OQ-2) | **It routes to `/create-prd`.** | The owner's own wording, not one of the three options offered (rename / keep / remove). Read as: at feature weight the command **invokes** `/create-prd` rather than printing a pointer, then stops. **Belief, not fact** on the reading: "route" is directional, and the owner has consistently rejected being the thing that moves work forward — but he did not say "invoke". The alternative reading is that it names the command in the readout. Settled by one sentence in `/refine-trd`, or by the first run. |
 | D7 | Is the rename in scope for this release? (OQ-5) | **Yes.** | Against the recorded assumption. Adds the 18 command files, the router hint, three governance docs, the templates and every consuming project's vendored copy to the first release. Chosen over shipping under a name the source itself calls wrong. |
 

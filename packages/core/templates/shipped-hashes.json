@@ -60,6 +60,7 @@
     "agents/verify-app.md": [
       "4efe4890408f10b560528878b13dda7717d9bcff",
       "5ea72ffe19deacb525067acc3efdac4440b2cab1",
+      "ac1e1ad38036bc8dd9f7ff518f7d7c6b8836caf2",
       "bcb4412f0b463f03f1d18b1678428f6909bbd1ed",
       "c4e038cf85b2dd8df92fc6a319024fabf676b605"
     ],
@@ -69,7 +70,8 @@
       "42211b81d751b33ba9aec42b17ce297f74ec9307",
       "5b9d664ad73baaaa2248af5f2d1f23bc208d3caa",
       "6e09ae0465628dd0ad25ddfe1bc84d71a787f29e",
-      "e1c0cb45d904af9b28e3d761bdc5b16733fe06d7"
+      "e1c0cb45d904af9b28e3d761bdc5b16733fe06d7",
+      "efc650d5b130c675ab2780463a1b7edc69a0ff0e"
     ],
     "commands/audit-build.md": [
       "128baae7a649c5854d016e084037c8d6e9a1ae53",
@@ -78,6 +80,7 @@
       "33fc8f80f78f0c3aadd3d6d310bab79f37c76b76",
       "556dfdea19bbfc083f04aff1d911b49f2eaef30b",
       "5918b9ba9523a61c67e23d2f7ce6db718972e61e",
+      "5aaa8e312c90a44d8094faf0ac7b25ebd5f40e33",
       "5c56a82fd9f78a391984cb50f534decd9eb4cb8b",
       "5fc838cc34f44abc3c7923e61944c468efc4b050",
       "6233fd9467b89cf255c9ff5e52a967fcc5a741eb",
@@ -104,7 +107,8 @@
       "17d2381d65a49924e87cb9850e929312e05551fe",
       "2813158dc7b5c56a704575029069130475ac4ecb",
       "b71cebe940cb9822f124ea7bbe81a17d69ceb8c8",
-      "c743334edc7eccc0eb7ecbce3ec045392e1cdf70"
+      "c743334edc7eccc0eb7ecbce3ec045392e1cdf70",
+      "fdcf2bfd7e690604176ecab4211b882eb38ac46b"
     ],
     "commands/audit-prd.md": [
       "1d77b0126b98e6c30ab75106682a300abc899307",
@@ -160,6 +164,7 @@
     ],
     "commands/create-prd.md": [
       "18651d0a20a8cfbb663f4daf0861101e1823ccf0",
+      "187a69d9f74f98e0c38f9332b0089a7cb9695511",
       "3276a568544bfe97fefa55c6907a803da6185108",
       "67ef36cee6dd7a6f72961633e8ebc1c475e9a8d0",
       "8b6bb2db7d26886535ad0fca553a4583be4be865",
@@ -176,6 +181,7 @@
       "2b2b4c274359a2f8571e882fef19e3c795573992",
       "2c247a73d7d98cbd646b6e70b1b62a02046e0c53",
       "3d66c9e2fe15822b8954ed08379afaf316956219",
+      "537d65431bab12a6315ce6e7788e66841d818710",
       "6f281a8267d1fa168114e54fe2faaa509e4c33bc",
       "8d6b684c2912fee8f1150369de0833ed4be60c62",
       "8da2e1822658861c53607218de603b45f511b66b",
@@ -225,6 +231,7 @@
       "b35c199a73c26292c8067d6600c528a739c1ef86",
       "b5b1d686cb05d4ae5464a915c47b05bca180eb03",
       "bc5449e30ff06920d60f442d69484f8bc2a0a1ec",
+      "c067b76b19544923d06c941421d689754579c6e0",
       "cef46f52e4b8c992e53fea674c291c7d464fc43e",
       "d423eb4849c19e1d9470d18e6ac4d9c410be5400",
       "e83c0e05d724bf07e01c544e81824ccbb4a9c41d",
@@ -242,6 +249,7 @@
       "0a2b3acafa22ab7f8ccf996ee50db3fb12066c98",
       "0a3e5d4df02c1a6897cdfeab3b513e3df6e62fec",
       "1a0c16300bff0ce1247747c90281b9e1b0a7cb10",
+      "335f4763763b46c7ff23389c578a36821ba1fcee",
       "4437885a7e626be8ff53d060c334befde82b7f2a",
       "5fa6126cb757984b1b55c7ec7d39c388d9ed8104",
       "6a00ebbc6173034a6bcf6483fea5525dd33b47df",
@@ -276,6 +284,7 @@
       "71eb126e4f94700b1e693fb466af37a135f18286",
       "83b1fced742dffb22a1486b800259d0c66b672a5",
       "8ae8523dcb991ae6a432fbe5ce98b6d8e9d60336",
+      "d3ebf843f0e03ce4dee04209e1381482a8ba398f",
       "d5cace303893e9fb1dcb07e2dd54a9e331d25ea6",
       "d6fed3ef6a98569919d42942de6b7b17d028d987"
     ],
@@ -283,6 +292,7 @@
       "01b6dac87b7908f365d2dc05c4c633092d47e00c",
       "09ffbe05e0631f23719cf7c2943538a757372553",
       "4b69ed3d82c97b94d8bec66127608585cd52e29d",
+      "5365bdf70cdd3b6710a725924f97fe4af9fe7b85",
       "54a0f03868006e5d209ef1b93881d36e8102424d",
       "8a97c057056aec38144caac3871ab583b399a361",
       "a6a444faa6346642476e1a54e7f628aa18b22dc0",
@@ -296,6 +306,7 @@
       "5f4c395b8b3953549fe0386bf2ad142956555cbf",
       "649791a0c1c712a0dc41dec718d27f4256dd4cbf",
       "7c29159924c3c0f54681fcd649df5cf23270928a",
+      "c06366844f10a51f4d28003c3c9b189402f4990f",
       "ef8f9708fc296a482b755fbb9629eac6ede14a60",
       "fa4e2f5678d600733091e402f6f55c9307d48805"
     ],
@@ -313,7 +324,8 @@
       "4f2592651267c4d3f9a6a8a883c071ad13ecb247",
       "6187d77a8b86a21e5384f70929e7b2166a562076",
       "8781c2973f811f48e70454674b006c0f4db519fb",
-      "8d06d26eeb452487e7ca3ea688b93a7c0bd52fa9"
+      "8d06d26eeb452487e7ca3ea688b93a7c0bd52fa9",
+      "9649b77906edf4c82ac749ec31cfd18c59b85a2e"
     ],
     "commands/sync-design.md": [
       "00a30fa0f05118a5151b0984b57da49688b26cd2",
@@ -324,6 +336,7 @@
     ],
     "commands/task.md": [
       "04ecfd51291eb8a68bfe90b50f02000b87263991",
+      "4866bf833d2fbb1a7c19467154b13e4c26133783",
       "6657047c48c54c28c50fdd521b00a83153b33865",
       "7576f9d818267521288df359d57c2e1833a14635"
     ],
@@ -345,6 +358,7 @@
       "28c77d3a63fc2e289442deb4cea8e7a817d3e811",
       "34746e4c1680f2862ffe06785a84bb5e209a40a2",
       "5c4f327b44d301ab3fbe0f61b539ada4875fb351",
+      "76526c2e2c13730c939ca81d993b28fab1e29338",
       "791893da5375045e9ac050011f4392cc8419ae8d",
       "7a07b4a4ad2b60c30b1677e2698282bf295197b8",
       "827b28aee8ca6d4af0871549eb658dbbf98a6d90",
@@ -360,20 +374,79 @@
       "ec17689d26d83c67dc279634e4ef2fdd2191cb29",
       "fa9f978a70f1141bb1522bf04e3462f1761383e6"
     ],
+    "contracts/audit-build-4-close.md": [
+      "3d1b1a9f7d10db81195331bb5ef59300cbe806a7"
+    ],
+    "contracts/audit-build-audit.md": [
+      "fca0ce885d537977a630d7c791f3c6ccdc68078b"
+    ],
+    "contracts/audit-build-chained.md": [
+      "2cf1692314f0933ac356b24bad1845bac5689501"
+    ],
+    "contracts/audit-build-close-deferred.md": [
+      "28e112a5979cd46c5ae686659516a050e1bf0b64"
+    ],
+    "contracts/audit-build-defer-close.md": [
+      "28496d9a2e439d4c2ca1be76d28b5221a66b5a71"
+    ],
+    "contracts/audit-build-finish.md": [
+      "c486325ad729b23bc331921c5342bebb9913fd87"
+    ],
+    "contracts/audit-build-readout.md": [
+      "d917c17fe22435e2733fd206d3c5bf1372f7128e"
+    ],
+    "contracts/audit-build-reaudit.md": [
+      "49ddf3aa4a94fd3e1bcbc9b5556bd6df2f421692"
+    ],
+    "contracts/audit-build-rounds.md": [
+      "bf683cb7922fabcf2e938fcca98a324c938fa291"
+    ],
+    "contracts/command-completion.md": [
+      "8ae287898b15a5c18bb6aa7c2af9756ea5ee38f8"
+    ],
+    "contracts/create-prd-brief.md": [
+      "136f12aacff6fed0c781eed2f9887b40cc047ee5"
+    ],
+    "contracts/create-prd-fallback.md": [
+      "8b454646f26418cb0e8a53d4baf3836888468d71"
+    ],
+    "contracts/create-prd-session-fidelity.md": [
+      "df23fee78d85f73d9a04e71d94d0ccf52b63dd24"
+    ],
+    "contracts/create-trd-design.md": [
+      "503d56c1ce766bf245792fbc7a55fa398c6aafcc"
+    ],
+    "contracts/create-trd-fallback.md": [
+      "ef9b1942797cd376d44df9c1a111fea852c571c5"
+    ],
     "contracts/design-commands.md": [
       "366e4ca3e52fd3e32bc44b469fc0f242f57861ed",
       "73d4e631679c2c0e27530d3d178e4d6a113dbcdb",
+      "b2a97c0f050ff63a8e8f98091f70b4abc6cbef78",
       "b793273e7f443a38af8c4bb07e338c31a450ee2f",
       "c4e4a8fec10cbe601601eeee5594414825d34c2b"
     ],
     "contracts/docs-audit.md": [
       "837de507f584d51b614b4c27b545eb537849cd81"
     ],
+    "contracts/functional-verification-debug.md": [
+      "117e9aa056b5ee15b068083c83212200b0605ed9"
+    ],
+    "contracts/functional-verification-derive.md": [
+      "760829e762c14191818ed66f7da26f24a098de85"
+    ],
+    "contracts/functional-verification-evidence.md": [
+      "a416bcb1e523fee295281a9336cb063a24e2f5a7"
+    ],
+    "contracts/functional-verification-exercise.md": [
+      "9f45f6a4bd7724e79ffa156a02ceff0833cfa5c5"
+    ],
     "contracts/functional-verification.md": [
       "0626014b0a56278d51ec5b6ed2ae8a0c8ea7be08",
       "140b4e24f7f946fb12c308b3838c5d7d35a70328",
       "24a37f52c228dc248182e352af50e5fb8ff4e11a",
       "29aa069b8b6b757762c78edb17249f3eb9fe09ef",
+      "2a531d4b4fe655119db207f3d7bed9226736da38",
       "3681e7c7c29b2d6d2edd18c960c8d19fa56f2af4",
       "4af57b87a60118240ee2fe88dc496b5a5251bb6b",
       "5e353356767f3240d77047a173b26c874ec5a9f6",
@@ -385,6 +458,57 @@
       "9c449cba9c86a66a7b967f4920a607508365a646",
       "d05caba53167c0c68e812205595e166a65a70f52",
       "f4217d697abefdd2c4444b4daf42b7eb2c04c393"
+    ],
+    "contracts/implement-trd-1-preflight.md": [
+      "3bb94e0283c5b58b321140ad2d0ed11e6f65bf97"
+    ],
+    "contracts/implement-trd-10-stuck-errors.md": [
+      "469985a55b48edff0ba814287f4e7c777bf4c662"
+    ],
+    "contracts/implement-trd-2-resume-flags.md": [
+      "cd332e28c15ebb43d001e6f0173e0f9c7f418a5a"
+    ],
+    "contracts/implement-trd-2-state-check.md": [
+      "c273bee6dfcd8967b05e6345cdd4bd7f05665b06"
+    ],
+    "contracts/implement-trd-3-beads.md": [
+      "996ea8d1f79b1cc6ddecaae25a016cd87d4ba604"
+    ],
+    "contracts/implement-trd-3-chained.md": [
+      "e469949f3e365a80f26858b5c9e948cbf98ac46d"
+    ],
+    "contracts/implement-trd-3-delegation.md": [
+      "6e57b4c2d46b0e899edff97a93424155efa6d73f"
+    ],
+    "contracts/implement-trd-3-derive.md": [
+      "cb1b9383652680ca63b38817dd75cf83fd97bc28"
+    ],
+    "contracts/implement-trd-3-environment.md": [
+      "846b6f8c3e8d171c8e22f279efd964c8d37ff861"
+    ],
+    "contracts/implement-trd-3-parse.md": [
+      "b3a78aa07e5777331507df1aa6865540f1cfafad"
+    ],
+    "contracts/implement-trd-4-phase-loop.md": [
+      "a7f92d68f2869b8f3397508333e95ee748b7f5b5"
+    ],
+    "contracts/implement-trd-5-checkpoint.md": [
+      "aa962a20239ef915cc45be6fccd1b89286820e44"
+    ],
+    "contracts/implement-trd-6-state.md": [
+      "2d449c868b1f168bbf41b40d4663010cacf50e8b"
+    ],
+    "contracts/implement-trd-7-review-audit.md": [
+      "7f588e56459dae8066b3a055859132e9d61633f6"
+    ],
+    "contracts/implement-trd-8-verify-intro.md": [
+      "976834a6a0943e350162862edbf645e2309a204e"
+    ],
+    "contracts/implement-trd-8-verify.md": [
+      "d63e8873c3d9662b09aa7cc94d39bbdc28313704"
+    ],
+    "contracts/implement-trd-9-completion.md": [
+      "8fb51615a65937734cf61bdcfa8f8b7cabe37aca"
     ],
     "contracts/prd-authoring.md": [
       "41217d2c96b1be4630cb8ff5ebf3c0ccb43acb61",
@@ -474,7 +598,11 @@
     "contracts/task-delegation.md": [
       "2e1af304b151c9122a3c4ce66d1aac0d51f820cc",
       "499526966221e26030e14b0484424f0f3366458e",
+      "5a36e4b485414947b2006694354def81c9fc711f",
       "aa2986c78d6358cc4c293e316dafac1198958681"
+    ],
+    "contracts/task-implementer.md": [
+      "a80832a6d300df9bdaff77ca3d8b6197a77ba591"
     ],
     "contracts/trd-authoring.md": [
       "040fe5eb6fbb2a12fa25af63f6320c20a723a5d1",
@@ -492,6 +620,42 @@
       "c55ba1e49990e278c785f464bc14926f286ce42f",
       "d03eaceac8999e9e3a12e90f3bc23a36343b3b87",
       "f3437cfef60e66e1514966b8c2a3188fe00f49b2"
+    ],
+    "contracts/verify-build-1-resolve.md": [
+      "a9adeaaf1d05e9995be87529946e21896a75f668"
+    ],
+    "contracts/verify-build-2-preflight-inputs.md": [
+      "6bd457777c6a14a83bc7b401e9cf07bcd662022b"
+    ],
+    "contracts/verify-build-3-checks-lanes.md": [
+      "9286af250d8ca493f2aa0bab80d53c370e66caec"
+    ],
+    "contracts/verify-build-3-derive.md": [
+      "9b32aa9505187d13fafb34bfe712dc28f577e44c"
+    ],
+    "contracts/verify-build-4-dispatch.md": [
+      "c5c0175a633121fe9f92fa53c54b1baa8f90a272"
+    ],
+    "contracts/verify-build-5-report.md": [
+      "d0858077f20ad8e5823ab91405e1a30e6cd9c5d7"
+    ],
+    "contracts/verify-build-chained.md": [
+      "27bb1066d9989ac18718ec70a8973f2415648e24"
+    ],
+    "contracts/verify-build-criteria.md": [
+      "ae1e6f3c8fa260fdc535b7088dd74c9c234d21a1"
+    ],
+    "contracts/verify-build-fix-flags.md": [
+      "66492567c6cc1ee4a89adb3ece9a54b2d17b09f9"
+    ],
+    "contracts/verify-build-fix-loop.md": [
+      "46ee7cfd2318bf2c8271ab9732b25bbfed386a1d"
+    ],
+    "contracts/verify-build-no-fix.md": [
+      "604173ada014944e24cb2f3bc5c19d56e92663f6"
+    ],
+    "contracts/verify-build-readout.md": [
+      "0a303a18aba383fbbdb835e78847ead96d6ccb57"
     ],
     "hooks/beads-lifecycle.js": [
       "60f1370d4bf877f2c82b6058fa39a4d12314f922"
@@ -547,6 +711,7 @@
     "hooks/router.py": [
       "03446b0db1d6d2718cc853f9114781e626518be0",
       "1cfaa1d5cfef72423072807d0782ccd18cea39b2",
+      "1df18f6a5971e8f8612c8b2cecf9ee36aeac7b35",
       "22f2c2d9cb8d5a99e8fd928ebd7c9a663f0f6b5c",
       "2641fc9818bfdbc31fe3e956d5badfb873bde824",
       "33361829826386e2eb2afe7dd205805d3126e812",
@@ -699,6 +864,7 @@
       "37cfa232edd5027bdcfbd1a5c4d0c6beb892f963",
       "4c3c612fc14d606fe16e96e0953ff9d67c9c91ca",
       "595e4fd82a80e3a95ff54d03c9871a0002ccf298",
+      "612f1f4b5f5a08707156369861d10327ee6a7817",
       "67f955c2d3dc7f98429502b72ccc49bc74ad8fb1",
       "b4e6dab5eb07757cd4f6d0054fef15defab8b90a",
       "bc298cd854d3237afa385a587c35346587ba818e",
@@ -747,6 +913,7 @@
       "25e124526a1a3df1f37171a30dfa73b8c32b8ef5",
       "36f72937f75d349daa566783befa7e6a34d767c2",
       "5f3974277fc9738355168d690fc5bdf9778fe632",
+      "66a8d2988638b0e9b0f9149d7e9e6a9ce10861f8",
       "73bf80d5635b1651dcb10a766d0fbb34e5bf7e14",
       "ce0bf736390490c64c1e13d13c1e52c702a58a13",
       "f5f8399cdd7b5b9ff3f714957c851bcadb3abcf2",
@@ -861,17 +1028,22 @@
       "6fff289345f05a6215fbafe8608f8bdd9ea7c1d5",
       "9a0815fadd78a30ff7d01ac416b70225f56047f9"
     ],
+    "lib/workflow-inputs.js": [
+      "d82ddcdec0b60ac1984d57c0ec8fe2742a979cd0"
+    ],
     "rules/async-discipline.md": [
       "466edae8986be698a4e8d3af94cde399fad4e84b",
       "5281f08b69bbc4eee2f96955a1e8920a9e232c28",
       "89eff7fc395ee1f257659834a5983b9d4e591d0d",
       "997a9f1775b47daa5f6a364b561bc5d9820b4599",
       "b7423e08f746daab185dca089ad44eff7c758f27",
+      "cf356619c6bb5032e1d9b8232d154a6988caaa49",
       "dd4e4057f41b99d2bd44e8aad3c914d91996d6ee",
       "e02b6b7e6c5f42dc5011f8fe7008432fcf657b7f"
     ],
     "rules/autonomy.md": [
       "06b8efe12437a3ae464adf7fdd3db287e94dacdb",
+      "6126f4a361f3a9f3fb5f6c09981ad50161ee433b",
       "6c0234a153dfcf8d493cc4243448f79c4035358f",
       "6ccb4b1194bef61b142ef338f9408186d21fd56d",
       "6f51294fe343048d2d4551f22d53c286c0f24b34",
@@ -886,6 +1058,7 @@
       "2c6a21eef88d9650356a4db02f9531bdb4cbd348",
       "30292bf4ea6b086520319a736a00e7dc56ab02b1",
       "39c9ca5f735cdc24a78f0b533b4f2019d4d73ef8",
+      "3e0a26302ff21c2a98e01b0e1b0ecce8e8ba3203",
       "637743ec61623a1b210b28e99fd279f5bed6a4ca",
       "6a30a80790911af47d8bdfc523b9ccce8b7eddde",
       "75a73d904e7a4a02ccb7ea3648cd4ff5a93bf92f",
@@ -2305,6 +2478,7 @@
       "360275f587545e49364a8ad64c0736a7d813d47c"
     ],
     "skills/verify-flow-as-built/SKILL.md": [
+      "7a56792807a3a4a41a7ebe890a0ec373008148cb",
       "c95c0708774bc8a244697fa02a954077978a3242",
       "fbf9e1816bc76d6a818e4e6f6ebcdafe22644803"
     ],
@@ -2450,6 +2624,7 @@
       "78eddeca4125bd720154cfe5bf7f4010e403fbcd",
       "a0aea05510cf68506a93db93a0dbaebb4c1a19c2",
       "a7d7ec3ac9a61dbf70bc6d8ed7acc8be3dfa9e9d",
+      "ad17d05d7979cc0bbd130c54dece3bda4f8888bc",
       "e6e2a8caa5557c5772988d01467bf45b1565a5bc"
     ],
     "workflows/sweep.js": [
@@ -2474,6 +2649,7 @@
       "4c3374fb94ff38a127fda99711bd9b457484f95e",
       "58682a1c607fa60ca203c15663a35dd9fb7fdca3",
       "6aebfa1db8ea792659dd54f9e2c34835c2823919",
+      "6b58316f5c304c44d441e7b5aecf0ba16748b0bd",
       "70ebfddbf7bdc877760f7638d73e4b06f8bc40ef",
       "8433ef9f87be51f4663b91414b995cbeff55d97f",
       "88142f5861e8e8585623bbc764cf788dd61ee6ae",
@@ -2552,7 +2728,8 @@
     "v4.17.16",
     "v4.17.17",
     "v4.17.18",
-    "v4.17.19"
+    "v4.17.19",
+    "v4.17.20"
   ],
   "version": 1
 }

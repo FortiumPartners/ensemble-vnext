@@ -129,7 +129,7 @@ function verification(input) {
     afterRun: isRefactorAtMedium, // AC-F3.1
     surfaceCheck: isRefactorAtMedium, // AC-F3.2
     beforeRunForbidden: kind === 'change', // AC-F3.3: a change is never asked for one
-    refineTrdRecommended: kind === 'change' && weight === 'medium' && openQuestionCount > 0, // AC-F6.3
+    refineTrdRecommended: weight === 'medium' && openQuestionCount > 0, // AC-F6.3 (amended: every kind)
   };
 }
 

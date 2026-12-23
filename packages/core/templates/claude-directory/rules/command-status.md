@@ -47,7 +47,7 @@ handoffs; across many wake-ups, only the completing turn.
 ## The readout: four sections, always, in this order
 
 **Every command that finishes work emits it immediately before its `COMMAND COMPLETE`
-banner**, under these four names.
+banner**.
 An empty section says "none" in one line; never pad.
 
 - **STATE**: what exists and doesn't, as on disk: files written, tasks done and not, tests passing
@@ -66,7 +66,7 @@ what the owner needs to know and do next.
 
 ### Write for someone who was not in the session
 
-For readouts and ordinary replies alike:
+For readouts and replies alike:
 
 - **Name the thing, then its id**: "the clamp-order defect (FIX-001)", never "FIX-001" alone.
 - **No internal vocabulary without its meaning** ("tier AUTO", "grounding"): gloss it once.
@@ -92,8 +92,8 @@ No hook checks banners; a command ending with neither COMPLETE nor STUCK is a bu
 
 **Exception: a command that CHAINS into another** emits no banner; the chained run's banner
 ends it (`/plan --implement` invokes `/implement-trd`). `/implement-trd --chained` (from
-`/verify-build`) and `/audit-build --chained` (from `/implement-trd`) emit none; the caller's
-ends the run. Likewise `/plan --implement` on a sweep list chains `/sweep` then
+`/verify-build`), `/audit-build --chained` (from `/implement-trd`) and `/refine-trd --chained`
+(from `/plan --implement`) emit none; the caller's ends the run. Likewise `/plan --implement` on a sweep list chains `/sweep` then
 `/verify-build`: `/sweep --chained` and `/verify-build --chained` emit none and skip
 `notify-complete.sh`, so the run ends on `/plan`'s or `/implement-trd`'s banner. **One banner
 per RUN, not per command name.**

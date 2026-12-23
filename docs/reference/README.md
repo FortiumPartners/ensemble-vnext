@@ -176,7 +176,8 @@ Two variations on this shape:
   `/audit-docs`) skip step 3; the lead does the work or dispatches with the `Agent` tool directly.
 - **Chaining commands** (`/plan --implement`, `/audit-build`, `/verify-build` when fixing; `/implement-trd` also chains `/audit-build --chained`) start
   `/implement-trd` in the same session with `Skill(...)`; `/plan --implement` on a sweep list
-  also chains `/sweep --chained` and `/verify-build --chained`, and `/sync-design` chains
+  also chains `/sweep --chained` and `/verify-build --chained`; `/plan --implement` also chains
+  `/refine-trd --auto --chained` when a medium TRD still has open questions; and `/sync-design` chains
   `/design-system --sync --chained`. A chained command ends on a `[STATUS: …] RETURN →` line
   instead of a banner, so the run ends on exactly one banner (`command-status.md`
   "Enforcement").

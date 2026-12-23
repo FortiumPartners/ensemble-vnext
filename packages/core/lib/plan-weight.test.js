@@ -110,7 +110,7 @@ describe('plan-weight: verification() — the truth table, pinned', () => {
     ['defect',   'small',   0,   T, F, F, F, F, F, '## Reproduction'],
     ['defect',   'small',   1,   T, F, F, F, F, F, '## Reproduction'],
     ['defect',   'medium',  0,   T, F, F, F, F, F, '## Reproduction'],
-    ['defect',   'medium',  1,   T, F, F, F, F, F, '## Reproduction'],
+    ['defect',   'medium',  1,   T, F, F, F, F, T, '## Reproduction'],
     ['change',   'trivial', 0,   F, T, F, F, F, F, '## Intended Change'],
     ['change',   'trivial', 1,   F, T, F, F, F, F, '## Intended Change'],
     ['change',   'small',   0,   F, T, F, F, F, F, '## Intended Change'],
@@ -122,7 +122,7 @@ describe('plan-weight: verification() — the truth table, pinned', () => {
     ['refactor', 'small',   0,   F, F, F, F, F, F, '## Behaviour Preserved'],
     ['refactor', 'small',   1,   F, F, F, F, F, F, '## Behaviour Preserved'],
     ['refactor', 'medium',  0,   F, F, T, T, T, F, '## Behaviour Preserved'],
-    ['refactor', 'medium',  1,   F, F, T, T, T, F, '## Behaviour Preserved'],
+    ['refactor', 'medium',  1,   F, F, T, T, T, T, '## Behaviour Preserved'],
   ])(
     'kind=%s weight=%s openQuestionCount=%i',
     (kind, weight, openQuestionCount, rootCauseRequired, beforeRunForbidden, beforeRun, afterRun, surfaceCheck, refineTrdRecommended, section) => {

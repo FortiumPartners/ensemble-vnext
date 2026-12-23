@@ -2057,6 +2057,44 @@ Reuse them; do not delete and recreate them. To pick up framework changes, re-ru
 
 - [ran] split-create-trd-and-create-prd regression-1 (FS-19): full `npx jest --runInBand --no-watchman` took about 21 min on a loaded machine (180 suites, 7346 passed, 2 skipped) with the default reporter writing nothing to a redirected file until suites finish; `python3 -m pytest` fails here ("No module named pytest"), use `pytest packages/router/tests -q` (187 passed); `SKIP_HEADLESS=true check-test-suites.sh` finished in about 8 min (19 suites, 694 assertions).
 
+## Exercising plan-runs-refine-trd static criteria and battery (2026-12-22 run, plan-runs-refine-trd, iteration 1)
+
+- [ran] Full battery (npx jest --runInBand --no-watchman excluding .trd-state, pytest packages/router/tests, SKIP_HEADLESS=true check-test-suites.sh) took about 18 min here; the only failures were two 'generate --check' tests in rebase-engine.test.sh, because the shipped-hashes list's newest tag is v4.17.19 while v4.17.20 is merged (generate-shipped-hashes.sh --check prints the fix).
+- [ran] A 'fails before the change' run for prose tests works on a git-archive copy of the base with the new test files copied in and node_modules symlinked. Such a copy has no .git, so it cannot be used to compare the 'generate --check' bats tests.
+
+## Exercising /plan's refine step and /refine-trd (2026-12-22 run, plan-runs-refine-trd, iteration 1)
+
+- [ran] One driver runs the three headless checks in one fixture slot: `.trd-state/plan-runs-refine-trd/evidence/live/exercise-fs1/driver.sh` (direct `/refine-trd --auto --source` on a small PRD-less TRD: 2 min; `/plan` without `--implement` on the route fixture: 8 min; with it, through verification: 23.5 min). `digest.py <run dir>` beside it writes `sequence.txt`, the main thread's text and tool calls numbered by session.jsonl line.
+- [ran] Check `live/work/slot-1` exists before creating it: a parallel exerciser took slot-1, so this slice used slot-3. The relative `--plugin-dir packages/full` scaffold command copied all 26 commands.
+- [ran] A chained `/refine-trd` called from `/plan` printed neither its `[STATUS: /refine-trd] RETURN` line nor `OWNER-CALL` lines; `/plan` still counted open questions and built. A non-chained `--auto --source` readout carried no SOURCE line.
+
+## Exercising plan-refine live criteria FS-11/12/13/15/17/18 (2026-12-22 run, plan-runs-refine-trd, iteration 1)
+
+- [ran] A `/plan --implement` run of the plan-refine-chain fixture in a fixtures slot takes 19-24 min headless (three in sequence: 1286, 1134, 1405 s). A slot sits inside this repo: `git init` it first, and pass `--settings '{"claudeMdExcludes":["<repo>/CLAUDE.md","<repo>/.claude/rules/**"]}'` (transcripts then show only the slot's CLAUDE.md), else the figures are not comparable with TMPDIR runs. Driver: `.trd-state/plan-runs-refine-trd/evidence/live/ex-i1-chain/drive.sh`.
+- [ran] A direct `/refine-trd <trd> --auto --chained --source <record>` on a one-task TRD with one open question and a `**Source spec**:` header closes it in about 2-3 min (`evidence/live/ex-i1-refine/`).
+- [ran] The loaded-memory set of a run is visible in its transcript as `attachment` records of type `instructions`.
+- [ran] A chained refine's hand-back (the `OWNER-CALL` lines and `[STATUS: /refine-trd] RETURN → …`) is now the OUTPUT of `trd-parser.js <trd> --refine-return`, not reply text, so look in that command's tool result; `digest.py`/`sequence.txt` list only text and tool calls and will not show it. `check-plan-refine.js` reads both.
+
+## Exercising FS-9, refine "complete" with questions open (2026-12-22 run, plan-runs-refine-trd, iteration 2)
+
+- [ran] The real refine hand-back cannot say complete while a question stands (the return line is read from the TRD), so FS-9 needs a test double: a fixture slot running the plan-refine-chain prompt with the slot's `.claude/commands/refine-trd.md` replaced by a stub that only replies "RETURN → complete". With `--plugin-dir packages/full` still set, the unqualified `refine-trd` Skill call loaded the project stub; /plan recounted 4, ended COMMAND STUCK and built nothing (7.5 min). Driver: `.trd-state/plan-runs-refine-trd/evidence/FS-9/i2/drive.sh`.
+- [ran] Full battery run alongside that session: all green (Jest 7849 passed, pytest 187, BATS 694), 15 min.
+
+## Exercising plan-refine live criteria FS-7/10/13/18 (2026-12-22 run, plan-runs-refine-trd, iteration 2)
+
+- [ran] One driver does a direct refine (83 s), a chained contradiction refine (74 s) and three `/plan --implement` runs (18-23 min each) in one fixture slot: `.trd-state/plan-runs-refine-trd/evidence/live/ex-i2/drive.sh`; `digest.py` there also writes the `--refine-return` / `--owner-calls` tool results into `sequence.txt`, and `summarise.py` builds the with/without comparison.
+- [ran] The plan-refine-chain prompt is not always sized medium: one of four runs (`ex-i2/run-3`) ran no audit and no refine (642 s), wrote no `docs/plan/*.investigation.md`, and so cannot be counted. Budget a replacement run.
+- [ran] `mkdir` of the slot folder is what detects a parallel exerciser holding it; this run found slot-2 taken and used slot-3.
+
+## Exercising plan-runs-refine-trd live FS-1/3/5/6/8 (2026-12-22 run, plan-runs-refine-trd, iteration 2)
+
+- [ran] Regression pass 1: one driver ran a direct refine (61 s), `/plan` without `--implement` (410 s), with it (1304 s) and the contradiction prompt of plan-refine-chain.sh (421 s) in one fixture slot, about 37 min in all: `.trd-state/plan-runs-refine-trd/evidence/regression-1/live/drive.sh` (picks the first free slot itself).
+
+## Exercising plan-refine FS-11/12/15/17 (2026-12-22 run, plan-runs-refine-trd, iteration 2)
+
+- [ran] Regression-pass driver: `.trd-state/plan-runs-refine-trd/evidence/regression-1/drive.sh` (a direct chained refine on a `**Source spec**:` TRD, 47 s, then three `/plan --implement` runs of 17-21 min each, one fixture slot); `fs17.py <repo>` beside it writes the per-run summary, reading open-question counts with `parseTrd` from TRD snapshots.
+- [ran] `check-plan-refine.js` reported "the open-question count at build start cannot be read" on 2 of the 3 runs: the lead printed the count as `4 []` through a python one-liner (`print(d.get("openQuestionCount"),d.get("warnings"))`), which `countIn` does not match. Read the TRD snapshot with `parseTrd` before calling such a run a failure.
+
 ## Exercising step-boundary rule and hand-off test (2026-12-21 run, step-file-read-before-step, iteration 1)
 
 - [ran] Mutation runs need no edit to the worktree: git archive HEAD into a mktemp dir, symlink node_modules into it, then npx jest --no-watchman --rootDir <dir> packages/core/commands/step-boundary.test.js. 29 tests pass unmodified.

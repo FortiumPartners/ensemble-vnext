@@ -159,6 +159,10 @@ declare -A SCENARIO_TIMEOUT=(
     # plus two scaffolds (well under a minute each) = 1800s. Raise both
     # together if a live run needs more.
     [close-feature]=1800
+    # plan-refine-chain: ONE live `/plan --implement` at medium weight, so planning, the audit,
+    # refine, the build, its review and audit, and the verification loop. PLANREFINE_TIMEOUT in
+    # the scenario is 5400s; this cap covers that plus one scaffold. Raise both together.
+    [plan-refine-chain]=5700
 )
 
 # Advisory wall-clock target (seconds). REPORTING ONLY — exceeding it is a
@@ -204,7 +208,7 @@ ALL_SCENARIOS=(hooks-health scaffold-integrity artifact-contracts)
 # appeared") — output QUALITY is test/evals/'s job, deliberately deferred (see
 # test/smoke/README.md). Run explicitly by name, or pass --with-llm to add
 # the whole set to whatever's already selected.
-LLM_OPT_IN_SCENARIOS=(implement-one-task implement-by-path prd-run trd-run debug-path verify-functional rebase-old-tree judge-sees-marker plan-light-fix plan-decoy-root-cause plan-medium-weight verification-artifacts verify-fix verification-md-setup verify-triage-kinds verify-inner-loop-causes verify-regression-pass verify-blocking-policy close-feature)
+LLM_OPT_IN_SCENARIOS=(implement-one-task implement-by-path prd-run trd-run debug-path verify-functional rebase-old-tree judge-sees-marker plan-light-fix plan-decoy-root-cause plan-medium-weight plan-refine-chain verification-artifacts verify-fix verification-md-setup verify-triage-kinds verify-inner-loop-causes verify-regression-pass verify-blocking-policy close-feature)
 
 WITH_LLM=false
 EXPLICIT_NAMES=()

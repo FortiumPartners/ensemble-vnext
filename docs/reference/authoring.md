@@ -22,13 +22,13 @@ subagent definitions named below).
 | `/refine-prd` | `[path-to-prd] [--auto] [feedback]` | no |
 | `/create-trd` | `[path-to-prd] [--design docs/ui/<slug> [--boards <ids>]]` | no |
 | `/audit-trd` | `[path-to-trd] [--source <path>] [--project <dir>]` | yes |
-| `/refine-trd` | `[path-to-trd] [--auto] [feedback]` | no |
+| `/refine-trd` | `[path-to-trd] [--auto] [--chained] [--source <path>] [--publish] [feedback]` | yes |
 | `/augment-trd-figma` | `<figma-url> [--trd <path-to-trd>]` | no |
 
 "Manual only" is `disable-model-invocation: true` in the command's frontmatter: these are
 expensive, and their descriptions read like a user's request, so a description match must not
-start one. The audits were made invocable in 4.13.7; their descriptions now open on where they
-sit in the pipeline instead. Either way, a command's authority ends at its own banner
+start one. The audits (in 4.13.7) and `/refine-trd` (which `/plan --implement` calls) are
+invocable; their descriptions open on where they sit in the pipeline instead. Either way, a command's authority ends at its own banner
 (`.claude/rules/autonomy.md`).
 
 ## How to read this page
@@ -202,6 +202,22 @@ The challenge pass is what lets refine **delete**: a requirement that traces to 
 removed. "I think REQ-4 is unnecessary" is forbidden; "REQ-4 traces to nothing in the source"
 is allowed. Interactive mode is exempt from the no-questions rule in
 `.claude/rules/autonomy.md` because asking is its purpose; `--auto` asks nothing.
+
+`/refine-trd` only:
+
+- **Closing a question.** The answer is written into the task or criterion, the row leaves
+  `## Open Questions`, and a row is added to `## Decided Questions` (ID, Question, Decision,
+  Reasoning, Verdict).
+- **Source.** `--source <path>` when given, else the file the TRD's `Source PRD` header names, else
+  `docs/plan/<trd basename>.investigation.md`; changelog rulings are added. Nothing the source
+  carries is struck or lowered, and a locked `**Source spec**:` section is never edited. A
+  `--source` path that does not exist is STUCK.
+- **`--chained`** (callers only, implies `--auto`; `/plan --implement` uses it). No banner,
+  readout or notify. It still publishes and records the TRD, then runs
+  `trd-parser.js <trd> --refine-return`, which prints from the TRD one `OWNER-CALL` line per
+  such decision and `[STATUS: /refine-trd] RETURN → complete, …` or `… → STUCK: <reason>`. These are
+  a report: before a STUCK exit it writes the contradiction or failure as an open-question row, and
+  `/plan` builds nothing while a row stands.
 
 Refine does not touch `## Could Not Verify`. Only an audit rewrites that section.
 

@@ -36,7 +36,7 @@ category: implementation
 > - `--implement` — after the last stage the work earns, chain into `/implement-trd`
 >   (functional verification runs by default). Honoured at every weight — this flag alone
 >   decides whether work begins; see "Implement, or stop", below.
-> - `--publish` — publish this run's document even where the kind is off by default (a standalone flag token; `ensemble.publishArtifacts: false` still wins). Passed on to `/implement-trd` (and to `/verify-build` in a sweep chain, never to `/sweep`) when present; it is not `--implement`.
+> - `--publish` — publish this run's document even where the kind is off by default (a standalone flag token; `ensemble.publishArtifacts: false` still wins). Passed on to `/refine-trd`, `/implement-trd` (and to `/verify-build` in a sweep chain, never to `/sweep`) when present; it is not `--implement`.
 > - `--design docs/ui/<slug> --boards <ids>` — build one board (or a small set, comma-separated)
 >   of a design; only the named boards are used, and naming them approves any still in `draft`
 
@@ -1051,31 +1051,18 @@ and the basename of the TRD path must agree, or that state silently splits acros
 directories. The workflow applies what survives checking and rewrites the
 TRD's `## Could Not Verify` section in place.
 
-#### `/refine-trd` — named, never invoked
+#### Open questions: `/refine-trd`
 
-```bash
-node -e '
-  const { verification } = require("./.claude/lib/plan-weight");
-  console.log(JSON.stringify(verification({ kind: "<kind>", weight: "medium", openQuestionCount: <n> }).refineTrdRecommended));
-'
-```
-
-When this is `true` — `kind: change`, at least one open question still stands after the audit
-above (AC-F6.3) — the readout's **NEXT** line names it:
-
-```
-NEXT: /refine-trd docs/TRD/<slug>.md — <n> open question(s) the audit could not resolve
-```
-
-**Do not call `/refine-trd` and do not wait for it.** It appears only as this one line of
-readout text, per §3.6 — `/refine-trd` stays interactive precisely so a human is the one who
-answers it, which is the same reason it is the one command `autonomy.md` exempts outright.
+Count with `node .claude/lib/trd-parser.js docs/TRD/<slug>.md`. Zero only if `openQuestionCount`
+is 0, no "Malformed Open Questions row" warning, and `## Open Questions` is absent, empty or
+`none`. Otherwise follow `.claude/contracts/plan-refine.md` before the grounding report, Step 6a
+and Step 7.
 
 On the spec path (§2g), run **Step 6a** before Step 7: the TRD's Objectives are written by the
-library after `audit-trd`, never by the model.
+library after `audit-trd` and any refine, never by the model.
 
-Once `Workflow(audit-trd)` returns, read the grounding back. Step 6 and `audit-trd` both
-rewrite whole sections, so this — not `assemble`, and not before the audit — is the first point
+Once `Workflow(audit-trd)` and any refine return, read the grounding back. Step 6, the audit and
+refine rewrite whole sections, so this — not `assemble`, and not before them — is the first point
 the TRD's grounding is final:
 
 ```bash
@@ -1132,7 +1119,7 @@ Apply clearly-correct findings; report the rest in `## Could Not Verify`.
 ## Step 6a: Lock the objectives (spec path only)
 
 **Skip this step unless §2g applied.** Run it once the TRD is final, **after the last model
-writer**: after `audit-trd` at medium, after Step 6's findings are applied at small, after
+writer**: after `audit-trd` at medium and any refine run, after Step 6's findings are applied at small, after
 §5a.1's checks at trivial. Both `create-trd`'s author and `audit-trd` rewrite whole sections, so
 anything written earlier would pass through a model again. Skip the `render-objectives` call when
 no core TRD exists.
@@ -1276,7 +1263,7 @@ node -e '
    judge for the rest of the chain.
 
 3. **`sweep` and `verify`.** Run `Skill({ skill: chainSteps.<step>.skill, args:
-   chainSteps.<step>.args })`; those args are the only calls that carry `--chained`. When this
+   chainSteps.<step>.args })`; of the chain steps, those args are the only calls that carry `--chained`. When this
    run carried `--publish`, append it to the `verify` step's args and to the `implement` step's
    args (step 7), never to `/sweep`'s: `/sweep` publishes nothing and reads every token it does not strip as part of the
    issue list.
@@ -1313,7 +1300,7 @@ node -e '
    never re-runs `/sweep`. In Step 6a's order: `render-sweep` with the remaining sweep ids and
    `--core-trd docs/TRD/<slug>.md` (skipped when no sweep id remains: the sweep file stays as
    `/sweep` read it); a task row and grounding block per folded criterion, or a light core TRD
-   per Step 5a when none existed; `audit-trd` once more, at medium only; `render-objectives`;
+   per Step 5a when none existed; `audit-trd` once more, at medium only; count and `plan-refine.md`, as above; `render-objectives`;
    §5a.1's checks; Step 6a's `check`; then the never-unattended check on the core TRD
    (`check-never-unattended docs/TRD/<slug>.md .claude/rules/verification.md`, passed as
    `coreNeverUnattendedHit` and `coreNeverUnattendedStatus`). Pass the sweep ids still in the

@@ -12,6 +12,41 @@ the work is actually released.
 
 ## [Unreleased]
 
+### Changed
+
+- **`/plan --implement` closes open questions before it builds.** At medium weight, when the TRD
+  still has open questions after the audit, `/plan` runs `/refine-trd` unattended and starts
+  `/implement-trd` only once none is left; if refine cannot finish, the run ends STUCK with nothing
+  built. Without `--implement`, NEXT names `/refine-trd`, now for every kind. The decisions taken
+  for you lead the final readout's DECISIONS.
+- **`/refine-trd`** can be started by an agent, and takes `--chained` (for callers) and `--source`.
+  It judges a PRD-less TRD against its `/plan` investigation record, never strikes what the source
+  asks for, and records closed questions in a `## Decided Questions` table.
+
+Projects get these on `/rebase-project`.
+
+### Measured (this change against its merge base)
+
+The same 14-file change through `/plan --implement`, three counted runs with the refine step and
+three without, each with 2 to 5 questions still open after the audit.
+
+- **Open questions when the build started:** 0, was 2 to 5. Better.
+- **Delivered result:** same. All six runs passed audit and verification, and all 14 handlers did what was asked.
+- **Wall-clock time:** same, within run-to-run spread: 1132 to 1365 s, against 953 to 1294 s.
+- **Total tokens:** same, within spread: 27.4M to 32.4M, against 26.7M to 28.3M. Estimated cost leaned higher (median $17.78 against $16.74), with the ranges barely overlapping.
+- **The refine step itself:** 132 to 154 s and 1.7M to 2.0M tokens a run.
+- **Contradiction:** `/refine-trd` on a TRD with a planted contradiction ended STUCK, naming both sides.
+- **Dropped report lines:** in all three runs with the refine step, `/plan` printed neither refine's `RETURN` line nor its `OWNER-CALL` lines, and one run also skipped refine's artifact record. The live-run checker did not look, and passed them. A tightened checker then failed all three; since `/plan` no longer needs the lines (below), it now only notes them, and just the run that skipped the record fails. A reworked instruction did not help: two later full runs on it printed neither line and built anyway. So `/plan` no longer depends on a typed line: it builds only when the TRD's open-question count is zero, and a refine that cannot finish leaves the contradiction as an open question. Proven live with one run each: the normal run decided 2 questions, built, and opened its DECISIONS with them; the contradiction run ended `COMMAND STUCK: /plan` naming the contradiction, with no build and no commit.
+- **Still unproven:** in that STUCK run, the two decisions refine took for you were the first two DECISIONS bullets; only their ids were missing, and the checker fails the run for it. The instruction for that readout now leads each line with its id, as the build readout's does. Two later contradiction runs through `/plan` both ended STUCK with nothing built, but refine marked none of its decisions as taken for you in either, so the new wording has not been exercised live.
+- **A contradiction no open question recorded:** `/refine-trd --auto --chained` on a fixture TRD with two contradicting tasks and `none` under Open Questions wrote the contradiction there as a row; the open-question count went from 0 to 1, which is what stops `/plan`. One run.
+- **Contradiction through `/plan`:** two requirements that cannot both hold, six attempts. Five reached the refine step and `/plan` ended `COMMAND STUCK` naming the contradiction, with nothing built and no commit; one of the five printed refine's `RETURN → STUCK` line. In the sixth, `/plan` ran no audit and no refine, and built the 13 handlers the contradiction did not touch.
+
+- **Measured again on later code, twice.** First re-run, total tokens worse: 30.0M to 32.0M, against 26.7M to 28.3M without. The refine step was then made cheaper (its two agents go out together, the TRD is edited once, and it does not repeat what the audit just checked). Second re-run, three runs: 26.6M to 34.0M (median 28.2M, against 28.0M without), 1091 to 1369 s (median 1129 s, against 1239 s), refine step 64 to 102 s. The ranges overlap, so neither counts as worse under the rule fixed beforehand. All nine runs with the step taken together still lean higher on tokens (median 30.0M). The later runs ran one at a time inside this repository; the runs without were not repeated.
+- **Report lines printed by code.** `trd-parser.js` now prints refine's `RETURN` and `OWNER-CALL` lines (`--refine-return`) and the readout's "Taken for you" lines with their ids (`--owner-calls`). Both appeared in the three second re-run builds. A standalone `/refine-trd` readout opens with the TRD and the source file's path.
+
+The only measure that improved is the one the step improves by design; these runs do not show
+better software. One control run is left out: `/plan` sized it small, so it had no audit.
+
 ## [4.17.20] - 2026-12-21
 
 Five changes since 4.17.19 that shrink what Ensemble loads into a session. Before release they were run side by side against 4.17.19 on the same small feature: 6 full runs and 8 implement-only runs on each version.
