@@ -510,6 +510,16 @@ copy_contracts() {
     REFRESH_CONTRACTS_COUNT=$count
 }
 
+# The vendored .js files are CommonJS. Node takes a .js file's module type from
+# the nearest package.json, so in a project that declares "type": "module" every
+# require() in them fails without this marker. An existing file is left alone.
+write_commonjs_marker() {
+    local marker="$1/package.json"
+    [[ -f "$marker" ]] && return 0
+    printf '{"type":"commonjs"}\n' > "$marker"
+    info "Added CommonJS marker: $marker"
+}
+
 # Copy the shared project-level helper library (.claude/lib/*.js) from
 # packages/core/lib. Hooks running from the vendored .claude/hooks/ tree
 # `require('../lib/<module>')` to reach these (e.g. status.js's
@@ -560,6 +570,7 @@ copy_libs() {
     else warn "No lib directory found in plugin, skipping"; REFRESH_LIBS_COUNT=0; return 0; fi
 
     mkdir -p "$dest"
+    write_commonjs_marker "$dest"
 
     local count=0 l_path l
     for l_path in "$src"/*.js; do
@@ -1072,6 +1083,7 @@ copy_hooks() {
         ((count++)) || true
     done <<< "$hooks_to_copy"
 
+    [[ -d "$dest" ]] && write_commonjs_marker "$dest"
     copy_hook_libs "$libs_src" "$dest"
     copy_hook_prompts "$manifest" "$prompts_src" "$dest"
 

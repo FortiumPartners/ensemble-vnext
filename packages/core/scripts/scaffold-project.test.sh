@@ -1559,7 +1559,8 @@ target = sys.argv[2]
 # (or scaffolded copy) for something with nothing to link/copy.
 shippable = {h["file"] for h in manifest["hooks"] if h.get("shippable") and h.get("hookType") != "prompt"}
 hooks_dir = os.path.join(target, ".claude/hooks")
-on_disk = {f for f in os.listdir(hooks_dir) if os.path.isfile(os.path.join(hooks_dir, f))}
+# package.json is the CommonJS marker the scaffold writes itself, not a hook.
+on_disk = {f for f in os.listdir(hooks_dir) if os.path.isfile(os.path.join(hooks_dir, f))} - {"package.json"}
 missing = sorted(shippable - on_disk)
 extra = sorted(on_disk - shippable)
 print("missing:", missing)
@@ -2099,7 +2100,8 @@ target = sys.argv[2]
 # (or scaffolded copy) for something with nothing to link/copy.
 shippable = {h["file"] for h in manifest["hooks"] if h.get("shippable") and h.get("hookType") != "prompt"}
 hooks_dir = os.path.join(target, ".claude/hooks")
-on_disk = {f for f in os.listdir(hooks_dir) if os.path.isfile(os.path.join(hooks_dir, f))}
+# package.json is the CommonJS marker the scaffold writes itself, not a hook.
+on_disk = {f for f in os.listdir(hooks_dir) if os.path.isfile(os.path.join(hooks_dir, f))} - {"package.json"}
 missing = sorted(shippable - on_disk)
 extra = sorted(on_disk - shippable)
 print("missing:", missing)
@@ -3376,4 +3378,35 @@ PY
     [ "$status" -eq 0 ]
     run python3 -c "import json,sys; print(json.load(open(sys.argv[1]))['ensemble']['reproof'])" "$TEST_DIR/.claude/settings.json"
     [ "$output" = "{'docs': 'reprove'}" ]
+}
+
+# A target package.json with "type": "module" would make Node load the vendored
+# CommonJS .js files as ES modules ("require is not defined").
+@test "ESM project: scaffold and --refresh ship a commonjs marker into .claude/lib and .claude/hooks" {
+    local plugin_dir
+    plugin_dir="$(_get_plugin_dir)"
+    printf '{"name":"x","type":"module"}\n' > "$TEST_DIR/package.json"
+    git -C "$TEST_DIR" init -q
+
+    # A representative lib CLI (its own usage error) and hook (JSON, exit 0).
+    _assert_vendored_scripts_run() {
+        run bash -c 'cd "$1" && node .claude/lib/artifacts.js 2>&1' _ "$TEST_DIR"
+        [[ "$output" == *"--state-dir"* ]]
+        [[ "$output" != *"require is not defined"* ]]
+        run bash -c 'cd "$1" && echo "{}" | node .claude/hooks/status.js 2>/dev/null' _ "$TEST_DIR"
+        [ "$status" -eq 0 ]
+        python3 -c 'import json,sys; assert "hookSpecificOutput" in json.loads(sys.argv[1])' "$output"
+    }
+
+    run "$SCAFFOLD_SCRIPT" --plugin-dir "$plugin_dir" "$TEST_DIR"
+    [ "$status" -eq 0 ]
+    _assert_vendored_scripts_run
+
+    # An install that predates the marker gets it on refresh.
+    rm "$TEST_DIR/.claude/lib/package.json" "$TEST_DIR/.claude/hooks/package.json"
+    run "$SCAFFOLD_SCRIPT" --refresh --plugin-dir "$plugin_dir" "$TEST_DIR"
+    [ "$status" -eq 0 ]
+    [ "$(cat "$TEST_DIR/.claude/lib/package.json")" = '{"type":"commonjs"}' ]
+    [ "$(cat "$TEST_DIR/.claude/hooks/package.json")" = '{"type":"commonjs"}' ]
+    _assert_vendored_scripts_run
 }

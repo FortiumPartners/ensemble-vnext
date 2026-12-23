@@ -46,7 +46,9 @@ Each finding is an object with at minimum:
 ### 4. Reconcile — 1 subagent
 
 One subagent reads the findings files plus the draft, applies them, and drafts the readout.
-It spawns nothing.
+It spawns nothing. The readout it drafts carries the
+`CHECK MY GUESSES` block that create-prd.md's "Readout" section describes, from the PRD's
+`## Open Questions`.
 
 Keeping this out of the main agent is deliberate: applying N findings means re-reading the
 draft and editing it repeatedly, which is the other half of this command's context cost.

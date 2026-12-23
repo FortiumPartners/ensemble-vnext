@@ -206,3 +206,41 @@ describe('create-prd: every agent() call is pinned', () => {
     expect(unpinned).toEqual([]);
   });
 });
+
+describe('create-prd: guesses are listed in the readout', () => {
+  const guesses = (n) => Array.from({ length: n }, (_, i) => ({ id: `OQ-${i + 1}`, choice: `choice ${i + 1}` }));
+  const run = async (list) => {
+    const base = plan({ documents: [] });
+    const agent = makeAgentStub((prompt, opts) => {
+      const out = base(prompt, opts);
+      return opts.label === 'author:product-manager' ? { ...out, guesses: list } : out;
+    });
+    const { result } = await runWorkflow(SOURCE, { agent, args: baseArgs() });
+    return { result, agent };
+  };
+
+  it('lists each decision the source did not state as a guess, and returns them', async () => {
+    const { result } = await run(guesses(2));
+    expect(result.readout).toContain('CHECK MY GUESSES — decided without a source (2)');
+    expect(result.readout).toContain('OQ-1  choice 1 — my guess');
+    expect(result.readout).toContain('OQ-2  choice 2 — my guess');
+    expect(result.guesses).toEqual(guesses(2));
+  });
+
+  it('caps the list at 10 and counts the rest', async () => {
+    const { result } = await run(guesses(12));
+    expect(result.readout.match(/— my guess/g)).toHaveLength(10);
+    expect(result.readout).toContain('+2 more in docs/PRD/f.md §Open Questions');
+  });
+
+  it('says nothing about guesses when there are none', async () => {
+    const { result } = await run([]);
+    expect(result.readout).not.toMatch(/guess/i);
+  });
+
+  it('tells the author to record them under Open Questions', async () => {
+    const { agent } = await run([]);
+    const author = agent.calls.find((c) => c.opts.label === 'author:product-manager');
+    expect(author.prompt).toMatch(/8\. Every decision[^]*## Open Questions/);
+  });
+});

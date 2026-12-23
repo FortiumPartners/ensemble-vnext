@@ -340,8 +340,13 @@ Binding constraints:
   6. Record rejected alternatives with a REVISIT CONDITION. A rejection with no revisit
      condition reads as permanent and gets re-litigated the moment circumstances change.
   7. Label unverified claims "Belief, not fact" and name what would settle them.
+  8. Every decision you made that the source did not state goes in the PRD's ## Open Questions
+     section: input rules, limits, duplicates, what a refused entry leaves behind, persistence,
+     empty and zero cases, and anything else you had to pick.
 
-Return ONLY a JSON object describing what you wrote.`,
+Return ONLY a JSON object describing what you wrote. Its guesses array carries one entry for
+each row of the PRD's ## Open Questions that records a decision of yours: the row's id and, in
+one short line, what you picked. Most costly to get wrong first. Empty only if you made none.`,
   {
     label: 'author:product-manager',
     phase: 'Author',
@@ -350,7 +355,7 @@ Return ONLY a JSON object describing what you wrote.`,
       type: 'object',
       additionalProperties: false,
       // LEVER 2. Return the RECORDS so verifiers get them inline and never re-read the PRD.
-      required: ['prd_path', 'requirements'],
+      required: ['prd_path', 'requirements', 'guesses'],
       properties: {
         prd_path: { type: 'string' },
         requirements: {
@@ -363,6 +368,18 @@ Return ONLY a JSON object describing what you wrote.`,
               id: { type: 'string' }, statement: { type: 'string' },
               source: { type: 'string', description: 'the source text it traces to, or "domain-derived: <reasoning>"' },
               severity_note: { type: 'string' },
+            },
+          },
+        },
+        guesses: {
+          type: 'array',
+          items: {
+            type: 'object',
+            additionalProperties: false,
+            required: ['id', 'choice'],
+            properties: {
+              id: { type: 'string', description: 'the Open Questions row id, e.g. OQ-1' },
+              choice: { type: 'string', description: 'what you picked, in one short line' },
             },
           },
         },
@@ -491,6 +508,20 @@ const driftLines = (() => {
   return out
 })()
 
+// The owner reads the guesses in the message, not by opening the PRD. One screen: past ten,
+// the rest are counted and pointed at the PRD.
+const guessLines = (() => {
+  const all = authored.guesses || []
+  if (!all.length) return ''
+  const shown = all.slice(0, 10)
+  let out = `\n  CHECK MY GUESSES — decided without a source (${all.length})\n`
+  for (const g of shown) out += `    ${g.id}  ${g.choice.replace(/\s+/g, ' ').trim()} — my guess\n`
+  if (all.length > shown.length) {
+    out += `    +${all.length - shown.length} more in ${PRD} §Open Questions\n`
+  }
+  return out
+})()
+
 const NEXT = `/audit-prd ${PRD}` +
   (BASELINE ? ` --source ${BASELINE}` : '') +
   (PROJECT ? ` --project ${PROJECT}` : '')
@@ -505,6 +536,7 @@ return {
   // it reached neither the readout nor /audit-prd -- reproducing the exact "no downstream
   // stage can find it" failure the change was written to fix.
   supersedes: authored.supersedes || [],
+  guesses: authored.guesses || [],
   // Reported separately from `supersedes`: the scan's view (what disagrees) and the author's
   // view (what it overrode) should MATCH, and a gap between them is the interesting signal --
   // a contradiction found before authoring that the PRD then did not carry.
@@ -517,6 +549,7 @@ return {
     `PRD: ${PRD}    SOURCE: ${BASELINE}\n` +
     `  ${authored.requirements.length} requirements` +
     `${corpus.documents.length ? `, inheriting from ${corpus.documents.length} corpus documents` : ''}\n` +
+    guessLines +
     driftLines +
     `${sameQuestion.length && !(authored.supersedes || []).length
         ? `\n  WARNING: the conflict scan found ${sameQuestion.length} disagreement(s) on the SAME\n` +
