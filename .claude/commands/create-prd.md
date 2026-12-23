@@ -218,6 +218,12 @@ ISSUES, NEXT, in that order, one screen, written for someone who was not in the 
 Any section may be "none". The command-specific content below fills those sections; it does
 not replace them.
 
+**Show your guesses in the message itself**, not as a pointer to the PRD. When the author made
+decisions the source did not state, print the `CHECK MY GUESSES` block below: copy it from the
+workflow's `readout`; on the fallback path, write it from the PRD's `## Open Questions`, most
+costly to get wrong first, at most 10 lines then `+N more in docs/PRD/<feature>.md §Open
+Questions`. DECISIONS carries the count and points at that block. With none, omit the block.
+
 Emit at `COMMAND COMPLETE`, before the banner. One screen.
 
 **Every line names the action, not the classification.** Readouts here have been rejected
@@ -226,6 +232,10 @@ these?"* A heading like "Unsourced requirements" tells the reader nothing to do.
 
 ```
 PRD: docs/PRD/<feature>.md    SOURCE: <document path | transcript path>
+
+  CHECK MY GUESSES — decided without a source (2)
+    OQ-1  [what I picked] — my guess
+    OQ-3  [what I picked] — my guess
 
   ADD BACK — in the source, missing from this PRD (1)
     Source records an LLM rewrite of descriptions; the PRD does not carry it
