@@ -2139,3 +2139,35 @@ Reuse them; do not delete and recreate them. To pick up framework changes, re-ru
 ## Exercising the live step-file reads, regression pass at the end of iteration 2 (2026-12-22 run, step-file-read-before-step, iteration 2)
 
 - [ran] Three sequential runs of evidence/regression-1/fr/driver.sh <slot-1> <run-n.jsonl> all ended rc=0 in 5 to 8 min each; node tables.js 1 2 3 gave 14 of 14 step files read in every run. evidence/regression-1/ already held files from an earlier pass, so this capture is in its fr/ subfolder.
+
+## Exercising the full-suite record and close check (2026-12-27 run, phase-gate-narrow, iteration 1)
+
+- [ran] The record behind "reuse / refuse" is drivable with no model session: in a `mktemp -d` git repo run `node <repo>/.claude/lib/test-baseline.js record-run ... --scope full|related` then `last --state-dir .trd-state/feat --suite integration` (`changedSinceFull: []` means reusable). Driver: `.trd-state/phase-gate-narrow/evidence/it1-fs589/drive.sh`.
+- [read] The close refusal itself has no CLI: it is prose in `.claude/contracts/audit-build-4-close.md` step 4, so a "close was refused" transcript needs a fixtures session, not the working-tree lane.
+
+## Exercising the narrowed phase gate, full-suite run and close check live (2026-12-27 run, phase-gate-narrow, iteration 1)
+
+- [ran] A two-phase fixture TRD (phase 2 depends on phase 1, so the gates are not grouped) with unit/integration/e2e Jest folders resolved from the repo node_modules runs "/implement-trd <trd> --no-verify" headless (claude --print --setting-sources project --permission-mode bypassPermissions --output-format stream-json) in under 10 minutes; no folder-trust step was needed. Gate agents transcripts are under the session folder subagents/workflows/wf_*/agent-*.jsonl.
+- [ran] The close check later rewrites test-battery.json, so to show the section 7.1a full run, snapshot the file (or stop the session) when Skill code-review is dispatched. A narrowed LAST phase is needed, otherwise 7.1a only reuses the gate full run.
+- [ran] Held-back close with no full record: copy a closed fixture .trd-state/<f>, drop closed.json, keep the first 2 lines of audit-rounds.jsonl, delete refs/ensemble/records/<f>, empty .runs in test-battery.json, then "/audit-build <trd> --chained --close-deferred" (about 40 s).
+- [ran] In Jest, --findRelatedTests with --testPathPatterns did not narrow by folder: a "related integration" run also ran the related unit and e2e files (both gate runs hit this).
+
+## Exercising the phase gate, full-record close check and /close-feature live (2026-12-27 run, phase-gate-narrow, iteration 1)
+
+- [ran] The gate is exercisable without /implement-trd: cut the `<phase_verification>` ... `</regate>` block from the slot's `.claude/contracts/implement-trd-4-phase-loop.md`, fill its placeholders, embed it in a small workflow script (kept outside the fixture repo so it does not change the tree id) that calls `agent(prompt, {agentType:'verify-app'})` with implement-phase.js's gate schema, and have a headless session call `Workflow({scriptPath})`. A gate takes 40-100 s on a tiny Jest fixture; the agent transcript is under `$CLAUDE_CONFIG_DIR/projects/*/<session>/subagents/**/agent-*.jsonl`.
+- [ran] The close check runs alone when the session is told to perform only "the full-suite record check" of audit-build-4-close.md step 4 and to stop before the waived-defect gate; no audit wave needed.
+- [ran] A test that reaches changed code with no import link (spawned script, computed require, directory scan, local HTTP service) did NOT stay unselected in 4 tries: the gate agent found the link each time and ran integration in full. Do not plan evidence around a narrowed gate missing such a test in a small fixture.
+- [ran] A fixture's root `npx jest` also collects `.claude/` skill tests; set jest `roots` to `tests` and `src`. Scaffolding into a slot under `.trd-state/` with an absolute `--plugin-dir` worked this run (no setgid `cp: chmod` failure).
+
+## Exercising a narrowed gate that misses a broken test (2026-12-27 run, phase-gate-narrow, iteration 2)
+
+- [ran] A single-phase fixture did not work: in 3 more variants (directory loads of steps, a 73-test suite, a marker-file autoloader that grep cannot follow) the gate agent found the hidden link and ran integration in full.
+- [ran] What did work: commit the hidden-link breaking change as an earlier phase's checkpoint, then gate a second phase that edits an unrelated leaf module. The gate runs related only (its diff starts at the checkpoint), and a following section 7.1a run plus close check catches the break. A gate and a close session each take under 2 minutes; drive them with "claude --print" in a fixtures slot.
+
+## Exercising the held-back close per setting and after a source change (2026-12-27 run, phase-gate-narrow, iteration 2)
+
+- [ran] A held-back close is drivable without a pipeline run: scaffold a fixture repo (create the target folder first; scaffold-project.sh refuses a missing one), hand-write .trd-state/fx/{implement.json with audit.runId, audit-build-report.md, audit-rounds.jsonl with a round line plus a closeDeferred line carrying audit-rounds.js trd-hash}, then "claude --print '/audit-build docs/TRD/fx.md --chained --close-deferred'" (30-60 s each). Driver: .trd-state/phase-gate-narrow/evidence/it2-fs89/{lib.sh,run-close.sh,run-2.sh}.
+- [ran] The fixture's source must really contain what its TRD tasks and report claim: with the tasks unbuilt, the close session refused for that reason instead of reaching the pass path.
+- [ran] A suite with no test related to the changed file is run in full by the close check; to show a close with no further full run, give unit, integration and e2e each a test that imports the changed file.
+- [ran] A jest globalSetup that appends process.argv to a file outside the fixture repo counts every suite execution.
+- [ran] implement-trd --no-verify on a two-phase fixture reaches the section 7.1a full run and the code-review dispatch in about 6 minutes; kill the session when the stream shows Skill code-review.
