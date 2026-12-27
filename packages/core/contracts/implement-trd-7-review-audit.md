@@ -35,17 +35,20 @@ resolves, say so and go to §7.2.
 1. **Reuse.** For each suite run
    `node .claude/lib/test-baseline.js last --state-dir .trd-state/<feature> --suite <suite>`. When
    `lastFull` exists and `changedSinceFull` is `[]`, the suite is not run again: the failures to
-   judge are `lastFull.failures`. Say so.
+   judge are `lastFull.failures`. Say so. If that record is red, rerun only its new failures and
+   record that with `--scope related`: a flaky test or a broken environment leaves the tree as it
+   was, so a failure that passes now is cleared. With no failing ids to rerun, run the suite.
 2. **Run.** Otherwise run the whole suite, with coverage where the project's command reports it,
    and record it with `record-run` and `--scope full`.
-3. **Compare** the failures with the baseline. The baseline may come from narrowed runs, so before
+3. **Compare** the failures with the baseline. A run with status `fail` and no failing test ids
+   (the suite crashed, did not load or was killed) is red, though `compare` reads it as green. The baseline may come from narrowed runs, so before
    you call a failure new, run it on the merge base (a temporary `git worktree`). If it fails there
-   too, add it with `node .claude/lib/test-baseline.js record-baseline --state-dir
+   too (a test that does not exist there is new, whatever the runner exits with), add it with `node .claude/lib/test-baseline.js record-baseline --state-dir
    .trd-state/<feature> --suite <suite> --append --failures-file <ids>`, then compare again.
 4. **Fix a new failure.** Dispatch `app-debugger` with the failing tests and their output, at most
    3 attempts. After each, rerun the failing tests plus the tests related to every file changed
    since that suite's last record (`changedSinceRun`), and record it with `--scope related`. When
-   they pass, commit the files the fix changed, by pathspec. Never `git add -A`:
+   they pass, commit the files the fix changed, if any, by pathspec. Never `git add -A`:
    `git add -- <paths>`, then `git commit -m "fix(<feature>): full-suite failures" -- <paths>`.
    Still failing after 3 attempts: end as §10.1
    (`.claude/contracts/implement-trd-10-stuck-errors.md`) does, with `COMMAND STUCK`, `Reason:` naming the
@@ -57,6 +60,7 @@ node -e '
   const { load, save } = require("./.claude/lib/implement-state");
   const s = load(process.argv[1]);
   const c = s.checkpoints[s.checkpoints.length - 1];
+  if (!c) process.exit(0);
   c.coverage = { ...c.coverage, integration: Number(process.argv[2]) };
   if (typeof c.coverage.unit === "number") c.coverage.reason = null;
   save(process.argv[1], s);

@@ -6,15 +6,20 @@
   but fix nothing here. If no suite resolves, say so and continue. For each suite run
   `node .claude/lib/test-baseline.js last --state-dir .trd-state/<feature> --suite <suite>`:
   - No full run on record (`lastFull` is null), or `changedSinceFull` is null: run that suite in full.
-  - `changedSinceFull` is `[]`: the record is current. Judge `lastFull.failures`. Run nothing.
+  - `changedSinceFull` is `[]`: the record is current. Judge `lastFull.failures`. Run nothing when
+    it is green. When it is red, rerun only its new failures, record that with `--scope related` and
+    judge the rerun (a flaky test or a broken environment leaves the tree as it was). With no
+    failing ids to rerun, run the suite in full.
   - `changedSinceFull` lists files: choose the scope by `.claude/contracts/rerun-scope.md`. Run the
     full run's new failures plus the tests related to those files, and record it with
     `--scope related`. Run the suite in full instead when the scope is `full`, when shared code,
     config, fixtures, a manifest or lockfile changed, when the runner cannot narrow, or when code
-    changed and no test is selected. A recheck this run already made on this same tree
-    (`changedSinceRun` is `[]`) is reused.
+    changed and no test is selected. A recheck this run already made by these rules on this same
+    tree (`changedSinceRun` is `[]`) is reused. A phase gate's or a fix's record is not such a
+    recheck: it covered less, so `changedSinceRun` being `[]` alone proves nothing.
 
-  A new failure (`compare`) means the record is red: the feature does not close. Treat it like the
+  A new failure (`compare`), or a run with status `fail` and no failing test ids, means the record
+  is red: the feature does not close. Treat it like the
   gate's refusal below (no close record, no PR). End `COMMAND STUCK` with `Reason:` naming the
   failing tests and `Next:` fix the named tests, commit, `/audit-build <trd>`. Under `--chained`,
   end `[STATUS: /audit-build] RETURN → STUCK: close refused: full suite red: <failing tests>` and

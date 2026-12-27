@@ -142,11 +142,14 @@ Battery rules (the command reads what you record; it does not take your word for
   Wait for it this way:
   1. Start it with `Bash({run_in_background: true})` and a `timeout` above its runtime. The
      command writes its exit code to a new exit-code file:
-     `<suite command> > <log> 2>&1; echo $? > <exit file>`.
+     `<suite command> > <log> 2>&1; echo $? > <exit file>`. Put the log and the exit-code file in a
+     directory from `mktemp -d`, never inside the repository: a file left there changes the tree id
+     and reads as a changed file.
   2. You may also watch it with `Monitor` (load it first: `ToolSearch` with `select:Monitor`).
      `Monitor` returns at once and stops at your final answer, so it does not hold your turn.
   3. Hold your turn with foreground waits of at most 300 seconds each that check the exit-code
-     file, for example `for i in $(seq 1 58); do [ -f <exit file> ] && break; sleep 5; done;
+     file. Set each such `Bash` call's `timeout` to 320000: the default, 120000 ms, cuts it off.
+     For example `for i in $(seq 1 58); do [ -f <exit file> ] && break; sleep 5; done;
      cat <exit file>`. Repeat until the file is there. Never one call that blocks for the whole
      suite.
   Never give your final answer before the exit-code file exists. The one exception: the run's

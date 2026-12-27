@@ -93,7 +93,17 @@ describe('implement-trd phase-gate battery (issue #156)', () => {
     expect(gate).toMatch(/test-baseline\.js last /);
     expect(gate).toContain('changedSinceRun');
     expect(gate).toMatch(/before you run that suite/);
-    expect(gate).toMatch(/null.*run that suite in full/);
+    expect(gate).toContain(
+      "Run the tests in `<previous_failures>` plus the tests related to `changedSinceRun`, in place of the phase's changed files."
+    );
+    expect(gate).toContain('If it is null, the change cannot be read: run that suite in full.');
+    expect(gate).toMatch(/Unit suites still run in full/);
+    expect(gate).toContain('Leave the `<regate>` block out of a phase\'s first gate');
+  });
+
+  test('every recorded run says how much of the suite it ran, in the gate and in the battery', () => {
+    expect(gate).toContain('`--scope full` only when the whole suite ran');
+    expect(battery).toContain('Record each run with `--scope full` or `--scope related`');
   });
 
   test('wait method: Monitor through ToolSearch, short foreground waits on an exit-code file, no early answer', () => {
@@ -102,6 +112,13 @@ describe('implement-trd phase-gate battery (issue #156)', () => {
     expect(gate).toMatch(/exit-code file/);
     expect(gate).toMatch(/foreground waits of at most 300 seconds/);
     expect(gate).toMatch(/Never give your final answer before the exit-code file exists/);
+    expect(gate).toMatch(/test-baseline\.js background /);
+    expect(gate).toMatch(/never run the suite in the foreground/);
+  });
+
+  test('wait method: each wait outlasts the Bash default timeout, and its files stay out of the tree', () => {
+    expect(gate).toMatch(/`timeout` to 320000/);
+    expect(gate).toMatch(/`mktemp -d`, never inside the repository/);
   });
 
   test('reuse: a related run does not stand in for a full one', () => {
@@ -136,7 +153,7 @@ describe('full-suite run (§7.1a), the close check and the refused close', () =>
     expect(full).toMatch(/after the last phase and before the code review/);
     expect(full).toMatch(/every resolved suite runs in full/);
     expect(full).toMatch(/whatever `ensemble\.sunstoneMetrics` says, and under `--no-verify`/);
-    expect(full).toMatch(/Skipped under `--chained`/);
+    expect(full).toMatch(/Skipped under `--chained` and on the `--resume --verify` path/);
     expect(full).toMatch(/§4\.4/);
     expect(full).toContain('--scope full');
   });
@@ -144,6 +161,23 @@ describe('full-suite run (§7.1a), the close check and the refused close', () =>
   test('a full run of the same tree is reused', () => {
     expect(full).toMatch(/test-baseline\.js last /);
     expect(full).toMatch(/`changedSinceFull` is `\[\]`.*not run again/);
+  });
+
+  test('a red record on an unchanged tree reruns its failures, so a flaky one can clear', () => {
+    for (const text of [full, closeStep]) {
+      expect(text).toMatch(/rerun only its new failures.{0,40}`--scope related`/);
+      expect(text).toMatch(/no failing ids to rerun, run the suite/);
+    }
+  });
+
+  test('a suite that failed without naming a test is red, not green', () => {
+    for (const text of [full, closeStep]) {
+      expect(text).toMatch(/status `fail` and no failing test ids/);
+    }
+  });
+
+  test('a test that does not exist on the merge base is not excused', () => {
+    expect(full).toMatch(/a test that does not exist there is new/);
   });
 
   test('a failure that also fails on the merge base joins the baseline', () => {
@@ -165,6 +199,30 @@ describe('full-suite run (§7.1a), the close check and the refused close', () =>
     expect(full).toContain('s.checkpoints[s.checkpoints.length - 1]');
   });
 
+  test('the coverage snippet runs: last checkpoint only, and no checkpoint is not a crash', () => {
+    const fs = require('fs');
+    const path = require('path');
+    const { spawnSync } = require('child_process');
+    const script = raw.slice(from).match(/node -e '\n([\s\S]*?)\n' "/)[1];
+    const root = path.join(__dirname, '..', '..', '..');
+    const dir = fs.mkdtempSync(path.join(require('os').tmpdir(), 'cov-'));
+    const file = path.join(dir, 'implement.json');
+    const write = (checkpoints) => {
+      fs.writeFileSync(file, JSON.stringify({ tasks: {}, checkpoints }));
+      const r = spawnSync('node', ['-e', script, file, '71.5'], { cwd: root, encoding: 'utf8' });
+      expect(r.stderr).toBe('');
+      expect(r.status).toBe(0);
+      return JSON.parse(fs.readFileSync(file, 'utf8')).checkpoints;
+    };
+    const cov = { unit: 80, integration: null, reason: 'related run' };
+    expect(write([{ coverage: cov }, { coverage: cov }])).toEqual([
+      { coverage: cov },
+      { coverage: { unit: 80, integration: 71.5, reason: null } },
+    ]);
+    expect(write([])).toEqual([]);
+    fs.rmSync(dir, { recursive: true, force: true });
+  });
+
   test('the close step refuses without a current green record and rechecks what changed since the full run', () => {
     expect(closeStep).toMatch(/check the full-suite record/);
     expect(closeStep).toMatch(/implement-trd §7\.1a/);
@@ -172,6 +230,12 @@ describe('full-suite run (§7.1a), the close check and the refused close', () =>
     expect(closeStep).toMatch(/No full run on record.*run that suite in full/);
     expect(closeStep).toMatch(/`changedSinceFull`.*rerun-scope\.md/);
     expect(closeStep).toMatch(/does not close without a current green record/);
+    expect(closeStep).toMatch(/`changedSinceFull` is `\[\]`: the record is current.*Run nothing when it is green/);
+    expect(closeStep).toMatch(/Run the suite in full instead when the scope is `full`/);
+    expect(closeStep).toMatch(/shared code, config, fixtures, a manifest or lockfile changed/);
+    expect(closeStep).toMatch(/runner cannot narrow, or when code changed and no test is selected/);
+    expect(closeStep).toMatch(/but fix nothing here/);
+    expect(closeStep).toMatch(/A phase gate's or a fix's record is not such a recheck/);
     expect(closeStep).toContain('RETURN → STUCK: close refused: full suite red:');
     expect(closeStep).toContain('fix the named tests, commit, `/audit-build <trd>`');
   });

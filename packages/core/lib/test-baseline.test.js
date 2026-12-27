@@ -126,6 +126,16 @@ describe('scope: the last full run is kept apart from related runs', () => {
     tb.recordBaseline(d, { suite: 'it', base: 'b', command: 'x', durationSeconds: 800, failures: [] });
     expect(tb.background(d, 'it', 'integration').timeoutSeconds).toBe(1200);
   });
+  test('with no full run, a related run that was itself long still counts', () => {
+    const d = tmp();
+    run(d, { durationSeconds: 500 });
+    expect(tb.background(d, 'it', 'unit')).toMatchObject({ background: true, timeoutSeconds: 750 });
+  });
+  test('a record from before scopes existed still sizes the run', () => {
+    const d = tmp();
+    fs.writeFileSync(path.join(d, 'test-battery.json'), JSON.stringify({ runs: { it: { durationSeconds: 100 } } }));
+    expect(tb.background(d, 'it', 'integration').background).toBe(false);
+  });
 });
 
 describe('record-baseline append', () => {
@@ -157,6 +167,15 @@ describe('tree identity and changes since a recorded tree', () => {
     put('new.txt', '2');
     expect(tb.treeId(d)).not.toBe(before);
   });
+  test('.trd-state is left out when ignored and never tracked', () => {
+    const { d, git, put } = repo();
+    put('.gitignore', '.trd-state/\n');
+    git('add', '.'); git('commit', '-qm', 'ignore');
+    const before = tb.treeId(d);
+    expect(before).toMatch(/^[0-9a-f]{40,}$/);
+    put('.trd-state/f/x.json', '1');
+    expect(tb.treeId(d)).toBe(before);
+  });
   test('.trd-state is left out, tracked or not, ignored or not', () => {
     const { d, git, put } = repo();
     const before = tb.treeId(d);
@@ -166,7 +185,10 @@ describe('tree identity and changes since a recorded tree', () => {
     put('.trd-state/f/x.json', '2');
     expect(tb.treeId(d)).toBe(before);
     put('.gitignore', '.trd-state/\n');
-    expect(tb.treeId(d)).toMatch(/^[0-9a-f]{40,}$/);
+    const ignored = tb.treeId(d);
+    expect(ignored).toMatch(/^[0-9a-f]{40,}$/);
+    put('.trd-state/f/x.json', '3');
+    expect(tb.treeId(d)).toBe(ignored);
   });
   test('the real index and the stash stack are not touched', () => {
     const { d, git, put } = repo();
@@ -182,13 +204,14 @@ describe('tree identity and changes since a recorded tree', () => {
     const state = tmp();
     run(state, { scope: 'full', tree: tb.treeId(d) });
     put('a.txt', '2');
+    put('mid.txt', 'm');
     git('add', '.'); git('commit', '-qm', 'two');
     run(state, { tree: tb.treeId(d) });
     put('a.txt', '3');
     put('sub/new file.txt', 'n');
     const r = tb.last(state, 'it', d);
     expect(r.changedSinceRun).toEqual(['a.txt', 'sub/new file.txt']);
-    expect(r.changedSinceFull).toEqual(['a.txt', 'sub/new file.txt']);
+    expect(r.changedSinceFull).toEqual(['a.txt', 'mid.txt', 'sub/new file.txt']);
     expect(r.lastRun.scope).toBe('related');
     expect(r.lastRun.full).toBeUndefined();
     expect(r.lastFull.scope).toBe('full');
