@@ -45,7 +45,7 @@ const STEPS = [
   'Step 3: parse the TRD, build the task graph, mirror to beads when on, start the verification derive',
   'Step 4: phase loop, one Workflow(implement-phase) call per phase group; never a per-task agent',
   'Step 5: phase checkpoint and commit',
-  'Step 7: end-of-run Skill(code-review), then Skill(audit-build --chained --defer-close)',
+  'Step 7: §7.1a full-suite run, end-of-run Skill(code-review), then Skill(audit-build --chained --defer-close)',
   'Step 8: Workflow(verify-functional), unless --no-verify or a listed exit records not-run',
   'Step 9: readout, close when audit and verification allow',
 ];

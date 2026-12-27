@@ -1,5 +1,39 @@
 **4. Close, or re-audit.**
-- `close` true: after the chained run's RETURN line, first run the waived-defect gate:
+- `close` true: after the chained run's RETURN line, first check the full-suite record. The
+  feature does not close without a current green record, whatever `ensemble.sunstoneMetrics`
+  says. The suites, how to run and record them, and the merge-base check on a new failure are those
+  of implement-trd §7.1a: read `.claude/contracts/implement-trd-7-review-audit.md` and follow it,
+  but fix nothing here. If no suite resolves, say so and continue. For each suite run
+  `node .claude/lib/test-baseline.js last --state-dir .trd-state/<feature> --suite <suite>`. First
+  drop from `changedSinceRun` and `changedSinceFull` the files implement-trd §9.0 commits after its
+  recheck: `docs/req-traceability/<feature>-<date>.md`, `docs/reports/<feature>-completion-<date>.md`
+  and `.claude/verification-notes.md`. A list left empty counts as `[]`.
+  - No full run on record (`lastFull` is null), or `changedSinceFull` is null: run that suite in full.
+  - `lastFull` crashed or was killed (status `fail`, no failing test ids): run that suite in full,
+    whatever `changedSinceFull` says.
+  - `changedSinceFull` is `[]`: the record is current. Judge `lastFull.failures`. Run nothing when
+    it is green. When it is red, rerun only its new failures, record that with `--scope related` and
+    judge the rerun (a flaky test or a broken environment leaves the tree as it was). With no
+    failing ids to rerun, run the suite in full.
+  - `changedSinceFull` lists files: choose the scope by `.claude/contracts/rerun-scope.md`. Run the
+    new failures of the full run and of `lastRun` (a later recheck or fix run) plus the tests related
+    to those files, and record it with
+    `--scope related`. Run the suite in full instead when the scope is `full`, when shared code,
+    config, fixtures, a manifest or lockfile changed, when the runner cannot narrow, or when code
+    changed and no test is selected. A recheck this run already made by these rules on this same
+    tree (`changedSinceRun` is `[]`) is reused. A phase gate's or a fix's record is not such a
+    recheck: it covered less, so `changedSinceRun` being `[]` alone proves nothing. Also run the
+    suite in full when `lastRun` crashed or was killed (status `fail`, no failing test ids). Record
+    every full run with `--scope full`.
+
+  A new failure (`compare`), or a run with status `fail` and no failing test ids, means the record
+  is red: the feature does not close. Treat it like the
+  gate's refusal below (no close record, no PR). End `COMMAND STUCK` with `Reason:` naming the
+  failing tests and `Next:` fix the named tests, commit, `/audit-build <trd>`. Under `--chained`,
+  end `[STATUS: /audit-build] RETURN → STUCK: close refused: full suite red: <failing tests>` and
+  no banner.
+
+  Then run the waived-defect gate:
   `node .claude/lib/waived-defects.js gate --state-dir .trd-state/<feature> --stack "$(node .claude/lib/owner-rules.js path stack.md)" --closed-by audit`
   (the same step 0 as `/close-feature`'s close step, including filing Linear and Jira rows through
   their skills and `record-filed` before reading `ok`; the owner's 2026-11-12 rule plus the project's opt-in to
@@ -36,8 +70,8 @@
   chained, a STUCK return) write `"anchorCommit": null`. `auditedCommit` stays the report header's
   value either way.
 
-  **Under `--chained --defer-close` the close above is not performed, only recorded.** The gate,
-  the close step, the unsynced-boards check and the PR do not run. Once the fix run is completely
+  **Under `--chained --defer-close` the close above is not performed, only recorded.** The full-suite
+  check, the gate, the close step, the unsynced-boards check and the PR do not run. Once the fix run is completely
   done (the `anchorCommit` wait above), run `trd-hash`, append the deferred-close line
   (`closeDeferred: true`, with a `close` object) through `record`, and carry on to the TRD commit,
   the publish and the one records write (`.claude/contracts/audit-build-finish.md`: read it now, before

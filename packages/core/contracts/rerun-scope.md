@@ -2,7 +2,8 @@
 
 **Read by:** `/verify-build`, `/refine-verification`, `/audit-build` (a re-audit), `/ship-build`
 (the custody re-proof and CI reruns) and `/implement-trd` (the phase-gate battery). Each reads
-this contract at the point it would re-run something, before it re-runs anything.
+this contract at the point it would re-run something, before it re-runs anything. The
+`/implement-trd` phase gate agent follows this contract too, when it chooses which tests to run.
 
 ## The rule
 
@@ -60,6 +61,9 @@ Rerun scope: full. The change touches `src/shared/theme.ts`, which most screens 
 ## When you are unsure
 
 Do not default to `full`. State the scope you would take and ask.
+
+**Exception: the phase gate agent of `/implement-trd`.** It cannot ask anyone. When it is unsure,
+it runs `full` and states the reason.
 
 - **Interactive** (a person is at the session and the command was not chained): ask the owner
   one question with the scope you would take as the default, then continue on the answer.

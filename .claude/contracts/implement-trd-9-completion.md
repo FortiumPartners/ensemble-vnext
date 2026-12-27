@@ -20,9 +20,11 @@ Before the push, and only when the held-back close below will be attempted (`aud
 node .claude/lib/sunstone-reqs.js write --trd <trd> --run-tests --suite-result <PASS|FAIL|NONE> --suite-command "<battery command>" --state-dir .trd-state/<feature>
 ```
 
-`--suite-result` comes from running the battery command Step 4 resolved once more, now, on the
-tree as it stands (the end-of-run review, audit and verification fixes landed after the last phase
-gate, so that gate's result is stale): `PASS` when green or failing only on tests already failing
+`--suite-result` comes from the full-suite record: bring the full-suite record up to date first, then
+read it (the end-of-run review, audit and verification fixes landed after the full-suite run).
+Recheck what changed since it as step 4 of `.claude/contracts/audit-build-4-close.md` says;
+run nothing that is current. The close step reuses this check. `PASS` when green or failing only on
+tests already failing
 on the base branch, `FAIL` when red, `NONE` (and nothing run) when no battery resolves. The command
 prints JSON; with the setting off it writes nothing
 (`written: false`). When it wrote, commit only the two `docs/` files it names, by pathspec, never
@@ -86,7 +88,8 @@ write below carries `closed.json`. Print its one RETURN line as text, as at §7.
   ledger and that error instead of saying no close is on record.
 - `STUCK: close refused: <rows>`: end the run `COMMAND STUCK`, with the same `Reason:` and `Next:`
   wording `/audit-build` step 4 (`.claude/contracts/audit-build-4-close.md`) gives a refused close (both ways out, then `/audit-build <trd>`);
-  §9.1's records write still runs first.
+  §9.1's records write still runs first. When the text is `full suite red: <tests>`, `Reason:`
+  names those tests and `Next:` is: fix the named tests, commit, `/audit-build <trd>`.
 - any other `STUCK: <why>`: `COMMAND STUCK` naming it; `Next:` is `/audit-build <trd> --prd <prd>`.
 
 **Beads epic close (only with `ensemble.beads` on, not under `--chained`).** Only on the

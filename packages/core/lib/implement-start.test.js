@@ -205,6 +205,12 @@ describe('implement-start', () => {
     expect(fs.existsSync(path.join(root, '.trd-state'))).toBe(false);
   });
 
+  test('the steps list the full-suite run before the code review', () => {
+    const step = STEPS.find((s) => s.startsWith('Step 7:'));
+    expect(step.indexOf('§7.1a')).toBeGreaterThan(0);
+    expect(step.indexOf('§7.1a')).toBeLessThan(step.indexOf('Skill(code-review)'));
+  });
+
   test('no --trd prints the steps and writes nothing', () => {
     expect(start({ cwd: root })).toEqual({ steps: STEPS });
     expect(fs.existsSync(path.join(root, '.trd-state'))).toBe(false);

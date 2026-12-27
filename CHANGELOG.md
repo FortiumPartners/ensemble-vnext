@@ -14,6 +14,10 @@ the work is actually released.
 
 ### Changed
 
+- **Phase gates run less, and every suite runs in full once before the review.** A gate runs unit
+  suites in full and integration and e2e tests only as far as the phase's changes reach. After the
+  last phase, `/implement-trd` runs every suite in full (§7.1a). `/audit-build` does not close a
+  feature whose full-suite record is missing or red, and rechecks what changed since that run.
 - **`/plan --implement` closes open questions before it builds.** At medium weight, when the TRD
   still has open questions after the audit, `/plan` runs `/refine-trd` unattended and starts
   `/implement-trd` only once none is left; if refine cannot finish, the run ends STUCK with nothing

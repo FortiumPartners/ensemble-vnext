@@ -54,7 +54,8 @@ close, plus one ISSUES line naming the ledger and the error. With a pending clos
 - `nothing to close`: NEXT is shipping when `closed.json` exists, else `/audit-build <trd>`.
 - `STUCK: close refused: <rows>`: end the run `COMMAND STUCK` with the `Reason:` and `Next:`
   wording `/audit-build` step 4 (`.claude/contracts/audit-build-4-close.md`) gives a refused close (both ways out, then
-  `/audit-build <trd>`). Any other `STUCK: <why>`: `COMMAND STUCK` naming it, `Next:`
+  `/audit-build <trd>`). When the text is `full suite red: <tests>` instead, `Reason:` names those
+  tests and `Next:` is: fix the named tests, commit, `/audit-build <trd>`. Any other `STUCK: <why>`: `COMMAND STUCK` naming it, `Next:`
   `/audit-build <trd>`. The one records write (Output discipline) still runs first, before the
   banner, on this path too.
 

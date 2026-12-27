@@ -97,8 +97,8 @@ Workflow({ name: "implement-phase", args: {
 by `agentType`, foreground. This command assembles its prompt; the workflow opens no file and
 runs no `git`.
 
-**`verifyPrompt`** — full test suite for this phase's changed files, scoped against every
-acceptance criterion of every task in phase N:
+**`verifyPrompt`** — unit suites in full, integration and e2e as far as this phase's changed files
+reach, checked against every acceptance criterion of every task in phase N:
 
 ```xml
 <phase_verification phase="{N}">
@@ -106,11 +106,26 @@ acceptance criterion of every task in phase N:
   <acceptance_criteria>{concatenated acceptance criteria for this phase's tasks}</acceptance_criteria>
 </phase_verification>
 <instructions>
-Run the full test suite against files changed since the last checkpoint (git diff
-{last_checkpoint_commit_or_merge_base}). Report pass/fail counts. Return
-coverage: {unit, integration, reason} — each value a percentage from 0 to 100 exactly as the
-test runner reported it, or null with a reason when the project reports none. Never return 0
-for a figure you do not have. Read .claude/rules/constitution.md's verification_level; if any task in this
+Changed files are those in `git diff --name-only {last_checkpoint_commit_or_merge_base}` plus
+those in `git ls-files --others --exclude-standard` (this phase is not committed yet), without
+`.trd-state/`.
+
+Which tests to run. Read .claude/contracts/rerun-scope.md and choose the scope. You cannot ask
+anyone: if you cannot tell what a change reaches, the scope is `full`.
+- Unit suites: run in full.
+- Integration and e2e suites: run only the tests related to the changed files (Jest
+  `--findRelatedTests <files>`, `vitest related <files>`, `pytest` on the test paths that import
+  them). Run such a suite in full instead when the change touches shared code, config, fixtures,
+  a package manifest or lockfile, when the rerun scope is `full`, or when the runner cannot narrow.
+- When code changed but no test is selected for an integration or e2e suite, run that suite in
+  full: an empty selection is never a pass.
+In `notes`, say which suites ran in full and which ran related, and why.
+
+Report pass/fail counts. Return coverage: {unit, integration, reason} — each value a percentage
+from 0 to 100 exactly as the test runner reported it, or null with a reason when the project
+reports none. Never return 0 for a figure you do not have. After a related integration run,
+return `integration` coverage as null with a reason: part of a suite has no total.
+Read .claude/rules/constitution.md's verification_level; if any task in this
 phase carries [LIVE] or the level is live-required/e2e-required, start the service and
 verify against a running instance — do not approve on mocked tests alone.
 Return status "pass" only when every acceptance criterion above is met.
@@ -118,21 +133,55 @@ Return status "pass" only when every acceptance criterion above is met.
 Battery rules (the command reads what you record; it does not take your word for it):
 - After each suite you run, record it: `node .claude/lib/test-baseline.js record-run
   --state-dir .trd-state/{feature} --suite <unit|integration|e2e> --command "<the command>"
-  --status <pass|fail> --duration <seconds> --failures-file <one failing test id per line>`.
+  --status <pass|fail> --scope <full|related> --duration <seconds>
+  --failures-file <one failing test id per line>`. `--scope full` only when the whole suite ran.
   It stamps the exact tree the suite ran on, which is how the command knows not to run it again.
-- A suite that can outlast the 600 s Bash limit (see below) runs with `Bash({run_in_background:
-  true})` and a `timeout` above its runtime, and you wait on it with `Monitor`. Never run it in
-  the foreground: a result cut off at 600 s is lost and the suite runs again.
+- Before a suite, ask `node .claude/lib/test-baseline.js background --state-dir
+  .trd-state/{feature} --suite <suite> --kind <unit|integration|e2e>`. When it says
+  `background: true`, never run the suite in the foreground: a result cut off at 600 s is lost.
+  Wait for it this way:
+  1. Start it with `Bash({run_in_background: true})` and a `timeout` above its runtime. The
+     command writes its exit code to a new exit-code file:
+     `<suite command> > <log> 2>&1; echo $? > <exit file>`. Put the log and the exit-code file in a
+     directory from `mktemp -d`, never inside the repository: a file left there changes the tree id
+     and reads as a changed file.
+  2. You may also watch it with `Monitor` (load it first: `ToolSearch` with `select:Monitor`).
+     `Monitor` returns at once and stops at your final answer, so it does not hold your turn.
+  3. Hold your turn with foreground waits of at most 300 seconds each that check the exit-code
+     file. Set each such `Bash` call's `timeout` to 320000: the default, 120000 ms, cuts it off.
+     For example `for i in $(seq 1 58); do [ -f <exit file> ] && break; sleep 5; done;
+     cat <exit file>`. Repeat until the file is there. Never one call that blocks for the whole
+     suite.
+  Never give your final answer before the exit-code file exists. The one exception: the run's
+  timeout has passed and there is no file, so it was killed; report `fail` and say so.
 - Failing tests already on the base branch are listed in `<baseline>`. A failure on that list is
   "already failing on {base}": report it as such, do not diagnose it, and do not fail the gate
   on it. A failure that is not on the list is new and fails the gate.
+- When there is a `<regate>` block, this phase was gated before. Unit suites still run in full.
+  For each integration and e2e suite, before you run that suite, run `node
+  .claude/lib/test-baseline.js last --state-dir .trd-state/{feature} --suite <suite>`. Run the
+  tests in `<previous_failures>` plus the tests related to `changedSinceRun`, in place of the
+  phase's changed files. The full-run rules above apply to `changedSinceRun`. If it is null, the
+  change cannot be read: run that suite in full. If `lastRun` is null, use the rules above.
+  If `lastRun` has status `fail` and no failing test ids (crashed or killed), run that suite in
+  full, whatever `changedSinceRun` says.
 </instructions>
 <baseline base="{base_branch}">{baseline failures per suite from
 `.trd-state/{feature}/test-battery.json`, or "none captured yet"}</baseline>
+<!-- only on a re-gate: a retried phase, or a one-task fix -->
+<regate>
+  <previous_failures>{per suite, `lastRun.failures` from `test-baseline.js last`, or "none"}</previous_failures>
+  <changed_files>the gate reads `changedSinceRun` from `test-baseline.js last` itself: this
+  phase's edits happen after this prompt is written</changed_files>
+</regate>
 ```
 
+On a re-gate, fill `<previous_failures>` before dispatching, from
+`node .claude/lib/test-baseline.js last --state-dir .trd-state/<feature> --suite <suite>`. Leave
+the `<regate>` block out of a phase's first gate.
+
 The gate agent's `Bash` calls hit the same 600 s limit as the command's, which is why the
-background rule is in its prompt too.
+wait method is in its prompt too.
 
 `{last_checkpoint_commit_or_merge_base}` is `state.checkpoints`'s last entry's `commit` when
 one exists, else `git merge-base main HEAD` (phase 1, nothing checkpointed yet).
@@ -193,13 +242,16 @@ decide what actually runs, in this order:
    `reuse: true` means that suite already ran on exactly this tree (same commit, no edit since):
    it is **not run again**, its recorded result stands, and the phase banner says so
    (`phase gate: unit reused from verify-app, same tree, not run again`). A different tree, an
-   unrecorded suite or an unreadable tree runs it.
+   unrecorded suite or an unreadable tree runs it. So do two cases more: when `run.scope` is
+   `related` and your chosen scope is `full`, do not reuse it; run the suite in full. Nor do you
+   reuse a run with status `fail` and no failing test ids (crashed or killed): run it in full.
 2. **Narrow integration and e2e to the related tests.** Where the runner can, run only the tests
    related to the files the phase changed: Jest `--findRelatedTests <files>`, `vitest related
    <files>`, `pytest` on the test paths that import them. Run the full suite when the rerun-scope
    choice above was `full`, when shared code changed (a shared helper, config, fixtures, a package
    manifest or lockfile), or when the runner cannot narrow. Say which in the banner. Unit suites
-   run full: they are fast and a narrow unit run misses what a changed helper broke.
+   run full: they are fast and a narrow unit run misses what a changed helper broke. Record each run
+   with `--scope full` or `--scope related`.
 3. **Long suites run in the background.** Ask `node .claude/lib/test-baseline.js background
    --state-dir .trd-state/<feature> --suite <suite> --kind <unit|integration|e2e>`. When it says
    `background: true` (the suite's last recorded duration is near the 600 s Bash limit, or none is
@@ -219,7 +271,8 @@ decide what actually runs, in this order:
    `node .claude/lib/test-baseline.js compare --state-dir .trd-state/<feature> --suite <suite>
    --failures-file <ids>` splits the failures: those in `baselineFailures` are reported as
    "already failing on <base branch>" and not re-diagnosed; any in `newFailures` is a new failure
-   and the gate is red. `test-battery.json` is a run record: it goes to the records ref with the
+   and the gate is red. So is a run with status `fail` and no failing test ids, though
+   `compare` reads it as green. `test-battery.json` is a run record: it goes to the records ref with the
    checkpoint write (Step 5.3), never in a commit of its own.
 
 **Resolve the battery command for THIS project — do not assume one.** In priority order:

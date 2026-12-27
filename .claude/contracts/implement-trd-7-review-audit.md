@@ -1,5 +1,7 @@
 ## Step 7: End-of-Run Review
 
+Before the review, §7.1a runs every test suite in full.
+
 A default run (no `--chained`) audits its own delivered code at Step 7.3, after the end-of-run
 review and before Step 8's verification, by calling `/audit-build` with its caller-only
 `--chained --defer-close` mode; Step 9 then performs the held-back close with `--chained
@@ -18,6 +20,54 @@ After the final phase's checkpoint (Step 5), then Step 7.3's audit (§7.3, betwe
 Step 8), then Step 8's functional verification (unless `--no-verify` was set; Step 8 starts by reading
 `.claude/contracts/implement-trd-8-verify-intro.md`) and Step 9's completion report (Step 9 starts by
 reading `.claude/contracts/implement-trd-9-completion.md`):
+
+### 7.1a Full-suite run (skipped under `--chained`)
+
+Phase gates run only part of the integration and e2e suites. Here every resolved suite runs in
+full, after the last phase and before the code review. It runs whatever
+`ensemble.sunstoneMetrics` says, and under `--no-verify` too. Skipped under `--chained` and on the
+`--resume --verify` path, which skips Step 7: the audit's close check covers both.
+
+The suite commands, background runs, the baseline and `compare` are as §4.4 says, in
+`.claude/contracts/implement-trd-4-phase-loop.md`. Read it if it is not in context. If no suite
+resolves, say so and go to §7.2.
+
+1. **Reuse.** For each suite run
+   `node .claude/lib/test-baseline.js last --state-dir .trd-state/<feature> --suite <suite>`. When
+   `lastFull` exists and `changedSinceFull` is `[]` (after the drop that
+   `.claude/contracts/audit-build-4-close.md` makes), the suite is not run again: the failures to
+   judge are `lastFull.failures`. Say so. If that record is red, rerun only its new failures and
+   record that with `--scope related`: a flaky test or a broken environment leaves the tree as it
+   was, so a failure that passes now is cleared. With no failing ids to rerun, run the suite.
+2. **Run.** Otherwise run the whole suite, with coverage where the project's command reports it,
+   and record it with `record-run` and `--scope full`.
+3. **Compare** the failures with the baseline. A run with status `fail` and no failing test ids
+   (the suite crashed, did not load or was killed) is red, though `compare` reads it as green. The baseline may come from narrowed runs, so before
+   you call a failure new, run it on the merge base (a temporary `git worktree`). If it fails there
+   too (a test that does not exist there is new, whatever the runner exits with), add it with `node .claude/lib/test-baseline.js record-baseline --state-dir
+   .trd-state/<feature> --suite <suite> --append --failures-file <ids>`, then compare again.
+4. **Fix a new failure.** Dispatch `app-debugger` with the failing tests and their output, at most
+   3 attempts. After each, rerun the failing tests plus the tests related to every file changed
+   since that suite's last record (`changedSinceRun`), and record it with `--scope related`. A
+   run that crashed or was killed named no tests: rerun the whole suite instead, whatever changed,
+   and record it with `--scope full`. When they pass, commit the files the fix changed, if any, by pathspec. Never `git add -A`:
+   `git add -- <paths>`, then `git commit -m "fix(<feature>): full-suite failures" -- <paths>`.
+   Still failing after 3 attempts: end as §10.1
+   (`.claude/contracts/implement-trd-10-stuck-errors.md`) does, with `COMMAND STUCK`, `Reason:` naming the
+   failing tests, and `Next:` fix them, commit, then `/implement-trd --resume`.
+5. **Record the figure.** When this run reported integration coverage, write it to the last checkpoint:
+
+```bash
+node -e '
+  const { load, save } = require("./.claude/lib/implement-state");
+  const s = load(process.argv[1]);
+  const c = s.checkpoints[s.checkpoints.length - 1];
+  if (!c) process.exit(0);
+  c.coverage = { ...c.coverage, integration: Number(process.argv[2]) };
+  if (typeof c.coverage.unit === "number") c.coverage.reason = null;
+  save(process.argv[1], s);
+' ".trd-state/<feature>/implement.json" "<percent>"
+```
 
 ### 7.2 End-of-run full-branch code review
 
