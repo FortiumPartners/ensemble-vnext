@@ -1,0 +1,112 @@
+{
+  "version": "4.0.0",
+  "trd_file": "docs/TRD/phase-gate-narrow.md",
+  "trd_hash": "aa31c75f03ce62e48047a1fa67c7194daf1a090c6253b050528d96061b40bb37",
+  "branch": "feature/31-fix-phase-gate-full-suite",
+  "strategy": "tdd",
+  "phase_cursor": 2,
+  "tasks": {
+    "FIX-001": {
+      "status": "success",
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [
+        "packages/core/lib/test-baseline.js"
+      ],
+      "commit": null,
+      "started_at": "2026-12-27T09:19:23.498Z",
+      "completed_at": "2026-12-27T09:24:50.706Z",
+      "description": "Teach test-baseline.js full versus related runs and the changes since a recorded tree",
+      "phase": 1,
+      "dispatched_at": "2026-12-27T09:19:23.340Z",
+      "last_advanced": "2026-12-27T09:30:23.798Z"
+    },
+    "FIX-002": {
+      "status": "success",
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [
+        "packages/core/contracts/implement-trd-4-phase-loop.md"
+      ],
+      "commit": null,
+      "started_at": "2026-12-27T09:24:50.777Z",
+      "completed_at": "2026-12-27T09:30:23.802Z",
+      "description": "Narrow the gate prompt and re-gates, give the gate agent its wait method",
+      "phase": 1,
+      "dispatched_at": "2026-12-27T09:19:23.340Z",
+      "last_advanced": "2026-12-27T09:30:23.798Z"
+    },
+    "FIX-003": {
+      "status": "success",
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [
+        "packages/core/contracts/implement-trd-7-review-audit.md"
+      ],
+      "commit": null,
+      "started_at": "2026-12-27T09:30:23.884Z",
+      "completed_at": "2026-12-27T09:37:25.595Z",
+      "description": "Add the full-suite run (§7.1a), the close check and the Sunstone reuse",
+      "phase": 1,
+      "dispatched_at": "2026-12-27T09:19:23.340Z",
+      "last_advanced": "2026-12-27T09:30:23.798Z"
+    }
+  },
+  "checkpoints": [
+    {
+      "phase": 1,
+      "commit": "8e59c5d7e6e4e546d01295d3b8b99576cf456fca",
+      "review": {
+        "findings": 0
+      },
+      "coverage": {
+        "unit": null,
+        "integration": null,
+        "reason": "jest run without coverage instrumentation"
+      },
+      "timestamp": "2026-12-27T09:47:13.790Z"
+    }
+  ],
+  "run_started_at": "2026-12-27T09:18:57.133Z",
+  "functional_verification": {
+    "prd_resolved": true,
+    "source_kind": "intended-change",
+    "prd_path": "docs/TRD/phase-gate-narrow.md §Intended Change",
+    "derive_dispatched": true,
+    "target": {
+      "environment": "local",
+      "source": "trd"
+    },
+    "environments": {
+      "local": {
+        "status": "usable",
+        "reason": "Jest, BATS and pytest installed"
+      },
+      "fixtures": {
+        "status": "usable",
+        "reason": "claude CLI headless; probe ran"
+      },
+      "claude-artifacts": {
+        "status": "unusable",
+        "reason": "Artifact tool not present in this session"
+      },
+      "github-live-test": {
+        "status": "usable",
+        "reason": "gh logged in"
+      },
+      "production": {
+        "status": "unusable",
+        "reason": "must not be touched"
+      }
+    }
+  },
+  "recovery": {
+    "last_healthy_checkpoint": "8e59c5d7e6e4e546d01295d3b8b99576cf456fca",
+    "last_checkpoint_timestamp": "2026-12-27T09:47:13.790Z",
+    "interrupted": false,
+    "interrupt_reason": null
+  }
+}

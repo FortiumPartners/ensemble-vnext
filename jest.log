@@ -1,0 +1,200 @@
+PASS packages/skills/frontend-design/__tests__/skill-md.test.js
+PASS packages/core/lib/__tests__/style-packs.test.js
+PASS packages/skills/designing-on-canvas/__tests__/skill-md.test.js
+PASS packages/skills/verify-flow-as-built/__tests__/skill-md.test.js
+PASS packages/skills/verify-design-structure/__tests__/skill-md.test.js
+PASS packages/skills/verify-design-comparison/__tests__/skill-md.test.js
+PASS packages/skills/design-grounding/__tests__/skill-md.test.js
+PASS packages/skills/verify-data-fidelity/__tests__/skill-md.test.js
+PASS packages/skills/design-setup/__tests__/skill-md.test.js
+PASS packages/skills/verification-setup/__tests__/skill-md.test.js
+PASS packages/skills/framework-detector/__tests__/detect-framework.test.js
+PASS packages/skills/ship-setup/__tests__/skill-md.test.js
+PASS packages/core/lib/ci-workflow-jest-job.test.js
+PASS packages/core/lib/ci-baseline.test.js
+PASS packages/core/lib/design-bundle.test.js
+PASS packages/core/lib/design-render-walk.test.js (13.881 s)
+PASS packages/core/lib/ship-record-dir.test.js (17.832 s)
+PASS packages/core/lib/pull-request.test.js (18.911 s)
+PASS packages/core/lib/owner-rules.test.js (16.118 s)
+PASS packages/core/lib/docs-audit-assemble.test.js (26.224 s)
+PASS packages/core/lib/record-files.test.js (17.349 s)
+PASS packages/core/lib/merge-resolve.test.js (30.981 s)
+PASS packages/core/lib/functional-verification.test.js (32.179 s)
+PASS packages/core/lib/docs-audit-deliver.test.js (12.534 s)
+PASS packages/core/lib/records-cutover.test.js (13.791 s)
+PASS test/smoke/check-plan-refine.test.js (15.176 s)
+PASS packages/core/lib/design-render.test.js (36.303 s)
+PASS packages/core/lib/design-map.test.js (13.469 s)
+PASS packages/core/hooks/sunstone-lifecycle.test.js (10.128 s)
+PASS packages/core/hooks/beads-lifecycle.test.js (42.129 s)
+PASS packages/core/hooks/usage-telemetry.test.js (9.92 s)
+PASS packages/core/hooks/command-log.test.js (11.224 s)
+PASS packages/core/lib/sunstone-reqs.test.js (10.759 s)
+PASS packages/core/scripts/pr-metrics.test.js (13.48 s)
+PASS packages/core/lib/review-run-writer.test.js (8.575 s)
+PASS packages/core/scripts/review-cohort.test.js (12.831 s)
+PASS packages/core/commands/step-boundary.test.js
+PASS packages/core/lib/docs-audit-apply.test.js (8.504 s)
+PASS packages/core/hooks/session-context.test.js
+PASS packages/core/lib/audit-rounds.test.js
+PASS packages/core/lib/artifacts.test.js (6.987 s)
+PASS packages/core/lib/narrow-reproof.seam.test.js (8.078 s)
+PASS packages/core/lib/retired-files.test.js (5.798 s)
+PASS packages/core/lib/test-baseline.test.js (5.987 s)
+PASS packages/core/hooks/precompact.test.js (7.288 s)
+PASS packages/core/commands/implement-trd-split.test.js
+PASS packages/core/lib/rerun-scope.test.js
+PASS packages/core/scripts/run-trace-summary.test.js
+PASS packages/core/lib/verification-runs.test.js
+PASS packages/core/hooks/lifecycle.seam.test.js
+PASS packages/core/lib/implement-start.test.js
+PASS packages/core/lib/implement-state.test.js
+PASS packages/core/lib/conflict-classifier.test.js
+PASS packages/core/lib/live-evidence.test.js
+PASS packages/core/workflows/audit-docs.seam.test.js
+PASS packages/core/scripts/token-usage.test.js
+PASS packages/core/scripts/usage-stats.test.js
+PASS packages/core/lib/spec-scope.test.js
+PASS packages/core/lib/design-mirror.test.js
+PASS packages/core/hooks/status-ref.test.js
+PASS packages/core/scripts/review-walltime.test.js
+PASS packages/core/lib/flaky-ci.test.js
+PASS packages/core/commands/verify-build-split.test.js
+PASS packages/core/lib/claude-md-size.test.js
+PASS packages/core/lib/followup-rank.test.js
+PASS packages/core/commands/verify-command-surface.test.js
+PASS packages/core/lib/ci-fix-route.test.js
+PASS packages/core/workflows/inputs-by-path.test.js
+PASS packages/core/lib/design-criteria.test.js
+PASS packages/core/lib/trd-grounding.test.js
+PASS packages/core/lib/run-trace-writer.test.js
+PASS packages/core/lib/sunstone-mode.test.js
+PASS test/smoke/step-reads.test.js
+PASS packages/core/lib/trd-parser.test.js
+PASS test/helpers/sunstone-agent-stats-reference.test.js
+PASS packages/core/commands/audit-build-split.test.js
+PASS test/smoke/check-implement-pipeline.test.js
+PASS packages/core/lib/core-boards-seam.test.js
+PASS packages/core/lib/ship-review.test.js
+PASS packages/core/commands/command-heredocs.test.js
+PASS packages/core/lib/waived-defects.test.js
+PASS packages/core/scripts/review-timing.test.js
+PASS packages/core/lib/design-covers.test.js
+PASS packages/core/hooks/dispatch-ledger.test.js
+PASS test/helpers/sunstone-form.test.js
+PASS packages/core/contracts/ship-tracker.test.js
+PASS packages/core/lib/ci-time.test.js
+PASS packages/core/hooks/status.test.js
+PASS packages/core/commands/record-criteria-prose.test.js
+PASS packages/core/lib/workflow-inputs.test.js
+PASS packages/core/commands/records-ref-writers-prose.test.js
+PASS packages/core/workflows/implement-phase.test.js
+PASS packages/core/contracts/functional-verification.test.js
+PASS packages/core/commands/no-prd-objectives-prose.test.js
+PASS test/helpers/sunstone-walltime-reference.test.js
+PASS packages/core/commands/ship-build-surface.test.js
+PASS packages/core/contracts/docs-audit.test.js
+PASS packages/core/workflows/verify-functional.test.js
+PASS packages/core/commands/verify-build-criteria.test.js
+PASS test/helpers/command-text.test.js
+PASS packages/core/lib/ship-sequencer.test.js (55.757 s)
+PASS packages/core/lib/fix-audit.test.js
+PASS packages/core/commands/publish-switch-prose.test.js
+PASS packages/core/contracts/design-commands.test.js
+PASS packages/core/commands/pass-by-path-prose.test.js
+PASS packages/core/commands/waived-defects-close-prose.test.js
+PASS packages/core/contracts/ship-primitives.test.js
+PASS packages/core/lib/agent-stats.test.js
+PASS packages/core/workflows/rm-shape.test.js
+PASS packages/core/commands/audit-first-order.test.js
+PASS packages/core/hooks/lifecycle-timeouts.test.js
+PASS packages/core/commands/create-trd-grounding-prose.test.js
+PASS packages/core/workflows/verify-functional-trd-sync.test.js
+PASS packages/core/lib/fix-template.test.js
+PASS packages/core/commands/sync-design-prose.test.js
+PASS packages/core/contracts/rerun-scope.test.js
+PASS packages/core/workflows/audit-design.test.js
+PASS packages/core/commands/records-ref-readers-prose.test.js
+PASS packages/core/commands/implement-trd-beads-prose.test.js
+PASS packages/core/commands/agent-mention-prose.test.js
+PASS test/helpers/sunstone-review-timing-reference.test.js
+PASS packages/core/commands/sync-design-chained.test.js
+PASS packages/core/lib/fix-plan.test.js
+PASS packages/core/workflows/create-design.test.js
+PASS packages/core/commands/create-design-prose.test.js
+PASS test/design-critique-corpus/replay.test.js
+PASS packages/core/workflows/audit-trd.test.js
+PASS packages/core/lib/beads-plan.test.js
+PASS packages/core/lib/discovered-ref.test.js
+PASS packages/core/lib/discovered.test.js
+PASS packages/core/lib/plan-weight.test.js
+PASS packages/core/commands/implement-trd-sunstone-prose.test.js
+PASS packages/core/workflows/sync-design.test.js
+PASS packages/core/workflows/audit-build.test.js
+PASS packages/core/commands/plan-refine-chain-prose.test.js
+PASS packages/core/lib/owner-rules.wiring.test.js
+PASS packages/core/workflows/create-prd.test.js
+PASS packages/core/workflows/sweep.test.js
+PASS packages/core/commands/implement-trd-battery.test.js
+PASS packages/core/lib/task-graph.test.js
+PASS packages/core/workflows/create-trd.test.js
+PASS packages/core/commands/design-system-prose.test.js
+PASS packages/core/hooks/prompts/build-judge-prompts.test.js
+PASS packages/core/commands/create-trd-beads-prose.test.js
+PASS packages/core/commands/owner-rules-wiring.test.js
+PASS packages/core/commands/waived-defect-wording.test.js
+PASS packages/core/commands/notes-commit-prose.test.js
+PASS packages/core/scripts/run-profile.test.js
+PASS packages/core/workflows/audit-docs.test.js
+PASS packages/core/commands/create-trd-design-prose.test.js
+PASS packages/core/contracts/task-delegation.test.js
+PASS packages/core/lib/task-dir.fixture.test.js
+PASS packages/core/lib/chromium-guard.test.js
+PASS packages/core/lib/trd-graph.test.js
+PASS packages/core/lib/core-boards-reference-docs.test.js
+PASS packages/core/commands/plan-design-prose.test.js
+PASS packages/core/commands/command-size.test.js
+PASS packages/core/commands/verification-not-run-prose.test.js
+PASS packages/core/commands/design-unreadable-prose.test.js
+PASS packages/core/commands/implement-trd-run-limit-prose.test.js
+PASS packages/core/agents/agent-validation.test.js
+PASS packages/core/commands/records-cutover-prose.test.js
+PASS packages/core/lib/fix-sizing.test.js
+PASS packages/core/scripts/hook-verdict-rate.test.js
+PASS packages/core/commands/refine-trd-chained-prose.test.js
+PASS packages/core/commands/plan-sizing-delta-prose.test.js
+PASS packages/core/commands/run-limit-reference-docs.test.js
+PASS packages/core/commands/design-no-rm-prose.test.js
+PASS packages/core/commands/refine-design-prose.test.js
+PASS packages/core/commands/implement-trd-shipping.test.js
+PASS packages/core/commands/audit-design-prose.test.js
+PASS packages/core/commands/refine-verification-run-limit-prose.test.js
+PASS packages/core/commands/verify-build-run-limit-prose.test.js
+PASS packages/core/commands/refine-recommend-prose.test.js
+PASS packages/core/commands/plan-always-trd-prose.test.js
+PASS packages/core/commands/cleanup-project-notes-prose.test.js
+PASS packages/core/commands/implement-trd-review-tests-prose.test.js
+PASS packages/core/contracts/ship-template.test.js
+PASS packages/core/lib/process-doc-audit-docs.test.js
+PASS packages/core/commands/reference-docs-by-path.test.js
+PASS packages/core/commands/implement-trd-start-prose.test.js
+PASS packages/core/lib/refine-verification-must-pass.test.js
+PASS packages/core/commands/claude-md-growth-prose.test.js
+PASS packages/core/commands/implement-trd-owner-calls-prose.test.js
+PASS packages/core/lib/agent-routing.test.js
+PASS packages/core/commands/init-project.test.js
+PASS packages/core/commands/audit-docs-work-folder.test.js
+PASS packages/core/lib/graded-merge-docs.test.js
+PASS packages/core/lib/record-ref.test.js (65.526 s)
+PASS packages/core/lib/merge-up.test.js (86.269 s)
+PASS packages/core/lib/beads.test.js (115.941 s)
+PASS packages/core/lib/ship-build.seam.test.js (122.279 s)
+PASS packages/core/lib/custody.test.js (136.525 s)
+
+Test Suites: 193 passed, 193 total
+Tests:       2 skipped, 8144 passed, 8146 total
+Snapshots:   0 total
+Time:        137.098 s
+Ran all test suites.
+Test results written to: .trd-state/phase-gate-narrow/jest.json

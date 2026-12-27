@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "baseline": null,
+  "runs": {
+    "unit": {
+      "tree": "2d5f9d694cbc08fde4787a5bd528c5bb10749c91",
+      "scope": "full",
+      "status": "pass",
+      "command": "npx jest",
+      "durationSeconds": 138,
+      "failures": [],
+      "at": "2026-12-27T09:47:13.615Z",
+      "full": {
+        "tree": "2d5f9d694cbc08fde4787a5bd528c5bb10749c91",
+        "scope": "full",
+        "status": "pass",
+        "command": "npx jest",
+        "durationSeconds": 138,
+        "failures": [],
+        "at": "2026-12-27T09:47:13.615Z"
+      }
+    }
+  }
+}
