@@ -1,5 +1,26 @@
 **4. Close, or re-audit.**
-- `close` true: after the chained run's RETURN line, first run the waived-defect gate:
+- `close` true: after the chained run's RETURN line, first check the full-suite record. The
+  feature does not close without a current green record, whatever `ensemble.sunstoneMetrics`
+  says. The suites, how to run and record them, and the merge-base check on a new failure are those
+  of implement-trd §7.1a: read `.claude/contracts/implement-trd-7-review-audit.md` and follow it,
+  but fix nothing here. If no suite resolves, say so and continue. For each suite run
+  `node .claude/lib/test-baseline.js last --state-dir .trd-state/<feature> --suite <suite>`:
+  - No full run on record (`lastFull` is null), or `changedSinceFull` is null: run that suite in full.
+  - `changedSinceFull` is `[]`: the record is current. Judge `lastFull.failures`. Run nothing.
+  - `changedSinceFull` lists files: choose the scope by `.claude/contracts/rerun-scope.md`. Run the
+    full run's new failures plus the tests related to those files, and record it with
+    `--scope related`. Run the suite in full instead when the scope is `full`, when shared code,
+    config, fixtures, a manifest or lockfile changed, when the runner cannot narrow, or when code
+    changed and no test is selected. A recheck this run already made on this same tree
+    (`changedSinceRun` is `[]`) is reused.
+
+  A new failure (`compare`) means the record is red: the feature does not close. Treat it like the
+  gate's refusal below (no close record, no PR). End `COMMAND STUCK` with `Reason:` naming the
+  failing tests and `Next:` fix the named tests, commit, `/audit-build <trd>`. Under `--chained`,
+  end `[STATUS: /audit-build] RETURN → STUCK: close refused: full suite red: <failing tests>` and
+  no banner.
+
+  Then run the waived-defect gate:
   `node .claude/lib/waived-defects.js gate --state-dir .trd-state/<feature> --stack "$(node .claude/lib/owner-rules.js path stack.md)" --closed-by audit`
   (the same step 0 as `/close-feature`'s close step, including filing Linear and Jira rows through
   their skills and `record-filed` before reading `ok`; the owner's 2026-11-12 rule plus the project's opt-in to

@@ -9,9 +9,12 @@
  *   baseline  the tests that already fail on the base branch, captured ONCE per feature on the
  *             merge base (a temporary git worktree), per suite: { base, capturedAt, suites: {
  *             <suite>: { command, durationSeconds, failures: [<test id>, ...] } } }
- *   runs      the last run of each suite at this feature: { <suite>: { tree, status, command,
- *             durationSeconds, failures, at } }. `tree` identifies the exact working tree the
- *             suite ran on, so a suite that already ran on THIS tree is not run again.
+ *   runs      the last run of each suite at this feature: { <suite>: { tree, scope, status, command,
+ *             durationSeconds, failures, at, full? } }. `tree` identifies the exact working tree the
+ *             suite ran on, so a suite that already ran on THIS tree is not run again. `scope` is
+ *             `full` (the whole suite) or `related` (only the tests the changes reach); a record
+ *             without it reads as not full. `full` is the last full run, kept when a related run
+ *             is recorded after it.
  *
  * WHAT IT DECIDES (three things, each a pure function below, each with the CLI beside it):
  *   reuse       a suite recorded on the same tree id is not run again (the readout says so);
@@ -19,14 +22,22 @@
  *               not red; a failing test that is not in it is new and is red;
  *   background  a suite expected to outlast the Bash limit (600 s) runs with run_in_background.
  *
- * TREE ID: `<HEAD sha>` plus a short hash of the uncommitted diff and the untracked file list,
- * so "same commit, no edits" is one string comparison. A tree id that cannot be read (not a git
- * repository) is `null` and `reuse` then says no: an unknown tree is never reused.
+ * TREE ID: the git tree object of the working tree (tracked and untracked files, ignored ones
+ * and `.trd-state/` left out), built in a temporary index so the real index is not touched.
+ * The same content has the same id whether or not it is committed. A tree id that cannot be
+ * read (not a git repository) is `null` and `reuse` then says no: an unknown tree is never
+ * reused.
  *
  * CLI (prints ONE JSON line, exits 0; a usage or read problem is {ok:false,error}):
  *   node test-baseline.js tree
  *   node test-baseline.js record-baseline --state-dir D --suite S --base SHA --command C [--duration N] [--failures-file F]
- *   node test-baseline.js record-run      --state-dir D --suite S --command C --status pass|fail [--duration N] [--failures-file F]
+ *   node test-baseline.js record-baseline --state-dir D --suite S --append --failures-file F
+ *                                         (adds failures to the suite's list, keeps the rest)
+ *   node test-baseline.js record-run      --state-dir D --suite S --command C --status pass|fail [--scope full|related]
+ *                                         [--duration N] [--failures-file F]          (scope defaults to related)
+ *   node test-baseline.js last            --state-dir D --suite S
+ *                                         (the last run, the last full run, and the files changed
+ *                                         since each one's tree; null when that cannot be told)
  *   node test-baseline.js reuse           --state-dir D --suite S
  *   node test-baseline.js compare         --state-dir D --suite S --failures-file F
  *   node test-baseline.js background      --state-dir D --suite S --kind unit|integration|e2e
@@ -38,7 +49,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const crypto = require('crypto');
+const os = require('os');
 const { spawnSync } = require('child_process');
 
 const FILE = 'test-battery.json';
@@ -70,38 +81,88 @@ function save(stateDir, doc) {
 
 const ids = (list) => [...new Set((Array.isArray(list) ? list : []).map((x) => String(x).trim()).filter(Boolean))].sort();
 
-/** The identity of the working tree right now, or null when git cannot say. */
+const gitAt = (cwd, env) => (...args) => spawnSync('git', args, { cwd, env, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+
+/** The identity of the working tree right now (a git tree object), or null when git cannot say. */
 function treeId(cwd) {
-  const git = (...args) => spawnSync('git', args, { cwd, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
-  const head = git('rev-parse', 'HEAD');
-  if (head.status !== 0) return null;
-  const diff = git('diff', 'HEAD');
-  const untracked = git('ls-files', '--others', '--exclude-standard');
-  if (diff.status !== 0 || untracked.status !== 0) return null;
-  const h = crypto.createHash('sha1').update(diff.stdout).update('\0').update(untracked.stdout).digest('hex').slice(0, 12);
-  return `${head.stdout.trim()}+${h}`;
+  let tmpDir;
+  try {
+    const found = gitAt(cwd)('rev-parse', '--git-path', 'index');
+    if (found.status !== 0) return null;
+    const realIndex = path.resolve(cwd || process.cwd(), found.stdout.trim());
+    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'tb-index-'));
+    const index = path.join(tmpDir, 'index');
+    if (fs.existsSync(realIndex)) {
+      // Starting from the real index saves rehashing every file. Its time is kept, rounded down:
+      // a newer one would make git trust a file edited within the same second.
+      const { atime, mtimeMs } = fs.statSync(realIndex);
+      fs.copyFileSync(realIndex, index);
+      fs.utimesSync(index, atime, Math.floor(mtimeMs / 1000));
+    }
+    const git = gitAt(cwd, { ...process.env, GIT_INDEX_FILE: index });
+    if (git('add', '-A', '--', ':/', ':(top,exclude,glob)**/.trd-state/**').status !== 0) return null;
+    // Files under .trd-state that are already tracked came in with the copied index.
+    if (git('rm', '-r', '-f', '-q', '--cached', '--ignore-unmatch', '--', ':(top,glob)**/.trd-state/**').status !== 0) return null;
+    const tree = git('write-tree');
+    return tree.status === 0 ? tree.stdout.trim() : null;
+  } catch (e) {
+    return null;
+  } finally {
+    if (tmpDir) fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
 }
 
-function recordBaseline(stateDir, { suite, base, command, durationSeconds, failures }) {
+/** Files differing between two tree objects, or null when either is unknown or gone (empty means nothing changed). */
+function changedBetween(from, to, cwd) {
+  if (!from || !to) return null;
+  const r = gitAt(cwd)('diff-tree', '-r', '-z', '--name-only', from, to);
+  return r.status === 0 ? r.stdout.split('\0').filter(Boolean) : null;
+}
+
+function recordBaseline(stateDir, { suite, base, command, durationSeconds, failures, append }) {
   const doc = load(stateDir);
   if (!doc.baseline) doc.baseline = { base: String(base || ''), capturedAt: new Date().toISOString(), suites: {} };
-  doc.baseline.suites[suite] = { command: String(command || ''), durationSeconds: Number.isFinite(durationSeconds) ? durationSeconds : null, failures: ids(failures) };
+  const known = append ? doc.baseline.suites[suite] : undefined;
+  doc.baseline.suites[suite] = known
+    ? { ...known, failures: ids([...known.failures, ...ids(failures)]) }
+    : { command: String(command || ''), durationSeconds: Number.isFinite(durationSeconds) ? durationSeconds : null, failures: ids(failures) };
   save(stateDir, doc);
   return doc.baseline.suites[suite];
 }
 
-function recordRun(stateDir, { suite, command, status, durationSeconds, failures, tree }) {
+function recordRun(stateDir, { suite, command, status, durationSeconds, failures, tree, scope }) {
   const doc = load(stateDir);
-  doc.runs[suite] = {
+  const lastFull = doc.runs[suite] && doc.runs[suite].full;
+  const run = {
     tree: tree === undefined ? treeId() : tree,
+    scope: scope === 'full' ? 'full' : 'related',
     status: status === 'pass' ? 'pass' : 'fail',
     command: String(command || ''),
     durationSeconds: Number.isFinite(durationSeconds) ? durationSeconds : null,
     failures: ids(failures),
     at: new Date().toISOString(),
   };
+  const full = run.scope === 'full' ? { ...run } : lastFull;
+  doc.runs[suite] = full ? { ...run, full } : run;
   save(stateDir, doc);
-  return doc.runs[suite];
+  return run;
+}
+
+/**
+ * The last run and the last full run of a suite, with the files changed since each one's tree
+ * (committed, uncommitted and untracked).
+ * @returns {{lastRun: object|null, lastFull: object|null, changedSinceRun: string[]|null, changedSinceFull: string[]|null}}
+ */
+function last(stateDir, suite, cwd) {
+  const { full, ...run } = load(stateDir).runs[suite] || {};
+  const lastRun = Object.keys(run).length ? run : null;
+  const now = treeId(cwd);
+  return {
+    lastRun,
+    lastFull: full || null,
+    changedSinceRun: changedBetween(lastRun && lastRun.tree, now, cwd),
+    changedSinceFull: changedBetween(full && full.tree, now, cwd),
+  };
 }
 
 /**
@@ -134,20 +195,26 @@ function compare(stateDir, suite, failures) {
 }
 
 /**
- * Run this suite in the background? From its last recorded duration (the run, else the
- * baseline's); with none recorded, integration and e2e always, unit never.
+ * Run this suite in the background? From the last full run's duration; without one, the last
+ * run's, else the baseline's; with none recorded, integration and e2e always, unit never. A short
+ * related run says nothing about the whole suite, so it is not counted.
  * @returns {{background: boolean, reason: string, timeoutSeconds: number|null}}
  */
 function background(stateDir, suite, kind) {
   const doc = load(stateDir);
-  const last = (doc.runs[suite] && doc.runs[suite].durationSeconds) || (doc.baseline && doc.baseline.suites[suite] && doc.baseline.suites[suite].durationSeconds) || null;
-  if (last !== null) {
-    const bg = last >= BACKGROUND_AT_SECONDS;
+  const run = doc.runs[suite] || {};
+  const runCounts = run.scope !== 'related' || run.durationSeconds >= BACKGROUND_AT_SECONDS;
+  const seconds = (run.full && run.full.durationSeconds)
+    || (runCounts && run.durationSeconds)
+    || (doc.baseline && doc.baseline.suites[suite] && doc.baseline.suites[suite].durationSeconds)
+    || null;
+  if (seconds !== null) {
+    const bg = seconds >= BACKGROUND_AT_SECONDS;
     return {
       background: bg,
-      reason: `${suite} last took ${last} s (${bg ? 'at or above' : 'below'} ${BACKGROUND_AT_SECONDS} s)`,
+      reason: `${suite} last took ${seconds} s (${bg ? 'at or above' : 'below'} ${BACKGROUND_AT_SECONDS} s)`,
       // A timeout above its runtime: half again the last time, never below the Bash limit.
-      timeoutSeconds: bg ? Math.max(Math.ceil(last * 1.5), BASH_LIMIT_SECONDS + 60) : null,
+      timeoutSeconds: bg ? Math.max(Math.ceil(seconds * 1.5), BASH_LIMIT_SECONDS + 60) : null,
     };
   }
   const long = LONG_KINDS.has(String(kind));
@@ -173,7 +240,7 @@ function readFailures(file) {
 
 function main(argv) {
   const emit = (o) => { process.stdout.write(`${JSON.stringify(o)}\n`); return 0; };
-  const usage = 'usage: test-baseline.js tree | record-baseline | record-run | reuse | compare | background (see the file header)';
+  const usage = 'usage: test-baseline.js tree | record-baseline | record-run | last | reuse | compare | background (see the file header)';
   const cmd = argv[0];
   try {
     const stateDir = flag(argv, '--state-dir');
@@ -183,11 +250,14 @@ function main(argv) {
     const need = (v, n) => { if (v === undefined) throw new Error(`${n} is required`); return v; };
     if (cmd === 'tree') return emit({ ok: true, tree: treeId() });
     if (cmd === 'record-baseline') {
-      return emit({ ok: true, ...recordBaseline(need(stateDir, '--state-dir'), { suite: need(suite, '--suite'), base: flag(argv, '--base'), command: flag(argv, '--command'), durationSeconds, failures: readFailures(flag(argv, '--failures-file')) }) });
+      return emit({ ok: true, ...recordBaseline(need(stateDir, '--state-dir'), { suite: need(suite, '--suite'), base: flag(argv, '--base'), command: flag(argv, '--command'), durationSeconds, failures: readFailures(flag(argv, '--failures-file')), append: argv.includes('--append') }) });
     }
     if (cmd === 'record-run') {
-      return emit({ ok: true, ...recordRun(need(stateDir, '--state-dir'), { suite: need(suite, '--suite'), command: flag(argv, '--command'), status: flag(argv, '--status'), durationSeconds, failures: readFailures(flag(argv, '--failures-file')) }) });
+      const scope = flag(argv, '--scope');
+      if (scope !== undefined && scope !== 'full' && scope !== 'related') throw new Error('--scope is full or related');
+      return emit({ ok: true, ...recordRun(need(stateDir, '--state-dir'), { suite: need(suite, '--suite'), command: flag(argv, '--command'), status: flag(argv, '--status'), scope, durationSeconds, failures: readFailures(flag(argv, '--failures-file')) }) });
     }
+    if (cmd === 'last') return emit({ ok: true, ...last(need(stateDir, '--state-dir'), need(suite, '--suite')) });
     if (cmd === 'reuse') return emit({ ok: true, ...reuse(need(stateDir, '--state-dir'), need(suite, '--suite')) });
     if (cmd === 'compare') return emit({ ok: true, ...compare(need(stateDir, '--state-dir'), need(suite, '--suite'), readFailures(need(flag(argv, '--failures-file'), '--failures-file'))) });
     if (cmd === 'background') return emit({ ok: true, ...background(need(stateDir, '--state-dir'), need(suite, '--suite'), flag(argv, '--kind')) });
@@ -199,4 +269,4 @@ function main(argv) {
 
 if (require.main === module) process.exit(main(process.argv.slice(2)));
 
-module.exports = { treeId, load, recordBaseline, recordRun, reuse, compare, background, main, BASH_LIMIT_SECONDS, BACKGROUND_AT_SECONDS };
+module.exports = { treeId, load, recordBaseline, recordRun, last, reuse, compare, background, main, BASH_LIMIT_SECONDS, BACKGROUND_AT_SECONDS };

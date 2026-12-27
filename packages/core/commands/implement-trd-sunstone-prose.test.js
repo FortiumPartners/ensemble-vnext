@@ -31,7 +31,7 @@ describe('implement-trd Sunstone wiring (FIX-004)', () => {
     expect(s90).toContain('--suite-result');
     expect(s90.indexOf('sunstone-reqs.js write')).toBeLessThan(s90.indexOf('git push -u origin'));
     expect(s90).toMatch(/never a `\.trd-state\/` path/);
-    expect(s90).toMatch(/running the battery command Step 4 resolved once more, now/);
+    expect(s90).toMatch(/bring the full-suite record up to date/);
     expect(s90).toContain('git commit -m "docs(<feature>): requirement traceability and completion reports"');
   });
 
@@ -42,8 +42,10 @@ describe('implement-trd Sunstone wiring (FIX-004)', () => {
     expect(s90.indexOf('only when the held-back close below will be attempted')).toBeLessThan(s90.indexOf('sunstone-reqs.js write'));
   });
 
-  test('9.0 re-runs the battery on the final tree to get --suite-result, and a failure never changes the close', () => {
-    expect(s90).toMatch(/`--suite-result` comes from running the battery command Step 4 resolved once more, now, on the tree as it stands/);
+  test('9.0 reads --suite-result from the full-suite record after bringing it up to date, and a failure never changes the close', () => {
+    expect(s90).toMatch(/`--suite-result` comes from the full-suite record: bring the full-suite record up to date first, as §7\.1a says, then read it/);
+    expect(s90).toMatch(/The close step reuses this check/);
+    expect(s90).not.toMatch(/resolved once more/);
     expect(s90).toMatch(/`PASS` when green .* `FAIL` when red, `NONE` \(and nothing run\) when no battery resolves/);
     expect(s90).toMatch(/A failed `write` or commit is one ISSUES line and never changes the close or the banner/);
     expect(s90).toMatch(/Reports go before the push/);

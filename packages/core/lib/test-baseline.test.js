@@ -62,8 +62,8 @@ describe('reuse: a suite that already ran on this tree is not run again', () => 
 describe('background: suites that can outlast the 600 s Bash limit', () => {
   test('from the last recorded duration', () => {
     const d = tmp();
-    tb.recordRun(d, { suite: 'unit', command: 'x', status: 'pass', durationSeconds: 100, tree: 't' });
-    tb.recordRun(d, { suite: 'e2e', command: 'x', status: 'pass', durationSeconds: 1900, tree: 't' });
+    tb.recordRun(d, { suite: 'unit', command: 'x', status: 'pass', durationSeconds: 100, tree: 't', scope: 'full' });
+    tb.recordRun(d, { suite: 'e2e', command: 'x', status: 'pass', durationSeconds: 1900, tree: 't', scope: 'full' });
     expect(tb.background(d, 'unit', 'unit').background).toBe(false);
     const e = tb.background(d, 'e2e', 'e2e');
     expect(e.background).toBe(true);
@@ -71,7 +71,7 @@ describe('background: suites that can outlast the 600 s Bash limit', () => {
   });
   test('the timeout is above the Bash limit even for a suite just over the threshold', () => {
     const d = tmp();
-    tb.recordRun(d, { suite: 'it', command: 'x', status: 'pass', durationSeconds: 430, tree: 't' });
+    tb.recordRun(d, { suite: 'it', command: 'x', status: 'pass', durationSeconds: 430, tree: 't', scope: 'full' });
     expect(tb.background(d, 'it', 'integration').timeoutSeconds).toBeGreaterThan(600);
   });
   test('with no recorded duration, integration and e2e run in the background and unit does not', () => {
@@ -84,6 +84,141 @@ describe('background: suites that can outlast the 600 s Bash limit', () => {
     const d = tmp();
     tb.recordBaseline(d, { suite: 'unit', base: 'b', command: 'x', durationSeconds: 800, failures: [] });
     expect(tb.background(d, 'unit', 'unit').background).toBe(true);
+  });
+});
+
+/** A repository with one commit of a.txt, and a git runner for it. */
+function repo() {
+  const d = tmp();
+  const git = (...a) => spawnSync('git', a, { cwd: d, encoding: 'utf8' });
+  git('init', '-q'); git('config', 'user.email', 't@t'); git('config', 'user.name', 't');
+  fs.writeFileSync(path.join(d, 'a.txt'), '1');
+  git('add', '.'); git('commit', '-qm', 'one');
+  return { d, git, put: (f, s) => { fs.mkdirSync(path.dirname(path.join(d, f)), { recursive: true }); fs.writeFileSync(path.join(d, f), s); } };
+}
+
+const run = (d, extra) => tb.recordRun(d, { suite: 'it', command: 'x', status: 'pass', tree: 't', ...extra });
+
+describe('scope: the last full run is kept apart from related runs', () => {
+  test('a related run does not overwrite the last full run', () => {
+    const d = tmp();
+    run(d, { scope: 'full', tree: 'f', durationSeconds: 900 });
+    run(d, { tree: 'r', durationSeconds: 5 });
+    const r = tb.load(d).runs.it;
+    expect(r).toMatchObject({ tree: 'r', scope: 'related' });
+    expect(r.full).toMatchObject({ tree: 'f', scope: 'full', durationSeconds: 900 });
+  });
+  test('a record with no scope reads as not full', () => {
+    const d = tmp();
+    fs.writeFileSync(path.join(d, 'test-battery.json'), JSON.stringify({ runs: { it: { tree: 't', status: 'pass' } } }));
+    expect(tb.last(d, 'it', d).lastFull).toBeNull();
+  });
+  test('background sizes from the last full run, not a later short related run', () => {
+    const d = tmp();
+    run(d, { scope: 'full', durationSeconds: 900 });
+    run(d, { durationSeconds: 5 });
+    expect(tb.background(d, 'it', 'unit')).toMatchObject({ background: true, timeoutSeconds: 1350 });
+  });
+  test('with no full run, a short related run does not move a long suite to the foreground', () => {
+    const d = tmp();
+    run(d, { durationSeconds: 5 });
+    expect(tb.background(d, 'it', 'integration').background).toBe(true);
+    tb.recordBaseline(d, { suite: 'it', base: 'b', command: 'x', durationSeconds: 800, failures: [] });
+    expect(tb.background(d, 'it', 'integration').timeoutSeconds).toBe(1200);
+  });
+});
+
+describe('record-baseline append', () => {
+  test('adds failures and keeps the list, command and duration', () => {
+    const d = tmp();
+    tb.recordBaseline(d, { suite: 'unit', base: 'b', command: 'npm test', durationSeconds: 9, failures: ['a'] });
+    const e = tb.recordBaseline(d, { suite: 'unit', failures: ['c', 'a'], append: true });
+    expect(e).toEqual({ command: 'npm test', durationSeconds: 9, failures: ['a', 'c'] });
+  });
+  test('creates the suite entry when there is none', () => {
+    const d = tmp();
+    expect(tb.recordBaseline(d, { suite: 'unit', failures: ['a'], append: true }).failures).toEqual(['a']);
+  });
+});
+
+describe('tree identity and changes since a recorded tree', () => {
+  test('committing identical content keeps the identity', () => {
+    const { d, git, put } = repo();
+    put('a.txt', '2');
+    put('new.txt', 'n');
+    const before = tb.treeId(d);
+    git('add', '.'); git('commit', '-qm', 'two');
+    expect(tb.treeId(d)).toBe(before);
+  });
+  test('an edit to an untracked file changes it', () => {
+    const { d, put } = repo();
+    put('new.txt', '1');
+    const before = tb.treeId(d);
+    put('new.txt', '2');
+    expect(tb.treeId(d)).not.toBe(before);
+  });
+  test('.trd-state is left out, tracked or not, ignored or not', () => {
+    const { d, git, put } = repo();
+    const before = tb.treeId(d);
+    put('.trd-state/f/x.json', '1');
+    expect(tb.treeId(d)).toBe(before);
+    git('add', '.'); git('commit', '-qm', 'state');
+    put('.trd-state/f/x.json', '2');
+    expect(tb.treeId(d)).toBe(before);
+    put('.gitignore', '.trd-state/\n');
+    expect(tb.treeId(d)).toMatch(/^[0-9a-f]{40,}$/);
+  });
+  test('the real index and the stash stack are not touched', () => {
+    const { d, git, put } = repo();
+    put('a.txt', '2');
+    put('new.txt', 'n');
+    const status = git('status', '--porcelain').stdout;
+    tb.treeId(d);
+    expect(git('status', '--porcelain').stdout).toBe(status);
+    expect(git('stash', 'list').stdout).toBe('');
+  });
+  test('last lists committed, uncommitted and untracked changes since each tree', () => {
+    const { d, git, put } = repo();
+    const state = tmp();
+    run(state, { scope: 'full', tree: tb.treeId(d) });
+    put('a.txt', '2');
+    git('add', '.'); git('commit', '-qm', 'two');
+    run(state, { tree: tb.treeId(d) });
+    put('a.txt', '3');
+    put('sub/new file.txt', 'n');
+    const r = tb.last(state, 'it', d);
+    expect(r.changedSinceRun).toEqual(['a.txt', 'sub/new file.txt']);
+    expect(r.changedSinceFull).toEqual(['a.txt', 'sub/new file.txt']);
+    expect(r.lastRun.scope).toBe('related');
+    expect(r.lastRun.full).toBeUndefined();
+    expect(r.lastFull.scope).toBe('full');
+  });
+  test('nothing changed is an empty list; unknown is null', () => {
+    const { d } = repo();
+    const state = tmp();
+    run(state, { scope: 'full', tree: tb.treeId(d) });
+    expect(tb.last(state, 'it', d).changedSinceFull).toEqual([]);
+    run(state, { scope: 'full', tree: '0'.repeat(40) });
+    expect(tb.last(state, 'it', d)).toMatchObject({ changedSinceRun: null, changedSinceFull: null });
+    run(state, { tree: null });
+    expect(tb.last(state, 'it', d).changedSinceRun).toBeNull();
+    expect(tb.last(state, 'never', d)).toMatchObject({ lastRun: null, lastFull: null, changedSinceRun: null, changedSinceFull: null });
+  });
+  test('--scope, --append and last through the CLI', () => {
+    const { d, put } = repo();
+    const state = tmp();
+    const cli = (...a) => JSON.parse(spawnSync('node', [SCRIPT, ...a], { encoding: 'utf8', cwd: d }).stdout.trim());
+    const rec = (...a) => cli('record-run', '--state-dir', state, '--suite', 'it', '--command', 'x', '--status', 'pass', ...a);
+    expect(rec('--scope', 'full').scope).toBe('full');
+    expect(rec().scope).toBe('related');
+    expect(rec('--scope', 'ful').ok).toBe(false);
+    put('b.txt', 'b');
+    expect(cli('last', '--state-dir', state, '--suite', 'it')).toMatchObject({ ok: true, changedSinceFull: ['b.txt'], lastFull: { scope: 'full' } });
+    const f = path.join(state, 'f.txt');
+    fs.writeFileSync(f, 'a\n');
+    cli('record-baseline', '--state-dir', state, '--suite', 'it', '--base', 'b', '--command', 'x', '--failures-file', f);
+    fs.writeFileSync(f, 'z\n');
+    expect(cli('record-baseline', '--state-dir', state, '--suite', 'it', '--append', '--failures-file', f).failures).toEqual(['a', 'z']);
   });
 });
 

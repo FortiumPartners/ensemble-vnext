@@ -14,7 +14,9 @@ node .claude/lib/audit-rounds.js pending-close '{"stateDir":".trd-state/<feature
    write nothing and end `RETURN → stale: the TRD changed since the audit`.
 3. Otherwise run step 4's `close` true branch (read `.claude/contracts/audit-build-4-close.md` now, before
    anything else in this step) from the round's `verdict` and `auditedCommit` and
-   the line's `close.report` and `close.caveats`: the waived-defect gate with `--closed-by audit`
+   the line's `close.report` and `close.caveats`: first step 4's full-suite check. A red suite writes
+   no close record and ends `RETURN → STUCK: close refused: full suite red: <failing tests>`; the
+   way out is: fix the named tests, commit, `/audit-build <trd>`. Then the waived-defect gate with `--closed-by audit`
    (a refusal writes no close record, opens no PR, appends nothing to the ledger, consumes nothing and ends
    `RETURN → STUCK: close refused: <each failed row's criterion and error>`), then the close step with
    `closedBy: "audit"` (its step 0 and step 4 skipped, as step 4 already says). With `--verified`

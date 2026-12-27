@@ -606,9 +606,6 @@
         "A `noFeature` from Step 3.1b is its own line there.",
         "Change the criterion or the build's outputs (the owner, via `/refine-verification`).\"} {if §8.1a's `read-coverage-floor` returned `status: 'invalid'`: \"verification.md's coverage floor reads `{raw}`, which is not a percentage or `none`, so no floor was applied — fix it with `/verification-setup`.\" (D9)} {if §8.1a's `read-blocking-policy` returned `status: 'invalid'`: \"verification.md's blocking policy does not parse (`{raw}`), so verification was not run — fix it with `/verification-setup`.\"} {blocking discoveries this run found and did not do — promoted or not, and which} {only in beads mode: run `node .claude/lib/beads.js failures --since <startedAt from Step 3.1b> --state-dir .trd-state/<feature>` (the scaffold's `startedAt`, not `state.run_started_at`; `--state-dir` because a close has cleared `current.json` by now); a non-zero `count` is one line: \"<n> beads calls failed; the build went on (see `.trd-state/<feature>/beads-log.jsonl`).\" Each task that `scaffold` or `settle` reported as closed late is one line naming the tasks whose bead `closed_at` is later than their real finish."
       ],
-      "Step 4": [
-        "`--suite-result` comes from running the battery command Step 4 resolved once more, now, on the tree as it stands (the end-of-run review, audit and verification fixes landed after the last phase gate, so that gate's result is stale): `PASS` when green or failing only on tests already failing on the base branch, `FAIL` when red, `NONE` (and nothing run) when no battery resolves."
-      ],
       "Step 5.1": [
         "The one push of the run — everything committed at each phase checkpoint (Step 5.1) and by Step 7.2's review-edit commit, when the review's result arrived before this point, goes up together."
       ],
@@ -636,6 +633,9 @@
         "Then each unsynced-board step the close printed, in order.} {Step 8 did not run (not `--no-verify`) and `audit.return` is `passed, close deferred`:} {`not run: no definition produced`: `/verify-build`, which derives the definition itself and then completes the close:}",
         "Until then the criteria that need it are not verifiable ({default}).\" You act.} {if outcome is setup-failure, for each entry in `setup.problems`: \"{environment}: {problem} — fix: {fix}.\" You act; the run did not judge the code.} {if Step 8 recorded a not-run through `record-not-run`: \"Verification did not run: {reason}.\" with the `reason` that `read-outcome --state-dir .trd-state/<feature>` prints, in words — or, when it prints `outcome: null` (`record-not-run` kept an interrupted run's state for resuming, so the state holds no reason), the `**Reason**:` line of `verification-report.md` — and who acts (for `no definition produced`, `/verify-build`)."
       ],
+      "step 4": [
+        "Recheck what changed since it as step 4 of `.claude/contracts/audit-build-4-close.md` says; run nothing that is current."
+      ],
       "step 5": [
         "A failed read is handled like a failed listing (step 5)."
       ],
@@ -650,6 +650,9 @@
         "ISSUES {what is wrong or needs you, each saying who acts} {for each owner-rules notice from §3.6a (or §8.2 on a resumed verification): \"owner-rules notice: {notice}.",
         "If a task was reopened by --reconcile because its files did not exist, that goes HERE and says so plainly.} {if verification ran: §8.1a step 7's line per setup target (url, ports, identity method, whether the loop can refresh it, \"none declared\" where it is) and §3.6a's target decision (the TRD's `## Verification Environment` target, or \"none\" and why).} {for each entry in `setup.flags`: \"{environment}: {flag} — default applied: {default}.\"} {if §8.1a's `read-blocking-policy` returned `waiverRefused`: \"verification.md declares a must-pass-only blocking policy, but it was not applied: {waiverRefused}.",
         "With `ensemble.beads` off, none of these lines exist.} {if the run was given `--sweep-flag \"<text>\"`: the text, verbatim, with you as the one who acts — it says a sweep file's fixes were committed without being verified.} {for each environment §3.6a recorded `needs-owner`: \"{environment} needs you: {need}."
+      ],
+      "§7.1a": [
+        "`--suite-result` comes from the full-suite record: bring the full-suite record up to date first, as §7.1a says, then read it (the end-of-run review, audit and verification fixes landed after that run)."
       ],
       "§7.2": [
         "The RETURN line still waits for §7.2's review result and its pathspec commit."
@@ -683,7 +686,7 @@
         "> **Usage:** `/implement-trd [trd-path] [options]` from project root with `docs/TRD/` directory. > > **Arguments:** > - `<trd-path>` - Path to TRD file (optional — derived from the current branch name, or from the single in-progress, unclosed TRD, if omitted; see Step 1.2) > - `--resume` or `--continue` - Resume from last checkpoint (attempts session resume first) > - `--reconcile` - **Make the delivered state match the TRD.**"
       ],
       "Step 7": [
-        "Phase Loop (per phase N): mark this phase GROUP's tasks in_progress (state-write-before-dispatch) -> Workflow(implement-phase, see §4.2) (per task, inside the workflow: IMPLEMENT -> checks -> [self-debug on fail]) (phase gate, inside the workflow: verify-app; review runs once, at Step 7) -> command runs the full deterministic battery (resolved per project) at the phase gate -> on failure: retry the WHOLE phase (whole-phase retry, capped) or STUCK -> checkpoint + commit + PHASE banner -> next phase (no pause) ```"
+        "Phase Loop (per phase N): mark this phase GROUP's tasks in_progress (state-write-before-dispatch) -> Workflow(implement-phase, see §4.2) (per task, inside the workflow: IMPLEMENT -> checks -> [self-debug on fail]) (phase gate, inside the workflow: verify-app; review runs once, at Step 7) -> command runs the full deterministic battery (resolved per project) at the phase gate -> on failure: retry the WHOLE phase (whole-phase retry, capped) or STUCK -> checkpoint + commit + PHASE banner -> next phase (no pause) Then §7.1a ```"
       ],
       "Step 7.3": [
         "It does not skip Step 7.3's > audit: the code audit still runs, and Step 9 then closes the feature on the audit alone. > - `--publish` - Publish this run's verification report and check pages even where `ensemble.publishArtifacts` leaves that kind off by default (a standalone flag token; `ensemble.publishArtifacts: false` still wins).",
@@ -702,7 +705,7 @@
         "`--sweep-flag` is likewise for callers only — `/plan`'s sweep chain is the one thing that passes it — and its text is carried to Step 9's ISSUES unchanged."
       ],
       "next phase": [
-        "Phase Loop (per phase N): mark this phase GROUP's tasks in_progress (state-write-before-dispatch) -> Workflow(implement-phase, see §4.2) (per task, inside the workflow: IMPLEMENT -> checks -> [self-debug on fail]) (phase gate, inside the workflow: verify-app; review runs once, at Step 7) -> command runs the full deterministic battery (resolved per project) at the phase gate -> on failure: retry the WHOLE phase (whole-phase retry, capped) or STUCK -> checkpoint + commit + PHASE banner -> next phase (no pause) ```"
+        "Phase Loop (per phase N): mark this phase GROUP's tasks in_progress (state-write-before-dispatch) -> Workflow(implement-phase, see §4.2) (per task, inside the workflow: IMPLEMENT -> checks -> [self-debug on fail]) (phase gate, inside the workflow: verify-app; review runs once, at Step 7) -> command runs the full deterministic battery (resolved per project) at the phase gate -> on failure: retry the WHOLE phase (whole-phase retry, capped) or STUCK -> checkpoint + commit + PHASE banner -> next phase (no pause) Then §7.1a ```"
       ],
       "phase loop": [
         "Passing > this flag explicitly is redundant on its own, but it means something paired with > `--resume`: with BOTH set EXPLICITLY and a non-terminal (`outcome: null`) > `.trd-state/<feature>/verification-state.json` on disk, the run skips the derive pass and > the whole phase loop and re-enters that **interrupted** verification loop directly (§3.6 > step 0) — never a `satisfied`/`stalled`/`stuck`/`unbuilt`/`insufficient-coverage`/`must-pass-unproven`/`setup-failure` one, which > is a finished loop, not one to re-enter.",
@@ -739,7 +742,10 @@
         "NOT a synonym for `--resume`: see below. > - `--include-deferred` - Dispatch deferred-by-design tasks (tasks listed under `## Deferred by design`) instead of setting > them aside and reporting them (§4.1a) > - `--reset-state` - Clear state file and start fresh (requires confirmation) > - `--verify` - The functional-verification pass runs **by default** (VCON O6; supersedes the > old opt-in default, D11): dispatches a background success-definition derive early (Step > 3.6) and, at the tail of the run, an outcome-bearing verification loop (Step 8)."
       ],
       "§4.2": [
-        "Phase Loop (per phase N): mark this phase GROUP's tasks in_progress (state-write-before-dispatch) -> Workflow(implement-phase, see §4.2) (per task, inside the workflow: IMPLEMENT -> checks -> [self-debug on fail]) (phase gate, inside the workflow: verify-app; review runs once, at Step 7) -> command runs the full deterministic battery (resolved per project) at the phase gate -> on failure: retry the WHOLE phase (whole-phase retry, capped) or STUCK -> checkpoint + commit + PHASE banner -> next phase (no pause) ```"
+        "Phase Loop (per phase N): mark this phase GROUP's tasks in_progress (state-write-before-dispatch) -> Workflow(implement-phase, see §4.2) (per task, inside the workflow: IMPLEMENT -> checks -> [self-debug on fail]) (phase gate, inside the workflow: verify-app; review runs once, at Step 7) -> command runs the full deterministic battery (resolved per project) at the phase gate -> on failure: retry the WHOLE phase (whole-phase retry, capped) or STUCK -> checkpoint + commit + PHASE banner -> next phase (no pause) Then §7.1a ```"
+      ],
+      "§7.1a": [
+        "Phase Loop (per phase N): mark this phase GROUP's tasks in_progress (state-write-before-dispatch) -> Workflow(implement-phase, see §4.2) (per task, inside the workflow: IMPLEMENT -> checks -> [self-debug on fail]) (phase gate, inside the workflow: verify-app; review runs once, at Step 7) -> command runs the full deterministic battery (resolved per project) at the phase gate -> on failure: retry the WHOLE phase (whole-phase retry, capped) or STUCK -> checkpoint + commit + PHASE banner -> next phase (no pause) Then §7.1a ```"
       ],
       "§9.0": [
         "Ends > with one handoff line, `[STATUS: /implement-trd] RETURN → …`, reporting the build back to > its caller instead of the usual four-section readout (§3.7). > - `--shipping` - **For `/ship-build` only** (ship-build TRD D14), never typed by hand, and valid > only together with `--reconcile --chained`: lets the fix run pass §1.2's closed-feature guard > without reopening the feature (no §1.3 branch switch, no §1.3a `current.json` write, > `closed.json` untouched) and skips §9.0's push, so a fix reaches the remote only through > `/ship-build`'s next push step, after re-verification (§3.7). > - `--sweep-flag \"<text>\"` - **For callers only** (`/plan`'s sweep chain, preflight D14), never > typed by hand: the one-line flag `/plan` carries when a sweep file's swept fixes were > committed without being verified because the environment, not the code, was broken."
@@ -1019,7 +1025,7 @@
   "audit-build": {
     "audit-build-4-close.md": {
       "step 0": [
-        "- `close` true: after the chained run's RETURN line, first run the waived-defect gate: `node .claude/lib/waived-defects.js gate --state-dir .trd-state/<feature> --stack \"$(node .claude/lib/owner-rules.js path stack.md)\" --closed-by audit` (the same step 0 as `/close-feature`'s close step, including filing Linear and Jira rows through their skills and `record-filed` before reading `ok`; the owner's 2026-11-12 rule plus the project's opt-in to `must-pass only` is the authority, so filing needs no `ship.md` step and no `autonomy.md` sentence).",
+        "Then run the waived-defect gate: `node .claude/lib/waived-defects.js gate --state-dir .trd-state/<feature> --stack \"$(node .claude/lib/owner-rules.js path stack.md)\" --closed-by audit` (the same step 0 as `/close-feature`'s close step, including filing Linear and Jira rows through their skills and `record-filed` before reading `ok`; the owner's 2026-11-12 rule plus the project's opt-in to `must-pass only` is the authority, so filing needs no `ship.md` step and no `autonomy.md` sentence).",
         "Waiting may span turns: the review's completion re-invokes this session, and that re-entry continues this run (step 0's stale-wake check does not apply to it).",
         "When `ok` is true, perform `/close-feature`'s \"The close step\" (`.claude/commands/close-feature.md`) with `\"closedBy\": \"audit\"`, `\"note\": null` and `\"audit\": { \"verdict\": \"<the VERDICT line>\", \"report\": \".trd-state/<feature>/audit-build-report.md\", \"auditedCommit\": \"<the header's value>\", \"anchorCommit\": <below> }` (`anchorCommit` goes inside `audit`, never at the top level: `custody.js` reads only `audit.anchorCommit`), except that its step 0 (the gate, which already ran above with `--closed-by audit`) and its step 4 (the records write) are skipped here: the one write below carries it."
       ],
@@ -1038,7 +1044,11 @@
         "Skip the TRD commit and the publish (the `--defer-close` run made them) and \"Write the records, once, last\": the caller makes the one records write, and it carries `closed.json`."
       ],
       "step 0": [
-        "Otherwise run step 4's `close` true branch (read `.claude/contracts/audit-build-4-close.md` now, before anything else in this step) from the round's `verdict` and `auditedCommit` and the line's `close.report` and `close.caveats`: the waived-defect gate with `--closed-by audit` (a refusal writes no close record, opens no PR, appends nothing to the ledger, consumes nothing and ends `RETURN → STUCK: close refused: <each failed row's criterion and error>`), then the close step with `closedBy: \"audit\"` (its step 0 and step 4 skipped, as step 4 already says)."
+        "Then the waived-defect gate with `--closed-by audit` (a refusal writes no close record, opens no PR, appends nothing to the ledger, consumes nothing and ends `RETURN → STUCK: close refused: <each failed row's criterion and error>`), then the close step with `closedBy: \"audit\"` (its step 0 and step 4 skipped, as step 4 already says)."
+      ],
+      "step 4": [
+        "Then the waived-defect gate with `--closed-by audit` (a refusal writes no close record, opens no PR, appends nothing to the ledger, consumes nothing and ends `RETURN → STUCK: close refused: <each failed row's criterion and error>`), then the close step with `closedBy: \"audit\"` (its step 0 and step 4 skipped, as step 4 already says).",
+        "Then the waived-defect gate with `--closed-by audit` (a refusal writes no close record, opens no PR, appends nothing to the ledger, consumes nothing and ends `RETURN → STUCK: close refused: <each failed row's criterion and error>`), then the close step with `closedBy: \"audit\"` (its step 0 and step 4 skipped, as step 4 already says)."
       ]
     },
     "audit-build-defer-close.md": {

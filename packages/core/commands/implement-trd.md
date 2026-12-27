@@ -86,6 +86,7 @@ Phase Loop (per phase N):
   -> command runs the full deterministic battery (resolved per project) at the phase gate
   -> on failure: retry the WHOLE phase (whole-phase retry, capped) or STUCK
   -> checkpoint + commit + PHASE banner -> next phase (no pause)
+Then §7.1a
 ```
 
 ---
@@ -122,7 +123,7 @@ Every `§` and `Step` number is found through this table.
 | Step 4: §4.0, §4.1, §4.1a, §4.2, §4.3, §4.4 | `.claude/contracts/implement-trd-4-phase-loop.md` | always |
 | Step 5: §5.1, §5.2, §5.3, §5.4 | `.claude/contracts/implement-trd-5-checkpoint.md` | always, when Step 4 starts |
 | Step 6 (state file schema) | `.claude/contracts/implement-trd-6-state.md` | always (read at §2.3, which validates against its schema) |
-| Step 7: §7.2, §7.3 | `.claude/contracts/implement-trd-7-review-audit.md` | always |
+| Step 7: §7.1a, §7.2, §7.3 | `.claude/contracts/implement-trd-7-review-audit.md` | always |
 | Step 8 (introduction) | `.claude/contracts/implement-trd-8-verify-intro.md` | always |
 | Step 8: §8.1, §8.1a, §8.1b, §8.2, §8.3, §8.4, §8.5 | `.claude/contracts/implement-trd-8-verify.md` | unless --no-verify or --chained |
 | Step 9: §9.0, §9.0a, §9.1 | `.claude/contracts/implement-trd-9-completion.md` | always |
