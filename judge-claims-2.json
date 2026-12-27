@@ -1,0 +1,23 @@
+[
+  {
+    "criterion": "FS-10",
+    "artifact": ".trd-state/phase-gate-narrow/evidence/exercise-s3/it2-fs10-narrowed-gate-then-refusal.txt",
+    "locator": "Integration: ran related only, 1 passed, 0 failed (tests/integration/badges.test.js)",
+    "reason": "Fresh capture in a fixture repo, with a real phase-gate agent. The gate ran only the badges integration test, so the broken payslips test was not selected; payslips reaches the changed levy rule through a runtime directory loader, not an import. A following full run on the same code reported it failing, and the close check refused (no closed.json). Limits: the breaking phase 1 commit was made by hand as that phase's checkpoint, standing in for an earlier gate that missed it; the gate judged was phase 2's. In three phase 1-only variants the gate found the hidden link and ran in full. The close session ran the full-run steps and the close step's full-suite check only, with no fix step and no audit.",
+    "judgeOnly": false
+  },
+  {
+    "criterion": "FS-8",
+    "artifact": ".trd-state/phase-gate-narrow/evidence/it2-fs89/FS-8-summary.txt",
+    "locator": "[STATUS: /audit-build] RETURN → STUCK: close refused: full suite red: test/unit/stock.unit.test.js",
+    "screenshot": null,
+    "judgeOnly": false
+  },
+  {
+    "criterion": "FS-9",
+    "artifact": ".trd-state/phase-gate-narrow/evidence/it2-fs89/FS-9-summary.txt",
+    "locator": "[STATUS: /audit-build] RETURN → STUCK: close refused: full suite red: test/integration/stock.int.test.js > integration stock",
+    "screenshot": null,
+    "judgeOnly": false
+  }
+]

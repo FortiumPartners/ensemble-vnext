@@ -11,5 +11,17 @@
     "url": "",
     "updated_at": "2026-12-27T10:45:28.669Z",
     "command": "/audit-build"
+  },
+  "success-definition": {
+    "path": ".trd-state/phase-gate-narrow/success-definition.md",
+    "url": "",
+    "updated_at": "2026-12-27T10:45:48.126Z",
+    "command": "/implement-trd"
+  },
+  "verification-report": {
+    "path": ".trd-state/phase-gate-narrow/verification-report.md",
+    "url": "",
+    "updated_at": "2026-12-27T12:09:05.713Z",
+    "command": "/implement-trd"
   }
 }

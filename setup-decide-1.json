@@ -1,0 +1,44 @@
+{
+  "head": "c733a45aa19c381af81e3960d497c73d44246043",
+  "checkout": "/Volumes/Builds/worktrees/ensemble-vnext-feature-31-fix-phase-gate-full-suite",
+  "facts": [
+    {
+      "environment": "fixtures",
+      "refreshable": true,
+      "reach": {
+        "ok": null,
+        "detail": "target names no url; nothing to probe"
+      },
+      "identity": {
+        "command": "",
+        "output": null,
+        "exitCode": null,
+        "ancestry": []
+      },
+      "servedFrom": "",
+      "holderCheck": "not-applicable",
+      "listeners": []
+    },
+    {
+      "environment": "local",
+      "refreshable": false,
+      "reach": {
+        "ok": null,
+        "detail": "target names no url; nothing to probe"
+      },
+      "identity": {
+        "command": "",
+        "output": null,
+        "exitCode": null,
+        "ancestry": []
+      },
+      "servedFrom": "",
+      "holderCheck": "not-applicable",
+      "listeners": []
+    }
+  ],
+  "refreshCommand": "packages/core/scripts/scaffold-project.sh --refresh --plugin-dir packages/full <slot folder>",
+  "refreshCount": 0,
+  "refreshExitCode": null,
+  "debugRefresh": null
+}

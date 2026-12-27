@@ -3,21 +3,57 @@
   "baseline": null,
   "runs": {
     "unit": {
-      "tree": "919a8c8d47da5e81425fb3a35749e1146b8b1835",
+      "tree": "057003eb627992951ad5bf3b01413de66536ff7c",
       "scope": "full",
       "status": "pass",
       "command": "npx jest",
-      "durationSeconds": 127,
+      "durationSeconds": 132,
       "failures": [],
-      "at": "2026-12-27T10:29:55.582Z",
+      "at": "2026-12-27T12:08:32.590Z",
       "full": {
-        "tree": "919a8c8d47da5e81425fb3a35749e1146b8b1835",
+        "tree": "057003eb627992951ad5bf3b01413de66536ff7c",
         "scope": "full",
         "status": "pass",
         "command": "npx jest",
-        "durationSeconds": 127,
+        "durationSeconds": 132,
         "failures": [],
-        "at": "2026-12-27T10:29:55.582Z"
+        "at": "2026-12-27T12:08:32.590Z"
+      }
+    },
+    "pytest": {
+      "tree": "057003eb627992951ad5bf3b01413de66536ff7c",
+      "scope": "full",
+      "status": "pass",
+      "command": "pytest packages/router/tests",
+      "durationSeconds": 8,
+      "failures": [],
+      "at": "2026-12-27T12:08:32.754Z",
+      "full": {
+        "tree": "057003eb627992951ad5bf3b01413de66536ff7c",
+        "scope": "full",
+        "status": "pass",
+        "command": "pytest packages/router/tests",
+        "durationSeconds": 8,
+        "failures": [],
+        "at": "2026-12-27T12:08:32.754Z"
+      }
+    },
+    "bats": {
+      "tree": "057003eb627992951ad5bf3b01413de66536ff7c",
+      "scope": "full",
+      "status": "pass",
+      "command": "SKIP_HEADLESS=true ./packages/core/scripts/check-test-suites.sh",
+      "durationSeconds": 751,
+      "failures": [],
+      "at": "2026-12-27T12:08:32.940Z",
+      "full": {
+        "tree": "057003eb627992951ad5bf3b01413de66536ff7c",
+        "scope": "full",
+        "status": "pass",
+        "command": "SKIP_HEADLESS=true ./packages/core/scripts/check-test-suites.sh",
+        "durationSeconds": 751,
+        "failures": [],
+        "at": "2026-12-27T12:08:32.940Z"
       }
     }
   }

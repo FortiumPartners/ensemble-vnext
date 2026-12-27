@@ -1,0 +1,92 @@
+[
+  {
+    "criterion": "FS-1",
+    "artifact": ".trd-state/phase-gate-narrow/evidence/live/s1-fs1-narrowed-gate.txt",
+    "locator": "Integration: related only (test/integration/price.int.test.js), 1 passed, 0 failed.",
+    "reason": "Real /implement-trd gate on a change to src/price.js. All unit tests ran; the price integration and e2e tests ran; the user and stock integration and e2e tests did not run. The gate's first 'related' commands also picked up the related unit and e2e/integration files because Jest ignored the folder filter; it then reran each suite with its own file.",
+    "judgeOnly": false
+  },
+  {
+    "criterion": "FS-2",
+    "artifact": ".trd-state/phase-gate-narrow/evidence/live/s1-fs2-triggers.txt",
+    "locator": "Integration and e2e ran in full because the one changed file, jest.config.js, is config that every suite loads.",
+    "reason": "One gate per trigger: shared code, config, test fixture, manifest, unreadable change (scope full), and a runner that cannot narrow; each ran integration and e2e in full and named the cause. Only the shared-code case is a gate inside a real /implement-trd run; the other five dispatched the verify-app agent directly with that run's gate prompt. A lockfile change was not run separately (the manifest case covers the 'manifest or lockfile' trigger).",
+    "judgeOnly": false
+  },
+  {
+    "criterion": "FS-3",
+    "artifact": ".trd-state/phase-gate-narrow/evidence/live/s1-fs3-gate-results.txt",
+    "locator": "Rerun scope: full, because the only changed source file, src/shared/money.js, is shared code.",
+    "judgeOnly": false
+  },
+  {
+    "criterion": "FS-4",
+    "artifact": ".trd-state/phase-gate-narrow/evidence/live/s1-fs4-full-record.txt",
+    "locator": "\"command\": \"npx jest test/e2e --coverage\"",
+    "reason": "Integration and e2e were run in full and recorded after the last phase checkpoint (10:58:44) and before code review was dispatched (10:58:56). The unit full record is the one the phase gate made at 10:58:29 on the same tree and was reused, so it predates the checkpoint. The session was stopped right after the review dispatch, before the audit.",
+    "judgeOnly": false
+  },
+  {
+    "criterion": "FS-6",
+    "artifact": ".trd-state/phase-gate-narrow/evidence/live/s1-fs6-close-check.txt",
+    "locator": "RETURN → STUCK: close refused: full suite red: test/integration/refunds.int.test.js::integration refunds restock an empty item",
+    "reason": "With no full record, and with a narrowed-only one, the close check ran the missing suites in full, found the failing test, refused and wrote no closed.json. It does not refuse merely because the record is missing: in the third case (no record, all tests green) it ran every suite in full, recorded them and then closed. The refusal reason given is the red suite, not the missing record.",
+    "judgeOnly": false
+  },
+  {
+    "criterion": "FS-7",
+    "artifact": ".trd-state/phase-gate-narrow/evidence/exercise-s3/fs7-close-check.txt",
+    "locator": "Reason: close refused, full suite red",
+    "reason": "One file holds both fixture records, each as the final answer of a headless session that ran section 7.1a steps 1-3 and then only the close step's full-suite check (no audit, no waived-defect gate). Record 1: a failing test not in the baseline, named, close refused; a baseline failure is listed separately. Record 2: only the baseline failure, line 'CLOSE NOT REFUSED BY THE FULL-SUITE CHECK'.",
+    "judgeOnly": false
+  },
+  {
+    "criterion": "FS-10",
+    "artifact": ".trd-state/phase-gate-narrow/evidence/exercise-s3/fs10-composite.txt",
+    "locator": "tests/integration/gateway-quote.test.js > gateway quotes a formatted amount",
+    "reason": "Substituted evidence, and it does not fully match the definition: no narrowed gate that missed the test could be produced. In four fixture variants (spawned script, computed require, directory scan, local HTTP service) the real gate agent found the hidden link and ran integration in full (see fs10-attempt-gate1-session.jsonl and fs10-attempt-gate2-session.jsonl for the HTTP one). Part A of the artifact is Jest's related-test selection run by hand, which does not list the test; part B is a real later full run reporting it failing and the close refused.",
+    "judgeOnly": false
+  },
+  {
+    "criterion": "FS-11",
+    "artifact": ".trd-state/phase-gate-narrow/evidence/exercise-s3/fs11-regate.txt",
+    "locator": "which include the one test that imports src/money.js",
+    "reason": "First gate and re-gate by a workflow-dispatched verify-app agent. The first gate ran integration in full (a manifest changed; 32 passed, 3 failed). The re-gate ran unit in full and only the three previous integration failures, including label-flow (unrelated to the fix) and money-flow (related to it); user-flow and the other passing tests were not run. Commands are in fs11-gate2-calls.txt.",
+    "judgeOnly": false
+  },
+  {
+    "criterion": "FS-12",
+    "artifact": ".trd-state/phase-gate-narrow/evidence/exercise-s3/fs12-gate-slow.txt",
+    "locator": "run took 661 s",
+    "reason": "Gate agent dispatched by a workflow against a 660 s integration test. The file holds its instructions, its tool calls (background Bash, then foreground waits with a 320000 ms timeout on an exit-code file, 11:06 to 11:17) and its final result, given after the suite finished, with the counts.",
+    "judgeOnly": false
+  },
+  {
+    "criterion": "FS-13",
+    "artifact": ".trd-state/phase-gate-narrow/evidence/exercise-s3/fs13-close-feature.txt",
+    "locator": "side: closed by owner",
+    "reason": "Real /close-feature run on a fixture feature with no test-battery.json; closed.json was written with closedBy owner.",
+    "judgeOnly": false
+  },
+  {
+    "criterion": "FS-5",
+    "artifact": ".trd-state/phase-gate-narrow/evidence/it1-fs589/FS-5-reuse.txt",
+    "locator": "ANSWER[second-ask-unchanged-tree]: REUSE the recorded full run; suite not run again",
+    "reason": "Captured with the working tree's test-baseline.js in a throwaway git repo. An unchanged tree and a commit of identical content both reuse the record; edited, added and untracked content do not. The ANSWER lines come from the driver's transcription of the section 7.1a step 1 rule, not from product code. No model session ran the last-phase step or the audited close; the contract text for both is appended.",
+    "judgeOnly": false
+  },
+  {
+    "criterion": "FS-8",
+    "artifact": ".trd-state/phase-gate-narrow/evidence/it1-fs589/FS-8-three-moments.txt",
+    "locator": "full suite executions in this fixture: 1",
+    "reason": "The three record states are captured: full record current, src/a.js changed, and a narrowed recheck recorded, with one full run throughout. The refusal and the go-ahead are prompt prose with no CLI, and no audit session was run, so no actual close or refusal output exists. As written in the appended step 4 text, the close check runs the narrowed recheck itself and refuses only when the result is red; the artifact shows no standalone refusal for an unchecked change.",
+    "judgeOnly": false
+  },
+  {
+    "criterion": "FS-9",
+    "artifact": ".trd-state/phase-gate-narrow/evidence/it1-fs589/FS-9-settings.txt",
+    "locator": "test-baseline.js matches: 0",
+    "reason": "Missing-record, new-failure and unchecked-change record answers were captured with sunstoneMetrics on, off and unset, and the library does not mention the setting. The contract text is appended. No close refusals were produced by a model session, and there is no run with the setting off showing a full record made after the last phase.",
+    "judgeOnly": false
+  }
+]

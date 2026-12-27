@@ -1,0 +1,13 @@
+{
+  "feature": "phase-gate-narrow",
+  "trd": "docs/TRD/phase-gate-narrow.md",
+  "closedAt": "2026-12-27T12:09:01Z",
+  "closedBy": "audit",
+  "note": null,
+  "audit": {
+    "verdict": "proceed with these caveats: no source supplied — fidelity and omission unchecked; the new prompt text has not been watched in a real multi-phase run; this re-audit covered only the first round's defects and the files changed since commit e64332e9; the last recorded full Jest run predates the final review edits, so the close check must recheck those six files",
+    "report": ".trd-state/phase-gate-narrow/audit-build-report.md",
+    "auditedCommit": "0b6b0d68a2af6e114bcb7ee0b3d7f71c4166ff55",
+    "anchorCommit": "8fd10f358c224132c528d84e4c8c43316c623129"
+  }
+}
