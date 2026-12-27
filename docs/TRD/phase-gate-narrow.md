@@ -118,7 +118,8 @@ none
 
 ## Could Not Verify
 
-- The wall-clock improvement: not measurable in this repository. Its suite takes minutes, not 36 to 40, so the audit did not check it.
-- That the model follows the new prompt text in a real multi-phase run. The audit read the text and its tests, which check wording only; it ran no phase gate, full-suite run or close.
-- That O1 to O4 match what the owner asked for. They cite "brief, Expected 1" to "Expected 4", and that brief is not in the repository.
 - Fidelity to product requirements. No PRD exists for this change, so nothing was validated against one.
+- That O1 to O4 match what the owner asked for. They cite "brief, Expected 1" to "Expected 4", and that brief is not in the repository.
+- That the model follows the new prompt text in a real multi-phase run. The audits read the text and its tests, which check wording only; no phase gate, full-suite run or close was exercised.
+- The wall-clock improvement. It is not measurable in this repository, whose suite takes minutes, not 36 to 40.
+- Everything unchanged since commit e64332e9. The second audit was limited to the first round's defects and the files changed since that commit, so for the rest the first audit's result stands and was not checked again.
