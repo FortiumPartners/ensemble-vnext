@@ -75,10 +75,15 @@ describe('implement-trd phase-gate battery (issue #156)', () => {
     expect(gate).toMatch(/shared code, config, fixtures, a package manifest or lockfile/);
     expect(gate).toMatch(/rerun scope is `full`/);
     expect(gate).toMatch(/runner cannot narrow/);
-    expect(gate).toMatch(/code changed but no test is selected.*run that suite in full/);
-    expect(gate).toMatch(/empty selection is never a pass/);
+    // Whole sentences: "run that suite in full" also appears further down, in the re-gate rule.
+    expect(gate).toContain(
+      'When code changed but no test is selected for an integration or e2e suite, run that suite in full: an empty selection is never a pass.'
+    );
+    expect(gate).toContain('You cannot ask anyone: if you cannot tell what a change reaches, the scope is `full`.');
     expect(gate).toMatch(/which suites ran in full and which ran related, and why/);
-    expect(gate).toContain('git ls-files --others --exclude-standard');
+    expect(gate).toContain(
+      'Changed files are those in `git diff --name-only {last_checkpoint_commit_or_merge_base}` plus those in `git ls-files --others --exclude-standard` (this phase is not committed yet), without `.trd-state/`.'
+    );
     expect(gate).toContain('.claude/contracts/rerun-scope.md');
   });
 
@@ -99,6 +104,8 @@ describe('implement-trd phase-gate battery (issue #156)', () => {
     expect(gate).toContain('If it is null, the change cannot be read: run that suite in full.');
     expect(gate).toMatch(/Unit suites still run in full/);
     expect(gate).toContain('Leave the `<regate>` block out of a phase\'s first gate');
+    expect(gate).toContain('On a re-gate, fill `<previous_failures>` before dispatching');
+    expect(gate).toContain('If `lastRun` is null, use the rules above.');
   });
 
   test('a crashed or killed run is run again in full and is never green', () => {
@@ -120,6 +127,8 @@ describe('implement-trd phase-gate battery (issue #156)', () => {
     expect(gate).toContain('run_in_background: true');
     expect(gate).toMatch(/ToolSearch.*select:Monitor/);
     expect(gate).toMatch(/exit-code file/);
+    // Without the echo the file never appears and the agent waits for ever.
+    expect(gate).toContain('`<suite command> > <log> 2>&1; echo $? > <exit file>`');
     expect(gate).toMatch(/foreground waits of at most 300 seconds/);
     expect(gate).toMatch(/Never give your final answer before the exit-code file exists/);
     expect(gate).toMatch(/test-baseline\.js background /);
@@ -168,9 +177,45 @@ describe('full-suite run (§7.1a), the close check and the refused close', () =>
     expect(full).toContain('--scope full');
   });
 
+  // One numbered step of §7.1a, so a phrase another step also uses cannot satisfy it.
+  const step = (n) => full.slice(full.indexOf(`${n}. **`), full.indexOf(`${n + 1}. **`));
+
   test('a full run of the same tree is reused', () => {
     expect(full).toMatch(/test-baseline\.js last /);
     expect(full).toMatch(/`changedSinceFull` is `\[\]`.*not run again/);
+    expect(step(1)).toContain('the failures to judge are `lastFull.failures`');
+  });
+
+  test('otherwise the whole suite runs and is recorded as a full run', () => {
+    expect(step(2)).toContain('run the whole suite');
+    expect(step(2)).toContain('`--scope full`');
+  });
+
+  test('after a fix, the failing and related tests are rerun and recorded as related', () => {
+    expect(step(4)).toContain(
+      "rerun the failing tests plus the tests related to every file changed since that suite's last record (`changedSinceRun`), and record it with `--scope related`."
+    );
+  });
+
+  test('the close check: what a recheck runs, when it is reused, and what blocks the close', () => {
+    expect(closeStep).toContain('or `changedSinceFull` is null: run that suite in full.');
+    expect(closeStep).toContain(
+      'Run the new failures of the full run and of `lastRun` (a later recheck or fix run) plus the tests related to those files, and record it with `--scope related`.'
+    );
+    expect(closeStep).toContain(
+      'A recheck this run already made by these rules on this same tree (`changedSinceRun` is `[]`) is reused.'
+    );
+    expect(closeStep).toContain('when `lastRun` crashed or was killed (status `fail`, no failing test ids)');
+    expect(closeStep).toContain('Record every full run with `--scope full`.');
+    expect(closeStep).toContain(
+      'A new failure (`compare`), or a run with status `fail` and no failing test ids, means the record is red: the feature does not close.'
+    );
+  });
+
+  test('a held-back close runs the full-suite check before the gate', () => {
+    expect(contract('audit-build-close-deferred.md')).toContain(
+      "first step 4's full-suite check. A red suite writes no close record"
+    );
   });
 
   test('the files §9.0 commits after its recheck are not counted as changes, in the close check and §7.1a', () => {
@@ -208,6 +253,7 @@ describe('full-suite run (§7.1a), the close check and the refused close', () =>
   test('a failure that also fails on the merge base joins the baseline', () => {
     expect(full).toMatch(/run it on the merge base/);
     expect(full).toMatch(/record-baseline [^`]*--append/);
+    expect(full).toContain('--failures-file <ids>`, then compare again.');
   });
 
   test('a new failure is fixed by app-debugger, committed by pathspec, or the run ends STUCK', () => {

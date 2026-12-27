@@ -16,12 +16,15 @@
     judge the rerun (a flaky test or a broken environment leaves the tree as it was). With no
     failing ids to rerun, run the suite in full.
   - `changedSinceFull` lists files: choose the scope by `.claude/contracts/rerun-scope.md`. Run the
-    full run's new failures plus the tests related to those files, and record it with
+    new failures of the full run and of `lastRun` (a later recheck or fix run) plus the tests related
+    to those files, and record it with
     `--scope related`. Run the suite in full instead when the scope is `full`, when shared code,
     config, fixtures, a manifest or lockfile changed, when the runner cannot narrow, or when code
     changed and no test is selected. A recheck this run already made by these rules on this same
     tree (`changedSinceRun` is `[]`) is reused. A phase gate's or a fix's record is not such a
-    recheck: it covered less, so `changedSinceRun` being `[]` alone proves nothing.
+    recheck: it covered less, so `changedSinceRun` being `[]` alone proves nothing. Also run the
+    suite in full when `lastRun` crashed or was killed (status `fail`, no failing test ids). Record
+    every full run with `--scope full`.
 
   A new failure (`compare`), or a run with status `fail` and no failing test ids, means the record
   is red: the feature does not close. Treat it like the

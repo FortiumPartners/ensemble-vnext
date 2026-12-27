@@ -25,8 +25,8 @@
  * TREE ID: the git tree object of the working tree (tracked and untracked files, ignored ones
  * and `.trd-state/` left out), built in a temporary index so the real index is not touched.
  * The same content has the same id whether or not it is committed. A tree id that cannot be
- * read (not a git repository) is `null` and `reuse` then says no: an unknown tree is never
- * reused.
+ * read (not a git repository, or a submodule with uncommitted changes) is `null` and `reuse`
+ * then says no: an unknown tree is never reused.
  *
  * CLI (prints ONE JSON line, exits 0; a usage or read problem is {ok:false,error}):
  *   node test-baseline.js tree
@@ -103,6 +103,10 @@ function treeId(cwd) {
     if (git('add', '-A', '--', ':/', ':(top,exclude,glob)**/.trd-state/**').status !== 0) return null;
     // Files under .trd-state that are already tracked came in with the copied index.
     if (git('rm', '-r', '-f', '-q', '--cached', '--ignore-unmatch', '--', ':(top,glob)**/.trd-state/**').status !== 0) return null;
+    // The tree holds only a submodule's commit, not its uncommitted edits, so a dirty submodule
+    // makes the tree unknown rather than equal to the clean one.
+    const unstaged = git('diff-files', '--raw', '--ignore-submodules=none');
+    if (unstaged.status !== 0 || /^:160000 /m.test(unstaged.stdout)) return null;
     const tree = git('write-tree');
     return tree.status === 0 ? tree.stdout.trim() : null;
   } catch (e) {

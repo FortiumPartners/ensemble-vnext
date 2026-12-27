@@ -119,6 +119,12 @@ describe('scope: the last full run is kept apart from related runs', () => {
     run(d, { durationSeconds: 5 });
     expect(tb.background(d, 'it', 'unit')).toMatchObject({ background: true, timeoutSeconds: 1350 });
   });
+  test('a long related run after a full one does not shorten the timeout', () => {
+    const d = tmp();
+    run(d, { scope: 'full', durationSeconds: 900 });
+    run(d, { durationSeconds: 500 });
+    expect(tb.background(d, 'it', 'unit').timeoutSeconds).toBe(1350);
+  });
   test('with no full run, a short related run does not move a long suite to the foreground', () => {
     const d = tmp();
     run(d, { durationSeconds: 5 });
@@ -166,6 +172,30 @@ describe('tree identity and changes since a recorded tree', () => {
     const before = tb.treeId(d);
     put('new.txt', '2');
     expect(tb.treeId(d)).not.toBe(before);
+  });
+  test('a same-size edit in the same second as the last index write still changes it', () => {
+    const { d, git, put } = repo();
+    // Leave git only the size and the whole-second modification time to go on.
+    git('config', 'core.trustctime', 'false');
+    git('config', 'core.checkStat', 'minimal');
+    const at = 1700000000;
+    const stamp = (f) => fs.utimesSync(path.join(d, f), at, at);
+    put('a.txt', '1'); stamp('a.txt');
+    git('add', 'a.txt');
+    git('update-index', '--refresh');
+    stamp('.git/index');
+    const before = tb.treeId(d);
+    put('a.txt', '2'); stamp('a.txt');
+    expect(tb.treeId(d)).not.toBe(before);
+  });
+  test('a submodule with uncommitted edits makes the tree unknown, not the same', () => {
+    const lib = repo();
+    const app = repo();
+    app.git('-c', 'protocol.file.allow=always', 'submodule', 'add', '-q', lib.d, 'lib');
+    app.git('commit', '-qm', 'submodule');
+    expect(tb.treeId(app.d)).toMatch(/^[0-9a-f]{40,}$/);
+    app.put('lib/a.txt', 'edited');
+    expect(tb.treeId(app.d)).toBeNull();
   });
   test('.trd-state is left out when ignored and never tracked', () => {
     const { d, git, put } = repo();
