@@ -20,9 +20,9 @@ Before the push, and only when the held-back close below will be attempted (`aud
 node .claude/lib/sunstone-reqs.js write --trd <trd> --run-tests --suite-result <PASS|FAIL|NONE> --suite-command "<battery command>" --state-dir .trd-state/<feature>
 ```
 
-`--suite-result` comes from the full-suite record: bring the full-suite record up to date first, as
-§7.1a says, then read it (the end-of-run review, audit and verification fixes landed after that
-run). Recheck what changed since it as step 4 of `.claude/contracts/audit-build-4-close.md` says;
+`--suite-result` comes from the full-suite record: bring the full-suite record up to date first, then
+read it (the end-of-run review, audit and verification fixes landed after the full-suite run).
+Recheck what changed since it as step 4 of `.claude/contracts/audit-build-4-close.md` says;
 run nothing that is current. The close step reuses this check. `PASS` when green or failing only on
 tests already failing
 on the base branch, `FAIL` when red, `NONE` (and nothing run) when no battery resolves. The command

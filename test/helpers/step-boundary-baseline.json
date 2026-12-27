@@ -651,9 +651,6 @@
         "If a task was reopened by --reconcile because its files did not exist, that goes HERE and says so plainly.} {if verification ran: §8.1a step 7's line per setup target (url, ports, identity method, whether the loop can refresh it, \"none declared\" where it is) and §3.6a's target decision (the TRD's `## Verification Environment` target, or \"none\" and why).} {for each entry in `setup.flags`: \"{environment}: {flag} — default applied: {default}.\"} {if §8.1a's `read-blocking-policy` returned `waiverRefused`: \"verification.md declares a must-pass-only blocking policy, but it was not applied: {waiverRefused}.",
         "With `ensemble.beads` off, none of these lines exist.} {if the run was given `--sweep-flag \"<text>\"`: the text, verbatim, with you as the one who acts — it says a sweep file's fixes were committed without being verified.} {for each environment §3.6a recorded `needs-owner`: \"{environment} needs you: {need}."
       ],
-      "§7.1a": [
-        "`--suite-result` comes from the full-suite record: bring the full-suite record up to date first, as §7.1a says, then read it (the end-of-run review, audit and verification fixes landed after that run)."
-      ],
       "§7.2": [
         "The RETURN line still waits for §7.2's review result and its pathspec commit."
       ],

@@ -43,7 +43,8 @@ describe('implement-trd Sunstone wiring (FIX-004)', () => {
   });
 
   test('9.0 reads --suite-result from the full-suite record after bringing it up to date, and a failure never changes the close', () => {
-    expect(s90).toMatch(/`--suite-result` comes from the full-suite record: bring the full-suite record up to date first, as §7\.1a says, then read it/);
+    expect(s90).toMatch(/`--suite-result` comes from the full-suite record: bring the full-suite record up to date first, then read it/);
+    expect(s90).not.toMatch(/as §7\.1a says/);
     expect(s90).toMatch(/Recheck what changed since it as step 4 of `\.claude\/contracts\/audit-build-4-close\.md` says; run nothing that is current/);
     expect(s90).toMatch(/The close step reuses this check/);
     expect(s90).not.toMatch(/resolved once more/);

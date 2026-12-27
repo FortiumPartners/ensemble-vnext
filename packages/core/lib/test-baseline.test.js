@@ -261,7 +261,9 @@ describe('treeId and the CLI', () => {
 
   test('record-run then reuse and compare through the CLI, one JSON line each', () => {
     const d = tmp();
-    const cli = (...a) => JSON.parse(spawnSync('node', [SCRIPT, ...a], { encoding: 'utf8', cwd: path.join(__dirname, '..', '..', '..') }).stdout.trim());
+    // A repo of its own: other suites write untracked files in this checkout, which changes its tree id.
+    const cwd = repo().d;
+    const cli = (...a) => JSON.parse(spawnSync('node', [SCRIPT, ...a], { encoding: 'utf8', cwd }).stdout.trim());
     const f = path.join(d, 'f.txt');
     fs.writeFileSync(f, 'x > one\nx > two\n');
     expect(cli('record-baseline', '--state-dir', d, '--suite', 'unit', '--base', 'abc', '--command', 'npm test', '--failures-file', f).failures).toEqual(['x > one', 'x > two']);

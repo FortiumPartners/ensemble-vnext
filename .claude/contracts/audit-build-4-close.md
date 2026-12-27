@@ -4,8 +4,13 @@
   says. The suites, how to run and record them, and the merge-base check on a new failure are those
   of implement-trd §7.1a: read `.claude/contracts/implement-trd-7-review-audit.md` and follow it,
   but fix nothing here. If no suite resolves, say so and continue. For each suite run
-  `node .claude/lib/test-baseline.js last --state-dir .trd-state/<feature> --suite <suite>`:
+  `node .claude/lib/test-baseline.js last --state-dir .trd-state/<feature> --suite <suite>`. First
+  drop from `changedSinceRun` and `changedSinceFull` the files implement-trd §9.0 commits after its
+  recheck: `docs/req-traceability/<feature>-<date>.md`, `docs/reports/<feature>-completion-<date>.md`
+  and `.claude/verification-notes.md`. A list left empty counts as `[]`.
   - No full run on record (`lastFull` is null), or `changedSinceFull` is null: run that suite in full.
+  - `lastFull` crashed or was killed (status `fail`, no failing test ids): run that suite in full,
+    whatever `changedSinceFull` says.
   - `changedSinceFull` is `[]`: the record is current. Judge `lastFull.failures`. Run nothing when
     it is green. When it is red, rerun only its new failures, record that with `--scope related` and
     judge the rerun (a flaky test or a broken environment leaves the tree as it was). With no
@@ -62,8 +67,8 @@
   chained, a STUCK return) write `"anchorCommit": null`. `auditedCommit` stays the report header's
   value either way.
 
-  **Under `--chained --defer-close` the close above is not performed, only recorded.** The gate,
-  the close step, the unsynced-boards check and the PR do not run. Once the fix run is completely
+  **Under `--chained --defer-close` the close above is not performed, only recorded.** The full-suite
+  check, the gate, the close step, the unsynced-boards check and the PR do not run. Once the fix run is completely
   done (the `anchorCommit` wait above), run `trd-hash`, append the deferred-close line
   (`closeDeferred: true`, with a `close` object) through `record`, and carry on to the TRD commit,
   the publish and the one records write (`.claude/contracts/audit-build-finish.md`: read it now, before

@@ -101,6 +101,16 @@ describe('implement-trd phase-gate battery (issue #156)', () => {
     expect(gate).toContain('Leave the `<regate>` block out of a phase\'s first gate');
   });
 
+  test('a crashed or killed run is run again in full and is never green', () => {
+    expect(gate).toContain(
+      'If `lastRun` has status `fail` and no failing test ids (crashed or killed), run that suite in full, whatever `changedSinceRun` says.'
+    );
+    expect(battery).toContain(
+      'Nor do you reuse a run with status `fail` and no failing test ids (crashed or killed): run it in full.'
+    );
+    expect(battery).toContain('So is a run with status `fail` and no failing test ids, though `compare` reads it as green.');
+  });
+
   test('every recorded run says how much of the suite it ran, in the gate and in the battery', () => {
     expect(gate).toContain('`--scope full` only when the whole suite ran');
     expect(battery).toContain('Record each run with `--scope full` or `--scope related`');
@@ -163,6 +173,11 @@ describe('full-suite run (§7.1a), the close check and the refused close', () =>
     expect(full).toMatch(/`changedSinceFull` is `\[\]`.*not run again/);
   });
 
+  test('the files §9.0 commits after its recheck are not counted as changes, in the close check and §7.1a', () => {
+    expect(closeStep).toMatch(/drop from `changedSinceRun` and `changedSinceFull` the files implement-trd §9\.0 commits after its recheck: `docs\/req-traceability\/<feature>-<date>\.md`, `docs\/reports\/<feature>-completion-<date>\.md` and `\.claude\/verification-notes\.md`\. A list left empty counts as `\[\]`/);
+    expect(full).toMatch(/`changedSinceFull` is `\[\]` \(after the drop that `\.claude\/contracts\/audit-build-4-close\.md` makes\)/);
+  });
+
   test('a red record on an unchanged tree reruns its failures, so a flaky one can clear', () => {
     for (const text of [full, closeStep]) {
       expect(text).toMatch(/rerun only its new failures.{0,40}`--scope related`/);
@@ -171,9 +186,19 @@ describe('full-suite run (§7.1a), the close check and the refused close', () =>
   });
 
   test('a suite that failed without naming a test is red, not green', () => {
-    for (const text of [full, closeStep]) {
-      expect(text).toMatch(/status `fail` and no failing test ids/);
-    }
+    expect(full).toMatch(/status `fail` and no failing test ids \([^)]*\) is red/);
+    expect(closeStep).toMatch(/status `fail` and no failing test ids, means the record is red/);
+  });
+
+  test('a crashed or killed run is rerun in full, even when files have changed since', () => {
+    const fix = full.slice(full.indexOf('4. **Fix a new failure.**'), full.indexOf('5. **Record the figure.**'));
+    expect(fix).toMatch(/crashed or was killed named no tests: rerun the whole suite instead, whatever changed, and record it with `--scope full`/);
+    expect(closeStep).toMatch(/`lastFull` crashed or was killed \(status `fail`, no failing test ids\): run that suite in full, whatever `changedSinceFull` says/);
+  });
+
+  test('a deferred close skips the full-suite check, in both skip lists', () => {
+    expect(closeStep).toMatch(/performed, only recorded\.\*\* The full-suite check, [^.]* do not run/);
+    expect(contract('audit-build-defer-close.md')).toMatch(/the run skips the full-suite check,/);
   });
 
   test('a test that does not exist on the merge base is not excused', () => {

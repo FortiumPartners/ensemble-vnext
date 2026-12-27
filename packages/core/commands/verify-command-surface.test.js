@@ -2994,7 +2994,7 @@ describe('audit-build caller-only modes (ABFV-B002)', () => {
 
   test('--defer-close skips the gate, the close step and the PR', () => {
     const t = deferMode();
-    expect(t).toMatch(/skips? the waived-defect gate, the close step, the unsynced-boards check and the pull request/);
+    expect(t).toMatch(/skips? the full-suite check, the waived-defect gate, the close step, the unsynced-boards check and the pull request/);
   });
 
   test('step 4 close-true bullet carries the deferred branch', () => {

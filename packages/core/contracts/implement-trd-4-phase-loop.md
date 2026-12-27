@@ -163,6 +163,8 @@ Battery rules (the command reads what you record; it does not take your word for
   tests in `<previous_failures>` plus the tests related to `changedSinceRun`, in place of the
   phase's changed files. The full-run rules above apply to `changedSinceRun`. If it is null, the
   change cannot be read: run that suite in full. If `lastRun` is null, use the rules above.
+  If `lastRun` has status `fail` and no failing test ids (crashed or killed), run that suite in
+  full, whatever `changedSinceRun` says.
 </instructions>
 <baseline base="{base_branch}">{baseline failures per suite from
 `.trd-state/{feature}/test-battery.json`, or "none captured yet"}</baseline>
@@ -240,8 +242,9 @@ decide what actually runs, in this order:
    `reuse: true` means that suite already ran on exactly this tree (same commit, no edit since):
    it is **not run again**, its recorded result stands, and the phase banner says so
    (`phase gate: unit reused from verify-app, same tree, not run again`). A different tree, an
-   unrecorded suite or an unreadable tree runs it. So does one case more: when `run.scope` is
-   `related` and your chosen scope is `full`, do not reuse it; run the suite in full.
+   unrecorded suite or an unreadable tree runs it. So do two cases more: when `run.scope` is
+   `related` and your chosen scope is `full`, do not reuse it; run the suite in full. Nor do you
+   reuse a run with status `fail` and no failing test ids (crashed or killed): run it in full.
 2. **Narrow integration and e2e to the related tests.** Where the runner can, run only the tests
    related to the files the phase changed: Jest `--findRelatedTests <files>`, `vitest related
    <files>`, `pytest` on the test paths that import them. Run the full suite when the rerun-scope
@@ -268,7 +271,8 @@ decide what actually runs, in this order:
    `node .claude/lib/test-baseline.js compare --state-dir .trd-state/<feature> --suite <suite>
    --failures-file <ids>` splits the failures: those in `baselineFailures` are reported as
    "already failing on <base branch>" and not re-diagnosed; any in `newFailures` is a new failure
-   and the gate is red. `test-battery.json` is a run record: it goes to the records ref with the
+   and the gate is red. So is a run with status `fail` and no failing test ids, though
+   `compare` reads it as green. `test-battery.json` is a run record: it goes to the records ref with the
    checkpoint write (Step 5.3), never in a commit of its own.
 
 **Resolve the battery command for THIS project — do not assume one.** In priority order:
