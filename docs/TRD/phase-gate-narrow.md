@@ -46,6 +46,7 @@ Live check of the wait method [ran 2026-12-27, Claude Code 2.1.358, a `verify-ap
 - `test-baseline.js` must record whether a run was full or related. Without that, a narrowed run would be reused as the full one, and a narrowed run's short duration would put the next full run in the foreground past the 600 second limit.
 - The re-gate's "files changed since the last gate" needs the uncommitted tree that gate saw, which is not a commit. A new `last` subcommand diffs the recorded tree object against the tree now. `git stash create` was rejected: it leaves out untracked files.
 - A failure found only at the full run may be missing from a baseline built from narrowed runs, so it is run on the merge base before it is called new.
+- A full run that crashed or was killed recorded no failing test ids and did not test the whole suite, so it counts as red and the suite is run again. That is not a second full run of a tested tree.
 - A regression now shows at the full run rather than at the phase that caused it: accepted (owner's call, default taken).
 
 the description asks for a change to `implement-phase.js` only if the wait method needs one beyond the change; cut - the prompt text carries it
