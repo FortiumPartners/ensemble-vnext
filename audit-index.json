@@ -2,128 +2,136 @@
   "requirements": [
     {
       "id": "O1",
+      "source": "TRD Objectives table (must pass: yes)",
       "statement": "No kind publishes unless the run carries --publish or the setting is an object naming that kind true; a top-level false still wins over a request, and a request still beats a per-kind false.",
-      "source": "TRD Objectives table, O1 (brief 'Expected: Resolver', 2027-01-01); must pass: yes",
       "served_by": [
         "FIX-001"
       ]
     },
     {
       "id": "O2",
+      "source": "TRD Objectives table (must pass: yes)",
       "statement": "Shipped settings and the refresh backfill hold {}; a value a project already has is never rewritten.",
-      "source": "TRD Objectives table, O2 (brief 'Where: Code and settings'); must pass: yes",
       "served_by": [
         "FIX-001"
       ]
     },
     {
       "id": "O3",
+      "source": "TRD Objectives table (must pass: yes)",
       "statement": "A run whose kind is off, design commands included, ends COMPLETE when its work is done, records the local path with an empty url, and raises no ISSUES line or STUCK about the missing link; kind on with no Artifact tool still ends STUCK.",
-      "source": "TRD Objectives table, O3 (brief 'Expected: Not publishing is not a failure'); must pass: yes",
       "served_by": [
         "FIX-002"
       ]
     },
     {
       "id": "O4",
+      "source": "TRD Objectives table (must pass: yes)",
       "statement": "The four design commands that publish accept --publish, and /sync-design hands it to the /design-system it chains.",
-      "source": "TRD Objectives table, O4 (brief 'Where: Design commands'); must pass: yes",
       "served_by": [
         "FIX-002"
       ]
     },
     {
       "id": "O5",
+      "source": "TRD Objectives table (must pass: blank)",
       "statement": "A recorded canvas url survives a publishing-off run, and turning the kind on later brings that same canvas up to date, including boards changed while it was off.",
-      "source": "TRD Objectives table, O5 (brief 'Where: Design commands'); must pass: not marked",
       "served_by": [
-        "FIX-002"
+        "FIX-002",
+        "AMEND-003"
       ]
     },
     {
       "id": "O6",
+      "source": "TRD Objectives table (must pass: blank)",
       "statement": "Docs, prompts and the changelog say publishing is off unless asked for, how to ask, and what changes for existing projects.",
-      "source": "TRD Objectives table, O6 (brief 'Expected: Docs and prompts'); must pass: not marked",
       "served_by": [
-        "FIX-003"
-      ]
-    },
-    {
-      "id": "IC-1",
-      "statement": "The node -e check in Intended Change exits 0 against both resolver copies (packages/core/lib/artifacts.js and .claude/lib/artifacts.js): for trd, report, design, design-system and prd, publish is off with no setting, true or {}; on with requested true or a per-kind true; off with requested false; and {prd:true} does not turn on trd.",
-      "source": "TRD Intended Change (command block, ran 2027-01-01 as failing today)",
-      "served_by": [
-        "FIX-001"
-      ]
-    },
-    {
-      "id": "IC-2",
-      "statement": "A fresh scaffold, and a refresh over a settings file holding true, both answer publish off for trd and design; a project holding {\"trd\": true} or false keeps its value.",
-      "source": "TRD Intended Change, second paragraph",
-      "served_by": [
-        "FIX-001"
-      ]
-    },
-    {
-      "id": "IC-3",
-      "statement": "Prose tests assert that a design command with its kind off ends COMPLETE with an empty url recorded, and that kind on with no Artifact tool ends STUCK; Jest, pytest and the BATS suites pass.",
-      "source": "TRD Intended Change, second paragraph",
-      "served_by": [
-        "FIX-002",
         "FIX-003"
       ]
     },
     {
       "id": "FIX-001-AC",
-      "statement": "The Intended Change check exits 0 against both resolver copies; a fresh scaffold and a refresh over true answer off for trd and design; {\"trd\": true} and false survive a refresh unchanged; artifacts.test.js, scaffold-delivery.test.sh, notify-on-complete.test.sh and scaffold-project.test.sh pass.",
-      "source": "TRD Master Task List, acceptance criteria for FIX-001",
+      "source": "TRD Master Task List, FIX-001 acceptance criteria",
+      "statement": "The command in Intended Change exits 0 against both resolver copies; a fresh scaffold and a refresh over true answer off for trd and design; {\"trd\": true} and false survive a refresh unchanged; artifacts.test.js, scaffold-delivery.test.sh, notify-on-complete.test.sh and scaffold-project.test.sh pass.",
       "served_by": [
         "FIX-001"
       ]
     },
     {
       "id": "FIX-002-AC",
+      "source": "TRD Master Task List, FIX-002 acceptance criteria",
       "statement": "Prose tests assert: kind off ends COMPLETE with an empty url and no publish call; kind on with no Artifact tool ends STUCK; the four commands strip --publish and pass --requested for design and design-system; /sync-design passes it to /design-system; section 4 runs design-mirror.js plan on the fresh read and sends canvas-side changes through the adopt path; a design drawn off writes canvas.json and its first publish sends the whole mirror; /refine-design --publish with no feedback publishes pending files; an off run never writes an empty system url into the map; command-size.test.js and publish-switch-prose.test.js pass.",
-      "source": "TRD Master Task List, acceptance criteria for FIX-002",
       "served_by": [
         "FIX-002"
       ]
     },
     {
       "id": "FIX-003-AC",
+      "source": "TRD Master Task List, FIX-003 acceptance criteria",
       "statement": "No file under packages/core, docs/guides, docs/reference or .claude/rules says a kind publishes by default or that a design run with publishing off ends STUCK; docs say a canvas needs both design and design-system on; CHANGELOG Unreleased names the effect on existing projects and how to turn a kind back on; the whole Jest, pytest and BATS battery passes.",
-      "source": "TRD Master Task List, acceptance criteria for FIX-003",
       "served_by": [
         "FIX-003"
       ]
     },
     {
       "id": "AMEND-001-AC",
-      "statement": "/refine-design's new canvas path is allowed to write the new canvases[] entry to design-map.json: the must-not-do list and the 'one map write besides brief_items' sentence are updated, and a prose test is added. Every instance of this weakness across the touched files is found and listed as fixed.",
-      "source": "TRD Master Task List, AMEND-001 (amendment, promoted from audit-build gap discovery; no objective recorded)",
-      "served_by": []
+      "source": "TRD Master Task List, AMEND-001 (defect)",
+      "statement": "refine-design's create-canvas path may record the new canvases[] entry: the must-not-do list and the one-map-write sentence allow it, and a prose test covers it.",
+      "served_by": [
+        "AMEND-001"
+      ]
     },
     {
       "id": "AMEND-002-AC",
-      "statement": "The kind-off test in design-commands.test.js asserts both STATE saying a recorded canvas was not updated and canvas reads plus hand-edit adoption staying allowed; every instance of this test gap across the touched files is found and listed as fixed.",
-      "source": "TRD Master Task List, AMEND-002 (amendment, promoted from audit-build gap discovery; no objective recorded)",
+      "source": "TRD Master Task List, AMEND-002 (test-gap)",
+      "statement": "The kind-off test in design-commands.test.js asserts that STATE says a recorded canvas was not updated, and that canvas reads and hand-edit adoption stay allowed.",
+      "served_by": [
+        "AMEND-002"
+      ]
+    },
+    {
+      "id": "AMEND-003-AC",
+      "source": "TRD Master Task List, AMEND-003 (defect)",
+      "statement": "The 'No system page recorded' rule in design contract section 3 applies only when no system page is recorded AND this run published none, so the first /design-system --publish after an unpublished build still installs the canvas.",
+      "served_by": [
+        "AMEND-003"
+      ]
+    },
+    {
+      "id": "CNV-001",
+      "source": "TRD Could Not Verify, row 1",
+      "statement": "The delivered-code re-audit of 2027-01-02 (commit c1757937) checked only the two defects of the previous round and files changed since 26fde720; every other requirement rests on the first audit.",
       "served_by": []
     },
     {
-      "id": "NFR-1",
-      "statement": "refine-design.md stays at or under 22175 bytes (command-size.test.js); create-design.md stays within its 20000 budget; .claude/ copies stay byte-identical to packages/core copies.",
-      "source": "TRD Task Grounding, Careful notes for FIX-002 and AMEND-001/002",
-      "served_by": [
-        "FIX-002",
-        "AMEND-001",
-        "AMEND-002"
-      ]
+      "id": "CNV-002",
+      "source": "TRD Could Not Verify, row 2",
+      "statement": "No design command was run in a live model session, with publishing off or on; that a kind-off run ends COMPLETE (O3), that --publish turns publishing on (O4), and that a canvas catches up later (O5) rest on prose tests.",
+      "served_by": []
+    },
+    {
+      "id": "CNV-003",
+      "source": "TRD Could Not Verify, row 3",
+      "statement": "Forge's planning commands were not read; the claim that they ignore the resolver is the brief's. They live in another repository this change does not edit.",
+      "served_by": []
+    },
+    {
+      "id": "CNV-004",
+      "source": "TRD Could Not Verify, row 4",
+      "statement": "No PRD exists for this change, so delivered work was checked against this TRD only; whether the TRD left out or added anything was not checked.",
+      "served_by": []
+    },
+    {
+      "id": "CNV-005",
+      "source": "TRD Could Not Verify, row 5",
+      "statement": "The whole BATS suite last passed before checkpoint d2e2db74 and has not been run since; the first audit re-ran only notify-on-complete.test.sh and scaffold-delivery.test.sh, both passing. Commits after 26fde720 changed only Markdown and Jest test files.",
+      "served_by": []
     }
   ],
   "tasks": [
     {
       "id": "FIX-001",
-      "description": "Resolver defaults every kind off; ship {} in the three settings files and the backfill; update their tests. Depends on none. Serves O1, O2.",
+      "description": "Resolver defaults every kind off; ship {} in the three settings files and the backfill; update their tests. Depends on: none. Serves O1, O2.",
       "touches": [
         "packages/core/lib/artifacts.js",
         ".claude/lib/artifacts.js",
@@ -138,14 +146,14 @@
     },
     {
       "id": "FIX-002",
-      "description": "Design contract and design commands: kind off ends COMPLETE, --publish added, recorded links kept, work done while off reaches the canvas later; update prose tests. Depends on FIX-001. Serves O3, O4, O5.",
+      "description": "Design contract and design commands: kind off ends COMPLETE, --publish added, recorded links kept, work done while off reaches the canvas later; update prose tests. Depends on: FIX-001. Serves O3, O4, O5.",
       "touches": [
         "packages/core/contracts/design-commands.md",
         "packages/core/commands/create-design.md",
         "packages/core/commands/design-system.md",
         "packages/core/commands/refine-design.md",
         "packages/core/commands/sync-design.md",
-        "their .claude/contracts and .claude/commands copies",
+        "(their .claude/contracts and .claude/commands copies)",
         "packages/core/contracts/design-commands.test.js",
         "packages/core/commands/create-design-prose.test.js",
         "packages/core/commands/design-system-prose.test.js",
@@ -154,11 +162,11 @@
     },
     {
       "id": "FIX-003",
-      "description": "Remaining prompts, rules, docs and changelog state the new default. Depends on FIX-001, FIX-002. Serves O6.",
+      "description": "Remaining prompts, rules, docs and changelog state the new default. Depends on: FIX-001, FIX-002. Serves O6.",
       "touches": [
         "packages/core/contracts/command-completion.md",
         "packages/core/commands/task.md",
-        "their .claude copies",
+        "(their .claude copies)",
         "packages/core/templates/claude-directory/rules/command-status.md",
         ".claude/rules/command-status.md",
         "docs/guides/ARCHITECTURE.md",
@@ -173,7 +181,7 @@
     },
     {
       "id": "AMEND-001",
-      "description": "Amendment (defect): /refine-design's new canvas path must be allowed to record the new canvases[] entry in design-map.json; update the must-not-do list and the one-map-write sentence; add a prose test. No dependencies.",
+      "description": "Defect: refine-design's new path creates a canvas and must record it in the map's canvases[], but the command forbids any design-map.json write except brief_items and the Core set. Allow the canvases[] entry in the must-not-do list and the one-map-write sentence; add a prose test. Amendment promoted from audit-build; no objective recorded. Depends on: none.",
       "touches": [
         "packages/core/commands/refine-design.md",
         ".claude/commands/refine-design.md",
@@ -182,19 +190,19 @@
     },
     {
       "id": "AMEND-002",
-      "description": "Amendment (test-gap): add assertions to the kind-off test in design-commands.test.js for STATE saying a recorded canvas was not updated, and canvas reads and hand-edit adoption staying allowed. No dependencies.",
+      "description": "Test gap: the kind-off test in design-commands.test.js must assert the two rules (STATE says a recorded canvas was not updated; canvas reads and hand-edit adoption stay allowed). Amendment promoted from audit-build; no objective recorded. Depends on: none.",
       "touches": [
         "packages/core/contracts/design-commands.test.js"
       ]
+    },
+    {
+      "id": "AMEND-003",
+      "description": "Defect: design contract section 3's 'No system page recorded' rule makes the first /design-system --publish after an unpublished build skip the canvas install. Narrow the rule to no system page recorded AND this run published none. Serves O5. Depends on: none.",
+      "touches": [
+        "packages/core/contracts/design-commands.md",
+        ".claude/contracts/design-commands.md",
+        "packages/core/contracts/design-commands.test.js"
+      ]
     }
-  ],
-  "could_not_verify": [
-    "No design command was run in a live model session, with publishing off or on. That a design run with its kind off ends COMPLETE (O3), that --publish turns publishing on (O4), and that a canvas catches up later (O5) rest on prose tests. Out of scope for this audit, which reads code and tests; the brief asks for prose tests.",
-    "Forge's planning commands were not read; the claim that they ignore the resolver is the brief's. Out of scope: they live in another repository, which this change does not edit.",
-    "No PRD exists for this change, so the delivered work was checked against this TRD only. Whether the TRD itself left out or added anything was not checked by this audit.",
-    "The whole BATS suite last passed on the phase 1 checkpoint (d2e2db74), before the end-of-run review edits (26fde720). The audit re-ran only the two BATS files those edits changed (notify-on-complete.test.sh, scaffold-delivery.test.sh); both pass."
-  ],
-  "open_questions": [
-    "none (the TRD's Open Questions section reads 'none')"
   ]
 }
