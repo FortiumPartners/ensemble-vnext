@@ -199,6 +199,22 @@ describe('design-commands contract', () => {
       expect(off).toMatch(/end `COMMAND COMPLETE`/);
       expect(off).toMatch(/links in `design-map\.json`.{0,80}stay as they are/);
       expect(off).toMatch(/no ISSUES line/);
+      expect(off).toContain('Canvas reads and hand-edit adoption stay allowed.');
+      expect(off).toContain('STATE says the canvas or published system page was not updated.');
+      expect(off).toContain('write the repository copy and renders, commit,');
+      expect(off).toMatch(/and `system\.json` stay as they are, never written empty/);
+    });
+
+    test('section 1: an off kind still reads, records an empty url, keeps the map links and creates no canvas', () => {
+      const s1 = flat(1);
+      expect(s1).toContain("the run carries on under §5's kind-off rule");
+      expect(s1).toContain('no publish call of any kind for that kind (no new canvas, no board, no `canvas.json`, no system install, no Design System artifact)');
+      expect(s1).toContain('Reads (`read`, `list`) are still allowed.');
+      expect(s1).toContain('That is a read, which step 2 allows with publishing off.');
+      expect(s1).toContain('also records its path in `artifacts.js` with an empty url');
+      expect(s1).toContain("the design map's links stay (§5)");
+      expect(s1).toContain('with publishing off, do not create one and record no canvas');
+      expect(s1).toContain('nor with `publish: off` (§5 governs)');
     });
 
     test('kind on with no Artifact tool ends STUCK', () => {
@@ -220,6 +236,7 @@ describe('design-commands contract', () => {
       expect(s4).toMatch(/`canvas` or `both`[^.]*section 1 step 4/);
       expect(s4).toMatch(/newly created canvas, or one with no recorded base.{0,160}whole repository mirror/);
       expect(s4).toMatch(/Never run `record` after sending only part/);
+      expect(s4).toContain('nor `record` without `--canvas-dir` in an off run');
     });
   });
 });

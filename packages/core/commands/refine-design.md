@@ -208,7 +208,8 @@ A caller with nobody to ask drives `--auto` through its argument. The record for
      ```bash
      node .claude/lib/design-map.js core --dir docs/ui/<slug> --ids <id>,<id>
      ```
-     This is the one map write besides `brief_items`. It is done under `--auto` too, unasked. A
+     Besides `brief_items`, this and a new canvas's `canvases[]` entry are written,
+     under `--auto` too, unasked. A
      no-change run on a legacy map stays a no-change run: it writes no `core` key and runs no
      `core-marks` (the "No feedback" rule above wins). Name the boards left out in the brief's
      `## Core boards` section and in the readout, and record one DECISIONS line for the choice.
@@ -216,7 +217,6 @@ A caller with nobody to ask drives `--auto` through its argument. The record for
      ```bash
      node .claude/lib/design-map.js core-marks --dir docs/ui/<slug>
      ```
-     Step 1 has already adopted hand edits from the canvas, so a title edited there arrives first.
 4. **Publish** per contract section 4, only the files that changed (`canvas.json` among them when
    `core-marks` retitled a board) and any section 4 finds pending. Post a before/after on the
    canvas and reply to each comment you handled with `ArtifactComments`. A reply is attempted;
@@ -236,8 +236,8 @@ A caller with nobody to ask drives `--auto` through its argument. The record for
      ```bash
      node .claude/lib/design-map.js approve --dir docs/ui/<slug> --ids <ids> --reapprove
      ```
-     It renders with the pinned runtime. `--reapprove` records the new commit on a board already `approved` that was refined since
-     (approved to approved). An illegal move (for example from `shipped`) fails the whole call
+     `--reapprove` records the new commit on a board already `approved` that was refined since.
+     An illegal move (for example from `shipped`) fails the whole call
      naming the board: that is one ISSUES line and approves nothing (all or nothing). Frames
      render only for the boards approved this run. A `renderSkipped` or a render error in the
      printed result is an ISSUES line (a missing Playwright or Chromium: list the install step).
@@ -314,7 +314,8 @@ destructive operation, or a STUCK condition after retries. Otherwise decide, doc
   approves), or move status by editing the map by hand.
 - Edit `design.md`, or ask a question under `--auto`.
 - Write `design-map.json` except `brief_items` on redrawn boards and the Core set through
-  `core --ids`; or write a `core` key on a run that changed nothing.
+  `core --ids`, a new canvas's `canvases[]` entry, a new top-level brief item, an explore
+  redraw's `states` and what the library verbs write; or write a `core` key on a run that changed nothing.
 - Rewrite boards the feedback does not touch, or republish unchanged files.
 - Delete a `.repo.dc.html` conflict copy, or fold the adopt commit into another commit.
 - Chain into another command; NEXT names them.

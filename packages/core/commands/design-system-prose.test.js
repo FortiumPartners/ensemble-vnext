@@ -72,6 +72,15 @@ describe('design-system command prose', () => {
     expect(text).toMatch(/Kind on with no Artifact tool[^.]*ends `COMMAND STUCK: \/design-system`/);
   });
 
+  test('each off kind skips only its own publish steps and is not a failure', () => {
+    expect(text).toContain('steps 6 and 7 make no publish call at all (no Design System artifact created or updated');
+    expect(text).toContain('With only `--kind design` off, step 6 still publishes the Design System artifact and step 7 installs nothing.');
+    expect(text).toContain('A kind that reads off is not a failure (contract section 5): the run ends COMPLETE.');
+    expect(text).toContain('(With only `--kind design` off, run this step and skip step 7.)');
+    expect(text).toContain('Steps 3-5 and 8 still run on disk.');
+    expect(text).toContain('Under `--chained`, the RETURN line says `not published` instead.');
+  });
+
   test('cites the contract sections for start, install and publish', () => {
     expect(text).toContain('design-commands.md');
     expect(text).toMatch(/contract section 1/);

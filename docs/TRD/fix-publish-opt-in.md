@@ -89,6 +89,8 @@ none
 | FIX-001 | Resolver defaults every kind off; ship `{}` in the three settings files and the backfill; update their tests | O1, O2 | None | The command in Intended Change exits 0 against both resolver copies; a fresh scaffold and a refresh over `true` answer off for trd and design; `{"trd": true}` and `false` survive a refresh unchanged; `artifacts.test.js`, `scaffold-delivery.test.sh`, `notify-on-complete.test.sh` and `scaffold-project.test.sh` pass |
 | FIX-002 | Design contract and design commands: kind off ends COMPLETE, `--publish` added, recorded links kept, work done while off reaches the canvas later; update prose tests | O3, O4, O5 | FIX-001 | Prose tests assert: kind off ends COMPLETE with an empty url and no publish call; kind on with no Artifact tool ends STUCK; the four commands strip `--publish` and pass `--requested` for design and design-system; `/sync-design` passes it to `/design-system`; section 4 runs `design-mirror.js plan` on the fresh read and sends canvas-side changes through the adopt path; a design drawn off writes `canvas.json` and its first publish sends the whole mirror; `/refine-design --publish` with no feedback publishes pending files; an off run never writes an empty system url into the map; `command-size.test.js` and `publish-switch-prose.test.js` pass |
 | FIX-003 | Remaining prompts, rules, docs, changelog state the new default | O6 | FIX-001, FIX-002 | No file under `packages/core`, `docs/guides`, `docs/reference` or `.claude/rules` says a kind publishes by default or that a design run with publishing off ends STUCK; docs say a canvas needs both `design` and `design-system` on; CHANGELOG Unreleased names the effect on existing projects and how to turn a kind back on; the whole Jest, pytest and BATS battery passes |
+| AMEND-001 | [defect] /refine-design's new path creates a canvas and, through design contract section 1 step 3, must record it in the map's canvases[], but the command still forbids any design-map.json write except brief_items and the Core set. Allow the new canvases[] entry in the must-not-do list and in the 'one map write besides brief_items' sentence, and add a prose test. The file is 5 bytes under its 2217 — promoted from a gap discovery found by audit-build — find and fix every instance of this weakness across the feature's touched files, and list each one fixed (observed: packages/core/commands/refine-design.md:143-144 (creates the canvas if publishing is on) against :211 and :316-317 (only brief_items and the Core set may be written); packages/core/contracts/design-commands.md:39-41 (create it and record it in canvases[]); packages/core/lib/design-mirror.js main() throws 'no matching canvas in the design map' when the entry is absent. The .claude/ copies are ident) | amendment — no objective recorded | None | [defect] /refine-design's new path creates a canvas and, through design contract section 1 step 3, must record it in the map's canvases[], but the command still forbids any design-map.json write except brief_items and the Core set. Allow the new canvases[] entry in the must-not-do list and in the 'one map write besides brief_items' sentence, and add a prose test. The file is 5 bytes under its 2217 no longer holds |
+| AMEND-002 | [test-gap] Two rules for a design run with its kind off have no test: STATE says a recorded canvas was not updated, and canvas reads and hand-edit adoption stay allowed. Covered by FIX-002, whose grounding requires both; add assertions to the kind-off test in design-commands.test.js. — promoted from a gap discovery found by audit-build — find and fix every instance of this weakness across the feature's touched files, and list each one fixed (observed: packages/core/contracts/design-commands.md:214-215 holds both sentences; packages/core/contracts/design-commands.test.js:195-202 asserts neither. With both sentences deleted from the packages/core and .claude copies in a scratch checkout, Jest over packages/core/contracts, commands and lib still passed (6070 passed, 2 skipped).) | amendment — no objective recorded | None | [test-gap] Two rules for a design run with its kind off have no test: STATE says a recorded canvas was not updated, and canvas reads and hand-edit adoption stay allowed. Covered by FIX-002, whose grounding requires both; add assertions to the kind-off test in design-commands.test.js. no longer holds |
 
 ## Task Grounding
 
@@ -113,7 +115,27 @@ none
 - **Follow:** one line in `command-status.md` (it loads every session); a dated entry in rules-history rather than rewriting it [read]
 - **Careful:** check the publish rows of `docs/reference/{authoring,implement-trd,other-commands,verification}.md` and the `--publish` descriptions in the other commands, changing only what is now misleading. `test/helpers/step-boundary-baseline.json` quotes `implement-trd.md`; change it only if that text changes [read]
 
+### AMEND-001
+
+- **Touches:** `packages/core/commands/refine-design.md`, `.claude/commands/refine-design.md`, `packages/core/commands/refine-design-prose.test.js`
+- **Careful:** `.claude/` copies stay byte-identical; `refine-design.md` is at most 22175 bytes (`command-size.test.js`)
+
+### AMEND-002
+
+- **Touches:** `packages/core/contracts/design-commands.test.js`
+- **Careful:** `.claude/` copies stay byte-identical; `refine-design.md` is at most 22175 bytes (`command-size.test.js`)
+
 ## Could Not Verify
 
-- No live `/create-design` session was run with publishing off; O3 and O4 rest on prose tests, as the brief asks.
-- Forge's planning commands were not read; the claim that they ignore the resolver is the brief's.
+As of the delivered-code audit of 2027-01-02:
+
+- No design command was run in a live model session, with publishing off or on. That a design run with its kind
+  off ends COMPLETE (O3), that `--publish` turns publishing on (O4), and that a canvas catches up later (O5)
+  rest on prose tests. Out of scope for this audit, which reads code and tests; the brief asks for prose tests.
+- Forge's planning commands were not read; the claim that they ignore the resolver is the brief's. Out of scope:
+  they live in another repository, which this change does not edit.
+- No PRD exists for this change, so the delivered work was checked against this TRD only. Whether the TRD
+  itself left out or added anything was not checked by this audit.
+- The whole BATS suite last passed on the phase 1 checkpoint (d2e2db74), before the end-of-run review edits
+  (26fde720). The audit re-ran only the two BATS files those edits changed (`notify-on-complete.test.sh`,
+  `scaffold-delivery.test.sh`); both pass.
