@@ -130,6 +130,24 @@
       "phase": 1,
       "dispatched_at": "2027-01-02T09:05:23.203Z",
       "last_advanced": "2027-01-02T09:15:00.233Z"
+    },
+    "AMEND-003": {
+      "status": "success",
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [
+        "packages/core/contracts/design-commands.md",
+        ".claude/contracts/design-commands.md",
+        "packages/core/contracts/design-commands.test.js"
+      ],
+      "commit": null,
+      "started_at": "2027-01-02T09:36:57.107Z",
+      "completed_at": "2027-01-02T09:37:41.630Z",
+      "description": "Design system install order on first publish",
+      "phase": 1,
+      "dispatched_at": "2027-01-02T09:36:56.984Z",
+      "last_advanced": "2027-01-02T09:41:24.603Z"
     }
   },
   "checkpoints": [
@@ -159,6 +177,17 @@
         "reason": "project reports none"
       },
       "timestamp": "2027-01-02T09:15:11.218Z"
+    },
+    {
+      "phase": 1,
+      "commit": "da197110d00c81a4a710635e5246103ef26e1f95",
+      "review": null,
+      "coverage": {
+        "unit": null,
+        "integration": null,
+        "reason": "project reports none"
+      },
+      "timestamp": "2027-01-02T09:41:29.890Z"
     }
   ],
   "run_started_at": "2027-01-02T07:32:30.522Z",
@@ -195,9 +224,14 @@
     }
   },
   "recovery": {
-    "last_healthy_checkpoint": "05c5e118b0d54626bb3f4e6f799677cd8af91f44",
-    "last_checkpoint_timestamp": "2027-01-02T09:15:11.218Z",
+    "last_healthy_checkpoint": "da197110d00c81a4a710635e5246103ef26e1f95",
+    "last_checkpoint_timestamp": "2027-01-02T09:41:29.890Z",
     "interrupted": false,
     "interrupt_reason": null
+  },
+  "audit": {
+    "return": "re-audit needed",
+    "runId": null,
+    "calls": 2
   }
 }

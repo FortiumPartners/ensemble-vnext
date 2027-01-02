@@ -1,39 +1,39 @@
-VERDICT: do not proceed until `/refine-design` stops forbidding the map write its new canvas-creation path depends on. Also open: no source supplied — fidelity and omission unchecked; the "STATE says the canvas was not updated" rule has no test; no design command was run in a live session; the whole BATS suite was not re-run after the end-of-run review edits.
+VERDICT: do not proceed until the first `/design-system --publish` after a design was drawn with the system page unpublished also installs the system on the canvas. Also open: no source supplied — fidelity and omission unchecked; this re-audit covered only the previous round's defects and the files changed since 26fde720; no design command was run in a live session; the whole BATS suite has not been run since before the phase 1 checkpoint (d2e2db74).
 
 # Audit report: fix-publish-opt-in
 
 - Date: 2027-01-02
-- Audited commit: 26fde7207723360fd9215a22ca6192af71fb236e
+- Audited commit: c1757937b289749616c08685fc6b255ca9e5e43d
 - TRD: docs/TRD/fix-publish-opt-in.md
 - PRD: none
-- Findings: 9 · applied: 1 · rejected: 3 · still unverified: 4 · verifiers reporting: 5/5
+- Findings: 3 · applied: 1 · rejected: 0 · still unverified: 5 · verifiers reporting: 5/5
 
 AUDIT-BUILD: docs/TRD/fix-publish-opt-in.md    PRD: none
 
-VERDICT: do not proceed until `/refine-design` stops forbidding the map write its new canvas-creation path depends on. Also open: no source supplied — fidelity and omission unchecked; the "STATE says the canvas was not updated" rule has no test; no design command was run in a live session; the whole BATS suite was not re-run after the end-of-run review edits.
+VERDICT: do not proceed until the first `/design-system --publish` after a design was drawn with the system page unpublished also installs the system on the canvas. Also open: no source supplied — fidelity and omission unchecked; this re-audit covered only the previous round's defects and the files changed since 26fde720; no design command was run in a live session; the whole BATS suite has not been run since before the phase 1 checkpoint (d2e2db74).
 
 STATE
-This is round 1 of at most 3. Publishing is opt-in as specified: the TRD's check command exits 0 against both resolver copies.
+Both defects from the previous round are fixed. `/refine-design` may now record a canvas it creates (AMEND-001), and the two rules for a design run with publishing off have tests (AMEND-002). I re-ran Jest over the core contracts and commands at c1757937: 2602 passed, 0 failed. The last review commit, c1757937, added one new defect.
 
-  MISMATCH - built, but does something other than what was required
-  - /refine-design contradicts itself about recording a new canvas (the design-command task, FIX-002; objective O5). packages/core/commands/refine-design.md:143-144 creates and records the canvas, while lines 211 and 316-317 forbid that map write. Found by reading, not by a live run. Chains to /implement-trd --reconcile.
-
-  TRACEABILITY GAPS - implemented, no test proving it
-  - With publishing off, "STATE says the recorded canvas was not updated" and "canvas reads and hand-edit adoption stay allowed" (packages/core/contracts/design-commands.md:214-215) have no test. Chains to /implement-trd --reconcile.
-
-  REJECTED THESE FINDINGS
-  - canvas.json "does not exist": a file written at run time, read by packages/core/lib/design-mirror.js.
-  - canvas.js "does not exist": the TRD never names it; the matches are canvas.json cut short.
-  - ds/ "does not exist": the design-system folder inside a canvas (packages/core/lib/design-mirror.js:15).
+  MISMATCH — built, but does something other than what was required
+  - The publishing run meant to install the design system skips the install (the design-command task, FIX-002; objective O5: work done while publishing was off reaches the canvas later).
+    - The new rule at packages/core/contracts/design-commands.md:174-177 says: if the design map has no system url, install nothing and tell the owner to run `/design-system --publish`.
+    - `/design-system` publishes the page at step 6 (packages/core/commands/design-system.md:73) and installs under that rule at step 7 (:92). It writes the url into the map only at step 8 (:96).
+    - Read literally, the first publishing run skips the canvas and tells the owner to run the command that just ran. Only a second run installs it.
+    - The new test checks the rule's wording, not this order. Two verifiers reported this; it is one defect, found by reading, not by a live run.
+    - Chains to /implement-trd --reconcile.
 
   NO ACTION
-  - No problem reported with the other indexed requirements (13 requirements, 3 tasks).
+  - No other problem was reported in the files changed since 26fde720. The index holds 15 requirements and 5 tasks; those outside this re-audit's scope rest on the first audit.
 
 DECISIONS
-none
+- The two reports of the install defect are handed on as one item, so it is fixed once.
+- The TRD's "Could Not Verify" section now states this re-audit's narrower scope and the current shell-test position. No requirement or task text changed.
 
 ISSUES
-No product requirements document was supplied, so nothing was validated against one. No design command was run in a live model session. The full shell (BATS) suite has not been re-run since the end-of-run review edits.
+- No product requirements document was supplied, so nothing was validated against one.
+- Nothing proves the design commands' live behaviour; the evidence is tests of the prompt text.
+- The full BATS suite is stale, though commits after 26fde720 changed only Markdown and Jest test files.
 
 NEXT
-1. The two findings above are fixed in this run.
+1. Fix the install rule through the reconcile pass: a system page published earlier in the same run must count as recorded. Add a test for that order.
