@@ -3,21 +3,21 @@
   "baseline": null,
   "runs": {
     "unit": {
-      "tree": "4c293a3c6c3909b6c09ce6668f41b407023681cd",
+      "tree": "47df01dc17253e064606283c023ce978dc20b04f",
       "scope": "full",
       "status": "pass",
       "command": "npx jest",
-      "durationSeconds": 170,
+      "durationSeconds": 97,
       "failures": [],
-      "at": "2027-01-02T09:14:55.973Z",
+      "at": "2027-01-02T09:32:21.357Z",
       "full": {
-        "tree": "4c293a3c6c3909b6c09ce6668f41b407023681cd",
+        "tree": "47df01dc17253e064606283c023ce978dc20b04f",
         "scope": "full",
         "status": "pass",
         "command": "npx jest",
-        "durationSeconds": 170,
+        "durationSeconds": 97,
         "failures": [],
-        "at": "2027-01-02T09:14:55.973Z"
+        "at": "2027-01-02T09:32:21.357Z"
       }
     },
     "integration": {
