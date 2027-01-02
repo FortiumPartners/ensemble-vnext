@@ -106,7 +106,7 @@ describe('create-design command prose', () => {
     expect(raw.split('---')[1]).toContain('[--publish]');
     expect(text).toMatch(/Remove `--new`,[^.]*`--publish`/);
     expect(text).toMatch(/adding\s+`--requested` to both when this run carried `--publish`/);
-    expect(text).toContain('--kind design-system');
+    expect(text).toMatch(/for `--kind design` and `--kind design-system`, adding/);
   });
 
   test('with publishing off it ends COMPLETE; on with no artifact access it ends STUCK', () => {

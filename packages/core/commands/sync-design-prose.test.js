@@ -117,4 +117,5 @@ test('/sync-design takes --publish, asks for both kinds, and hands it to the cha
   expect(flat).toMatch(/[Ss]trip `--publish` too/);
   expect(flat).toMatch(/`--requested` on both `--kind design` and `--kind design-system`/);
   expect(flat).toMatch(/append `--publish` to those args only when this run carried it/);
+  expect(flat).toMatch(/section 5 when publishing is off: ends COMPLETE/);
 });

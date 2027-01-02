@@ -645,7 +645,7 @@ print('  all three settings.json match', prompt_path)
         run node -e '
           const v = require(process.argv[1]).ensemble.publishArtifacts;
           const plain = v !== null && typeof v === "object" && !Array.isArray(v);
-          process.exit(plain ? 0 : 1);
+          process.exit(plain && Object.keys(v).length === 0 ? 0 : 1);
         ' "$f"
         [ "$status" -eq 0 ]
     done

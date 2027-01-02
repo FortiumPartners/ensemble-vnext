@@ -324,7 +324,7 @@ sequenceDiagram
     WF-->>Lead: readout and counts
     Lead->>Disk: write audit-build-report.md, VERDICT line first
     Lead->>Disk: git commit the TRD only (when the audit fixed a citation); records go to the records ref
-    Lead->>Lead: publish the report, print the readout as written
+    Lead->>Lead: publish the report if asked, print the readout as written
     alt gaps with a covering task and no --report-only
         Lead->>Lead: Skill implement-trd TRD --reconcile
     else design gaps or --report-only

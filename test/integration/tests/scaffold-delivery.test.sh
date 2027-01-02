@@ -218,7 +218,7 @@ scaffold_own_project() {
     [ "$status" -eq 0 ]
     for kind in trd design; do
         run bash -c 'cd "$1" && node .claude/lib/artifacts.js publish --kind "$2"' _ "$TREE" "$kind"
-        [[ "$output" == "publish: off ("* ]]
+        [[ "$output" == "publish: off ("* ]] || return 1
     done
 }
 
@@ -249,7 +249,7 @@ scaffold_own_project() {
     [ "$(node -e "$get_value" "$t")" = "true" ]
     for kind in trd design; do
         run bash -c 'cd "$1" && node .claude/lib/artifacts.js publish --kind "$2"' _ "$t" "$kind"
-        [[ "$output" == "publish: off ("* ]]
+        [[ "$output" == "publish: off ("* ]] || return 1
     done
 }
 

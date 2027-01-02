@@ -3,7 +3,9 @@
 // DSGN-B006: pins the design-system command prose (documentation-level, like audit-design-prose).
 
 const fs = require('fs');
+const os = require('os');
 const path = require('path');
+const { spawnSync } = require('child_process');
 
 const REPO = path.join(__dirname, '..', '..', '..');
 const read = (p) => fs.readFileSync(path.join(REPO, p), 'utf8');
@@ -26,7 +28,33 @@ describe('design-system command prose', () => {
     expect(text).toMatch(/Remove `--sync`, `--chained` and `--publish`/);
     expect(text).toMatch(/adding `--requested` to both when this run carried `--publish`/);
     expect(text).toContain('--kind design-system');
-    expect(text).toContain('--kind design');
+    expect(text).toMatch(/--kind design(?!-)/);
+  });
+
+  test('the map one-liner keeps the recorded url and version when run with both empty', () => {
+    const code = raw.match(/node -e '(const m=require\("\.\/\.claude\/lib\/design-map\.js"\).*?)' docs\/ui/)[1];
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ds-record-'));
+    try {
+      fs.mkdirSync(path.join(root, '.claude'));
+      fs.symlinkSync(path.join(__dirname, '..', 'lib'), path.join(root, '.claude', 'lib'));
+      fs.mkdirSync(path.join(root, 'docs/ui/x'), { recursive: true });
+      const map = path.join(root, 'docs/ui/x/design-map.json');
+      fs.writeFileSync(map, JSON.stringify({ design_system: { url: 'U', version: 'V', drift: ['a'] } }));
+      const run = (url, version) => {
+        const r = spawnSync('node', ['-e', code, 'docs/ui/x', url, version, 'abc', '["src"]'], { cwd: root, encoding: 'utf8' });
+        expect(r.stderr).toBe('');
+        return JSON.parse(fs.readFileSync(map, 'utf8')).design_system;
+      };
+      expect(run('', '')).toEqual({ url: 'U', version: 'V', code_commit: 'abc', paths: ['src'] });
+      expect(run('U2', 'V2')).toMatchObject({ url: 'U2', version: 'V2' });
+    } finally {
+      fs.rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  test('an off run keeps system.json links and records a file that exists', () => {
+    expect(text).toMatch(/keeping a url and version already there when this run published none/);
+    expect(text).toMatch(/`system\.json`, or its `README\.md` where there is none/);
   });
 
   test('an off run keeps the recorded system url and version, never writing them empty', () => {

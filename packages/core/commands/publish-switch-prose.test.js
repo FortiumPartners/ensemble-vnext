@@ -91,7 +91,8 @@ describe('docs and prompts say publishing is off unless asked for', () => {
     /shipped value `true`|`true` \(shipped\)/,
     /\(unless publishing is off\)/,
   ];
-  const hits = (text) => OLD_DEFAULT.filter((re) => re.test(flat(text))).map(String);
+  // Blockquote markers go first: a sentence wrapped inside a `>` block is still one sentence.
+  const hits = (text) => OLD_DEFAULT.filter((re) => re.test(flat(text.replace(/^>[ \t]?/gm, '')))).map(String);
 
   test.each(docs)('%s does not describe the old default', (name) => {
     expect(hits(read(path.join(REPO, name)))).toEqual([]);
@@ -101,6 +102,27 @@ describe('docs and prompts say publishing is off unless asked for', () => {
     expect(hits('TRDs and design rounds publish by default.')).not.toEqual([]);
     expect(hits('With publishing off, a design command ends STUCK.')).not.toEqual([]);
     expect(hits('A PRD does not publish by default; nothing publishes by default.')).toEqual([]);
+    expect(hits("> a task's report publishes by\n> default")).not.toEqual([]);
+  });
+
+  // One old sentence per pattern, in OLD_DEFAULT order, so a broken pattern cannot pass quietly.
+  const OLD_SENTENCES = [
+    'TRDs publish by default.',
+    'meaning "the per-kind defaults"',
+    'TRDs, task reports and design rounds by default',
+    'the design commands end STUCK at their publish step',
+    '| Publishing off | No publish call, and end `COMMAND STUCK` |',
+    '| `publishArtifacts` | `true` | Publish documents |',
+    'shipped value `true`',
+    'It is published as a link (unless publishing is off).',
+  ];
+
+  test('every pattern has an old sentence', () => {
+    expect(OLD_SENTENCES).toHaveLength(OLD_DEFAULT.length);
+  });
+
+  test.each(OLD_SENTENCES.map((s, i) => [i, s]))('pattern %i matches its old sentence', (i, sentence) => {
+    expect(OLD_DEFAULT[i].test(sentence)).toBe(true);
   });
 
   test('the always-loaded rule, the contract and the changelog state the new default', () => {
@@ -108,15 +130,20 @@ describe('docs and prompts say publishing is off unless asked for', () => {
     expect(rule).toMatch(/\*\*Documents\*\* publish only if asked \(`--publish`/);
     expect(flat(read(path.join(REPO, 'packages/core/contracts/command-completion.md')))).toMatch(/Publishing is opt-in/);
     const log = read(path.join(REPO, 'CHANGELOG.md'));
-    const unreleased = flat(log.split('## [Unreleased]')[1].split('\n## [')[0]);
-    expect(unreleased).toMatch(/Publishing is now opt-in/);
-    expect(unreleased).toMatch(/existing project/i);
-    expect(unreleased).toMatch(/"design": true, "design-system": true/);
+    // Find the entry wherever it is: a release moves it out of [Unreleased].
+    const entry = log.split(/^(?=## \[)/m).find((s) => s.includes('Publishing is now opt-in'));
+    expect(entry).toBeDefined();
+    expect(flat(entry)).toMatch(/existing project/i);
+    expect(flat(entry)).toContain('`--publish`');
+    expect(flat(entry)).toMatch(/"design": true, "design-system": true/);
   });
 
-  test('the docs say a canvas needs both design kinds on', () => {
+  test('the docs say a canvas needs both design kinds on, and how to ask', () => {
     for (const f of ['docs/guides/INSTALL.md', 'docs/reference/design.md']) {
-      expect(flat(read(path.join(REPO, f)))).toMatch(/"design": true, "design-system": true/);
+      const text = flat(read(path.join(REPO, f)));
+      // The sentence, not only the JSON example beside it.
+      expect(text).toMatch(/canvas needs both[^{]{0,80}"design": true, "design-system": true/);
+      expect(text).toContain('`--publish`');
     }
   });
 });

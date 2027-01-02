@@ -237,7 +237,7 @@ answers three questions about the code that was actually delivered:
 
 ```mermaid
 flowchart TD
-    r["Resolve the TRD and PRD"]:::code --> ix["Index requirements and tasks"]:::model --> v["Five verifiers: traceability,<br/>verification, validation,<br/>test quality, deterministic"]:::model --> rc["Reconcile the findings,<br/>draft the verdict"]:::model --> rep["Report written, verdict first; published"]:::code --> g{"Gaps?"}
+    r["Resolve the TRD and PRD"]:::code --> ix["Index requirements and tasks"]:::model --> v["Five verifiers: traceability,<br/>verification, validation,<br/>test quality, deterministic"]:::model --> rc["Reconcile the findings,<br/>draft the verdict"]:::model --> rep["Report written, verdict first; published if asked"]:::code --> g{"Gaps?"}
     g -->|"a planned task was not built"| re["/implement-trd --reconcile"]
     g -->|"no task covers a requirement"| you["You decide the design"]:::you
     g -->|"none: verdict passes"| cl["Feature closed: closed.json written,<br/>current.json cleared; committed<br/>with the report on a feature branch"]:::code --> pr["PR opened if openPullRequest is auto"]:::code --> m["You merge the PR"]:::you

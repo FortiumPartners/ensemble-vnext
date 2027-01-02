@@ -66,7 +66,10 @@ describe('refine-design command prose', () => {
     expect(raw.split('---')[1]).toContain('[--publish]');
     expect(text).toMatch(/Remove `--approve <ids>`[^.]*`--publish`/);
     expect(text).toMatch(/`--requested` on both kinds when this run carried `--publish`/);
-    expect(text).toMatch(/"publish nothing" holds only when nothing is pending/);
+    expect(text).toMatch(/steps 4, 6 and 7 still publish and record pending files: "publish nothing" holds only when nothing is pending/);
+    expect(text).not.toMatch(/nothing is re-challenged or published/);
+    // A design first drawn with publishing off has no canvas yet.
+    expect(text).toMatch(/creates the canvas if publishing is on/);
   });
 
   test('changes only affected boards, re-challenges, publishes only changed files, replies', () => {

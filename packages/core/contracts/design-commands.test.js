@@ -207,6 +207,12 @@ describe('design-commands contract', () => {
       expect(on).toMatch(/no Artifact tool in this session/);
     });
 
+    test('a missing canvas is created and recorded, and a canvas this run created is not synced', () => {
+      const s1 = flat(1);
+      expect(s1).toMatch(/create it first and record it in the map's `canvases\[\]`/);
+      expect(s1).toMatch(/nor does a canvas this run created/);
+    });
+
     test('section 4 compares the fresh read with design-mirror.js plan and adopts canvas-side changes first', () => {
       const s4 = flat(4);
       expect(s4).toContain('design-mirror.js plan --dir docs/ui/<slug> --canvas <url> --canvas-dir <scratch>/project');

@@ -99,14 +99,14 @@ $ARGUMENTS
    ```
    Run it once per map under `docs/ui/*/`. On a first build no map exists yet: write the same
    four fields to `docs/ui/_design-system/<folder>/system.json`, which `/create-design` reads
-   to seed its map. Commit the maps with the system.
+   to seed its map, keeping a url and version already there when this run published none. Commit the maps with the system.
    A system republished under the *Unreadable recorded artifact* rule is recorded with
    `design-map.js republished --kind system --new <url>` (it keeps the old link as
    `previous_url`), not by the line above.
 9. **Record every republished page** (its own step, after the last publish, before the readout).
    Record the system's link with `node .claude/lib/artifacts.js record` (kind `design-system`,
-   `--command /design-system`, its new `--url`; with the kind off, `--path
-   docs/ui/_design-system/<folder>/system.json --url ""`). When this run also republished a canvas, record
+   `--command /design-system`, its new `--url`; with the kind off, `--url ""` and
+   `--path` that folder's `system.json`, or its `README.md` where there is none). When this run also republished a canvas, record
    that too (kind `design`, `--path docs/ui/<slug>/design-map.json`, the new canvas `--url`).
    Self-check: list every page republished this run; confirm `artifacts.js get` returns the new
    URL for each kind (`design`, `design-system`); if any still returns the old URL, record it now.

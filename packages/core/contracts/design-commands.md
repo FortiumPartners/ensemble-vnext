@@ -37,7 +37,8 @@ Implements AC-F5.9 and AC-F6.9. In this order:
    (`node .claude/lib/artifacts.js record ... --url ""`); the design map's links stay (§5). Hold this answer for the run; never
    re-decide it at the publish step.
 3. Read the Design type's live material through the canvas url. When the map records no
-   canvas, create it first (with publishing off, do not create one and record no canvas).
+   canvas, create it first and record it in the map's `canvases[]` (with publishing off, do not
+   create one and record no canvas).
    **Renders always use the pinned runtime, `.claude/lib/dc-runtime.js`** (`design-render.js`
    and `design-map.js approve` default to it; never pass `--runtime` for a different file).
    With publishing on, the canvas read also yields `artifact-type/dc-runtime.js`: save that live
