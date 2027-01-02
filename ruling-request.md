@@ -88,3 +88,7 @@ Pick exactly one. Each step is run by a person; the framework never runs `record
 3. **Drop it.** Everything open is dropped from this feature and filed as a defect issue.
    1. `node .claude/lib/verification-runs.js record-ruling --state-dir .trd-state/fix-publish-opt-in --outcome drop --by <who>`
    2. `/audit-build`
+
+## Recorded ruling
+
+ship, by Forge PM (owner delegate), 2027-01-02T10:50:45.852Z

@@ -260,7 +260,13 @@
           "FS-17"
         ]
       }
-    ]
+    ],
+    "ruling": {
+      "outcome": "ship",
+      "criterion": null,
+      "by": "Forge PM (owner delegate)",
+      "recorded_at": "2027-01-02T10:50:45.852Z"
+    }
   },
   "recovery": {
     "last_healthy_checkpoint": "da197110d00c81a4a710635e5246103ef26e1f95",
