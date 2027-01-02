@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "baseline": null,
+  "runs": {
+    "unit": {
+      "tree": "656d234f191f56897dd86091014231e2ca969548",
+      "scope": "full",
+      "status": "pass",
+      "command": "npx jest && pytest packages/router/tests",
+      "durationSeconds": 134,
+      "failures": [],
+      "at": "2027-01-02T08:12:27.670Z",
+      "full": {
+        "tree": "656d234f191f56897dd86091014231e2ca969548",
+        "scope": "full",
+        "status": "pass",
+        "command": "npx jest && pytest packages/router/tests",
+        "durationSeconds": 134,
+        "failures": [],
+        "at": "2027-01-02T08:12:27.670Z"
+      }
+    },
+    "integration": {
+      "tree": "656d234f191f56897dd86091014231e2ca969548",
+      "scope": "full",
+      "status": "pass",
+      "command": "SKIP_HEADLESS=true bats packages/core/**/*.test.sh test/integration/tests/*.test.sh",
+      "durationSeconds": 991,
+      "failures": [],
+      "at": "2027-01-02T08:29:01.818Z",
+      "full": {
+        "tree": "656d234f191f56897dd86091014231e2ca969548",
+        "scope": "full",
+        "status": "pass",
+        "command": "SKIP_HEADLESS=true bats packages/core/**/*.test.sh test/integration/tests/*.test.sh",
+        "durationSeconds": 991,
+        "failures": [],
+        "at": "2027-01-02T08:29:01.818Z"
+      }
+    }
+  }
+}

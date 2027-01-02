@@ -1,0 +1,155 @@
+{
+  "version": "4.0.0",
+  "trd_file": "docs/TRD/fix-publish-opt-in.md",
+  "trd_hash": "3f4a1c79d13250b3f4332c933d116e92a59cb5874115fbc6d568ad175d65e738",
+  "branch": "feature/32-fix-publish-opt-in",
+  "strategy": "tdd",
+  "phase_cursor": 2,
+  "tasks": {
+    "FIX-001": {
+      "status": "success",
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [
+        "packages/core/lib/artifacts.js",
+        ".claude/lib/artifacts.js",
+        "packages/core/lib/artifacts.test.js",
+        "packages/core/scripts/scaffold-project.sh",
+        "packages/core/templates/claude-directory/settings.json",
+        ".claude/settings.json",
+        "packages/full/.claude/settings.json",
+        "test/integration/tests/notify-on-complete.test.sh",
+        "test/integration/tests/scaffold-delivery.test.sh"
+      ],
+      "commit": null,
+      "started_at": "2027-01-02T07:32:40.847Z",
+      "completed_at": "2027-01-02T07:41:43.023Z",
+      "description": "Resolver defaults every kind off; ship {} in the three settings files and the backfill; update their tests",
+      "phase": 1,
+      "dispatched_at": "2027-01-02T07:32:30.522Z",
+      "last_advanced": "2027-01-02T07:44:06.275Z"
+    },
+    "FIX-002": {
+      "status": "success",
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [
+        "packages/core/contracts/design-commands.md",
+        "packages/core/commands/create-design.md",
+        "packages/core/commands/design-system.md",
+        "packages/core/commands/refine-design.md",
+        "packages/core/commands/sync-design.md",
+        ".claude/contracts/design-commands.md",
+        ".claude/commands/create-design.md",
+        ".claude/commands/design-system.md",
+        ".claude/commands/refine-design.md",
+        ".claude/commands/sync-design.md",
+        "packages/core/contracts/design-commands.test.js",
+        "packages/core/commands/create-design-prose.test.js",
+        "packages/core/commands/design-system-prose.test.js",
+        "packages/core/commands/refine-design-prose.test.js",
+        "packages/core/commands/sync-design-prose.test.js"
+      ],
+      "commit": null,
+      "started_at": "2027-01-02T07:41:43.089Z",
+      "completed_at": "2027-01-02T07:44:06.275Z",
+      "description": "Design contract and design commands: kind off ends COMPLETE, --publish added, recorded links kept, work done while off reaches the canvas later; update prose tests",
+      "phase": 1,
+      "dispatched_at": "2027-01-02T07:32:30.522Z",
+      "last_advanced": "2027-01-02T07:44:06.276Z"
+    },
+    "FIX-003": {
+      "status": "success",
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [
+        "packages/core/contracts/command-completion.md",
+        ".claude/contracts/command-completion.md",
+        "packages/core/commands/task.md",
+        ".claude/commands/task.md",
+        "packages/core/templates/claude-directory/rules/command-status.md",
+        ".claude/rules/command-status.md",
+        "packages/core/commands/publish-switch-prose.test.js",
+        "docs/guides/ARCHITECTURE.md",
+        "docs/guides/INSTALL.md",
+        "docs/guides/CONCEPTS.md",
+        "docs/guides/PROCESS.md",
+        "docs/guides/QUICK-REFERENCE.md",
+        "docs/reference/design.md",
+        "docs/reference/authoring.md",
+        "docs/reference/implement-trd.md",
+        "docs/reference/verification.md",
+        "docs/rules-history/command-status.md",
+        "docs/TRD/publish-artifacts-per-kind.md",
+        "CHANGELOG.md"
+      ],
+      "commit": null,
+      "started_at": "2027-01-02T07:44:06.406Z",
+      "completed_at": "2027-01-02T08:09:52.764Z",
+      "description": "Remaining prompts, rules, docs, changelog state the new default",
+      "phase": 1,
+      "dispatched_at": "2027-01-02T07:32:30.522Z",
+      "last_advanced": "2027-01-02T07:44:06.276Z"
+    }
+  },
+  "checkpoints": [
+    {
+      "phase": 1,
+      "commit": "d2e2db74115a519c8b704b1d8901b191573b0556",
+      "review": {
+        "findings": 0,
+        "applied": 0,
+        "reported": 0,
+        "summary": []
+      },
+      "coverage": {
+        "unit": null,
+        "integration": null,
+        "reason": "project reports none"
+      },
+      "timestamp": "2027-01-02T08:29:25.525Z"
+    }
+  ],
+  "run_started_at": "2027-01-02T07:32:30.522Z",
+  "functional_verification": {
+    "prd_resolved": true,
+    "source_kind": "intended-change",
+    "prd_path": "docs/TRD/fix-publish-opt-in.md §Intended Change",
+    "derive_dispatched": true,
+    "target": {
+      "environment": "local",
+      "source": "trd"
+    },
+    "environments": {
+      "local": {
+        "status": "usable",
+        "reason": "working tree; jest, bats, pytest installed"
+      },
+      "fixtures": {
+        "status": "usable",
+        "reason": "claude CLI logged in"
+      },
+      "claude-artifacts": {
+        "status": "usable",
+        "reason": "Artifact tool available"
+      },
+      "github-live-test": {
+        "status": "usable",
+        "reason": "gh login present"
+      },
+      "production": {
+        "status": "unusable",
+        "reason": "must not be touched"
+      }
+    }
+  },
+  "recovery": {
+    "last_healthy_checkpoint": "d2e2db74115a519c8b704b1d8901b191573b0556",
+    "last_checkpoint_timestamp": "2027-01-02T08:29:25.525Z",
+    "interrupted": false,
+    "interrupt_reason": null
+  }
+}
