@@ -21,21 +21,21 @@
       }
     },
     "integration": {
-      "tree": "656d234f191f56897dd86091014231e2ca969548",
+      "tree": "1fc301b476cb1706fd040d17ee8d1d0df128363e",
       "scope": "full",
       "status": "pass",
       "command": "SKIP_HEADLESS=true bats packages/core/**/*.test.sh test/integration/tests/*.test.sh",
-      "durationSeconds": 991,
+      "durationSeconds": 660,
       "failures": [],
-      "at": "2027-01-02T08:29:01.818Z",
+      "at": "2027-01-02T10:30:19.648Z",
       "full": {
-        "tree": "656d234f191f56897dd86091014231e2ca969548",
+        "tree": "1fc301b476cb1706fd040d17ee8d1d0df128363e",
         "scope": "full",
         "status": "pass",
         "command": "SKIP_HEADLESS=true bats packages/core/**/*.test.sh test/integration/tests/*.test.sh",
-        "durationSeconds": 991,
+        "durationSeconds": 660,
         "failures": [],
-        "at": "2027-01-02T08:29:01.818Z"
+        "at": "2027-01-02T10:30:19.648Z"
       }
     }
   }

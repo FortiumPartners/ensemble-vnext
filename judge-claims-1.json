@@ -1,0 +1,133 @@
+[
+ {
+  "criterion": "FS-1",
+  "artifact": ".trd-state/fix-publish-opt-in/evidence/x1/FS-1.txt",
+  "locator": "./.claude/lib/artifacts.js exit code: 0",
+  "screenshot": null,
+  "judgeOnly": false,
+  "reason": "The source's node -e command was run against both library copies, and both exited 0. Per-answer detail is in the same file."
+ },
+ {
+  "criterion": "FS-2",
+  "artifact": ".trd-state/fix-publish-opt-in/evidence/x1/FS-2.txt",
+  "locator": "trd: {trd:false}+request -> publish: on (requested with --publish) | false+request -> publish: off (publishArtifacts is false)",
+  "screenshot": null,
+  "judgeOnly": false
+ },
+ {
+  "criterion": "FS-4",
+  "artifact": ".trd-state/fix-publish-opt-in/evidence/x1/FS-4.txt",
+  "locator": "publishArtifacts: {}",
+  "screenshot": null,
+  "judgeOnly": false,
+  "reason": "Scaffold into an empty folder, then the setting as written and the publish decision for trd and design."
+ },
+ {
+  "criterion": "FS-5",
+  "artifact": ".trd-state/fix-publish-opt-in/evidence/x1/FS-5.txt",
+  "locator": "== project absent : AFTER refresh",
+  "screenshot": null,
+  "judgeOnly": false
+ },
+ {
+  "criterion": "FS-6",
+  "artifact": ".trd-state/fix-publish-opt-in/evidence/x1/FS-6.txt",
+  "locator": "== project old-true : AFTER refresh",
+  "screenshot": null,
+  "judgeOnly": false
+ },
+ {
+  "criterion": "FS-7",
+  "artifact": ".trd-state/fix-publish-opt-in/evidence/x1/FS-7.txt",
+  "locator": "== project all-false : AFTER refresh",
+  "screenshot": null,
+  "judgeOnly": false
+ },
+ {
+  "criterion": "FS-8",
+  "artifact": ".trd-state/fix-publish-opt-in/evidence/x1/FS-8-10-prose-tests.txt",
+  "locator": "kind off ends COMPLETE with an empty url, no publish call, and the map links kept",
+  "screenshot": null,
+  "judgeOnly": false,
+  "reason": "Verbose prose-test output (6 suites, 378 passed). No design command was run in a model session."
+ },
+ {
+  "criterion": "FS-10",
+  "artifact": ".trd-state/fix-publish-opt-in/evidence/x1/FS-8-10-prose-tests.txt",
+  "locator": "kind on with no Artifact tool ends STUCK",
+  "screenshot": null,
+  "judgeOnly": false,
+  "reason": "Prose-test output only. No design command was run in a session without the Artifact tool."
+ },
+ {
+  "criterion": "FS-11",
+  "artifact": ".trd-state/fix-publish-opt-in/evidence/x1/FS-11.txt",
+  "locator": "$ artifacts.js publish --kind design --requested",
+  "screenshot": null,
+  "judgeOnly": false,
+  "reason": "For each of the four commands: its argument-hint and the step that passes the request, plus the resolver's answers with and without the request. No command was run."
+ },
+ {
+  "criterion": "FS-12",
+  "artifact": ".trd-state/fix-publish-opt-in/evidence/x1/FS-12.txt",
+  "locator": "append `--publish` to those args only when this run carried it.",
+  "screenshot": null,
+  "judgeOnly": false,
+  "reason": "The chained invocation as the command prompt specifies it, plus the passing test name. /sync-design was not run."
+ },
+ {
+  "criterion": "FS-13",
+  "artifact": ".trd-state/fix-publish-opt-in/evidence/x1/FS-13-14-replay.txt",
+  "locator": "design-map.json canvas url: https://claude.ai/artifact/fixture-canvas-0001",
+  "screenshot": null,
+  "judgeOnly": false,
+  "reason": "Partial evidence: a library replay on a fixture, with the off run's record steps issued by hand, not a design command run. The design map keeps the url. The artifacts.json design entry's url becomes empty, with the old url kept as previous_url. The contract text and test names are appended."
+ },
+ {
+  "criterion": "FS-14",
+  "artifact": ".trd-state/fix-publish-opt-in/evidence/x1/FS-13-14-replay.txt",
+  "locator": "\"01-home.dc.html\":\"repo\"",
+  "screenshot": null,
+  "judgeOnly": false,
+  "reason": "Partial evidence: no publish call was made or observed, so the call targeting the recorded canvas url is not shown. It shows that design-mirror.js plan marks the board changed while publishing was off as pending, plus the contract section 4 text that says to send it."
+ },
+ {
+  "criterion": "FS-15",
+  "artifact": ".trd-state/fix-publish-opt-in/evidence/x1/FS-15.txt",
+  "locator": "Unqualified 'publish' wording found by hand",
+  "screenshot": null,
+  "judgeOnly": false,
+  "reason": "Quoted passages and the old-default search. Seen for the Judge to weigh: packages/core/templates/process.md.template (installed into projects, unchanged on this branch) still describes the design commands as publishing, with no mention of --publish or the setting. It does not use the words 'by default'. The usage rows in the docs/guides/PROCESS.md command table omit [--publish]. The 'on by default' wording in docs/rules-history is older history, followed by a later entry that supersedes it."
+ },
+ {
+  "criterion": "FS-16",
+  "artifact": ".trd-state/fix-publish-opt-in/evidence/x1/FS-16.txt",
+  "locator": "**Publishing is now opt-in.**",
+  "screenshot": null,
+  "judgeOnly": false
+ },
+ {
+  "criterion": "FS-17",
+  "artifact": ".trd-state/fix-publish-opt-in/evidence/x1/FS-17.txt",
+  "locator": "plan 1..603; ok lines: 603; not ok lines: 0; skipped: 32",
+  "screenshot": null,
+  "judgeOnly": false,
+  "reason": "Jest: 193 suites, 8351 passed, 2 skipped, 0 failed. pytest: 187 passed. BATS with SKIP_HEADLESS=true: 603 ok, 0 not ok, 32 of them skipped. Full logs are beside the summary."
+ },
+ {
+  "criterion": "FS-3",
+  "artifact": null,
+  "locator": null,
+  "screenshot": null,
+  "judgeOnly": false,
+  "reason": "Not exercised; no product defect was observed. FS-3 needs two live command runs (without and with --publish) in a headless fixture session. No instance was available: this worktree has no evidence/live/work/slot-* folder (checked twice; second response: '(eval):1: no matches found: .trd-state/fix-publish-opt-in/evidence/live/work/slot-*'), and the dispatch forbade creating one ('No create/destroy command is declared for this lane ... you may NOT create one'). That lane statement disagrees with .claude/rules/verification.md section 1a, which does declare a create command (scaffold slot-<n>, accept the folder-trust prompt), so the dispatch can be corrected and this criterion re-exercised. The design fixtures that exist are in the main checkout, outside this worktree, and were not touched."
+ },
+ {
+  "criterion": "FS-9",
+  "artifact": null,
+  "locator": null,
+  "screenshot": null,
+  "judgeOnly": false,
+  "reason": "Not exercised; no product defect was observed. FS-9 needs a transcript of a finished non-design command run with its closing readout and COMPLETE banner. No headless fixture session was available and the dispatch forbade creating one (same lane mismatch with verification.md section 1a as FS-3). The current pipeline run in this worktree recorded entries with a local path and empty url (.trd-state/fix-publish-opt-in/artifacts.json), but it has not yet ended with a COMMAND COMPLETE banner, so it does not prove the criterion."
+ }
+]

@@ -1,0 +1,614 @@
+{
+  "feature": "fix-publish-opt-in",
+  "prd": "docs/TRD/fix-publish-opt-in.md §Intended Change",
+  "definitionPath": ".trd-state/fix-publish-opt-in/success-definition.md",
+  "outcome": "insufficient-coverage",
+  "reason": "proven ratio 2/17 (11.8%) is below the coverage floor 50% — 15 criterion/criteria uncovered; base cause: no gaps remain — every criterion is met, not verifiable here, or settled as an evidence gap; must-pass criteria not proven: FS-1, FS-2, FS-4, FS-5, FS-6, FS-7, FS-8, FS-10, FS-11, FS-12",
+  "finalEnvironmentRun": {
+    "command": "",
+    "status": "skipped"
+  },
+  "mustPass": [
+    "FS-1",
+    "FS-2",
+    "FS-3",
+    "FS-4",
+    "FS-5",
+    "FS-6",
+    "FS-7",
+    "FS-8",
+    "FS-9",
+    "FS-10",
+    "FS-11",
+    "FS-12"
+  ],
+  "evidenceOnly": [],
+  "mustPassUncovered": [],
+  "causes": [],
+  "criteria": [
+    {
+      "id": "FS-1",
+      "status": "not_met",
+      "tier1": "fail",
+      "artifact": null,
+      "reason": "This regression pass captured no evidence: no exercise lane: the declarations reach no environment that covers this criterion. Tier 1 failed with no-artifact. Nothing seen shows the build misbehaving; whether this still holds after the last change is unchecked.",
+      "cause": "evidence-missing",
+      "provenAt": null,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null,
+      "kind": "evidence-gap",
+      "settled": "regression-unchecked",
+      "verificationDigest": null,
+      "statement": "The publish decision answers off for every kind when the setting is absent, `true` or `{}`; answers on for a kind when the run requests it or the setting names that kind `true`; stays off when the setting is top-level `false` even with a request; and naming one kind (`prd`) does not turn on another (`trd`). This holds in both the packaged library and the vendored copy",
+      "cites": "§Intended Change, paragraph 1 and its command; O1",
+      "attempts": [
+        {
+          "iteration": 1,
+          "result": "met"
+        },
+        {
+          "iteration": 3,
+          "result": "not_met: evidence-missing (regression pass 1)"
+        }
+      ],
+      "blocker": "no exercise lane: the declarations reach no environment that covers this criterion",
+      "regression": 1
+    },
+    {
+      "id": "FS-2",
+      "status": "not_met",
+      "tier1": "fail",
+      "artifact": null,
+      "reason": "This regression pass captured no evidence: no exercise lane: the declarations reach no environment that covers this criterion. Tier 1 failed with no-artifact. Nothing seen shows the build misbehaving; whether this still holds after the last change is unchecked.",
+      "cause": "evidence-missing",
+      "provenAt": null,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null,
+      "kind": "evidence-gap",
+      "settled": "regression-unchecked",
+      "verificationDigest": null,
+      "statement": "A run that requests publishing gets it for a kind the setting names `false`, while the same request under a top-level `false` is still refused",
+      "cites": "O1",
+      "attempts": [
+        {
+          "iteration": 1,
+          "result": "met"
+        },
+        {
+          "iteration": 3,
+          "result": "not_met: evidence-missing (regression pass 1)"
+        }
+      ],
+      "blocker": "no exercise lane: the declarations reach no environment that covers this criterion",
+      "regression": 1
+    },
+    {
+      "id": "FS-3",
+      "status": "met",
+      "tier1": "pass",
+      "artifact": ".trd-state/fix-publish-opt-in/evidence/live/FS-3.txt",
+      "reason": "Two live /refine-prd runs in a fixture holding {}, with the same arguments except --publish. Without it: no publish call, and an empty url recorded. With it: one publish call, and the returned artifact url recorded.",
+      "cause": null,
+      "provenAt": 3,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null,
+      "verificationDigest": null,
+      "statement": "A command that produces a publishable document publishes nothing when run without `--publish` under the shipped setting, and publishes when the same command is run with `--publish`",
+      "cites": "O1",
+      "attempts": [
+        {
+          "iteration": 1,
+          "result": "not_met: evidence-missing"
+        },
+        {
+          "iteration": 2,
+          "result": "not_met: evidence-missing"
+        },
+        {
+          "iteration": 3,
+          "result": "met"
+        }
+      ],
+      "blocker": null
+    },
+    {
+      "id": "FS-4",
+      "status": "not_met",
+      "tier1": "fail",
+      "artifact": null,
+      "reason": "This regression pass captured no evidence: no exercise lane: the declarations reach no environment that covers this criterion. Tier 1 failed with no-artifact. Nothing seen shows the build misbehaving; whether this still holds after the last change is unchecked.",
+      "cause": "evidence-missing",
+      "provenAt": null,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null,
+      "kind": "evidence-gap",
+      "settled": "regression-unchecked",
+      "verificationDigest": null,
+      "statement": "A freshly scaffolded project holds `{}` as its publishing setting and answers `publish: off` for `trd` and `design`",
+      "cites": "§Intended Change, paragraph 2; O2",
+      "attempts": [
+        {
+          "iteration": 1,
+          "result": "met"
+        },
+        {
+          "iteration": 3,
+          "result": "not_met: evidence-missing (regression pass 1)"
+        }
+      ],
+      "blocker": "no exercise lane: the declarations reach no environment that covers this criterion",
+      "regression": 1
+    },
+    {
+      "id": "FS-5",
+      "status": "not_met",
+      "tier1": "fail",
+      "artifact": null,
+      "reason": "This regression pass captured no evidence: no exercise lane: the declarations reach no environment that covers this criterion. Tier 1 failed with no-artifact. Nothing seen shows the build misbehaving; whether this still holds after the last change is unchecked.",
+      "cause": "evidence-missing",
+      "provenAt": null,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null,
+      "kind": "evidence-gap",
+      "settled": "regression-unchecked",
+      "verificationDigest": null,
+      "statement": "Refreshing a project whose settings file has no publishing setting fills in `{}`",
+      "cites": "O2",
+      "attempts": [
+        {
+          "iteration": 1,
+          "result": "met"
+        },
+        {
+          "iteration": 3,
+          "result": "not_met: evidence-missing (regression pass 1)"
+        }
+      ],
+      "blocker": "no exercise lane: the declarations reach no environment that covers this criterion",
+      "regression": 1
+    },
+    {
+      "id": "FS-6",
+      "status": "not_met",
+      "tier1": "fail",
+      "artifact": null,
+      "reason": "This regression pass captured no evidence: no exercise lane: the declarations reach no environment that covers this criterion. Tier 1 failed with no-artifact. Nothing seen shows the build misbehaving; whether this still holds after the last change is unchecked.",
+      "cause": "evidence-missing",
+      "provenAt": null,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null,
+      "kind": "evidence-gap",
+      "settled": "regression-unchecked",
+      "verificationDigest": null,
+      "statement": "Refreshing a project whose setting is `true` leaves the value `true` in place, and the project then answers `publish: off` for `trd` and `design`",
+      "cites": "§Intended Change, paragraph 2; O2",
+      "attempts": [
+        {
+          "iteration": 1,
+          "result": "met"
+        },
+        {
+          "iteration": 3,
+          "result": "not_met: evidence-missing (regression pass 1)"
+        }
+      ],
+      "blocker": "no exercise lane: the declarations reach no environment that covers this criterion",
+      "regression": 1
+    },
+    {
+      "id": "FS-7",
+      "status": "not_met",
+      "tier1": "fail",
+      "artifact": null,
+      "reason": "This regression pass captured no evidence: no exercise lane: the declarations reach no environment that covers this criterion. Tier 1 failed with no-artifact. Nothing seen shows the build misbehaving; whether this still holds after the last change is unchecked.",
+      "cause": "evidence-missing",
+      "provenAt": null,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null,
+      "kind": "evidence-gap",
+      "settled": "regression-unchecked",
+      "verificationDigest": null,
+      "statement": "Refreshing a project whose setting is `{\"trd\": true}` or `false` leaves that value unchanged",
+      "cites": "§Intended Change, paragraph 2; O2",
+      "attempts": [
+        {
+          "iteration": 1,
+          "result": "met"
+        },
+        {
+          "iteration": 3,
+          "result": "not_met: evidence-missing (regression pass 1)"
+        }
+      ],
+      "blocker": "no exercise lane: the declarations reach no environment that covers this criterion",
+      "regression": 1
+    },
+    {
+      "id": "FS-8",
+      "status": "not_met",
+      "tier1": "fail",
+      "artifact": null,
+      "reason": "This regression pass captured no evidence: no exercise lane: the declarations reach no environment that covers this criterion. Tier 1 failed with no-artifact. Nothing seen shows the build misbehaving; whether this still holds after the last change is unchecked.",
+      "cause": "evidence-missing",
+      "provenAt": null,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null,
+      "kind": "evidence-gap",
+      "settled": "regression-unchecked",
+      "verificationDigest": null,
+      "statement": "A design command whose kind is off ends COMPLETE when its work is done, records the local path with an empty url, and raises no ISSUES line or STUCK about the missing link",
+      "cites": "§Intended Change, paragraph 3; O3",
+      "attempts": [
+        {
+          "iteration": 1,
+          "result": "met"
+        },
+        {
+          "iteration": 3,
+          "result": "not_met: evidence-missing (regression pass 1)"
+        }
+      ],
+      "blocker": "no exercise lane: the declarations reach no environment that covers this criterion",
+      "regression": 1
+    },
+    {
+      "id": "FS-9",
+      "status": "met",
+      "tier1": "pass",
+      "artifact": ".trd-state/fix-publish-opt-in/evidence/live/FS-9.txt",
+      "reason": "A live /refine-prd run with prd publishing off ended on its COMMAND COMPLETE banner. Its ISSUES section has one line, about missing application code and not the link; no STUCK banner. The entry records the local path with an empty url.",
+      "cause": null,
+      "provenAt": 3,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null,
+      "verificationDigest": null,
+      "statement": "A command other than a design command whose kind is off ends COMPLETE when its work is done, records the local path with an empty url, and raises no ISSUES line or STUCK about the missing link",
+      "cites": "O3",
+      "attempts": [
+        {
+          "iteration": 1,
+          "result": "not_met: evidence-missing"
+        },
+        {
+          "iteration": 2,
+          "result": "not_met: evidence-missing"
+        },
+        {
+          "iteration": 3,
+          "result": "met"
+        }
+      ],
+      "blocker": null
+    },
+    {
+      "id": "FS-10",
+      "status": "not_met",
+      "tier1": "fail",
+      "artifact": null,
+      "reason": "This regression pass captured no evidence: no exercise lane: the declarations reach no environment that covers this criterion. Tier 1 failed with no-artifact. Nothing seen shows the build misbehaving; whether this still holds after the last change is unchecked.",
+      "cause": "evidence-missing",
+      "provenAt": null,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null,
+      "kind": "evidence-gap",
+      "settled": "regression-unchecked",
+      "verificationDigest": null,
+      "statement": "A design command whose kind is on, in a session with no Artifact tool, ends STUCK",
+      "cites": "§Intended Change, paragraph 3; O3",
+      "attempts": [
+        {
+          "iteration": 1,
+          "result": "met"
+        },
+        {
+          "iteration": 3,
+          "result": "not_met: evidence-missing (regression pass 1)"
+        }
+      ],
+      "blocker": "no exercise lane: the declarations reach no environment that covers this criterion",
+      "regression": 1
+    },
+    {
+      "id": "FS-11",
+      "status": "not_met",
+      "tier1": "fail",
+      "artifact": null,
+      "reason": "This regression pass captured no evidence: no exercise lane: the declarations reach no environment that covers this criterion. Tier 1 failed with no-artifact. Nothing seen shows the build misbehaving; whether this still holds after the last change is unchecked.",
+      "cause": "evidence-missing",
+      "provenAt": null,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null,
+      "kind": "evidence-gap",
+      "settled": "regression-unchecked",
+      "verificationDigest": null,
+      "statement": "Each of the four design commands that publish accepts `--publish`, and the flag turns publishing on for that run",
+      "cites": "O4",
+      "attempts": [
+        {
+          "iteration": 1,
+          "result": "met"
+        },
+        {
+          "iteration": 3,
+          "result": "not_met: evidence-missing (regression pass 1)"
+        }
+      ],
+      "blocker": "no exercise lane: the declarations reach no environment that covers this criterion",
+      "regression": 1
+    },
+    {
+      "id": "FS-12",
+      "status": "not_met",
+      "tier1": "fail",
+      "artifact": null,
+      "reason": "This regression pass captured no evidence: no exercise lane: the declarations reach no environment that covers this criterion. Tier 1 failed with no-artifact. Nothing seen shows the build misbehaving; whether this still holds after the last change is unchecked.",
+      "cause": "evidence-missing",
+      "provenAt": null,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null,
+      "kind": "evidence-gap",
+      "settled": "regression-unchecked",
+      "verificationDigest": null,
+      "statement": "`/sync-design` run with `--publish` hands the flag to the `/design-system` it chains, and does not hand it over when it was not given",
+      "cites": "O4; O1 (a run without `--publish` must not publish)",
+      "attempts": [
+        {
+          "iteration": 1,
+          "result": "met"
+        },
+        {
+          "iteration": 3,
+          "result": "not_met: evidence-missing (regression pass 1)"
+        }
+      ],
+      "blocker": "no exercise lane: the declarations reach no environment that covers this criterion",
+      "regression": 1
+    },
+    {
+      "id": "FS-13",
+      "status": "not_met",
+      "tier1": "fail",
+      "artifact": null,
+      "reason": "This regression pass captured no evidence: no exercise lane: the declarations reach no environment that covers this criterion. Tier 1 failed with no-artifact. Nothing seen shows the build misbehaving; whether this still holds after the last change is unchecked.",
+      "cause": "evidence-missing",
+      "provenAt": null,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null,
+      "kind": "evidence-gap",
+      "settled": "regression-unchecked",
+      "verificationDigest": null,
+      "statement": "A canvas url already recorded for a design is still recorded after a run with publishing off",
+      "cites": "O5",
+      "attempts": [
+        {
+          "iteration": 1,
+          "result": "not_met: evidence-missing"
+        },
+        {
+          "iteration": 2,
+          "result": "met"
+        },
+        {
+          "iteration": 3,
+          "result": "not_met: evidence-missing (regression pass 1)"
+        }
+      ],
+      "blocker": "no exercise lane: the declarations reach no environment that covers this criterion",
+      "regression": 1
+    },
+    {
+      "id": "FS-14",
+      "status": "not_met",
+      "tier1": "fail",
+      "artifact": null,
+      "reason": "This regression pass captured no evidence: no exercise lane: the declarations reach no environment that covers this criterion. Tier 1 failed with no-artifact. Nothing seen shows the build misbehaving; whether this still holds after the last change is unchecked.",
+      "cause": "evidence-missing",
+      "provenAt": null,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null,
+      "kind": "evidence-gap",
+      "settled": "regression-unchecked",
+      "verificationDigest": null,
+      "statement": "Turning the kind on after one or more publishing-off runs updates the canvas already recorded, not a new one, and brings over the boards changed while publishing was off",
+      "cites": "O5",
+      "attempts": [
+        {
+          "iteration": 1,
+          "result": "not_met: evidence-missing"
+        },
+        {
+          "iteration": 2,
+          "result": "met"
+        },
+        {
+          "iteration": 3,
+          "result": "not_met: evidence-missing (regression pass 1)"
+        }
+      ],
+      "blocker": "no exercise lane: the declarations reach no environment that covers this criterion",
+      "regression": 1
+    },
+    {
+      "id": "FS-15",
+      "status": "not_met",
+      "tier1": "fail",
+      "artifact": null,
+      "reason": "This regression pass captured no evidence: no exercise lane: the declarations reach no environment that covers this criterion. Tier 1 failed with no-artifact. Nothing seen shows the build misbehaving; whether this still holds after the last change is unchecked.",
+      "cause": "evidence-missing",
+      "provenAt": null,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null,
+      "kind": "evidence-gap",
+      "settled": "regression-unchecked",
+      "verificationDigest": null,
+      "statement": "The docs and the command prompts say publishing is off unless asked for and say how to ask (`--publish`, or naming the kind `true` in the setting), and none still says publishing is on by default",
+      "cites": "O6",
+      "attempts": [
+        {
+          "iteration": 1,
+          "result": "met"
+        },
+        {
+          "iteration": 3,
+          "result": "not_met: evidence-missing (regression pass 1)"
+        }
+      ],
+      "blocker": "no exercise lane: the declarations reach no environment that covers this criterion",
+      "regression": 1
+    },
+    {
+      "id": "FS-16",
+      "status": "not_met",
+      "tier1": "fail",
+      "artifact": null,
+      "reason": "This regression pass captured no evidence: no exercise lane: the declarations reach no environment that covers this criterion. Tier 1 failed with no-artifact. Nothing seen shows the build misbehaving; whether this still holds after the last change is unchecked.",
+      "cause": "evidence-missing",
+      "provenAt": null,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null,
+      "kind": "evidence-gap",
+      "settled": "regression-unchecked",
+      "verificationDigest": null,
+      "statement": "The changelog says publishing is off unless asked for, how to ask, and what changes for existing projects, including one whose setting is `true`",
+      "cites": "O6; §Intended Change, paragraphs 1 and 2 (a setting of `true` now answers off)",
+      "attempts": [
+        {
+          "iteration": 1,
+          "result": "met"
+        },
+        {
+          "iteration": 3,
+          "result": "not_met: evidence-missing (regression pass 1)"
+        }
+      ],
+      "blocker": "no exercise lane: the declarations reach no environment that covers this criterion",
+      "regression": 1
+    },
+    {
+      "id": "FS-17",
+      "status": "not_met",
+      "tier1": "fail",
+      "artifact": null,
+      "reason": "This regression pass captured no evidence: no exercise lane: the declarations reach no environment that covers this criterion. Tier 1 failed with no-artifact. Nothing seen shows the build misbehaving; whether this still holds after the last change is unchecked.",
+      "cause": "evidence-missing",
+      "provenAt": null,
+      "image": null,
+      "ui": false,
+      "imageExcluded": null,
+      "kind": "evidence-gap",
+      "settled": "regression-unchecked",
+      "verificationDigest": null,
+      "statement": "The Jest, pytest and BATS suites pass",
+      "cites": "§Intended Change, paragraph 3",
+      "attempts": [
+        {
+          "iteration": 1,
+          "result": "met"
+        },
+        {
+          "iteration": 3,
+          "result": "not_met: evidence-missing (regression pass 1)"
+        }
+      ],
+      "blocker": "no exercise lane: the declarations reach no environment that covers this criterion",
+      "regression": 1
+    }
+  ],
+  "regression": {
+    "rounds": [
+      {
+        "round": 1,
+        "iteration": 3,
+        "scope": [
+          {
+            "id": "FS-1",
+            "reason": "changes-unknown"
+          },
+          {
+            "id": "FS-2",
+            "reason": "changes-unknown"
+          },
+          {
+            "id": "FS-4",
+            "reason": "changes-unknown"
+          },
+          {
+            "id": "FS-5",
+            "reason": "changes-unknown"
+          },
+          {
+            "id": "FS-6",
+            "reason": "changes-unknown"
+          },
+          {
+            "id": "FS-7",
+            "reason": "changes-unknown"
+          },
+          {
+            "id": "FS-8",
+            "reason": "changes-unknown"
+          },
+          {
+            "id": "FS-10",
+            "reason": "changes-unknown"
+          },
+          {
+            "id": "FS-11",
+            "reason": "changes-unknown"
+          },
+          {
+            "id": "FS-12",
+            "reason": "changes-unknown"
+          },
+          {
+            "id": "FS-13",
+            "reason": "changes-unknown"
+          },
+          {
+            "id": "FS-14",
+            "reason": "changes-unknown"
+          },
+          {
+            "id": "FS-15",
+            "reason": "changes-unknown"
+          },
+          {
+            "id": "FS-16",
+            "reason": "changes-unknown"
+          },
+          {
+            "id": "FS-17",
+            "reason": "changes-unknown"
+          }
+        ],
+        "counts": {
+          "changes-unknown": 15
+        },
+        "scopeWord": "full",
+        "caught": []
+      }
+    ],
+    "notRewalked": [
+      "FS-3",
+      "FS-9"
+    ],
+    "unclaimedChanges": [],
+    "gateBeforeEdits": false
+  }
+}

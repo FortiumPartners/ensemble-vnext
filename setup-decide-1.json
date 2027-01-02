@@ -1,0 +1,44 @@
+{
+  "head": "6ed607123dc42bf200946cea9ec4f3e495fc1611",
+  "checkout": "/Volumes/Builds/worktrees/ensemble-vnext-feature-32-fix-publish-opt-in",
+  "facts": [
+    {
+      "environment": "local",
+      "refreshable": false,
+      "reach": {
+        "ok": null,
+        "detail": "target names no url"
+      },
+      "identity": {
+        "command": "",
+        "output": null,
+        "exitCode": null,
+        "ancestry": []
+      },
+      "servedFrom": "",
+      "holderCheck": "not-applicable",
+      "listeners": []
+    },
+    {
+      "environment": "fixtures",
+      "refreshable": false,
+      "reach": {
+        "ok": null,
+        "detail": "target names no url"
+      },
+      "identity": {
+        "command": "",
+        "output": null,
+        "exitCode": null,
+        "ancestry": []
+      },
+      "servedFrom": "",
+      "holderCheck": "not-applicable",
+      "listeners": []
+    }
+  ],
+  "refreshCommand": "",
+  "refreshCount": 0,
+  "refreshExitCode": null,
+  "debugRefresh": null
+}

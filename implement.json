@@ -221,7 +221,46 @@
         "status": "unusable",
         "reason": "must not be touched"
       }
-    }
+    },
+    "runs": [
+      {
+        "n": 1,
+        "command": "/implement-trd",
+        "started_at": "2027-01-02T10:19:20.354Z",
+        "scope": "full",
+        "outcome": "must-pass-unproven",
+        "finished_at": "2027-01-02T10:44:13.580Z",
+        "open": [
+          "FS-3",
+          "FS-9"
+        ]
+      },
+      {
+        "n": 2,
+        "command": "/implement-trd",
+        "started_at": "2027-01-02T10:44:34.179Z",
+        "scope": "full",
+        "outcome": "insufficient-coverage",
+        "finished_at": "2027-01-02T10:49:09.013Z",
+        "open": [
+          "FS-1",
+          "FS-2",
+          "FS-4",
+          "FS-5",
+          "FS-6",
+          "FS-7",
+          "FS-8",
+          "FS-10",
+          "FS-11",
+          "FS-12",
+          "FS-13",
+          "FS-14",
+          "FS-15",
+          "FS-16",
+          "FS-17"
+        ]
+      }
+    ]
   },
   "recovery": {
     "last_healthy_checkpoint": "da197110d00c81a4a710635e5246103ef26e1f95",
@@ -230,8 +269,8 @@
     "interrupt_reason": null
   },
   "audit": {
-    "return": "re-audit needed",
-    "runId": null,
-    "calls": 2
+    "return": "passed, close deferred",
+    "runId": "wf_b5fb1bb0-4b1",
+    "calls": 3
   }
 }

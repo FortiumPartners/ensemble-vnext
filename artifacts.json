@@ -11,5 +11,23 @@
     "url": "",
     "updated_at": "2027-01-02T09:32:25.250Z",
     "command": "/audit-build"
+  },
+  "success-definition": {
+    "path": ".trd-state/fix-publish-opt-in/success-definition.md",
+    "url": "",
+    "updated_at": "2027-01-02T10:19:19.766Z",
+    "command": "/implement-trd"
+  },
+  "verification-report": {
+    "path": ".trd-state/fix-publish-opt-in/verification-report.md",
+    "url": "",
+    "updated_at": "2027-01-02T10:49:17.407Z",
+    "command": "/implement-trd"
+  },
+  "ruling-request": {
+    "path": ".trd-state/fix-publish-opt-in/ruling-request.md",
+    "url": "",
+    "updated_at": "2027-01-02T10:49:17.502Z",
+    "command": "/implement-trd"
   }
 }

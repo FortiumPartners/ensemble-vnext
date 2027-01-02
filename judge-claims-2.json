@@ -1,0 +1,34 @@
+[
+ {
+  "criterion": "FS-13",
+  "artifact": ".trd-state/fix-publish-opt-in/evidence/live/FS-13.txt",
+  "locator": "\"url\":\"https://claude.ai/artifact/LZPFJ37aYk6YqVtAipPePF\",\"version\":\"1798886394-26ec\"",
+  "reason": "Captured from real design command runs: a publishing run, then a run without --publish. The url is in design-map.json before and after; artifacts.json records an empty url for the off run and keeps it as previous_url.",
+  "screenshot": null,
+  "judgeOnly": false
+ },
+ {
+  "criterion": "FS-14",
+  "artifact": ".trd-state/fix-publish-opt-in/evidence/live/FS-14.txt",
+  "locator": "\"base_version\": \"1798886394-26ec\", \"mode\": \"patch\", \"files\": [\"project/canvas.json\", \"project/01-counter.dc.html\"]",
+  "reason": "The publish call after the off run targets the slug that get_artifact maps to the recorded url. It sends canvas.json and 01-counter.dc.html, the board changed during the off run; no new canvas was created.",
+  "screenshot": null,
+  "judgeOnly": false
+ },
+ {
+  "criterion": "FS-3",
+  "artifact": null,
+  "locator": null,
+  "screenshot": null,
+  "reason": "Not captured; no product defect was observed because the two runs never happened. The dispatch declares no create command for the 'headless fixture session' lane and says no fixture may be created, and no instance is running to reuse. The block comes from the dispatch, not the project: .claude/rules/verification.md section 1a declares how to create a slot.",
+  "judgeOnly": false
+ },
+ {
+  "criterion": "FS-9",
+  "artifact": null,
+  "locator": null,
+  "screenshot": null,
+  "reason": "Not captured, for the same cause as FS-3: no fixture session is running and this dispatch forbids creating one. No finished run from this feature can stand in: artifacts.json records entries with a local path and an empty url, but the session transcript held no COMMAND COMPLETE banner because the run is still open.",
+  "judgeOnly": false
+ }
+]

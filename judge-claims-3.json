@@ -1,0 +1,16 @@
+[
+  {
+    "criterion": "FS-3",
+    "artifact": ".trd-state/fix-publish-opt-in/evidence/live/FS-3.txt",
+    "locator": "artifact tool calls: 0",
+    "screenshot": null,
+    "judgeOnly": false
+  },
+  {
+    "criterion": "FS-9",
+    "artifact": ".trd-state/fix-publish-opt-in/evidence/live/FS-9.txt",
+    "locator": "The PRD was not published, because publishing is off by default for PRDs.",
+    "screenshot": null,
+    "judgeOnly": false
+  }
+]
