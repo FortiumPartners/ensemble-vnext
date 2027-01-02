@@ -590,3 +590,12 @@ workflow (`packages/core/workflows/audit-design.js`), like the other design work
 tool nor `record-ref.js`. init-project creates `.trd-state/current.json` (a working file, not a run record) and its
 scaffold seeds no records ref; augment-trd-figma, cleanup-project, fold-prompt and update-project do neither. No
 command in the table needed a citation added.
+
+## 2027-01-01: publishing became opt-in (fix-publish-opt-in)
+
+Owner ruling. The "on by default" wording above, and the per-kind defaults that replaced it
+(TRDs, task reports and design rounds on), no longer apply: no kind publishes unless the run
+carries `--publish` or `ensemble.publishArtifacts` is an object naming that kind `true`. A
+top-level `false` still beats a request. A design run with its kind off now completes; only a
+run asked to publish with no Artifact tool ends STUCK. Existing projects holding `true` stop
+publishing without their settings file being rewritten.

@@ -30,10 +30,10 @@
  *                                         # "publish: on" or "publish: off (<reason>)"
  *
  * PUBLISH DECISION. `ensemble.publishArtifacts` in settings is read ONLY here; command prompts
- * call the `publish` verb and act on its answer. The value is `false` (every publish off),
- * `true` or absent (the per-kind defaults in PUBLISH_DEFAULTS), or an object of per-kind
- * booleans layered over those defaults. `false` beats a run-time request; a request beats a
- * per-kind `false`. A kind not named in PUBLISH_DEFAULTS is off unless requested.
+ * call the `publish` verb and act on its answer. Publishing is opt-in: a kind is off unless
+ * the run requests it or the value is an object naming that kind `true`. A top-level `false`
+ * turns every publish off and beats a request; a request beats a per-kind `false`. `true`,
+ * `{}` and absent name no kind, so they publish nothing.
  */
 
 const fs = require('fs');
@@ -50,14 +50,6 @@ const KINDS = [
   'verification-plan', 'verification-report', 'audit-build', 'report',
   'design', 'audit-design', 'ruling-request',
 ];
-
-/**
- * Whether each kind publishes when the setting is `true` or absent. Kinds not listed here
- * (prd, the audits, verification-report, check-skill pages, ...) are off unless requested.
- */
-const PUBLISH_DEFAULTS = Object.freeze({
-  trd: true, report: true, design: true, 'design-system': true,
-});
 
 const manifestPath = (stateDir) => path.join(stateDir, FILE);
 
@@ -204,7 +196,7 @@ function record(stateDir, kind, entry, { root = process.cwd(), now = () => new D
 
 /**
  * Read `ensemble.publishArtifacts` from a settings file. A missing or malformed file reads as
- * `undefined` (the defaults): publishing is a convenience, so a broken settings file must not
+ * `undefined` (nothing on): publishing is a convenience, so a broken settings file must not
  * stop a command -- unlike the manifest, which is never silently replaced.
  */
 function readPublishSetting(settingsPath) {
@@ -233,7 +225,6 @@ function publishDecision(kind, { settings, requested = false } = {}) {
   if (perKind !== undefined) {
     return { publish: perKind, reason: `set ${perKind} for ${kind} in publishArtifacts` };
   }
-  if (own(PUBLISH_DEFAULTS, kind)) return { publish: true, reason: 'on by default' };
   return { publish: false, reason: `off by default for ${kind}: pass --publish to publish it` };
 }
 
@@ -287,4 +278,4 @@ if (require.main === module) {
   }
 }
 
-module.exports = { KINDS, PUBLISH_DEFAULTS, read, get, record, publishDecision, readPublishSetting };
+module.exports = { KINDS, read, get, record, publishDecision, readPublishSetting };

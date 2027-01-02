@@ -25,16 +25,16 @@ Implements AC-F5.9 and AC-F6.9. In this order:
    ```
    (Any run that publishes, republishes or installs the Design System page, `/design-system`,
    `/create-design` and `/refine-design` included, also runs it with `--kind design-system` and
-   applies that answer to the system page alone; `--kind design` governs every canvas publish.) It prints `publish: on` or
+   applies that answer to the system page alone; `--kind design` governs every canvas publish.) When the
+   run carried `--publish`, add `--requested` to both. It prints `publish: on` or
    `publish: off (<reason>)`; this is the only reader of `ensemble.publishArtifacts`, so never
    parse the setting yourself. A non-zero exit, or output with no `publish:` line, is `publish:
-   off`, never on, with the reason "publish setting could not be read: <stderr>"; in a design
-   command that ends the run STUCK per §5 (the reason on its `Reason:` line), never a quiet
-   publish. `publish: off`, or no Artifact tool in this session, means §5 governs the whole
+   off`, never on; it reads as off, with one **ISSUES** line "publish setting could not be read:
+   <stderr>", and the run carries on under §5's kind-off rule. `publish: off`, or no Artifact tool in this session, means §5 governs the whole
    run: no publish call of any kind for that kind (no new canvas, no board, no `canvas.json`,
    no system install, no Design System artifact). Reads (`read`, `list`) are still allowed.
-   A kind that reads off also records its stored link as empty
-   (`node .claude/lib/artifacts.js record ... --url ""`). Hold this answer for the run; never
+   A kind that reads off also records its path in `artifacts.js` with an empty url
+   (`node .claude/lib/artifacts.js record ... --url ""`); the design map's links stay (§5). Hold this answer for the run; never
    re-decide it at the publish step.
 3. Read the Design type's live material through the canvas url. When the map records no
    canvas, create it first (with publishing off, do not create one and record no canvas).
@@ -53,7 +53,8 @@ Implements AC-F5.9 and AC-F6.9. In this order:
    off. The text becomes the canvas rules exactly as a canvas read would. With no Artifact tool
    in the session there is nothing to read: agents get `designing-on-canvas` only, and ISSUES
    says "canvas rules not loaded: no Artifact tool".
-4. **Canvas sync** (a design with a map only; a new design has nothing to sync). For each
+4. **Canvas sync** (a design with a map only; a new design has nothing to sync, nor does a canvas
+   this run created). For each
    canvas in the map's `canvases[]`, compare its live version with the last synced version:
    `node .claude/lib/design-mirror.js check --dir docs/ui/<slug> --canvas <url> --version <live version>`
    (without `--canvas` the library checks only the first canvas).
@@ -178,7 +179,19 @@ Implements AC-F6.8. Used by `/design-system` (first build and `--sync`), `/creat
 ## 4. Publish
 
 Implements AC-F5.6. Read the whole artifact first, then publish. A recorded artifact that cannot
-be read at all follows §1's *Unreadable recorded artifact* rule instead. When the canvas refuses
+be read at all follows §1's *Unreadable recorded artifact* rule instead.
+
+**Send everything pending**, including work done while publishing was off. Compare the fresh read:
+`node .claude/lib/design-mirror.js plan --dir docs/ui/<slug> --canvas <url> --canvas-dir <scratch>/project`.
+`repo` files are published with this run's changes. Files marked `canvas` or `both` go through
+section 1 step 4's adopt and conflict path first (`apply`, `record --canvas-dir`, adopt commit), so
+a hand edit is never overwritten. A newly created canvas, or one with no recorded base (no `files`
+on its map entry), skips `plan` (it has no `canvas.json` to compare): it gets the whole repository
+mirror, not only this run's boards, and the design system installed (§3). Never run `record` after
+sending only part of the pending files, nor `record` without `--canvas-dir` in an off run: either
+marks unsent files as synced.
+
+When the canvas refuses
 because it holds a newer save, re-read and redo the change, asking
 `design-mirror.js refused --dir docs/ui/<slug> --work-dir <this run's scratch folder>` what to
 do next (the count lives in that folder, so each run starts from zero). The third refusal ends
@@ -189,23 +202,32 @@ against it.
 
 ## 5. No artifact access, or publishing off
 
-Implements NFR-2. When the Artifact tool is unavailable (no artifact access: `claude -p`,
-the Agent SDK, CI) or the publishing switch reads `publish: off` for the kind (§1 step 2, never
-assumed): write the repository copy and renders, commit, record the path with an empty url,
-and end STUCK naming the publish step:
+Implements NFR-2. Publishing is opt-in, so these are two different cases.
+
+**Kind off** (`publish: off` for the kind, §1 step 2, a resolver error included; never assumed):
+write the repository copy and renders, commit, record the path with an empty url, and end
+`COMMAND COMPLETE`: not publishing is not a failure, and the missing link raises no ISSUES line.
+Make no publish call at all for the kind: a run that published anything with the switch off is the
+defect this rule exists to prevent. The links in `design-map.json` (canvas url, system url and
+version) and `system.json` stay as they are, never written empty, so the next publishing run resumes
+with the same pages. Canvas reads and hand-edit adoption stay allowed. Where a page is recorded,
+STATE says the canvas or published system page was not updated. To publish, re-run with
+`--publish`, or set `"design": true` (and `"design-system": true` for the system page) under
+`ensemble.publishArtifacts` in `.claude/settings.json`; a top-level `false` there beats `--publish`.
+
+**Kind on, no Artifact tool** (no artifact access: `claude -p`, the Agent SDK, CI): the publish that
+was asked for cannot happen. Write, commit and record the path with an empty url as above, and end
+STUCK naming the publish step:
 
 ```
 ═══ COMMAND STUCK: /<command> ═══
-Reason: publish step not run: <the reason after `publish: off`, e.g. publishArtifacts is false, or set false for design in publishArtifacts, or publish setting could not be read: <stderr>> (or: no Artifact tool in this session)
-Next:   turn the kind on in .claude/settings.json (`"design": true`, or `"design-system": true` when that kind read off, under ensemble.publishArtifacts, or remove the `false`), or run from an interactive session, then re-run /<command>
+Reason: publish step not run: no Artifact tool in this session
+Next:   run from an interactive session, then re-run /<command>
 ```
 
-Make no publish call at all for the kind in such a run: a run that published anything with the switch off,
-or ended COMPLETE, is the defect this section exists to prevent.
-
-This supersedes the "failure is never fatal" rule in `command-completion.md` for design commands
-only: there, a failed publish is a one-line note; here, the design is the canvas, so a run
-that could not publish did not finish.
+This supersedes the "failure is never fatal" rule in `command-completion.md` for this case only:
+there, a failed publish is a one-line note; here, publishing was asked for and the design is the
+canvas, so a run that could not publish did not finish.
 
 ## 6. Never publish a credential
 

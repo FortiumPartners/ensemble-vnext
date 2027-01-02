@@ -2,7 +2,7 @@
 name: sync-design
 description: After a build - capture each building board's screen from the build, compare, mark matches shipped, rebuild boards an owner ruling accepts, and keep the canvas in step
 version: 1.0.0
-argument-hint: "<slug> [--trd <path>] [--project <dir>] [--chained]"
+argument-hint: "<slug> [--trd <path>] [--project <dir>] [--publish] [--chained]"
 # Model-invocable like /audit-design. Scope authorization is autonomy.md's: a command runs to
 # its own banner, and /audit-build only NAMES this command in NEXT (AC-F13.1); it never chains it.
 ---
@@ -18,7 +18,7 @@ $ARGUMENTS
 
 The slug names `docs/ui/<slug>/`. If none is given, take the one `docs/ui/*/design-map.json`
 whose boards include `building` ones (with `--trd`, `building` ones of that feature); with several, the one `current.json` names, else end
-STUCK listing them. **Strip `--project <dir>`, `--trd <path>` and `--chained` first**, remembering each.
+STUCK listing them. **Strip `--project <dir>`, `--trd <path>` and `--chained` first**, remembering each. Strip `--publish` too.
 
 **`--chained`** means a caller (the `sync-design` shipping primitive) runs this command as one step of
 its own run. It changes one thing, marked in "Completion signal": the run ends on one RETURN line,
@@ -54,7 +54,8 @@ owner comment on the page. A TRD decision the architect wrote does not.
 ## Steps
 
 1. **Start** per contract section 1, with `design-map.js setup`, the canvas read and the cheap
-   version check. Capture against an environment `.claude/rules/verification.md` section 1 lists
+   version check. Read the publishing switch with `--requested` on both `--kind design` and
+   `--kind design-system` when this run carried `--publish`. Capture against an environment `.claude/rules/verification.md` section 1 lists
    (`local`); never `staging` or `production`.
 2. **Collect what the workflow cannot read** (only this session can, D2 and D12):
    ```bash
@@ -83,8 +84,9 @@ owner comment on the page. A TRD decision the architect wrote does not.
 5. **Paths changed?** If the build changed any of the design system's component or token paths
    (`design-map.js stale`), run
    `Skill({ skill: "design-system", args: "--sync --chained" })` and read its RETURN line. It
-   emits no banner of its own; this command's banner ends the run (D20, AC-F13.6).
-6. **Publish** per contract section 4 (and section 5 when publishing is off), then **render**
+   emits no banner of its own; this command's banner ends the run (D20, AC-F13.6). Also
+   append `--publish` to those args only when this run carried it.
+6. **Publish** per contract section 4 (and section 5 when publishing is off: ends COMPLETE), then **render**
    the rebuilt boards per section 2, then **commit** `docs/ui/<slug>/` and nothing else, and record:
    ```bash
    node .claude/lib/artifacts.js record --state-dir .trd-state/<slug> --kind design --path docs/ui/<slug>/design-map.json --command /sync-design --url "<canvas url, or empty when nothing was published>"

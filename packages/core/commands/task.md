@@ -6,8 +6,8 @@ argument-hint: "<prompt | path-to-brief.md> [--publish] | --resume"
 ---
 
 > **Usage:** `/task <prompt> [--publish]`, `/task <path-to-brief.md> [--publish]` or `/task --resume`.
-> `--publish` is a standalone flag token, stripped from the prompt text; a task's report publishes by
-> default, and the flag only matters where `ensemble.publishArtifacts` turns that kind off per kind.
+> `--publish` is a standalone flag token, stripped from the prompt text; a task's report is published
+> only with it, or where `ensemble.publishArtifacts` names `"report": true`.
 >
 > **Examples:**
 > `/task re-capture the 176 screen pairs, grade them, publish a report listing regressions`

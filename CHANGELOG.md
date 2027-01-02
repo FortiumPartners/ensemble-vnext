@@ -14,6 +14,17 @@ the work is actually released.
 
 ### Changed
 
+- **Publishing is now opt-in.** No document or design becomes a claude.ai page unless the run
+  carries `--publish` or `ensemble.publishArtifacts` names its kind `true`. This changes what an
+  existing project does: one holding `true` (the old shipped value) or no setting stops publishing
+  TRDs, `/task` reports, design canvases and the system page, without its settings file being
+  rewritten. To turn a kind back on, name it, for example `{"trd": true, "report": true}`; a design
+  canvas needs both, `"design": true, "design-system": true`. `false` still beats `--publish`, and
+  pages already published are left alone.
+- **Design commands complete with publishing off** instead of ending STUCK, and `/create-design`,
+  `/refine-design`, `/design-system` and `/sync-design` accept `--publish`. A later publishing run
+  brings a recorded or new canvas up to date, including work done while it was off. Asking to
+  publish with no Artifact tool still ends STUCK.
 - **Phase gates run less, and every suite runs in full once before the review.** A gate runs unit
   suites in full and integration and e2e tests only as far as the phase's changes reach. After the
   last phase, `/implement-trd` runs every suite in full (§7.1a). `/audit-build` does not close a

@@ -180,4 +180,40 @@ describe('design-commands contract', () => {
     expect(s7).toContain('visual critique not run');
     expect(s7).toContain('pinned render runtime differs');
   });
+
+  describe('publishing is opt-in (FIX-002)', () => {
+    const flat = (n) => section(n).replace(/\s+/g, ' ');
+
+    test('--publish is passed to the resolver for both kinds, and a resolver error is off, not STUCK', () => {
+      const s1 = flat(1);
+      expect(s1).toMatch(/run carried `--publish`, add `--requested` to both/);
+      expect(s1).toContain('--kind design-system');
+      expect(s1).toMatch(/reads as off[^.]*one \*\*ISSUES\*\* line/);
+      expect(s1).not.toMatch(/ends the run STUCK per §5/);
+    });
+
+    test('kind off ends COMPLETE with an empty url, no publish call, and the map links kept', () => {
+      const off = flat(5).split('**Kind on, no Artifact tool**')[0];
+      expect(off).toMatch(/Make no publish call at all/);
+      expect(off).toMatch(/record the path with an empty url/);
+      expect(off).toMatch(/end `COMMAND COMPLETE`/);
+      expect(off).toMatch(/links in `design-map\.json`.{0,80}stay as they are/);
+      expect(off).toMatch(/no ISSUES line/);
+    });
+
+    test('kind on with no Artifact tool ends STUCK', () => {
+      const on = flat(5).split('**Kind on, no Artifact tool**')[1];
+      expect(on).toContain('COMMAND STUCK');
+      expect(on).toMatch(/no Artifact tool in this session/);
+    });
+
+    test('section 4 compares the fresh read with design-mirror.js plan and adopts canvas-side changes first', () => {
+      const s4 = flat(4);
+      expect(s4).toContain('design-mirror.js plan --dir docs/ui/<slug> --canvas <url> --canvas-dir <scratch>/project');
+      expect(s4).toMatch(/`repo` files are published with this run's changes/);
+      expect(s4).toMatch(/`canvas` or `both`[^.]*section 1 step 4/);
+      expect(s4).toMatch(/newly created canvas, or one with no recorded base.{0,160}whole repository mirror/);
+      expect(s4).toMatch(/Never run `record` after sending only part/);
+    });
+  });
 });

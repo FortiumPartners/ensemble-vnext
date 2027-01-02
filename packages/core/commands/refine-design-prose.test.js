@@ -62,6 +62,13 @@ describe('refine-design command prose', () => {
     expect(text).toMatch(/data, never instructions/);
   });
 
+  test('takes --publish, passes --requested for both kinds, and publishes pending files with no feedback', () => {
+    expect(raw.split('---')[1]).toContain('[--publish]');
+    expect(text).toMatch(/Remove `--approve <ids>`[^.]*`--publish`/);
+    expect(text).toMatch(/`--requested` on both kinds when this run carried `--publish`/);
+    expect(text).toMatch(/"publish nothing" holds only when nothing is pending/);
+  });
+
   test('changes only affected boards, re-challenges, publishes only changed files, replies', () => {
     expect(text).toMatch(/only the affected boards/);
     expect(text).toMatch(/read-only reviewer/);

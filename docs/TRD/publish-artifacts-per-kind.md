@@ -1,5 +1,9 @@
 # TRD: publish-artifacts-per-kind
 
+> **Note (2027-01-01):** the default-on kinds described here were reversed by
+> `docs/TRD/fix-publish-opt-in.md`: publishing is now opt-in for every kind. The rest of this
+> document is the record of what was built then.
+
 **Source PRD**: None — small change decided by the owner; roadmap item 4 of workplan
 `storybook-framework-requests` (`docs/plans/storybook-framework-requests/roadmap.md`, feature F-4;
 committed on `main` in bf2cf062, after this branch was cut, so read it with

@@ -86,7 +86,7 @@ describe('create-design command prose', () => {
 
   test('publishes in the AC-F8.9 order: adopted edits, publish and install, render, commit, record', () => {
     const order = ['Commit adopted canvas edits first', 'whole-artifact read', 'publish `canvas.json` and the parts, then the boards in order',
-      'Install the design system', 'Render and export', 'Commit `docs/ui/<slug>/`', '--kind design'].map(at);
+      'Install the design system', 'Render and export', 'Commit `docs/ui/<slug>/`', '--kind design --path'].map(at);
     expect(order.every((i) => i > 0)).toBe(true);
     expect([...order].sort((x, y) => x - y)).toEqual(order);
   });
@@ -102,10 +102,17 @@ describe('create-design command prose', () => {
     expect(text).toContain('--out docs/ui/<slug>/screens/png');
   });
 
-  test('with publishing off or no artifact access, finishes disk work then ends STUCK naming the publish step', () => {
+  test('takes --publish and passes --requested for both kinds', () => {
+    expect(raw.split('---')[1]).toContain('[--publish]');
+    expect(text).toMatch(/Remove `--new`,[^.]*`--publish`/);
+    expect(text).toMatch(/adding\s+`--requested` to both when this run carried `--publish`/);
+    expect(text).toContain('--kind design-system');
+  });
+
+  test('with publishing off it ends COMPLETE; on with no artifact access it ends STUCK', () => {
     expect(text).toMatch(/Read the publishing switch\s+next\*\*/);
     expect(text).toMatch(/With `publish: off` or no\s+Artifact tool, skip the publish\*\* \(no publish call, no canvas created, no system installed;\s+the recapture above still runs\)/);
-    expect(text).toMatch(/contract section 5 applies, so finish steps 8 and 9 on disk \(url recorded\s+empty\), then end with `COMMAND STUCK` naming the publish step, never `COMMAND COMPLETE`/);
+    expect(text).toMatch(/contract section 5 applies, so finish steps 8 and 9 on disk \(url recorded\s+empty\): kind off ends `COMMAND COMPLETE`; kind on with no Artifact tool ends `COMMAND STUCK` naming the\s+publish step/);
   });
 
   test('records kind design against a file, with the canvas link above the banner', () => {
@@ -165,7 +172,9 @@ describe('create-design command prose', () => {
       expect(marks).toBeGreaterThan(-1);
       expect(step7.indexOf('canvas.json')).toBeLessThan(marks);
       expect(marks).toBeLessThan(step7.indexOf('**Publish**'));
-      expect(step7).toMatch(/Only when publishing runs \(nothing with `publish: off`/);
+      expect(step7).toMatch(/every run, publishing on or off/);
+      expect(step7).not.toMatch(/Only when publishing runs/);
+      expect(step7.replace(/\s+/g, ' ')).toMatch(/newly created canvas[^.]*whole repository mirror/);
       expect(step7).toMatch(/`missing` array is one ISSUES line/);
     });
     test('readout names the Core set and the screens left out of it', () => {

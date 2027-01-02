@@ -267,7 +267,7 @@ run, but the feature stays open and closing it is your call (`/close-feature`). 
 closes while a real defect is open.
 
 Every run leaves a report at `.trd-state/<feature>/audit-build-report.md`. It opens with the
-verdict, names the commit it audited, and holds the readout. It is published as a link (unless publishing is off), and on a
+verdict, names the commit it audited, and holds the readout. It is published as a link only when asked (`--publish` or the `audit-build` setting), and on a
 feature branch the audit commits it, so it travels with the PR.
 
 **A passing audit closes the feature, once verification allows it.** Inside `/implement-trd` the audit runs before verification and holds its close back; the close happens at the end of the run only if verification came back `satisfied` (or was skipped by `--no-verify`).
@@ -323,21 +323,23 @@ authorization rule: [ship-build.md](ship-build.md).
 ## 2a. The design stage (optional)
 
 For a feature with screens, you can draw it before you plan the build. Designs are drawn as
-**boards** on a Claude **canvas** (a published design artifact) and mirrored in the
+**boards**, mirrored to a Claude **canvas** (a design artifact) when publishing is on, and kept in the
 repository under `docs/ui/<slug>/`, with `design-map.json` recording each board and its status
 (draft, approved, building, shipped: [CONCEPTS.md, concept 12](CONCEPTS.md#12-designs-are-drawn-first-approved-by-building-them-and-kept-in-step-with-what-shipped)).
 
 **Before the first design:** run the `/design-setup` skill to fill `.claude/rules/design.md`
 (the design system, platforms, how to reach a screen, design rules). Every design command stops
 with "run `/design-setup`" until it is filled. Rendering boards needs Playwright and its
-Chromium; publishing needs an interactive session with publishing on.
+Chromium. Publishing is opt-in: pass `--publish` (on `/design-system`, `/create-design`,
+`/refine-design` or `/sync-design`) or set `"design": true, "design-system": true` under
+`ensemble.publishArtifacts`; it also needs an interactive session.
 
 | Command | What it does |
 |---|---|
-| [`/design-system [--sync]`](../../packages/core/commands/design-system.md) | Builds the design system the boards draw with, from the code (or Figma), publishes it as a Design System artifact, installs it on the product's canvases, and commits the built files to `docs/ui/_design-system/`. `--sync` rebuilds after the code changed; a canvas's copy never updates by itself. |
-| [`/create-design <brief \| PRD path \| issue> [--new] [--auto]`](../../packages/core/commands/create-design.md) | Grounds the design in the code and writes a brief (keeping the item ids your source gives, such as `S1`), asks you its open decisions (each with a recommended answer; under `--auto` it asks none and records each under `## Decisions taken by default` in `brief.md` with an `OD-n` id), then draws as-is boards (compared with fresh screenshots), parts and to-be boards, has them reviewed, publishes, renders PNGs and commits `docs/ui/<slug>/`. Every board starts as `draft` and records the brief items it serves (`brief_items`). `--new` skips as-is boards for screens that don't exist yet. You start it yourself; no agent will. |
+| [`/design-system [--sync]`](../../packages/core/commands/design-system.md) | Builds the design system the boards draw with, from the code (or Figma), publishes it as a Design System artifact and installs it on the product's canvases (when publishing is on), and commits the built files to `docs/ui/_design-system/`. `--sync` rebuilds after the code changed; a canvas's copy never updates by itself. |
+| [`/create-design <brief \| PRD path \| issue> [--new] [--auto]`](../../packages/core/commands/create-design.md) | Grounds the design in the code and writes a brief (keeping the item ids your source gives, such as `S1`), asks you its open decisions (each with a recommended answer; under `--auto` it asks none and records each under `## Decisions taken by default` in `brief.md` with an `OD-n` id), then draws as-is boards (compared with fresh screenshots), parts and to-be boards, has them reviewed, publishes when publishing is on, renders PNGs and commits `docs/ui/<slug>/`. Every board starts as `draft` and records the brief items it serves (`brief_items`). `--new` skips as-is boards for screens that don't exist yet. You start it yourself; no agent will. |
 | [`/audit-design <slug> [--drift]`](../../packages/core/commands/audit-design.md) | Read-only checks of the boards: every board traces to the brief and every brief item has a board, boards follow the canvas conventions, nothing is drawn by hand that the design system already has, and every board renders. `--drift` adds checks against the current build: shipped boards against fresh screenshots, the installed system's version, code changes no design accounts for, and routes with no board. Changes no board. |
-| [`/refine-design <slug> [--approve <ids>] [--auto] [feedback]`](../../packages/core/commands/refine-design.md) | Adopts hand edits made on the canvas, applies your feedback (from the argument, the chat or canvas comments) to only the affected boards, re-reviews and republishes them. Interactive by default. `--approve` approves the named boards ahead of a build; nothing else in this command approves. Under `--auto`, `"OD-2: <option>"` answers a recorded decision, and with no other feedback it works from the latest `/audit-design` report's open findings. |
+| [`/refine-design <slug> [--approve <ids>] [--auto] [feedback]`](../../packages/core/commands/refine-design.md) | Adopts hand edits made on the canvas, applies your feedback (from the argument, the chat or canvas comments) to only the affected boards, re-reviews them and republishes when publishing is on. Interactive by default. `--approve` approves the named boards ahead of a build; nothing else in this command approves. Under `--auto`, `"OD-2: <option>"` answers a recorded decision, and with no other feedback it works from the latest `/audit-design` report's open findings. |
 | `/create-trd <prd> --design docs/ui/<slug> [--boards <ids>]` | Builds a TRD from the design's to-be boards, or only the named ones with `--boards` (so several features can share one design). Running it **is** your approval of those boards, recorded only after the TRD is written. The boards then move to `building`. `node .claude/lib/design-map.js buildable --dir docs/ui/<slug> --items S2,S3` lists the boards that serve given brief items. |
 | `/plan <what> --design docs/ui/<slug> --boards <ids>` | The same for one board or a few: only the named boards are used and approved. |
 | [`/sync-design <slug> [--trd <trd-path>]`](../../packages/core/commands/sync-design.md) | After the build, on the feature branch or once it merges (`--trd` limits it to one feature's boards): captures each `building` board's screen from the build. A match becomes `shipped` and the screen's new as-is board (the old one moves to a History page). A difference you have ruled on (in the PRD, an amendment, a TRD decision quoting you, or a canvas comment) is redrawn to match the build; one with no ruling is reported and stays `building`. Re-syncs the design system if the build changed its components. |
@@ -367,9 +369,9 @@ Rules that hold across every design command:
   code it was built from puts `/design-system --sync` first in NEXT. Boards still `building`
   after their feature closed put `/sync-design <slug> --trd <trd-path>` in NEXT, to run now or once the PR has merged. `/audit-build` and
   `/close-feature` name those boards too. Nothing runs `/sync-design` automatically.
-- **With publishing off, a design command ends STUCK**, naming the publish step, after writing
-  everything to disk. For design commands the canvas is the design, so a run that could not
-  publish did not finish.
+- **With publishing off, a design command finishes on disk and completes.** A canvas already
+  recorded keeps its link and is brought up to date by the next publishing run. Only a run asked
+  to publish in a session with no Artifact tool ends STUCK, naming the publish step.
 
 ---
 
@@ -450,11 +452,11 @@ also unproven, *insufficient-coverage* is reported and names the must-pass items
 
 ### The report
 
-The report is written to `.trd-state/<feature>/verification-report.md` and published as a
-private link on claude.ai (see §6). Where a criterion's proof is an image, the report shows
+The report is written to `.trd-state/<feature>/verification-report.md`, and published as a
+private link on claude.ai when asked (see §6). Where a criterion's proof is an image, the report shows
 that one image inline in an `## Evidence` section; an image showing a credential is left out
 and named. The loop's resumable state is in `verification-state.json` next to it. Each selected
-check can also publish its own page, such as a design-versus-build frame diff.
+check can also produce its own page, such as a design-versus-build frame diff.
 
 ---
 
@@ -625,12 +627,12 @@ order:
 
 **Artifact links.** A command that produces a document (a PRD, TRD, verification report,
 audit report, `/task` output, or a design canvas) publishes it as a private page on claude.ai
-and prints the link above the banner. Later refinements update the same link, so it never
+only when asked, and then prints the link above the banner. Later refinements update the same link, so it never
 points at a superseded version. Every document's path and link are recorded in
 `.trd-state/<feature>/artifacts.json`, whether or not it was published. Which kinds publish is
-set per kind by `ensemble.publishArtifacts` in `.claude/settings.json` (TRDs, `/task` reports and
-design rounds by default; any other document with `--publish`); `false` turns every publish off. A failed publish is
-one line in the output and never stops the command, except for the design commands (§2a).
+set per kind by `ensemble.publishArtifacts` in `.claude/settings.json` (none unless named `true`,
+or the run passes `--publish`); `false` turns every publish off. A failed publish is one line in
+the output and never stops the command; see §2a for a design command with no Artifact tool.
 
 **Completion notifications.** Long-running commands (`/implement-trd`, `/audit-build`,
 `/plan --implement`) send a desktop notification when they finish or get stuck. For a webhook,

@@ -21,10 +21,27 @@ describe('design-system command prose', () => {
     expect(raw.split('---')[1]).toContain('[--sync] [--chained]');
   });
 
-  test('reads the publishing switch at start; with it off, publishes nothing and ends STUCK (NFR-2)', () => {
+  test('takes --publish and passes --requested for both kinds', () => {
+    expect(raw.split('---')[1]).toContain('[--publish]');
+    expect(text).toMatch(/Remove `--sync`, `--chained` and `--publish`/);
+    expect(text).toMatch(/adding `--requested` to both when this run carried `--publish`/);
+    expect(text).toContain('--kind design-system');
+    expect(text).toContain('--kind design');
+  });
+
+  test('an off run keeps the recorded system url and version, never writing them empty', () => {
+    expect(text).toMatch(/never written empty/);
+    expect(text).toContain('...(process.argv[2]&&{url:process.argv[2]})');
+    expect(text).toContain('...(process.argv[3]&&{version:process.argv[3]})');
+    expect(text).toMatch(/published system page was not updated/);
+  });
+
+  test('reads the publishing switch at start; off ends COMPLETE, no Artifact tool ends STUCK (NFR-2)', () => {
     expect(text).toMatch(/Read the publishing switch next\*\* \(contract section 1 step 2\)/);
     expect(text).toMatch(/skip this step and step 7 entirely\*\*: contract section 5 applies/);
-    expect(text).toMatch(/end with `COMMAND STUCK: \/design-system`/);
+    expect(text).toContain('--url ""');
+    expect(text).toMatch(/end `COMMAND COMPLETE`/);
+    expect(text).toMatch(/Kind on with no Artifact tool[^.]*ends `COMMAND STUCK: \/design-system`/);
   });
 
   test('cites the contract sections for start, install and publish', () => {

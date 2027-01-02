@@ -73,7 +73,7 @@ the link is what gets a document read.
 
 **Ask the resolver; never read the setting yourself.** Before any publish call, run
 `node .claude/lib/artifacts.js publish --kind <kind>` (add `--requested` when the run's
-arguments carry `--publish`). It prints `publish: on` or `publish: off (<reason>)` and is the
+arguments carry `--publish`). Publishing is opt-in. The resolver prints `publish: on` or `publish: off (<reason>)` and is the
 only reader of `ensemble.publishArtifacts`. Off: no publish call, no link; the stored link is
 recorded empty (`record ... --url ""`) so a stale page is never republished. A resolver error
 reads as off, with one ISSUES line.
@@ -83,13 +83,13 @@ outside after deletion, so turning it off is a real decision):
 
 | Value | Meaning |
 |---|---|
-| `true` (shipped) or absent | per-kind defaults, so a later default change reaches every project: on for `trd`, `report`, `design`, `design-system`; off for every other kind (`prd`, the audits, `verification-report`, check pages, `docs-audit`) |
+| `{}` (shipped), `true` or absent | every kind off; a run publishes only when it carries `--publish` |
 | `false` | every publish off, including a `--publish` request |
-| an object, e.g. `{ "prd": true, "trd": false }` | per-kind booleans over the defaults; an unnamed kind keeps its default |
+| an object, e.g. `{ "trd": true }` | each kind named `true` publishes; a kind named `false` or not named is off |
 
-`--publish` (`/create-prd --publish`) turns that run's kind on, even one off by default or per
+`--publish` (`/create-prd --publish`) turns that run's kind on, even one set `false` per
 kind, never past a top-level `false`. `scaffold-project.sh` backfills the key with `setdefault`,
-so an owner's `false` or object survives every rebase.
+so a value the project already holds survives every rebase (an older `true` now publishes nothing).
 
 **Publish the FILE, don't render it** (Markdown is one call at any size; Mermaid renders):
 ```

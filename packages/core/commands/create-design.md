@@ -2,7 +2,7 @@
 name: create-design
 description: Draw a design on the product's canvas - ground it in the code, write the brief, draw as-is, parts and to-be boards, challenge them, publish, render and commit docs/ui/<slug>/
 version: 1.0.0
-argument-hint: "<brief | PRD path | issue ref> [--new] [--auto] [--explore] [--style <pack>]"
+argument-hint: "<brief | PRD path | issue ref> [--new] [--auto] [--explore] [--style <pack>] [--publish]"
 # Expensive (a fan-out of drawing agents) and its description matches how a user would phrase
 # the task, so it must not be picked up by description match. Scope authorization is
 # autonomy.md's job, not this flag's.
@@ -18,7 +18,7 @@ Draw a design for one piece of work. The steps every design command shares are i
 $ARGUMENTS
 ```
 
-**Strip the flags first.** Remove `--new`, `--auto`, `--explore` and `--style <pack>`, remembering each.
+**Strip the flags first.** Remove `--new`, `--auto`, `--explore`, `--publish` and `--style <pack>`, remembering each.
 
 - **`--new`** draws no as-is board for a screen that has no current version. The default draws
   one per screen, so a change to an existing screen starts from what is there (AC-F8.5).
@@ -39,8 +39,9 @@ stem. The design lives in `docs/ui/<slug>/`, and its state in `.trd-state/<slug>
 1. **Resolve** per contract section 1 (AC-F8.1), every one of its seven steps, on every run
    (including a re-run that draws nothing). `design-map.js setup` returning `missing` or
    `unfilled` ends the command STUCK with "run `/design-setup`". **Read the publishing switch
-   next** (contract section 1 step 2) and hold the answer: with `publish: off` this run makes
-   no publish call at all, finishes steps 8 and 9 on disk, and ends STUCK naming step 7. When
+   next** (contract section 1 step 2), for `--kind design` and `--kind design-system`, adding
+   `--requested` to both when this run carried `--publish`, and hold the answers: with `publish: off`
+   this run makes no publish call of that kind (contract section 5). When
    the map records no canvas and publishing is on, create it first from the Design type
    (`type_url` and `title`, no files) and record it in `canvases[]` (D12); read the Design type's
    live `SKILL.md` and references through the product's canvas url. With `publish: off` or no
@@ -169,17 +170,20 @@ stem. The design lives in `docs/ui/<slug>/`, and its state in `.trd-state/<slug>
    that as-is board against it and update its `screenshot_match` and `mismatch_note`. If the
    recapture is still wrong, delete it, set `screenshot_match` false with "not compared:
    capture error", and list it under ISSUES. This runs even with publishing off.
-   **Mark the Core boards.** Only when publishing runs (nothing with `publish: off` or no Artifact tool, since no canvas exists to mark): after you have written this round's board entries (title, page, `is_interactive`) into `docs/ui/<slug>/canvas/project/canvas.json`, and before the publish call below, run
+   **Write `canvas.json` and mark the Core boards**, on every run, publishing on or off: write this
+   round's board entries (title, page, `is_interactive`) into `docs/ui/<slug>/canvas/project/canvas.json`,
+   then, before any publish call, run
    `node .claude/lib/design-map.js core-marks --dir docs/ui/<slug>`. Each board in its `missing` array
    is one ISSUES line ("Core board <id> has no entry in canvas.json, so it carries no [Core] mark"); never silent.
    **Publish**, only when step 1 read `publish: on` and the Artifact tool is present. Per
    contract section 4: a whole-artifact read of the canvas first, then publish `canvas.json`
-   and the parts, then the boards in order. **Install the design system** per contract
-   section 3 if the canvas lacks it or holds an older version. **With `publish: off` or no
+   and the parts, then the boards in order. A newly created canvas, or one with no recorded base,
+   gets the whole repository mirror, not only this run's boards. **Install the design system** per
+   contract section 3 if the canvas lacks it or holds an older version. **With `publish: off` or no
    Artifact tool, skip the publish** (no publish call, no canvas created, no system installed;
    the recapture above still runs): contract section 5 applies, so finish steps 8 and 9 on disk (url recorded
-   empty), then end with `COMMAND STUCK` naming the publish step, never `COMMAND COMPLETE`.
-   This is the one place a command ends STUCK over a link, and the contract is the reason.
+   empty): kind off ends `COMMAND COMPLETE`; kind on with no Artifact tool ends `COMMAND STUCK` naming the
+   publish step.
 8. **Render and export.** Per contract section 2, once the final boards are in place:
    ```bash
    node .claude/lib/design-render.js render --dir docs/ui/<slug> --out docs/ui/<slug>/screens/png

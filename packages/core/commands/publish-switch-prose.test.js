@@ -73,6 +73,54 @@ describe('publish switch prose', () => {
   });
 });
 
+// Publishing is opt-in (docs/TRD/fix-publish-opt-in.md, O6): no prompt, rule, guide or reference may
+// still say a kind publishes by default, or that a design run with publishing off ends STUCK.
+describe('docs and prompts say publishing is off unless asked for', () => {
+  const walk = (d) => fs.readdirSync(path.join(REPO, d), { withFileTypes: true }).flatMap((e) => {
+    if (e.isDirectory()) return e.name === 'node_modules' ? [] : walk(`${d}/${e.name}`);
+    return e.name.endsWith('.md') ? [`${d}/${e.name}`] : [];
+  });
+  const docs = ['packages/core', 'docs/guides', 'docs/reference', '.claude/rules'].flatMap(walk);
+  const OLD_DEFAULT = [
+    /(?<!not )(?<!nothing )publish(es)? by default/i,
+    /per-kind defaults/i,
+    /design rounds by default/i,
+    /design commands? ends? STUCK(?! with)/i,
+    /publishing off[^|.]*\|[^]{0,250}end `COMMAND STUCK`/i,
+    /`publishArtifacts` \| `true`/,
+    /shipped value `true`|`true` \(shipped\)/,
+    /\(unless publishing is off\)/,
+  ];
+  const hits = (text) => OLD_DEFAULT.filter((re) => re.test(flat(text))).map(String);
+
+  test.each(docs)('%s does not describe the old default', (name) => {
+    expect(hits(read(path.join(REPO, name)))).toEqual([]);
+  });
+
+  test('the matcher fails on the old sentences and passes the new ones', () => {
+    expect(hits('TRDs and design rounds publish by default.')).not.toEqual([]);
+    expect(hits('With publishing off, a design command ends STUCK.')).not.toEqual([]);
+    expect(hits('A PRD does not publish by default; nothing publishes by default.')).toEqual([]);
+  });
+
+  test('the always-loaded rule, the contract and the changelog state the new default', () => {
+    const rule = flat(read(path.join(REPO, 'packages/core/templates/claude-directory/rules/command-status.md')));
+    expect(rule).toMatch(/\*\*Documents\*\* publish only if asked \(`--publish`/);
+    expect(flat(read(path.join(REPO, 'packages/core/contracts/command-completion.md')))).toMatch(/Publishing is opt-in/);
+    const log = read(path.join(REPO, 'CHANGELOG.md'));
+    const unreleased = flat(log.split('## [Unreleased]')[1].split('\n## [')[0]);
+    expect(unreleased).toMatch(/Publishing is now opt-in/);
+    expect(unreleased).toMatch(/existing project/i);
+    expect(unreleased).toMatch(/"design": true, "design-system": true/);
+  });
+
+  test('the docs say a canvas needs both design kinds on', () => {
+    for (const f of ['docs/guides/INSTALL.md', 'docs/reference/design.md']) {
+      expect(flat(read(path.join(REPO, f)))).toMatch(/"design": true, "design-system": true/);
+    }
+  });
+});
+
 // A command that chains another hands its `--publish` on, or the chained run silently
 // publishes nothing (TRD Decision: plan -> implement-trd, verify-build -> implement-trd --chained,
 // audit-build -> implement-trd --reconcile). `[--publish]` in an args string is the optional
