@@ -231,9 +231,29 @@ describe('design-commands contract', () => {
 
     test('section 3: a system never published is not installed, and the run says how to publish it', () => {
       const s3 = flat(3);
-      expect(s3).toMatch(/\*\*No system page recorded\*\*.{0,120}has no `url`/);
+      expect(s3).toMatch(/\*\*No system page recorded, and none published by this run\*\*.{0,120}has no `url`/);
       expect(s3).toMatch(/Install nothing, add one \*\*ISSUES\*\* line/);
       expect(s3).toMatch(/put `\/design-system --publish` first in NEXT/);
+    });
+
+    test('a first publish installs: /design-system records the url after installing, and section 3 allows for it', () => {
+      const cmd = fs.readFileSync(path.join(ROOT, 'packages', 'core', 'commands', 'design-system.md'), 'utf8');
+      const step = (title) => {
+        const m = cmd.match(new RegExp(`^(\\d+)\\. \\*\\*${title}`, 'm'));
+        expect(m).not.toBeNull();
+        return Number(m[1]);
+      };
+      const publish = step('Publish the Design System artifact');
+      const install = step('Install on every canvas');
+      const record = step('Record the system in each');
+      expect(publish).toBeLessThan(install);
+      expect(install).toBeLessThan(record);
+      // So at install time the map has no url yet: the skip must also require that this run published none.
+      const s3 = flat(3);
+      const skip = s3.match(/\*\*No system page recorded[^*]*\*\*\s*\(([^)]*)\)/);
+      expect(skip).not.toBeNull();
+      expect(skip[1]).toMatch(/has no `url`.*\band this run published no Design System page/);
+      expect(s3).toContain(`A page this run published counts although its \`url\` is recorded only later (\`/design-system\` step ${record}): install from that page.`);
     });
 
     test('section 4 compares the fresh read with design-mirror.js plan and adopts canvas-side changes first', () => {

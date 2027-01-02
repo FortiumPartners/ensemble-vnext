@@ -91,6 +91,7 @@ none
 | FIX-003 | Remaining prompts, rules, docs, changelog state the new default | O6 | FIX-001, FIX-002 | No file under `packages/core`, `docs/guides`, `docs/reference` or `.claude/rules` says a kind publishes by default or that a design run with publishing off ends STUCK; docs say a canvas needs both `design` and `design-system` on; CHANGELOG Unreleased names the effect on existing projects and how to turn a kind back on; the whole Jest, pytest and BATS battery passes |
 | AMEND-001 | [defect] /refine-design's new path creates a canvas and, through design contract section 1 step 3, must record it in the map's canvases[], but the command still forbids any design-map.json write except brief_items and the Core set. Allow the new canvases[] entry in the must-not-do list and in the 'one map write besides brief_items' sentence, and add a prose test. The file is 5 bytes under its 2217 — promoted from a gap discovery found by audit-build — find and fix every instance of this weakness across the feature's touched files, and list each one fixed (observed: packages/core/commands/refine-design.md:143-144 (creates the canvas if publishing is on) against :211 and :316-317 (only brief_items and the Core set may be written); packages/core/contracts/design-commands.md:39-41 (create it and record it in canvases[]); packages/core/lib/design-mirror.js main() throws 'no matching canvas in the design map' when the entry is absent. The .claude/ copies are ident) | amendment — no objective recorded | None | [defect] /refine-design's new path creates a canvas and, through design contract section 1 step 3, must record it in the map's canvases[], but the command still forbids any design-map.json write except brief_items and the Core set. Allow the new canvases[] entry in the must-not-do list and in the 'one map write besides brief_items' sentence, and add a prose test. The file is 5 bytes under its 2217 no longer holds |
 | AMEND-002 | [test-gap] Two rules for a design run with its kind off have no test: STATE says a recorded canvas was not updated, and canvas reads and hand-edit adoption stay allowed. Covered by FIX-002, whose grounding requires both; add assertions to the kind-off test in design-commands.test.js. — promoted from a gap discovery found by audit-build — find and fix every instance of this weakness across the feature's touched files, and list each one fixed (observed: packages/core/contracts/design-commands.md:214-215 holds both sentences; packages/core/contracts/design-commands.test.js:195-202 asserts neither. With both sentences deleted from the packages/core and .claude copies in a scratch checkout, Jest over packages/core/contracts, commands and lib still passed (6070 passed, 2 skipped).) | amendment — no objective recorded | None | [test-gap] Two rules for a design run with its kind off have no test: STATE says a recorded canvas was not updated, and canvas reads and hand-edit adoption stay allowed. Covered by FIX-002, whose grounding requires both; add assertions to the kind-off test in design-commands.test.js. no longer holds |
+| AMEND-003 | [defect] Design contract section 3's new 'No system page recorded' rule makes the first `/design-system --publish` after an unpublished build skip the canvas install (O5). Step 6 publishes the system page, step 7 installs under section 3 while the map still has no url, and step 8 only then records the url. Make the rule apply only when no system page is recorded AND this run published none, so tha — promoted from a gap discovery found by audit-build — find and fix every instance of this weakness across the feature's touched files, and list each one fixed (observed: packages/core/contracts/design-commands.md:174-177 (install nothing when design_system has no url; put `/design-system --publish` first in NEXT); packages/core/commands/design-system.md:73 (step 6 publishes), :92-95 (step 7 installs per contract section 3), :96 (step 8 sets design_system.url). packages/core/contracts/design-commands.test.js asserts only the rule's text. Introduced in c1757937. Fou) | O5 | None | [defect] Design contract section 3's new 'No system page recorded' rule makes the first `/design-system --publish` after an unpublished build skip the canvas install (O5). Step 6 publishes the system page, step 7 installs under section 3 while the map still has no url, and step 8 only then records the url. Make the rule apply only when no system page is recorded AND this run published none, so tha no longer holds |
 
 ## Task Grounding
 
@@ -125,10 +126,17 @@ none
 - **Touches:** `packages/core/contracts/design-commands.test.js`
 - **Careful:** `.claude/` copies stay byte-identical; `refine-design.md` is at most 22175 bytes (`command-size.test.js`)
 
+### AMEND-003
+
+- **Touches:** `packages/core/contracts/design-commands.md`, `.claude/contracts/design-commands.md`, `packages/core/contracts/design-commands.test.js`
+- **Careful:** `.claude/` copies stay byte-identical
+
 ## Could Not Verify
 
-As of the delivered-code audit of 2027-01-02:
+As of the delivered-code re-audit of 2027-01-02, at commit c1757937:
 
+- This re-audit checked only the two defects of the previous round and the files changed since 26fde720. Every
+  other requirement rests on the first audit, which reported no problem with it. Out of scope for this round.
 - No design command was run in a live model session, with publishing off or on. That a design run with its kind
   off ends COMPLETE (O3), that `--publish` turns publishing on (O4), and that a canvas catches up later (O5)
   rest on prose tests. Out of scope for this audit, which reads code and tests; the brief asks for prose tests.
@@ -136,6 +144,6 @@ As of the delivered-code audit of 2027-01-02:
   they live in another repository, which this change does not edit.
 - No PRD exists for this change, so the delivered work was checked against this TRD only. Whether the TRD
   itself left out or added anything was not checked by this audit.
-- The whole BATS suite last passed on the phase 1 checkpoint (d2e2db74), before the end-of-run review edits
-  (26fde720). The audit re-ran only the two BATS files those edits changed (`notify-on-complete.test.sh`,
-  `scaffold-delivery.test.sh`); both pass.
+- The whole BATS suite last passed before the phase 1 checkpoint (d2e2db74) and has not been run since. The
+  first audit re-ran the two BATS files that 26fde720 changed (`notify-on-complete.test.sh`,
+  `scaffold-delivery.test.sh`); both passed. Commits after 26fde720 changed only Markdown and Jest test files.
