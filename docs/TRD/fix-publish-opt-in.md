@@ -133,10 +133,10 @@ none
 
 ## Could Not Verify
 
-As of the delivered-code re-audit of 2027-01-02, at commit c1757937:
+As of the third delivered-code audit, 2027-01-02, at commit 7dc31329:
 
-- This re-audit checked only the two defects of the previous round and the files changed since 26fde720. Every
-  other requirement rests on the first audit, which reported no problem with it. Out of scope for this round.
+- This re-audit checked only the previous round's defect (AMEND-003) and the files changed since c1757937.
+  Every other requirement rests on the two earlier audits. Out of scope for this round.
 - No design command was run in a live model session, with publishing off or on. That a design run with its kind
   off ends COMPLETE (O3), that `--publish` turns publishing on (O4), and that a canvas catches up later (O5)
   rest on prose tests. Out of scope for this audit, which reads code and tests; the brief asks for prose tests.
@@ -145,5 +145,6 @@ As of the delivered-code re-audit of 2027-01-02, at commit c1757937:
 - No PRD exists for this change, so the delivered work was checked against this TRD only. Whether the TRD
   itself left out or added anything was not checked by this audit.
 - The whole BATS suite last passed before the phase 1 checkpoint (d2e2db74) and has not been run since. The
-  first audit re-ran the two BATS files that 26fde720 changed (`notify-on-complete.test.sh`,
-  `scaffold-delivery.test.sh`); both passed. Commits after 26fde720 changed only Markdown and Jest test files.
+  only files that are not Markdown or Jest tests changed since then are three BATS files, and this audit re-ran all
+  three at 7dc31329: `scaffold-project.test.sh` (174 tests), `notify-on-complete.test.sh` and
+  `scaffold-delivery.test.sh` (62 together) pass. Other BATS files that read the changed Markdown were not re-run.
