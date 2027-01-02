@@ -1,0 +1,13 @@
+{
+  "feature": "fix-publish-opt-in",
+  "trd": "docs/TRD/fix-publish-opt-in.md",
+  "closedAt": "2027-01-02T10:57:49Z",
+  "closedBy": "audit",
+  "note": null,
+  "audit": {
+    "verdict": "VERDICT: proceed with these caveats: no source supplied — fidelity and omission unchecked; the last code re-audit covered only the previous round's defect and the files changed since c1757937; design-command behaviour rests mostly on tests of the prompt text, with one live off-then-on design check during verification; 15 of the 17 verification criteria were not re-proven and are filed as issues #298–#312",
+    "report": ".trd-state/fix-publish-opt-in/audit-build-report.md",
+    "auditedCommit": "7dc31329e6225f60b4f60a20fcc5f6f82ecc3886",
+    "anchorCommit": null
+  }
+}
