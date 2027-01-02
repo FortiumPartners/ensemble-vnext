@@ -180,4 +180,91 @@ describe('design-commands contract', () => {
     expect(s7).toContain('visual critique not run');
     expect(s7).toContain('pinned render runtime differs');
   });
+
+  describe('publishing is opt-in (FIX-002)', () => {
+    const flat = (n) => section(n).replace(/\s+/g, ' ');
+
+    test('--publish is passed to the resolver for both kinds, and a resolver error is off, not STUCK', () => {
+      const s1 = flat(1);
+      expect(s1).toMatch(/run carried `--publish`, add `--requested` to both/);
+      expect(s1).toContain('--kind design-system');
+      expect(s1).toMatch(/reads as off[^.]*one \*\*ISSUES\*\* line/);
+      expect(s1).not.toMatch(/ends the run STUCK per §5/);
+    });
+
+    test('kind off ends COMPLETE with an empty url, no publish call, and the map links kept', () => {
+      const off = flat(5).split('**Kind on, no Artifact tool**')[0];
+      expect(off).toMatch(/Make no publish call at all/);
+      expect(off).toMatch(/record the path with an empty url/);
+      expect(off).toMatch(/end `COMMAND COMPLETE`/);
+      expect(off).toMatch(/links in `design-map\.json`.{0,80}stay as they are/);
+      expect(off).toMatch(/no ISSUES line/);
+      expect(off).toContain('Canvas reads and hand-edit adoption stay allowed.');
+      expect(off).toContain('STATE says the canvas or published system page was not updated.');
+      expect(off).toContain('write the repository copy and renders, commit,');
+      expect(off).toMatch(/and `system\.json` stay as they are, never written empty/);
+    });
+
+    test('section 1: an off kind still reads, records an empty url, keeps the map links and creates no canvas', () => {
+      const s1 = flat(1);
+      expect(s1).toContain("the run carries on under §5's kind-off rule");
+      expect(s1).toContain('no publish call of any kind for that kind (no new canvas, no board, no `canvas.json`, no system install, no Design System artifact)');
+      expect(s1).toContain('Reads (`read`, `list`) are still allowed.');
+      expect(s1).toContain('That is a read, which step 2 allows with publishing off.');
+      expect(s1).toContain('also records its path in `artifacts.js` with an empty url');
+      expect(s1).toContain("the design map's links stay (§5)");
+      expect(s1).toContain('with publishing off, do not create one and record no canvas');
+      expect(s1).toContain('nor with `publish: off` (§5 governs)');
+    });
+
+    test('kind on with no Artifact tool ends STUCK', () => {
+      const on = flat(5).split('**Kind on, no Artifact tool**')[1];
+      expect(on).toContain('COMMAND STUCK');
+      expect(on).toMatch(/no Artifact tool in this session/);
+    });
+
+    test('a missing canvas is created and recorded, and a canvas this run created is not synced', () => {
+      const s1 = flat(1);
+      expect(s1).toMatch(/create it first and record it in the map's `canvases\[\]`/);
+      expect(s1).toMatch(/nor does a canvas this run created/);
+    });
+
+    test('section 3: a system never published is not installed, and the run says how to publish it', () => {
+      const s3 = flat(3);
+      expect(s3).toMatch(/\*\*No system page recorded, and none published by this run\*\*.{0,120}has no `url`/);
+      expect(s3).toMatch(/Install nothing, add one \*\*ISSUES\*\* line/);
+      expect(s3).toMatch(/put `\/design-system --publish` first in NEXT/);
+    });
+
+    test('a first publish installs: /design-system records the url after installing, and section 3 allows for it', () => {
+      const cmd = fs.readFileSync(path.join(ROOT, 'packages', 'core', 'commands', 'design-system.md'), 'utf8');
+      const step = (title) => {
+        const m = cmd.match(new RegExp(`^(\\d+)\\. \\*\\*${title}`, 'm'));
+        expect(m).not.toBeNull();
+        return Number(m[1]);
+      };
+      const publish = step('Publish the Design System artifact');
+      const install = step('Install on every canvas');
+      const record = step('Record the system in each');
+      expect(publish).toBeLessThan(install);
+      expect(install).toBeLessThan(record);
+      // So at install time the map has no url yet: the skip must also require that this run published none.
+      const s3 = flat(3);
+      const skip = s3.match(/\*\*No system page recorded[^*]*\*\*\s*\(([^)]*)\)/);
+      expect(skip).not.toBeNull();
+      expect(skip[1]).toMatch(/has no `url`.*\band this run published no Design System page/);
+      expect(s3).toContain(`A page this run published counts although its \`url\` is recorded only later (\`/design-system\` step ${record}): install from that page.`);
+    });
+
+    test('section 4 compares the fresh read with design-mirror.js plan and adopts canvas-side changes first', () => {
+      const s4 = flat(4);
+      expect(s4).toContain('design-mirror.js plan --dir docs/ui/<slug> --canvas <url> --canvas-dir <scratch>/project');
+      expect(s4).toMatch(/`repo` files are published with this run's changes/);
+      expect(s4).toMatch(/`canvas` or `both`[^.]*section 1 step 4/);
+      expect(s4).toMatch(/newly created canvas, or one with no recorded base.{0,160}whole repository mirror/);
+      expect(s4).toContain('and the design system installed (§3)');
+      expect(s4).toMatch(/Never run `record` after sending only part/);
+      expect(s4).toContain('nor `record` without `--canvas-dir` in an off run');
+    });
+  });
 });

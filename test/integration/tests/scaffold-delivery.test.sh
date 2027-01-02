@@ -210,12 +210,47 @@ scaffold_own_project() {
     [ "$status" -eq 0 ]
 }
 
-@test "a fresh scaffold arrives with publishArtifacts ON" {
+@test "a fresh scaffold publishes nothing: publishArtifacts is {} and trd and design answer off" {
     run node -e '
       const d = require(process.argv[1] + "/.claude/settings.json");
-      process.exit(d.ensemble.publishArtifacts === true ? 0 : 1);
+      process.exit(JSON.stringify(d.ensemble.publishArtifacts) === "{}" ? 0 : 1);
     ' "$TREE"
     [ "$status" -eq 0 ]
+    for kind in trd design; do
+        run bash -c 'cd "$1" && node .claude/lib/artifacts.js publish --kind "$2"' _ "$TREE" "$kind"
+        [[ "$output" == "publish: off ("* ]] || return 1
+    done
+}
+
+@test "refresh backfills {} when absent, and keeps a true that now publishes nothing" {
+    local t
+    t="$(mktemp -d)"
+    git -C "$t" init -q .
+    git -C "$t" config user.email "test@example.com"
+    git -C "$t" config user.name "Test"
+    git -C "$t" commit -q --allow-empty -m init
+    bash "$SCAFFOLD" "$t" --plugin-dir "$PLUGIN_DIR" >/dev/null 2>&1
+
+    local set_value='
+      const fs = require("fs"), p = process.argv[1] + "/.claude/settings.json";
+      const d = JSON.parse(fs.readFileSync(p, "utf8"));
+      if (process.argv[2]) d.ensemble.publishArtifacts = JSON.parse(process.argv[2]);
+      else delete d.ensemble.publishArtifacts;
+      fs.writeFileSync(p, JSON.stringify(d, null, 2) + "\n");
+    '
+    local get_value='console.log(JSON.stringify(require(process.argv[1] + "/.claude/settings.json").ensemble.publishArtifacts))'
+
+    node -e "$set_value" "$t"
+    bash "$SCAFFOLD" "$t" --refresh --plugin-dir "$PLUGIN_DIR" >/dev/null 2>&1
+    [ "$(node -e "$get_value" "$t")" = "{}" ]
+
+    node -e "$set_value" "$t" true
+    bash "$SCAFFOLD" "$t" --refresh --plugin-dir "$PLUGIN_DIR" >/dev/null 2>&1
+    [ "$(node -e "$get_value" "$t")" = "true" ]
+    for kind in trd design; do
+        run bash -c 'cd "$1" && node .claude/lib/artifacts.js publish --kind "$2"' _ "$t" "$kind"
+        [[ "$output" == "publish: off ("* ]] || return 1
+    done
 }
 
 @test "an owner who turns publishArtifacts OFF keeps it off across refreshes" {

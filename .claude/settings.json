@@ -190,7 +190,7 @@
     "docs_dir": "docs",
     "prd_dir": "docs/PRD",
     "trd_dir": "docs/TRD",
-    "publishArtifacts": true,
+    "publishArtifacts": {},
     "openPullRequest": "auto",
     "records": "ref",
     "version": "4.17.7",

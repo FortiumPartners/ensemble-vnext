@@ -76,7 +76,7 @@ file and section where each one is defined.
 | 8 | Review the whole branch once, applying fixes | model (built-in `code-review` skill) | §7.2 |
 | 9 | Audit the delivered code against the TRD and PRD (`/audit-build --chained --defer-close`): it fixes what it finds and records that it would close, but holds the close back. Skipped under `--chained`; not skipped by `--no-verify` | model (`/audit-build` and its verifier wave) | §7.3, see [other-commands.md](other-commands.md) |
 | 10 | Functional verification: does the software do what the PRD asked? | code (loop) + model (agents inside it) | §8, see [verification.md](verification.md) |
-| 11 | Close the feature (`/audit-build --chained --close-deferred`) when the audit passed and verification was `satisfied` or skipped by `--no-verify`; push the branch once, write the readout, publish the report link, send notifications | code (push) + model (lead) | §9.0, §9, §9.0a, §9.1, "Output discipline" |
+| 11 | Close the feature (`/audit-build --chained --close-deferred`) when the audit passed and verification was `satisfied` or skipped by `--no-verify`; push the branch once, write the readout, publish the report when publishing is on, send notifications | code (push) + model (lead) | §9.0, §9, §9.0a, §9.1, "Output discipline" |
 
 ---
 

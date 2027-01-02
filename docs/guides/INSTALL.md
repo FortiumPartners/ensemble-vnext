@@ -204,20 +204,20 @@ All of these live under the `ensemble` key in `.claude/settings.json`. A rebase 
 a missing `publishArtifacts` or `openPullRequest` with its default and never overwrites a value
 you set.
 
-- **Documents are published as private claude.ai pages, per kind** (`publishArtifacts`,
-  shipped value `true`, meaning "the per-kind defaults"). By default TRDs, `/task` reports and
-  design rounds get a link you can open and later share; PRDs, audit reports and verification
-  reports do not, unless a run passes `--publish`. The value takes three shapes, and no upgrade
-  will change one you set:
+- **Publishing documents as private claude.ai pages is opt-in** (`publishArtifacts`, shipped
+  value `{}`, meaning nothing is published). Ask for one run with `--publish`, or turn kinds on
+  for the project. No upgrade rewrites a value you already have; an older `true` now publishes
+  nothing.
   ```json
-  { "ensemble": { "publishArtifacts": true } }
+  { "ensemble": { "publishArtifacts": {} } }
+  { "ensemble": { "publishArtifacts": { "trd": true, "report": true } } }
+  { "ensemble": { "publishArtifacts": { "design": true, "design-system": true } } }
   { "ensemble": { "publishArtifacts": false } }
-  { "ensemble": { "publishArtifacts": { "prd": true, "trd": false } } }
   ```
-  `false` turns every publish off, even for a run that passes `--publish`. The object layers
-  per-kind booleans over the defaults; a kind it does not name keeps its default. With a kind
-  off, every command still records each document's path, and the design commands end STUCK at
-  their publish step, because for them the canvas is the design.
+  A design canvas needs both `design` and `design-system` on: `"design": true, "design-system": true`.
+  `false` turns every publish off, even for a run that passes `--publish`. With a kind off,
+  every command still records each document's path and completes normally, design commands
+  included. A design command asked to publish in a session with no Artifact tool ends STUCK.
 - **Pull requests** (`openPullRequest`, `never` or `auto`; shipped default `never`). With
   `auto`, a passing `/audit-build` or `/close-feature` pushes the branch and opens a pull
   request, or updates the open one. Nothing ever merges one; that stays with you.

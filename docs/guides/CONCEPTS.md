@@ -73,16 +73,16 @@ Progress is written to disk too, in `.trd-state/`: which tasks are done, what ve
 found, what was published. Because the state is a file and not a memory, a run can resume
 after an interruption, be re-checked against the code, or be handed to someone else.
 
-**Documents are also published.** A command that produces a document a person should read (a
+**Documents can also be published.** When asked, a command that produces a document a person should read (a
 PRD, a TRD, a verification or audit report, a design canvas) publishes it as an **artifact**:
-a private page on claude.ai, linked just above the command's final banner. A later run updates
-the same link rather than making a new one, and every link is recorded in
+a private page on claude.ai, linked just above the command's final banner. A later publishing
+run updates the same link. A run that does not publish clears a document's stored link, so the
+next publish makes a new page (a design canvas keeps its link). Every link is recorded in
 `.trd-state/<feature>/artifacts.json`. The file in the repository is the deliverable; the link
 is a convenience, so a failed publish is one line in the output, never a stopped command
-(design commands are the one exception, because there the canvas is the design). Publishing is
-set per kind with `ensemble.publishArtifacts` in `.claude/settings.json`: TRDs, `/task` reports
-and design rounds publish by default, other documents (PRDs, audit and verification reports)
-publish when you pass `--publish`, and `false` turns every publish off.
+(the one exception is a design command asked to publish in a session with no Artifact tool).
+Publishing is opt-in: pass `--publish` for one run, or name kinds `true` under
+`ensemble.publishArtifacts` in `.claude/settings.json`; `false` turns every publish off.
 
 **Where you'll meet it:** `docs/PRD/`, `docs/TRD/`, `.trd-state/`
 ([PROCESS.md §2](PROCESS.md#2-the-core-flow), [§7](PROCESS.md#7-where-state-lives)).
@@ -249,7 +249,7 @@ Results are honest. Each criterion comes out **met**, **not met**, **not verifia
 **not built**, and "could not check" is never counted as a pass. A run that ends *satisfied*
 still says how many criteria were never exercised. Design comparisons, user-journey walks and
 data checks, when the TRD selects them, are criteria like any other. Where a criterion's proof
-is a screenshot, the published report shows that image inline.
+is a screenshot, the report shows that image inline.
 
 Two rules stop a run from passing on the easy half:
 
@@ -412,7 +412,7 @@ never overwritten by an upgrade.
 **Answers:** drift (5), invention (2), for screens.
 
 **The rule.** For a feature with screens, the design can be drawn before anyone writes a TRD,
-as **boards** on a Claude **canvas** (a published design artifact). Boards come in three kinds:
+as **boards**, mirrored to a Claude **canvas** (a design artifact) when publishing is on. Boards come in three kinds:
 *as-is* (the screen as it is today, drawn from the code and compared with a fresh screenshot),
 *parts* (the reusable pieces) and *to-be* (the screen as it should be). The boards are mirrored
 in the repository under `docs/ui/<slug>/`, and `design-map.json` there records each board's

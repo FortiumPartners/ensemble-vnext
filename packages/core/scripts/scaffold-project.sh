@@ -1845,12 +1845,11 @@ if strict:
         if old_version != version:
             ensemble["previous_version"] = old_version
 ensemble.setdefault("agents_dir", ".claude/agents")
-# Backfill for projects scaffolded before the key existed. True means "the
-# per-kind default" (artifacts.js PUBLISH_DEFAULTS decides which kinds
-# publish); it is not a blanket on. setdefault, never assignment: an owner's
-# false (every publish off) and an owner's object (per-kind choices such as
-# {"prd": true, "trd": false}) both survive every refresh unchanged.
-ensemble.setdefault("publishArtifacts", True)
+# Backfill for projects scaffolded before the key existed. Publishing is opt-in:
+# {} turns no kind on (artifacts.js publishDecision). setdefault, never
+# assignment: an owner's false (every publish off), an older true (now publishes
+# nothing) and an object such as {"prd": true} all survive a refresh unchanged.
+ensemble.setdefault("publishArtifacts", {})
 # Same backfill rule for the PR-at-cycle-end switch: shipped default "never".
 # setdefault, never assignment: an owner who chose "auto" must keep it
 # across every refresh.

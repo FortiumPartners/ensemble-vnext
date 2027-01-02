@@ -2,10 +2,11 @@
 name: design-system
 description: Build the product's design system from its code (or Figma), publish it as a Design System artifact, install it on the product's canvases, and commit the built files
 version: 1.0.0
-argument-hint: "[--sync] [--chained]"
+argument-hint: "[--sync] [--chained] [--publish]"
 ---
 
-> **Usage:** `/design-system`, `/design-system --sync` or `/design-system --chained`
+> **Usage:** `/design-system`, `/design-system --sync` or `/design-system --chained`, each
+> optionally with `--publish` (publishing is off unless asked for).
 >
 > **Examples:**
 > `/design-system` (first build)
@@ -20,7 +21,7 @@ Build the design system the boards draw with. The steps every design command sha
 $ARGUMENTS
 ```
 
-**Strip the flags first.** Remove `--sync` and `--chained` from the arguments, remembering each.
+**Strip the flags first.** Remove `--sync`, `--chained` and `--publish` from the arguments, remembering each.
 
 - **`--sync`** re-runs the build after the code changed and reinstalls the system on every
   canvas that records it, because a canvas's copy never updates by itself (AC-F6.5).
@@ -36,20 +37,26 @@ $ARGUMENTS
    remedy, so it skips the stale check. Run `node .claude/lib/design-map.js setup`; a `design.md`
    that is `missing` or `unfilled` ends the command STUCK with "run `/design-setup`". The product
    build is gated on `design.md`: read its section 1 and run nothing before it is filled.
-   **Read the publishing switch next** (contract section 1 step 2) and hold both answers: run it
+   **Read the publishing switch next** (contract section 1 step 2), adding `--requested` to both when
+   this run carried `--publish`, and hold both answers: run it
    with `--kind design-system` (it governs step 6, the Design System artifact) and with `--kind
    design` (it governs step 7, installing on each canvas), and apply each answer to its own
    step only (contract section 1 step 2). With `--kind design-system` off, or no Artifact tool,
    steps 6 and 7 make no publish call at all (no Design System artifact created or updated, and
    so nothing to install on a canvas). With only `--kind design` off, step 6 still publishes the
-   Design System artifact and step 7 installs nothing. Either way the run ends STUCK naming the
-   publish step and the kind that read off (contract section 5), never COMPLETE.
+   Design System artifact and step 7 installs nothing. A kind that reads off is not a failure
+   (contract section 5): the run ends COMPLETE. Kind on with no Artifact tool ends STUCK.
 2. **Choose the route from `design.md`.**
    - Source of truth `figma`: use the Figma connector route, the Design System type's
      `from-design-tool.md`. The Figma MCP is reachable from this main session only, so do this
      step here and never hand it to an agent (AC-F6.6).
-   - Otherwise (`code`, `canvas`): read the Design System type's `from-code.md` live, through
-     the system's canvas link or the Design System artifact, not a type link (D12).
+   - Otherwise (`code`, `canvas`): the Design System type's `from-code.md`.
+
+   On either route, read that file live, through the system's canvas link or the Design System
+   artifact, not a type link (D12). With neither (no system published yet, as on a first build with
+   publishing off), find the Design System type with `Artifact({ action: "list", scope: "types" })`
+   and read it with `Artifact({ action: "read", type_url })`, as contract section 1 step 3 does for
+   the Design type: a read, allowed when off.
 3. **Build.** Run the product's build command only if `design.md` says the build may run
    (`May the product's build run to bundle components? yes`); otherwise bundle without it
    (AC-F6.3). Write list-format `tokens.json` (`{"tokens":[{name,value,usage}]}`, names unique,
@@ -72,8 +79,11 @@ $ARGUMENTS
    written last. One call holds at most 255 paths. **With `--kind design-system` reading
    `publish: off` (step 1) or no Artifact tool, skip this step and step 7 entirely**: contract section 5 applies.
    (With only `--kind design` off, run this step and skip step 7.) Steps 3-5
-   and 8 still run on disk (record `url` empty or as already recorded), then end with
-   `COMMAND STUCK: /design-system`, Reason "publish step not run: <the reason the switch printed>". Under `--chained`, the RETURN line says `not published` instead.
+   and 8 still run on disk. Kind off: record with `--url ""` (step 9), leave the recorded system url
+   and version as they are (never written empty), say in STATE that the published system page was not
+   updated (the next publishing run updates it), and end `COMMAND COMPLETE`. Kind on with no Artifact
+   tool ends `COMMAND STUCK: /design-system`, Reason "publish step not run: no Artifact tool in this
+   session". Under `--chained`, the RETURN line says `not published` instead.
    If the read of the recorded system artifact (or of a canvas to install on) fails, apply
    contract section 1's *Unreadable recorded artifact* rule. Only a not-found or no-access error
    (recognised by the error text that rule gives) republishes: from
@@ -87,19 +97,24 @@ $ARGUMENTS
    systems per canvas.
 8. **Record the system in each `design-map.json`**, never in `design.md`, which stays
    owner-only (AC-F6.2). Set `design_system.url`, `version`, `code_commit` (the current HEAD) and
-   `paths` (the component and token paths), and clear `drift`:
+   `paths` (the component and token paths), and clear `drift`. A run that published no system page
+   passes `""` for url and version, which keeps the recorded ones; `code_commit` still advances and
+   drift still clears, because the committed built copy is current:
    ```bash
-   node -e 'const m=require("./.claude/lib/design-map.js");const d=process.argv[1];const x=m.read(d);x.design_system={...x.design_system,url:process.argv[2],version:process.argv[3],code_commit:process.argv[4],paths:JSON.parse(process.argv[5])};delete x.design_system.drift;m.write(d,x)' docs/ui/<slug> "<url>" "<version>" "$(git rev-parse HEAD)" '["<path>"]'
+   node -e 'const m=require("./.claude/lib/design-map.js");const d=process.argv[1];const x=m.read(d);x.design_system={...x.design_system,...(process.argv[2]&&{url:process.argv[2]}),...(process.argv[3]&&{version:process.argv[3]}),code_commit:process.argv[4],paths:JSON.parse(process.argv[5])};delete x.design_system.drift;m.write(d,x)' docs/ui/<slug> "<url>" "<version>" "$(git rev-parse HEAD)" '["<path>"]'
    ```
-   Run it once per map under `docs/ui/*/`. On a first build no map exists yet: write the same
-   four fields to `docs/ui/_design-system/<folder>/system.json`, which `/create-design` reads
-   to seed its map. Commit the maps with the system.
+   Run it once per map under `docs/ui/*/`. On every run, also write the same four fields to
+   `docs/ui/_design-system/<folder>/system.json`, which `/create-design` reads to seed a new map
+   (on a first build no map exists yet, so it is the only record), keeping a url and version already
+   there when this run published none. A url left out of it would leave the next design reading
+   the system as never published. Commit the maps and `system.json` with the system.
    A system republished under the *Unreadable recorded artifact* rule is recorded with
    `design-map.js republished --kind system --new <url>` (it keeps the old link as
    `previous_url`), not by the line above.
 9. **Record every republished page** (its own step, after the last publish, before the readout).
    Record the system's link with `node .claude/lib/artifacts.js record` (kind `design-system`,
-   `--command /design-system`, its new `--url`). When this run also republished a canvas, record
+   `--command /design-system`, its new `--url`; with the kind off, `--url ""` and
+   `--path` that folder's `system.json`, or its `README.md` where there is none). When this run also republished a canvas, record
    that too (kind `design`, `--path docs/ui/<slug>/design-map.json`, the new canvas `--url`).
    Self-check: list every page republished this run; confirm `artifacts.js get` returns the new
    URL for each kind (`design`, `design-system`); if any still returns the old URL, record it now.

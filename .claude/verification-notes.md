@@ -2171,3 +2171,31 @@ Reuse them; do not delete and recreate them. To pick up framework changes, re-ru
 - [ran] A suite with no test related to the changed file is run in full by the close check; to show a close with no further full run, give unit, integration and e2e each a test that imports the changed file.
 - [ran] A jest globalSetup that appends process.argv to a file outside the fixture repo counts every suite execution.
 - [ran] implement-trd --no-verify on a two-phase fixture reaches the section 7.1a full run and the code-review dispatch in about 6 minutes; kill the session when the stream shows Skill code-review.
+
+## Exercising publish opt-in live criteria FS-3/FS-9 (2027-01-02 run, fix-publish-opt-in, iteration 1)
+
+- [ran] No headless fixture slot existed under this worktree's `.trd-state/*/evidence/live/work/`, and the exercise dispatch said the "headless fixture session" lane had no create command and forbade creating one, so FS-3 and FS-9 were claimed with no artifact.
+- [read] `verification.md` section 1a does declare a create command for that resource (scaffold `slot-<n>`, then accept the folder-trust prompt once); the dispatch's lane declaration disagrees with it.
+- [ran] The design fixtures named in `verification.md` section 1 exist only in the main checkout, not in feature worktrees.
+
+## Exercising publish opt-in static criteria (2027-01-02 run, fix-publish-opt-in, iteration 1)
+
+- [ran] Resolver, scaffold and refresh criteria need no model session: scaffold into a mktemp folder with an absolute --plugin-dir "$PWD/packages/full", edit .claude/settings.json, --refresh, then node .claude/lib/artifacts.js publish --kind K (add --requested for the --publish request).
+- [ran] Full battery on an idle machine: npx jest (193 suites) about 2 min, pytest 13s, all *.test.sh with SKIP_HEADLESS=true (603 tests) under 15 min; far below the 1.5 hour figure recorded under load.
+- [ran] design-mirror.js plan needs canvas.json in the --canvas-dir and a recorded base (record --canvas <url> --version v) to mark an off-run board edit as "repo"; no publish call can be observed without a design command model session.
+
+## Exercising publish opt-in live criteria FS-3/FS-9 (2027-01-02 run, fix-publish-opt-in, iteration 2)
+
+- [ran] Iteration 2's dispatch again declared no create command for the "headless fixture session" lane and forbade creating one; no slot folder, headless `claude --print` process or tmux pane in a fixture folder existed, so FS-3 and FS-9 were again claimed with no artifact. What unblocks them is a dispatch whose lane carries the create command from `verification.md` section 1a.
+- [ran] FS-9 cannot yet be proven from this feature's own run: `.trd-state/fix-publish-opt-in/artifacts.json` holds entries with an empty url for /plan, /audit-build and /implement-trd, but the session transcript had no COMMAND COMPLETE banner while the run was still open.
+
+## Exercising publish off-then-on on a design (2027-01-02 run, fix-publish-opt-in, iteration 2)
+
+- [ran] A live off-then-on design check takes about 7 min total: scaffold a fixtures slot, fill design.md with a `parts` web platform over a one-screen index.html, then in one tmux session run `/create-design --auto --publish <tiny brief>` (4.5 min), `/refine-design <slug> --auto "<change>"` (1.5 min, publish off) and `/refine-design <slug> --auto --publish` (30s). Scripts: `.trd-state/fix-publish-opt-in/evidence/live/{setup.py,drive.sh,wait.sh,snap.sh,extract2.py}` (the slot itself was removed).
+- [ran] The session transcript under `$CLAUDE_CONFIG_DIR/projects/*<slot path>/` shows publish calls as `mcp__claude-artifacts__publish_files` with the slug (not the claude.ai/artifact url) and the file list; `get_artifact` returns both url and slug, which ties them together.
+
+## Exercising publish opt-in FS-3/FS-9 with /refine-prd (2027-01-02 run, fix-publish-opt-in, iteration 3)
+
+- [ran] This dispatch carried the slot create command, and FS-3 and FS-9 were captured in about 4 minutes: scaffold slot-1, one tiny hand-written PRD, '/refine-prd <prd> --auto "<change>"' (30 s), 'git checkout' the PRD, '/clear', the same with '--publish' (45 s). Extractor: .trd-state/fix-publish-opt-in/evidence/live/fs39-extract.py <slot path> <out dir>.
+- [ran] Startup in a fresh slot shows two dialogs (folder trust, then bypass-permissions warning); each takes Down then Enter.
+- [ran] That session had no 'Artifact' tool, only the claude-artifacts MCP tools: the command published an HTML copy of the Markdown with publish_files rather than the Markdown file itself.

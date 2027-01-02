@@ -372,43 +372,50 @@ describe('previous_url', () => {
   });
 });
 
+describe('the vendored copy', () => {
+  it('.claude/lib/artifacts.js is byte-identical, so a project runs the resolver tested here', () => {
+    const vendored = path.join(__dirname, '..', '..', '..', '.claude', 'lib', 'artifacts.js');
+    expect(fs.readFileSync(vendored, 'utf8')).toBe(fs.readFileSync(path.join(__dirname, 'artifacts.js'), 'utf8'));
+  });
+});
+
 describe('publishDecision', () => {
-  const ON = ['trd', 'report', 'design', 'design-system'];
-  const OFF = ['prd', 'audit-prd', 'audit-trd', 'verification-report', 'audit-build',
-    'verify-design-comparison', 'docs-audit'];
+  const ALL = ['trd', 'report', 'design', 'design-system', 'prd', 'audit-prd', 'audit-trd',
+    'verification-report', 'audit-build', 'verify-design-comparison', 'docs-audit'];
   const pub = (kind, settings, requested) => artifacts.publishDecision(kind, { settings, requested }).publish;
 
-  it.each([undefined, true, null, 'yes', 3])('setting %p gives the per-kind defaults', (s) => {
-    ON.forEach((k) => expect(pub(k, s)).toBe(true));
-    OFF.forEach((k) => expect(pub(k, s)).toBe(false));
+  it.each([undefined, true, {}, null, 'yes', 3])('setting %p publishes no kind unless requested', (s) => {
+    ALL.forEach((k) => {
+      expect(pub(k, s)).toBe(false);
+      expect(pub(k, s, true)).toBe(true);
+    });
   });
 
   it('false turns every kind off, even when requested', () => {
-    [...ON, ...OFF].forEach((k) => {
+    ALL.forEach((k) => {
       expect(pub(k, false)).toBe(false);
       expect(pub(k, false, true)).toBe(false);
     });
   });
 
-  it('--requested turns an off-by-default kind on', () => {
-    expect(pub('prd', true, true)).toBe(true);
-    expect(pub('anything-else', undefined, true)).toBe(true);
+  it('a per-kind true enables every kind it names, design kinds included', () => {
+    ALL.forEach((k) => expect(pub(k, { [k]: true })).toBe(true));
   });
 
   it('a per-kind true enables that kind only', () => {
     expect(pub('prd', { prd: true })).toBe(true);
-    expect(pub('trd', { prd: true })).toBe(true);
+    expect(pub('trd', { prd: true })).toBe(false);
     expect(pub('audit-prd', { prd: true })).toBe(false);
   });
 
   it('a per-kind false disables it, and a request turns it back on', () => {
     expect(pub('trd', { trd: false })).toBe(false);
-    expect(pub('report', { trd: false })).toBe(true);
+    expect(pub('report', { trd: false, report: true })).toBe(true);
     expect(pub('trd', { trd: false }, true)).toBe(true);
   });
 
   it('ignores non-boolean object values and prototype names', () => {
-    expect(pub('trd', { trd: 'no' })).toBe(true);
+    expect(pub('trd', { trd: 'yes' })).toBe(false);
     expect(pub('prd', { prd: 1 })).toBe(false);
     expect(pub('constructor', {})).toBe(false);
   });
@@ -438,7 +445,7 @@ describe('readPublishSetting and the publish CLI', () => {
   });
 
   it('prints "publish: on" or "publish: off (<reason>)" and exits 0', () => {
-    write('{"ensemble":{"publishArtifacts":true}}');
+    write('{"ensemble":{"publishArtifacts":{"trd":true}}}');
     let r = run('--kind', 'trd', '--settings', settingsFile());
     expect([r.status, r.stdout]).toEqual([0, 'publish: on\n']);
     r = run('--kind', 'prd', '--settings', settingsFile());
@@ -471,7 +478,7 @@ describe('readPublishSetting and the publish CLI', () => {
     fs.writeFileSync(path.join(root, '.claude', 'settings.json'), '{"ensemble":{"publishArtifacts":false}}');
     expect(run('--kind', 'trd').stdout).toMatch(/^publish: off/);
     fs.writeFileSync(path.join(root, '.claude', 'settings.json'), 'garbage');
-    expect(run('--kind', 'trd').stdout).toBe('publish: on\n');
+    expect(run('--kind', 'trd').stdout).toBe('publish: off (off by default for trd: pass --publish to publish it)\n');
   });
 
   it('exits 1 on an invalid or missing kind', () => {

@@ -168,7 +168,7 @@ flowchart TD
 | 12 | **Wave profile**: the lead runs `parseTrd`, `buildGraph` and `renderWaveProfile` with `node -e`. The output line is `waves: <profile> — N tasks in W wave(s), avg X wide, S single-task`. Below 2 wide it adds `narrow — driven by` the dominant edge kind (declared dependencies or shared files), the critical path as a task-ID chain, and, for shared files, the files that serialize the most tasks | Lead → libs | code | `create-trd.md` "Wave profile"; `task-graph.js` `renderWaveProfile()` |
 | 13 | With `--design`, after the TRD is written: `design-map.js approve --commit <source commit>` approves exactly the kept boards and renders their frames; then `design-map.js transition --to building --trd <trd>` and a commit of the map. A failed approve is one ISSUES line: the TRD stays, the boards stay unapproved. A run that stopped earlier approved nothing | Lead → lib | code | `create-trd.md` "Design approval" |
 | 14 | **Grounding report**: `trd-grounding.js report --trd <trd>` reads the TRD on disk back. The grounded count in STATE comes from it, not from the workflow's return; ungrounded tasks go in ISSUES (never STUCK); a mismatch between its deferred ids and the workflow's, or `sizing` of `missing`/`invalid`, goes in ISSUES | Lead → lib | code | `create-trd.md` "Grounding report" |
-| 15 | Update `current.json`, publish the TRD and `artifacts.js record --kind trd`, print the readout and banner. The readout marks each unjustified dependency edge as on or off the critical path | Lead | model | `create-trd.md` "Readout", "Artifact link" |
+| 15 | Update `current.json`, publish the TRD when publishing is on (off by default), `artifacts.js record --kind trd`, print the readout and banner. The readout marks each unjustified dependency edge as on or off the critical path | Lead | model | `create-trd.md` "Readout", "Artifact link" |
 
 Notes:
 
@@ -196,7 +196,7 @@ every step is the lead following command prose, so every step is **model** unles
 | 4 | Apply findings | **You** choose, from findings grouped by action | Unsourced requirements removed and listed. TRD: unsourced strictness lowered to the `constitution.md` floor, buildability failures reported with evidence. Contradictions go under `STUCK` in the readout for you to resolve | "Phase 2" |
 | 5 | Write the document | In place, version incremented, changelog entry | Same | "Phase 3" |
 | 6 | Readout | `REMOVED`, `ADD BACK`, `STUCK`, `ADDED THIS PASS` (TRD adds `LOWERED…`, `CANNOT BE BUILT…`) | Same, but it **leads with every OWNER-CALL decision** | "Readout" |
-| 7 | Publish to the stored link, then always `artifacts.js record` (`prd` or `trd`) | Same | Same | "Artifact link" |
+| 7 | When publishing is on, publish to the stored link; then always `artifacts.js record` (`prd` or `trd`) | Same | Same | "Artifact link" |
 
 The challenge pass is what lets refine **delete**: a requirement that traces to nothing is
 removed. "I think REQ-4 is unnecessary" is forbidden; "REQ-4 traces to nothing in the source"
@@ -213,7 +213,7 @@ is allowed. Interactive mode is exempt from the no-questions rule in
   carries is struck or lowered, and a locked `**Source spec**:` section is never edited. A
   `--source` path that does not exist is STUCK.
 - **`--chained`** (callers only, implies `--auto`; `/plan --implement` uses it). No banner,
-  readout or notify. It still publishes and records the TRD, then runs
+  readout or notify. It still records the TRD (publishing it when asked), then runs
   `trd-parser.js <trd> --refine-return`, which prints from the TRD one `OWNER-CALL` line per
   such decision and `[STATUS: /refine-trd] RETURN → complete, …` or `… → STUCK: <reason>`. These are
   a report: before a STUCK exit it writes the contradiction or failure as an open-question row, and

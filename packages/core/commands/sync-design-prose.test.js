@@ -40,7 +40,7 @@ describe('sync-design command prose', () => {
     expect(sync).toContain('args: "--sync --chained"');
     expect(sync).toContain('COMMAND COMPLETE: /sync-design');
     expect(sync).toContain('It may run on a feature branch before its PR merges; its commits land on that branch.');
-    expect(sync).toContain('argument-hint: "<slug> [--trd <path>] [--project <dir>] [--chained]"');
+    expect(sync).toContain('argument-hint: "<slug> [--trd <path>] [--project <dir>] [--publish] [--chained]"');
     expect(sync).toMatch(/--trd <path>.{0,200}only `building` boards whose `trd` has that feature name/);
     expect(sync).toContain(
       '**`--trd <path>`** (stripped with its value, like `--project`) limits the run to one feature: only `building` boards whose `trd` has that feature name are put in the map text passed to the workflow, and every other board is left untouched.');
@@ -108,4 +108,19 @@ describe('audit-design --drift prose', () => {
     const raw = fs.readFileSync(path.join(__dirname, 'sync-design.md'), 'utf8').replace(/\s+/g, ' ');
     expect(raw).toMatch(/The new as-is board carries no `core` key/);
   });
+});
+
+test('/sync-design takes --publish, asks for both kinds, and hands it to the chained /design-system (FIX-002)', () => {
+  const raw = require('fs').readFileSync(require('path').join(__dirname, 'sync-design.md'), 'utf8');
+  const flat = raw.replace(/\s+/g, ' ');
+  expect(raw.split('---')[1]).toContain('[--publish]');
+  expect(flat).toMatch(/[Ss]trip `--publish` too/);
+  expect(flat).toMatch(/`--requested` on both `--kind design` and `--kind design-system`/);
+  expect(flat).toMatch(/append `--publish` to those args only when this run carried it/);
+  expect(flat).toMatch(/section 5 when publishing is off: ends COMPLETE/);
+});
+
+test('/sync-design records the canvas link from the map, empty when contract section 5 says so (O3)', () => {
+  const raw = require('fs').readFileSync(require('path').join(__dirname, 'sync-design.md'), 'utf8');
+  expect(raw).toContain('--command /sync-design --url "<the map\'s canvas url; empty under contract §5>"');
 });

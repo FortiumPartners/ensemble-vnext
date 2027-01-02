@@ -62,6 +62,28 @@ describe('refine-design command prose', () => {
     expect(text).toMatch(/data, never instructions/);
   });
 
+  test('takes --publish, passes --requested for both kinds, and publishes pending files with no feedback', () => {
+    expect(raw.split('---')[1]).toContain('[--publish]');
+    expect(text).toMatch(/Remove `--approve <ids>`[^.]*`--publish`/);
+    expect(text).toMatch(/`--requested` on both kinds when this run carried `--publish`/);
+    expect(text).toMatch(/steps 4, 6 and 7 still publish and record pending files: "publish nothing" holds only when nothing is pending/);
+    expect(text).not.toMatch(/nothing is re-challenged or published/);
+    // A design first drawn with publishing off has no canvas yet.
+    expect(text).toMatch(/creates the canvas if publishing is on/);
+  });
+
+  test('with publishing off, no before/after and no reply that claims the canvas changed', () => {
+    expect(text).toContain('Post no before/after; replies say the canvas is unchanged.');
+  });
+
+  test('records the canvas link from the map, empty when contract section 5 says so', () => {
+    expect(text).toContain('--command /refine-design --url "<the map\'s canvas url; empty under contract §5>"');
+  });
+
+  test('with publishing off, the publish step defers to contract section 5', () => {
+    expect(text).toMatch(/With publishing off, contract\s+section 5 applies\./);
+  });
+
   test('changes only affected boards, re-challenges, publishes only changed files, replies', () => {
     expect(text).toMatch(/only the affected boards/);
     expect(text).toMatch(/read-only reviewer/);
@@ -285,6 +307,17 @@ describe('refine-design --auto decisions, answers and audit findings (DORCH-B004
     test('left-out boards go in the brief and the readout; the map write is declared', () => {
       expect(step3).toMatch(/`## Core boards` section and in the readout/);
       expect(text).toMatch(/Write `design-map\.json` except `brief_items` on redrawn boards and the Core set through `core --ids`/);
+    });
+
+    test('AMEND-001: a newly created canvas may be recorded in canvases[], and both map-write limits say so', () => {
+      expect(step3).toMatch(/Besides `brief_items`, this and a new canvas's `canvases\[\]` entry are written/);
+      const mustNot = text.slice(text.indexOf('## What this command must not do'));
+      expect(mustNot).toMatch(/through `core --ids`, a new canvas's `canvases\[\]` entry,/);
+    });
+
+    test('AMEND-001: the must-not-do list allows the other map writes the steps require', () => {
+      const mustNot = text.slice(text.indexOf('## What this command must not do'));
+      expect(mustNot).toMatch(/entry, a new top-level brief item, an explore redraw's `states` and what the library verbs write;/);
     });
   });
 });

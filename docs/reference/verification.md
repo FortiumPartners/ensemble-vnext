@@ -543,7 +543,7 @@ resumable", anything else means finished. `/implement-trd --verify --resume` and
 
 The workflow's return (`outcome`, `criteria`, `coverage`, `finalRun`, `mustPass`, `pages`,
 `setup`, …) becomes the command's STATE lines; the report and each check page are then
-published, URLs kept in `artifacts.json` (`implement-trd.md` §8.4, §9.0a). The report's images
+published when their kind is on (off unless asked for), URLs kept in `artifacts.json` (`implement-trd.md` §8.4, §9.0a). The report's images
 go up with it: `report-publish-plan --report <path> [--published-file <json>]` lists the files
 to upload, in batches under the 255-file limit, all to the one report URL, plus any image a
 previous publish carried that the report no longer embeds — so no file list is assembled by hand.

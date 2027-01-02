@@ -623,19 +623,6 @@ print('  all three settings.json match', prompt_path)
 # `openPullRequest` and the Stop-hook block cap. Per-command citations are not
 # asserted here.
 
-@test "L2c: settings.json ships publishArtifacts in all three copies" {
-    for f in "${REPO_ROOT}/packages/core/templates/claude-directory/settings.json" \
-             "${REPO_ROOT}/packages/full/.claude/settings.json" \
-             "${REPO_ROOT}/.claude/settings.json"; do
-        [ -f "$f" ]
-        run node -e '
-          const d = require(process.argv[1]);
-          if (typeof d.ensemble?.publishArtifacts !== "boolean") process.exit(1);
-        ' "$f"
-        [ "$status" -eq 0 ]
-    done
-}
-
 @test "settings.json caps consecutive Stop-hook blocks at 1 in all three copies" {
     for f in "${REPO_ROOT}/packages/core/templates/claude-directory/settings.json" \
              "${REPO_ROOT}/packages/full/.claude/settings.json" \
@@ -648,17 +635,17 @@ print('  all three settings.json match', prompt_path)
     done
 }
 
-@test "L2c: publishArtifacts ships ON by default (owner decision, 2026-08-24)" {
-    # A document nobody can click into is a document nobody reads, and the link
-    # is most of the reason to produce one. Publishing does send the document to
-    # an external service, so the rule states the off switch explicitly rather
-    # than leaving it to be discovered.
+@test "L2c: publishArtifacts ships as {} (publishing is opt-in, owner decision 2027-01-01)" {
+    # Publishing sends documents to an external service, so nothing ships turned
+    # on. {} rather than true (reads as on, publishes nothing) or false (blocks a
+    # run that asks with --publish).
     for f in "${REPO_ROOT}/packages/core/templates/claude-directory/settings.json" \
              "${REPO_ROOT}/packages/full/.claude/settings.json" \
              "${REPO_ROOT}/.claude/settings.json"; do
         run node -e '
-          const d = require(process.argv[1]);
-          process.exit(d.ensemble.publishArtifacts === true ? 0 : 1);
+          const v = require(process.argv[1]).ensemble.publishArtifacts;
+          const plain = v !== null && typeof v === "object" && !Array.isArray(v);
+          process.exit(plain && Object.keys(v).length === 0 ? 0 : 1);
         ' "$f"
         [ "$status" -eq 0 ]
     done
