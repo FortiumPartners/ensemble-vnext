@@ -3,21 +3,21 @@
   "baseline": null,
   "runs": {
     "unit": {
-      "tree": "c363f9099ad6030952a7cad974ee3fd319ba92b2",
+      "tree": "36ff49a652e25c6b78b73982d0d23b9c8c9dadb0",
       "scope": "full",
       "status": "pass",
-      "command": "npx jest",
-      "durationSeconds": 101,
+      "command": "npx jest && pytest packages/router/tests",
+      "durationSeconds": 105,
       "failures": [],
-      "at": "2027-01-02T09:41:20.047Z",
+      "at": "2027-01-02T10:04:58.533Z",
       "full": {
-        "tree": "c363f9099ad6030952a7cad974ee3fd319ba92b2",
+        "tree": "36ff49a652e25c6b78b73982d0d23b9c8c9dadb0",
         "scope": "full",
         "status": "pass",
-        "command": "npx jest",
-        "durationSeconds": 101,
+        "command": "npx jest && pytest packages/router/tests",
+        "durationSeconds": 105,
         "failures": [],
-        "at": "2027-01-02T09:41:20.047Z"
+        "at": "2027-01-02T10:04:58.533Z"
       }
     },
     "integration": {
