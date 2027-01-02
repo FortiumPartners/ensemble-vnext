@@ -1,0 +1,250 @@
+{
+  "version": "4.0.0",
+  "trd_file": "docs/TRD/fix-local-documents-for-forge.md",
+  "trd_hash": "652b5da0adef6bfe2a151dcdbd90eb28f51a24057764d89750ca50392040a892",
+  "branch": "feature/33-fix-local-documents-for-forge",
+  "strategy": "tdd",
+  "phase_cursor": 1,
+  "tasks": {
+    "FIX-001": {
+      "status": "success",
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [
+        "packages/core/lib/record-ref.js",
+        "packages/core/lib/record-ref.test.js",
+        ".claude/lib/record-ref.js"
+      ],
+      "commit": null,
+      "started_at": "2027-01-02T11:22:43.352Z",
+      "completed_at": "2027-01-02T11:27:04.759Z",
+      "description": "Records ref keeps the evidence images referenced by every manifest document in the state folder, plus the verification report",
+      "phase": 1,
+      "dispatched_at": "2027-01-02T11:22:40.183Z",
+      "last_advanced": "2027-01-02T11:28:54.991Z"
+    },
+    "FIX-002": {
+      "status": "success",
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [
+        "packages/core/lib/artifacts.js",
+        "packages/core/lib/artifacts.test.js",
+        ".claude/lib/artifacts.js"
+      ],
+      "commit": null,
+      "started_at": "2027-01-02T11:28:55.065Z",
+      "completed_at": "2027-01-02T11:31:50.043Z",
+      "description": "artifacts.js record names unresolved relative images; tests for every manifest kind",
+      "phase": 1,
+      "dispatched_at": "2027-01-02T11:22:40.183Z",
+      "last_advanced": "2027-01-02T11:28:54.991Z"
+    },
+    "FIX-003": {
+      "status": "success",
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [
+        "packages/core/lib/artifacts.js",
+        "packages/core/lib/artifacts.test.js",
+        "packages/core/lib/record-ref.js",
+        "packages/core/commands/task.md",
+        ".claude/lib/artifacts.js",
+        ".claude/lib/record-ref.js",
+        ".claude/commands/task.md"
+      ],
+      "commit": null,
+      "started_at": "2027-01-02T11:31:50.121Z",
+      "completed_at": "2027-01-02T11:35:25.323Z",
+      "description": "artifacts.js copy verb for task outputs, and /task Step 3 uses it for a report outside its folder",
+      "phase": 1,
+      "dispatched_at": "2027-01-02T11:22:40.183Z",
+      "last_advanced": "2027-01-02T11:28:54.991Z"
+    },
+    "FIX-004": {
+      "status": "success",
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [
+        "packages/core/lib/design-map.js",
+        "packages/core/lib/design-map.test.js",
+        "packages/core/commands/create-design.md",
+        "packages/core/commands/refine-design.md",
+        "packages/core/commands/sync-design.md",
+        "packages/core/commands/audit-design.md",
+        "packages/core/contracts/design-commands.md",
+        "packages/core/commands/publish-switch-prose.test.js",
+        "packages/core/commands/create-design-prose.test.js",
+        ".claude/lib/design-map.js",
+        ".claude/commands/create-design.md",
+        ".claude/commands/refine-design.md",
+        ".claude/commands/sync-design.md",
+        ".claude/commands/audit-design.md",
+        ".claude/contracts/design-commands.md"
+      ],
+      "commit": null,
+      "started_at": "2027-01-02T11:22:43.352Z",
+      "completed_at": "2027-01-02T11:28:54.991Z",
+      "description": "design-map.js index verb writes docs/ui/<slug>/index.md; create, refine, sync and approve generate it and record it as kind design",
+      "phase": 1,
+      "dispatched_at": "2027-01-02T11:22:40.183Z",
+      "last_advanced": "2027-01-02T11:28:54.991Z"
+    },
+    "FIX-005": {
+      "status": "success",
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [
+        "packages/core/commands/design-system.md",
+        "packages/core/commands/refine-design.md",
+        "packages/core/contracts/design-commands.md",
+        "packages/core/commands/design-system-prose.test.js",
+        ".claude/commands/design-system.md",
+        ".claude/commands/refine-design.md",
+        ".claude/contracts/design-commands.md"
+      ],
+      "commit": null,
+      "started_at": "2027-01-02T11:28:55.066Z",
+      "completed_at": "2027-01-02T11:30:43.545Z",
+      "description": "Design system recorded by docs/ui/_design-system/<folder>/README.md on every run",
+      "phase": 1,
+      "dispatched_at": "2027-01-02T11:22:40.183Z",
+      "last_advanced": "2027-01-02T11:28:54.991Z"
+    },
+    "FIX-006": {
+      "status": "success",
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [
+        "packages/core/commands/audit-docs.md",
+        "packages/core/commands/publish-switch-prose.test.js",
+        ".claude/commands/audit-docs.md"
+      ],
+      "commit": null,
+      "started_at": "2027-01-02T11:31:50.121Z",
+      "completed_at": "2027-01-02T11:32:23.734Z",
+      "description": "/audit-docs writes the change set to its state folder, records it, writes the records ref, and publishes that file when asked",
+      "phase": 1,
+      "dispatched_at": "2027-01-02T11:22:40.183Z",
+      "last_advanced": "2027-01-02T11:28:54.991Z"
+    },
+    "FIX-007": {
+      "status": "success",
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [
+        "packages/core/contracts/command-completion.md",
+        ".claude/contracts/command-completion.md",
+        "packages/core/commands/publish-switch-prose.test.js",
+        "packages/core/commands/create-prd.md",
+        ".claude/commands/create-prd.md",
+        "packages/core/commands/refine-prd.md",
+        ".claude/commands/refine-prd.md",
+        "packages/core/commands/create-trd.md",
+        ".claude/commands/create-trd.md",
+        "packages/core/commands/refine-trd.md",
+        ".claude/commands/refine-trd.md",
+        "packages/core/commands/audit-prd.md",
+        ".claude/commands/audit-prd.md",
+        "packages/core/commands/audit-trd.md",
+        ".claude/commands/audit-trd.md",
+        "packages/core/commands/refine-verification.md",
+        ".claude/commands/refine-verification.md"
+      ],
+      "commit": null,
+      "started_at": "2027-01-02T11:35:25.385Z",
+      "completed_at": "2027-01-02T11:40:20.535Z",
+      "description": "State the order and where documents live in command-completion.md; align the other publish steps; prose test over every publish section",
+      "phase": 1,
+      "dispatched_at": "2027-01-02T11:22:40.183Z",
+      "last_advanced": "2027-01-02T11:28:54.991Z"
+    },
+    "FIX-008": {
+      "status": "success",
+      "cycle_position": "complete",
+      "current_problem": null,
+      "retry_count": 0,
+      "files_changed": [
+        "docs/guides/PROCESS.md",
+        "docs/guides/CONCEPTS.md",
+        "docs/guides/QUICK-REFERENCE.md",
+        "docs/reference/design.md",
+        "docs/reference/verification.md",
+        "CHANGELOG.md",
+        "packages/core/commands/publish-switch-prose.test.js"
+      ],
+      "commit": null,
+      "started_at": "2027-01-02T11:40:20.613Z",
+      "completed_at": "2027-01-02T11:56:13.221Z",
+      "description": "Update the guides, reference pages and changelog",
+      "phase": 1,
+      "dispatched_at": "2027-01-02T11:22:40.183Z",
+      "last_advanced": "2027-01-02T11:28:54.991Z"
+    }
+  },
+  "checkpoints": [
+    {
+      "phase": 1,
+      "commit": "0651895a0651378acdeaadd439d2e3220b73797e",
+      "review": {
+        "findings": 0,
+        "applied": 0,
+        "reported": 0,
+        "summary": []
+      },
+      "coverage": {
+        "unit": null,
+        "integration": null,
+        "reason": "Neither Jest nor the BATS runner reported a coverage percentage: Jest ran without --coverage, and check-test-suites.sh reports assertion counts only."
+      },
+      "timestamp": "2027-01-02T12:16:05.602Z"
+    }
+  ],
+  "run_started_at": "2027-01-02T11:22:06.552Z",
+  "functional_verification": {
+    "prd_resolved": true,
+    "source_kind": "intended-change",
+    "prd_path": "docs/TRD/fix-local-documents-for-forge.md §Intended Change",
+    "derive_dispatched": true,
+    "runs": [],
+    "target": {
+      "environment": "local",
+      "source": "trd"
+    },
+    "environments": {
+      "local": {
+        "status": "usable",
+        "reason": "declared and tooling present"
+      },
+      "fixtures": {
+        "status": "usable",
+        "reason": "declared and tooling present"
+      },
+      "claude-artifacts": {
+        "status": "usable",
+        "reason": "declared and tooling present"
+      },
+      "github-live-test": {
+        "status": "usable",
+        "reason": "declared and tooling present"
+      },
+      "production": {
+        "status": "unusable",
+        "reason": "verification.md marks it must not be touched"
+      }
+    }
+  },
+  "recovery": {
+    "last_healthy_checkpoint": "0651895a0651378acdeaadd439d2e3220b73797e",
+    "last_checkpoint_timestamp": "2027-01-02T12:16:05.602Z",
+    "interrupted": false,
+    "interrupt_reason": null
+  }
+}

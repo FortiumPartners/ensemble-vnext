@@ -1,0 +1,80 @@
+{
+  "version": 1,
+  "baseline": {
+    "base": "d5d9a0d9ead560ba78195cb5aa5fdae985ccd612",
+    "capturedAt": "2027-01-02T11:22:39.856Z",
+    "suites": {
+      "unit": {
+        "command": "npx jest --runInBand",
+        "durationSeconds": 487,
+        "failures": []
+      },
+      "pytest": {
+        "command": "pytest packages/router/tests",
+        "durationSeconds": 6,
+        "failures": []
+      },
+      "integration": {
+        "command": "SKIP_HEADLESS=true ./packages/core/scripts/check-test-suites.sh",
+        "durationSeconds": 500,
+        "failures": []
+      }
+    }
+  },
+  "runs": {
+    "unit": {
+      "tree": "1ddc0a4baacc988b00f0d150ade8a37bdc7c5f8f",
+      "scope": "full",
+      "status": "pass",
+      "command": "npx jest --runInBand",
+      "durationSeconds": 498,
+      "failures": [],
+      "at": "2027-01-02T12:04:49.333Z",
+      "full": {
+        "tree": "1ddc0a4baacc988b00f0d150ade8a37bdc7c5f8f",
+        "scope": "full",
+        "status": "pass",
+        "command": "npx jest --runInBand",
+        "durationSeconds": 498,
+        "failures": [],
+        "at": "2027-01-02T12:04:49.333Z"
+      }
+    },
+    "pytest": {
+      "tree": "1ddc0a4baacc988b00f0d150ade8a37bdc7c5f8f",
+      "scope": "full",
+      "status": "pass",
+      "command": "pytest packages/router/tests",
+      "durationSeconds": 7,
+      "failures": [],
+      "at": "2027-01-02T12:04:49.462Z",
+      "full": {
+        "tree": "1ddc0a4baacc988b00f0d150ade8a37bdc7c5f8f",
+        "scope": "full",
+        "status": "pass",
+        "command": "pytest packages/router/tests",
+        "durationSeconds": 7,
+        "failures": [],
+        "at": "2027-01-02T12:04:49.462Z"
+      }
+    },
+    "integration": {
+      "tree": "1ddc0a4baacc988b00f0d150ade8a37bdc7c5f8f",
+      "scope": "full",
+      "status": "pass",
+      "command": "SKIP_HEADLESS=true ./packages/core/scripts/check-test-suites.sh",
+      "durationSeconds": 646,
+      "failures": [],
+      "at": "2027-01-02T12:15:46.600Z",
+      "full": {
+        "tree": "1ddc0a4baacc988b00f0d150ade8a37bdc7c5f8f",
+        "scope": "full",
+        "status": "pass",
+        "command": "SKIP_HEADLESS=true ./packages/core/scripts/check-test-suites.sh",
+        "durationSeconds": 646,
+        "failures": [],
+        "at": "2027-01-02T12:15:46.600Z"
+      }
+    }
+  }
+}

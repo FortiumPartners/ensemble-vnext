@@ -1,0 +1,28 @@
+<phase_verification phase="1">
+  <tasks>FIX-001, FIX-002, FIX-003, FIX-004, FIX-005, FIX-006, FIX-007, FIX-008</tasks>
+  <acceptance_criteria>FIX-001: A task report's evidence/a.png reaches the ref; an unreferenced evidence/b.png does not; a later writeFiles on the same slug keeps a.png; existing verification-report image tests pass; the brief's probe exits 0
+FIX-002: Recording a document with a missing image prints one line naming it, stores the entry and exits 0; an image that exists, a URL and an image shown only inside a code block print nothing; per kind, empty url stores the path and a later url keeps it
+FIX-003: Copying docs/research/out.md that shows img/a.png puts both under .trd-state/task-<slug>/outputs/ with the relative link still resolving, prints the copy path, and the records ref holds both; two outputs named alike do not overwrite each other
+FIX-004: On a fixture design every frame linked exists and every link is relative; superseded boards are absent; a design with no frames lists its boards; an --as-is board is not shown as a state of its to-be board; approve that fails to commit leaves no page saying approved, and an approve that moves nothing commits nothing; the three commands and the design contract record index.md outside the publish condition; /create-design, /refine-design, /sync-design and /audit-design write the records ref after their last record
+FIX-005: design-system.md, refine-design.md and design-commands.md each record the README.md path for kind design-system into .trd-state/design-system, published or not, and /design-system writes that folder to its records ref; a prose test fails if the path, folder or ref write is removed
+FIX-006: The step records kind docs-audit with --url "" when publishing is off and writes the ref with --no-fallback; publish-switch-prose.test.js counts audit-docs.md as a publish site and passes
+FIX-007: A test fails when any publish section lacks an artifacts.js record with a --path, when create-prd, refine-prd, create-trd, refine-trd, audit-prd or audit-trd lacks the records-ref write, or when the contract's order or location statements are removed
+FIX-008: QUICK-REFERENCE.md and verification.md no longer describe the manifest as published links only; CHANGELOG.md has an Unreleased entry; Jest, pytest and BATS pass</acceptance_criteria>
+</phase_verification>
+<instructions>
+Changed files are those in `git diff --name-only d5d9a0d9ead560ba78195cb5aa5fdae985ccd612` plus those in `git ls-files --others --exclude-standard` (this phase is not committed yet), without `.trd-state/`.
+
+Which tests to run. Read .claude/contracts/rerun-scope.md and choose the scope. You cannot ask anyone: if you cannot tell what a change reaches, the scope is `full`.
+- Unit suites: run in full (`npx jest --runInBand`, about 490 s; `pytest packages/router/tests`). Run `npm ci` first if node_modules is missing.
+- Integration suites (BATS): `SKIP_HEADLESS=true ./packages/core/scripts/check-test-suites.sh` runs them all (about 8 min). The change touches shared libraries, so run in full.
+In `notes`, say which suites ran in full and which ran related, and why.
+
+Report pass/fail counts. Return coverage: {unit, integration, reason}: each a percentage as the test runner reported it, or null with a reason when none is reported. Never return 0 for a figure you do not have.
+Return status "pass" only when every acceptance criterion above is met. Never start a claude session (no live checks); the live `/task` run in the TRD is checked later by the verification loop.
+
+Battery rules:
+- After each suite, record it: `node .claude/lib/test-baseline.js record-run --state-dir .trd-state/fix-local-documents-for-forge --suite <unit|pytest|integration> --command "<cmd>" --status <pass|fail> --scope <full|related> --duration <seconds> --failures-file <file with one failing test id per line>`.
+- Before a suite, ask `node .claude/lib/test-baseline.js background --state-dir .trd-state/fix-local-documents-for-forge --suite <suite> --kind <unit|integration>`. When it says background: true (and for any suite over 500 s), never run it in the foreground: start it with Bash({run_in_background: true}) writing output to a log and exit code to a file in a `mktemp -d` directory (`<cmd> > <log> 2>&1; echo $? > <exit file>`), then hold your turn with foreground waits of at most 300 s each (Bash timeout 320000) that check the exit file. Never give your final answer before the exit file exists.
+- A failure listed in <baseline> is already failing on main and does not fail the gate; any other failure does.
+</instructions>
+<baseline base="main">No test failures on the merge base (all Jest, pytest and BATS suites passed on this tree tonight before any change).</baseline>
