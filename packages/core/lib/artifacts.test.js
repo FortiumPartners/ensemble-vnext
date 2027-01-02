@@ -372,6 +372,13 @@ describe('previous_url', () => {
   });
 });
 
+describe('the vendored copy', () => {
+  it('.claude/lib/artifacts.js is byte-identical, so a project runs the resolver tested here', () => {
+    const vendored = path.join(__dirname, '..', '..', '..', '.claude', 'lib', 'artifacts.js');
+    expect(fs.readFileSync(vendored, 'utf8')).toBe(fs.readFileSync(path.join(__dirname, 'artifacts.js'), 'utf8'));
+  });
+});
+
 describe('publishDecision', () => {
   const ALL = ['trd', 'report', 'design', 'design-system', 'prd', 'audit-prd', 'audit-trd',
     'verification-report', 'audit-build', 'verify-design-comparison', 'docs-audit'];
@@ -389,6 +396,10 @@ describe('publishDecision', () => {
       expect(pub(k, false)).toBe(false);
       expect(pub(k, false, true)).toBe(false);
     });
+  });
+
+  it('a per-kind true enables every kind it names, design kinds included', () => {
+    ALL.forEach((k) => expect(pub(k, { [k]: true })).toBe(true));
   });
 
   it('a per-kind true enables that kind only', () => {

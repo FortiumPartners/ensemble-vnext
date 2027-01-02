@@ -64,6 +64,15 @@ describe('design-system command prose', () => {
     expect(text).toMatch(/published system page was not updated/);
   });
 
+  test('writes system.json on every run, so a system first published after an off build is found', () => {
+    expect(text).toMatch(/On every run, also write the same four fields to `docs\/ui\/_design-system\/<folder>\/system\.json`/);
+    expect(text).toContain('Commit the maps and `system.json` with the system.');
+  });
+
+  test('the type-read fallback covers both routes, figma included', () => {
+    expect(raw).toMatch(/\n {3}On either route, read that file live,/);
+  });
+
   test('with no system or canvas link to read through, reads the Design System type itself', () => {
     expect(text).toMatch(/With neither \(no system published yet[^)]*\), find the Design System type with `Artifact\(\{ action: "list", scope: "types" \}\)` and read it with `Artifact\(\{ action: "read", type_url \}\)`/);
   });

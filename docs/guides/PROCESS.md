@@ -627,8 +627,9 @@ order:
 
 **Artifact links.** A command that produces a document (a PRD, TRD, verification report,
 audit report, `/task` output, or a design canvas) publishes it as a private page on claude.ai
-only when asked, and then prints the link above the banner. Later refinements update the same link, so it never
-points at a superseded version. Every document's path and link are recorded in
+only when asked, and then prints the link above the banner. A later publishing run updates the same link.
+A run that does not publish clears a document's stored link (a design canvas keeps its own), so the next
+publish makes a new page and the old one keeps the older version. Every document's path and link are recorded in
 `.trd-state/<feature>/artifacts.json`, whether or not it was published. Which kinds publish is
 set per kind by `ensemble.publishArtifacts` in `.claude/settings.json` (none unless named `true`,
 or the run passes `--publish`); `false` turns every publish off. A failed publish is one line in

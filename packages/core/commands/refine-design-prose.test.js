@@ -72,6 +72,10 @@ describe('refine-design command prose', () => {
     expect(text).toMatch(/creates the canvas if publishing is on/);
   });
 
+  test('with publishing off, no before/after and no reply that claims the canvas changed', () => {
+    expect(text).toContain('Post no before/after; replies say the canvas is unchanged.');
+  });
+
   test('records the canvas link from the map, empty when contract section 5 says so', () => {
     expect(text).toContain('--command /refine-design --url "<the map\'s canvas url; empty under contract §5>"');
   });

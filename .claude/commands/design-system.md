@@ -50,11 +50,13 @@ $ARGUMENTS
    - Source of truth `figma`: use the Figma connector route, the Design System type's
      `from-design-tool.md`. The Figma MCP is reachable from this main session only, so do this
      step here and never hand it to an agent (AC-F6.6).
-   - Otherwise (`code`, `canvas`): read the Design System type's `from-code.md` live, through
-     the system's canvas link or the Design System artifact, not a type link (D12). With neither
-     (no system published yet, as on a first build with publishing off), find the Design System type
-     with `Artifact({ action: "list", scope: "types" })` and read it with `Artifact({ action: "read",
-     type_url })`, as contract section 1 step 3 does for the Design type: a read, allowed when off.
+   - Otherwise (`code`, `canvas`): the Design System type's `from-code.md`.
+
+   On either route, read that file live, through the system's canvas link or the Design System
+   artifact, not a type link (D12). With neither (no system published yet, as on a first build with
+   publishing off), find the Design System type with `Artifact({ action: "list", scope: "types" })`
+   and read it with `Artifact({ action: "read", type_url })`, as contract section 1 step 3 does for
+   the Design type: a read, allowed when off.
 3. **Build.** Run the product's build command only if `design.md` says the build may run
    (`May the product's build run to bundle components? yes`); otherwise bundle without it
    (AC-F6.3). Write list-format `tokens.json` (`{"tokens":[{name,value,usage}]}`, names unique,
@@ -101,9 +103,11 @@ $ARGUMENTS
    ```bash
    node -e 'const m=require("./.claude/lib/design-map.js");const d=process.argv[1];const x=m.read(d);x.design_system={...x.design_system,...(process.argv[2]&&{url:process.argv[2]}),...(process.argv[3]&&{version:process.argv[3]}),code_commit:process.argv[4],paths:JSON.parse(process.argv[5])};delete x.design_system.drift;m.write(d,x)' docs/ui/<slug> "<url>" "<version>" "$(git rev-parse HEAD)" '["<path>"]'
    ```
-   Run it once per map under `docs/ui/*/`. On a first build no map exists yet: write the same
-   four fields to `docs/ui/_design-system/<folder>/system.json`, which `/create-design` reads
-   to seed its map, keeping a url and version already there when this run published none. Commit the maps with the system.
+   Run it once per map under `docs/ui/*/`. On every run, also write the same four fields to
+   `docs/ui/_design-system/<folder>/system.json`, which `/create-design` reads to seed a new map
+   (on a first build no map exists yet, so it is the only record), keeping a url and version already
+   there when this run published none. A url left out of it would leave the next design reading
+   the system as never published. Commit the maps and `system.json` with the system.
    A system republished under the *Unreadable recorded artifact* rule is recorded with
    `design-map.js republished --kind system --new <url>` (it keeps the old link as
    `previous_url`), not by the line above.

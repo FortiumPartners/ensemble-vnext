@@ -90,6 +90,7 @@ describe('docs and prompts say publishing is off unless asked for', () => {
     /`publishArtifacts` \| `true`/,
     /shipped value `true`|`true` \(shipped\)/,
     /\(unless publishing is off\)/,
+    /publishing (is )?on by default/i,
   ];
   // Blockquote markers go first: a sentence wrapped inside a `>` block is still one sentence.
   const hits = (text) => OLD_DEFAULT.filter((re) => re.test(flat(text.replace(/^>[ \t]?/gm, '')))).map(String);
@@ -117,6 +118,7 @@ describe('docs and prompts say publishing is off unless asked for', () => {
     '| `publishArtifacts` | `true` | Publish documents |',
     'shipped value `true`',
     'It is published as a link (unless publishing is off).',
+    'Publishing is ON by default.',
   ];
 
   test('every pattern has an old sentence', () => {

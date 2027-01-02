@@ -219,9 +219,9 @@ A caller with nobody to ask drives `--auto` through its argument. The record for
      ```
 4. **Publish** per contract section 4, only the files that changed (`canvas.json` among them when
    `core-marks` retitled a board) and any section 4 finds pending. Post a before/after on the
-   canvas and reply to each comment you handled with `ArtifactComments`. A reply is attempted;
-   if it fails, that is one ISSUES line and the run carries on. With publishing off, contract
-   section 5 applies. You may let one agent publish one board after a whole-artifact read.
+   canvas and reply to each comment you handled with `ArtifactComments`. A failed reply is one
+   ISSUES line. With publishing off, contract
+   section 5 applies. Post no before/after; replies say the canvas is unchanged. One agent may publish one board after a whole-artifact read.
 5. **Approve**, only on the owner's word, which is an invocation (AC-F9.4, D18). Here that is
    exactly one thing: `--approve <ids>` on this run. Without it, approve nothing, interactive
    or `--auto`. A building command (`/create-trd --design`, `/plan --design --boards`) approves

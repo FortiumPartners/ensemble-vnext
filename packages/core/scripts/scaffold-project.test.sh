@@ -1012,7 +1012,7 @@ EOF
     [ "$status" -eq 0 ]
 
     local v
-    for v in 'false' '{"prd": true, "trd": false}'; do
+    for v in 'false' '{"trd": true}' '{"prd": true, "trd": false}'; do
         PUB="$v" python3 -c '
 import json, os, sys
 p = sys.argv[1]
