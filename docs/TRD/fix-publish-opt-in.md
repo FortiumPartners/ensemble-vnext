@@ -137,14 +137,13 @@ As of the third delivered-code audit, 2027-01-02, at commit 7dc31329:
 
 - This re-audit checked only the previous round's defect (AMEND-003) and the files changed since c1757937.
   Every other requirement rests on the two earlier audits. Out of scope for this round.
-- No design command was run in a live model session, with publishing off or on. That a design run with its kind
-  off ends COMPLETE (O3), that `--publish` turns publishing on (O4), and that a canvas catches up later (O5)
-  rest on prose tests. Out of scope for this audit, which reads code and tests; the brief asks for prose tests.
+- Verification, which ran after that audit, records a live off-then-on design check that marked FS-13 (the
+  recorded canvas url survives a run with publishing off) and FS-14 (turning publishing on updates that canvas) met.
+  Its final pass captured no new evidence for 15 of its 17 criteria, and they were ruled ship as is on 2027-01-02.
+  The other design-command behaviour rests on prose tests.
 - Forge's planning commands were not read; the claim that they ignore the resolver is the brief's. Out of scope:
   they live in another repository, which this change does not edit.
 - No PRD exists for this change, so the delivered work was checked against this TRD only. Whether the TRD
   itself left out or added anything was not checked by this audit.
-- The whole BATS suite last passed before the phase 1 checkpoint (d2e2db74) and has not been run since. The
-  only files that are not Markdown or Jest tests changed since then are three BATS files, and this audit re-ran all
-  three at 7dc31329: `scaffold-project.test.sh` (174 tests), `notify-on-complete.test.sh` and
-  `scaffold-delivery.test.sh` (62 together) pass. Other BATS files that read the changed Markdown were not re-run.
+- The whole BATS suite (`SKIP_HEADLESS=true`) passed on 2027-01-02 during verification, after that audit. The
+  tests that need a headless model session were skipped.
