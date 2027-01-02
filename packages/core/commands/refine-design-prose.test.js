@@ -72,6 +72,10 @@ describe('refine-design command prose', () => {
     expect(text).toMatch(/creates the canvas if publishing is on/);
   });
 
+  test('records the canvas link from the map, empty when contract section 5 says so', () => {
+    expect(text).toContain('--command /refine-design --url "<the map\'s canvas url; empty under contract §5>"');
+  });
+
   test('with publishing off, the publish step defers to contract section 5', () => {
     expect(text).toMatch(/With publishing off, contract\s+section 5 applies\./);
   });

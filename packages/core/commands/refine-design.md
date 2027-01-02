@@ -243,7 +243,7 @@ A caller with nobody to ask drives `--auto` through its argument. The record for
      printed result is an ISSUES line (a missing Playwright or Chromium: list the install step).
 6. **Commit** the rest of `docs/ui/<slug>/` and **record** the map:
    ```bash
-   node .claude/lib/artifacts.js record --state-dir .trd-state/<slug> --kind design --path docs/ui/<slug>/design-map.json --command /refine-design --url "<canvas url, or empty when nothing was published>"
+   node .claude/lib/artifacts.js record --state-dir .trd-state/<slug> --kind design --path docs/ui/<slug>/design-map.json --command /refine-design --url "<the map's canvas url; empty under contract §5>"
    ```
 7. **Record every republished page** (its own step, after the last publish, before the readout).
    For each page republished this run, run `node .claude/lib/artifacts.js record --state-dir

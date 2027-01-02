@@ -229,12 +229,20 @@ describe('design-commands contract', () => {
       expect(s1).toMatch(/nor does a canvas this run created/);
     });
 
+    test('section 3: a system never published is not installed, and the run says how to publish it', () => {
+      const s3 = flat(3);
+      expect(s3).toMatch(/\*\*No system page recorded\*\*.{0,120}has no `url`/);
+      expect(s3).toMatch(/Install nothing, add one \*\*ISSUES\*\* line/);
+      expect(s3).toMatch(/put `\/design-system --publish` first in NEXT/);
+    });
+
     test('section 4 compares the fresh read with design-mirror.js plan and adopts canvas-side changes first', () => {
       const s4 = flat(4);
       expect(s4).toContain('design-mirror.js plan --dir docs/ui/<slug> --canvas <url> --canvas-dir <scratch>/project');
       expect(s4).toMatch(/`repo` files are published with this run's changes/);
       expect(s4).toMatch(/`canvas` or `both`[^.]*section 1 step 4/);
       expect(s4).toMatch(/newly created canvas, or one with no recorded base.{0,160}whole repository mirror/);
+      expect(s4).toContain('and the design system installed (§3)');
       expect(s4).toMatch(/Never run `record` after sending only part/);
       expect(s4).toContain('nor `record` without `--canvas-dir` in an off run');
     });

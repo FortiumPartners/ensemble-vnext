@@ -171,6 +171,11 @@ target size), so a frame below a floor is a finding (§8).
 Implements AC-F6.8. Used by `/design-system` (first build and `--sync`), `/create-design`
 (system missing or outdated) and `/sync-design`.
 
+**No system page recorded** (the map's `design_system` has no `url`: it was built with publishing
+off): there is nothing to install from. Install nothing, add one **ISSUES** line ("design system
+not installed on the canvas: it has never been published") and put `/design-system --publish`
+first in NEXT.
+
 1. Do the whole-artifact read of the canvas first (§4). If the canvas is unreadable, §1's
    *Unreadable recorded artifact* rule applies before this step.
 2. Publish with `files` mapping each file of the Design System artifact into

@@ -119,3 +119,8 @@ test('/sync-design takes --publish, asks for both kinds, and hands it to the cha
   expect(flat).toMatch(/append `--publish` to those args only when this run carried it/);
   expect(flat).toMatch(/section 5 when publishing is off: ends COMPLETE/);
 });
+
+test('/sync-design records the canvas link from the map, empty when contract section 5 says so (O3)', () => {
+  const raw = require('fs').readFileSync(require('path').join(__dirname, 'sync-design.md'), 'utf8');
+  expect(raw).toContain('--command /sync-design --url "<the map\'s canvas url; empty under contract §5>"');
+});

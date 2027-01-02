@@ -115,6 +115,10 @@ describe('create-design command prose', () => {
     expect(text).toMatch(/contract section 5 applies, so finish steps 8 and 9 on disk \(url recorded\s+empty\): kind off ends `COMMAND COMPLETE`; kind on with no Artifact tool ends `COMMAND STUCK` naming the\s+publish step/);
   });
 
+  test('records the canvas link from the map, empty when contract section 5 says so', () => {
+    expect(text).toContain('--command /create-design --url "<the map\'s canvas url; empty under contract §5>"');
+  });
+
   test('with a kind off it makes no publish call of that kind and creates no canvas', () => {
     expect(text).toMatch(/with `publish: off`\s+this run makes no publish call of that kind \(contract section 5\)/);
     expect(text).toMatch(/With `publish: off` or no\s+Artifact tool, create no canvas/);

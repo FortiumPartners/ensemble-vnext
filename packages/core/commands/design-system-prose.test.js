@@ -64,6 +64,10 @@ describe('design-system command prose', () => {
     expect(text).toMatch(/published system page was not updated/);
   });
 
+  test('with no system or canvas link to read through, reads the Design System type itself', () => {
+    expect(text).toMatch(/With neither \(no system published yet[^)]*\), find the Design System type with `Artifact\(\{ action: "list", scope: "types" \}\)` and read it with `Artifact\(\{ action: "read", type_url \}\)`/);
+  });
+
   test('reads the publishing switch at start; off ends COMPLETE, no Artifact tool ends STUCK (NFR-2)', () => {
     expect(text).toMatch(/Read the publishing switch next\*\* \(contract section 1 step 2\)/);
     expect(text).toMatch(/skip this step and step 7 entirely\*\*: contract section 5 applies/);

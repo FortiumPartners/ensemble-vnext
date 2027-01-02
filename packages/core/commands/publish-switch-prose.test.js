@@ -82,7 +82,7 @@ describe('docs and prompts say publishing is off unless asked for', () => {
   });
   const docs = ['packages/core', 'docs/guides', 'docs/reference', '.claude/rules'].flatMap(walk);
   const OLD_DEFAULT = [
-    /(?<!not )(?<!nothing )publish(es)? by default/i,
+    /(?<!not )(?<!nothing )(?<!nothing is )publish(es|ed)? by default/i,
     /per-kind defaults/i,
     /design rounds by default/i,
     /design commands? ends? STUCK(?! with)/i,
@@ -102,6 +102,8 @@ describe('docs and prompts say publishing is off unless asked for', () => {
     expect(hits('TRDs and design rounds publish by default.')).not.toEqual([]);
     expect(hits('With publishing off, a design command ends STUCK.')).not.toEqual([]);
     expect(hits('A PRD does not publish by default; nothing publishes by default.')).toEqual([]);
+    expect(hits('Nothing is published by default, and a PRD is not published by default.')).toEqual([]);
+    expect(hits('TRDs are published by default.')).not.toEqual([]);
     expect(hits("> a task's report publishes by\n> default")).not.toEqual([]);
   });
 
@@ -145,6 +147,16 @@ describe('docs and prompts say publishing is off unless asked for', () => {
       expect(text).toMatch(/canvas needs both[^{]{0,80}"design": true, "design-system": true/);
       expect(text).toContain('`--publish`');
     }
+  });
+});
+
+// `--resume` takes no spec, so a run's `--publish` has to live in the task's own state file.
+describe('/task keeps a --publish request across --resume', () => {
+  const task = flat(read(path.join(REPO, 'packages/core/commands/task.md')));
+  test('seeds it into implement.json and reads it back on resume', () => {
+    expect(task).toContain('publish: spec.publish === true,');
+    expect(task).toContain('"publish": <true with --publish, else false>');
+    expect(task).toMatch(/A loaded file with `"publish": true` was started with `--publish`: the resumed run carries it\./);
   });
 });
 

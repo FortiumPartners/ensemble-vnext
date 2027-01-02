@@ -5,7 +5,8 @@ version: 1.0.0
 argument-hint: "[--sync] [--chained] [--publish]"
 ---
 
-> **Usage:** `/design-system`, `/design-system --sync` or `/design-system --chained`
+> **Usage:** `/design-system`, `/design-system --sync` or `/design-system --chained`, each
+> optionally with `--publish` (publishing is off unless asked for).
 >
 > **Examples:**
 > `/design-system` (first build)
@@ -50,7 +51,10 @@ $ARGUMENTS
      `from-design-tool.md`. The Figma MCP is reachable from this main session only, so do this
      step here and never hand it to an agent (AC-F6.6).
    - Otherwise (`code`, `canvas`): read the Design System type's `from-code.md` live, through
-     the system's canvas link or the Design System artifact, not a type link (D12).
+     the system's canvas link or the Design System artifact, not a type link (D12). With neither
+     (no system published yet, as on a first build with publishing off), find the Design System type
+     with `Artifact({ action: "list", scope: "types" })` and read it with `Artifact({ action: "read",
+     type_url })`, as contract section 1 step 3 does for the Design type: a read, allowed when off.
 3. **Build.** Run the product's build command only if `design.md` says the build may run
    (`May the product's build run to bundle components? yes`); otherwise bundle without it
    (AC-F6.3). Write list-format `tokens.json` (`{"tokens":[{name,value,usage}]}`, names unique,

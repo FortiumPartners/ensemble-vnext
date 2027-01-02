@@ -89,11 +89,11 @@ node -e '
     };
   });
   save(spec.dir + "/implement.json", {
-    version: 1, kind: "task", trd_file: null, brief: spec.brief,
+    version: 1, kind: "task", trd_file: null, brief: spec.brief, publish: spec.publish === true,
     phase_cursor: 1, tasks, checkpoints: [], created_at: now,
   });
 ' "$(cat <<'JSON'
-{ "dir": ".trd-state/task-<slug>", "brief": "<brief path or null>", "steps": ["<step 1>", "<step 2>"] }
+{ "dir": ".trd-state/task-<slug>", "brief": "<brief path or null>", "publish": <true with --publish, else false>, "steps": ["<step 1>", "<step 2>"] }
 JSON
 )"
 ```
@@ -228,6 +228,7 @@ the first step whose status is neither `success` nor `deferred` (a step left `in
 run once, as pending), and carry on from Step 2. A step left `failed` already ran: record it
 `deferred` with its `current_problem` as the reason, never re-run it. When every step has
 already ended, go straight to the checkpoint and Step 3. Do not touch `current.json` on a resume.
+A loaded file with `"publish": true` was started with `--publish`: the resumed run carries it.
 
 ## Readout
 
